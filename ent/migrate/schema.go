@@ -33,8 +33,8 @@ var (
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "service_id", Type: field.TypeUUID},
 		{Name: "public_id", Type: field.TypeUUID, Unique: true},
+		{Name: "service_id", Type: field.TypeUUID},
 		{Name: "provider_id", Type: field.TypeString},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
 		{Name: "created_at", Type: field.TypeTime},
@@ -49,7 +49,7 @@ var (
 			{
 				Name:    "user_service_id_provider_provider_id",
 				Unique:  true,
-				Columns: []*schema.Column{UsersColumns[1], UsersColumns[4], UsersColumns[3]},
+				Columns: []*schema.Column{UsersColumns[2], UsersColumns[4], UsersColumns[3]},
 			},
 		},
 	}

@@ -23,12 +23,6 @@ type UserCreate struct {
 	hooks    []Hook
 }
 
-// SetServiceID sets the "service_id" field.
-func (_c *UserCreate) SetServiceID(v uuid.UUID) *UserCreate {
-	_c.mutation.SetServiceID(v)
-	return _c
-}
-
 // SetPublicID sets the "public_id" field.
 func (_c *UserCreate) SetPublicID(v uuid.UUID) *UserCreate {
 	_c.mutation.SetPublicID(v)
@@ -40,6 +34,12 @@ func (_c *UserCreate) SetNillablePublicID(v *uuid.UUID) *UserCreate {
 	if v != nil {
 		_c.SetPublicID(*v)
 	}
+	return _c
+}
+
+// SetServiceID sets the "service_id" field.
+func (_c *UserCreate) SetServiceID(v uuid.UUID) *UserCreate {
+	_c.mutation.SetServiceID(v)
 	return _c
 }
 
@@ -159,11 +159,11 @@ func (_c *UserCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *UserCreate) check() error {
-	if _, ok := _c.mutation.ServiceID(); !ok {
-		return &ValidationError{Name: "service_id", err: errors.New(`ent: missing required field "User.service_id"`)}
-	}
 	if _, ok := _c.mutation.PublicID(); !ok {
 		return &ValidationError{Name: "public_id", err: errors.New(`ent: missing required field "User.public_id"`)}
+	}
+	if _, ok := _c.mutation.ServiceID(); !ok {
+		return &ValidationError{Name: "service_id", err: errors.New(`ent: missing required field "User.service_id"`)}
 	}
 	if _, ok := _c.mutation.ProviderID(); !ok {
 		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "User.provider_id"`)}
@@ -219,13 +219,13 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
-		_node.ServiceID = value
-	}
 	if value, ok := _c.mutation.PublicID(); ok {
 		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
 		_node.PublicID = value
+	}
+	if value, ok := _c.mutation.ServiceID(); ok {
+		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
+		_node.ServiceID = value
 	}
 	if value, ok := _c.mutation.ProviderID(); ok {
 		_spec.SetField(user.FieldProviderID, field.TypeString, value)

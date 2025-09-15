@@ -20,10 +20,10 @@ type User struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
-	// ServiceID holds the value of the "service_id" field.
-	ServiceID uuid.UUID `json:"service_id,omitempty"`
 	// PublicID holds the value of the "public_id" field.
 	PublicID uuid.UUID `json:"public_id,omitempty"`
+	// ServiceID holds the value of the "service_id" field.
+	ServiceID uuid.UUID `json:"service_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
 	ProviderID string `json:"provider_id,omitempty"`
 	// Provider holds the value of the "provider" field.
@@ -69,7 +69,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case user.FieldServiceID, user.FieldPublicID:
+		case user.FieldPublicID, user.FieldServiceID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -92,17 +92,17 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
-		case user.FieldServiceID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field service_id", values[i])
-			} else if value != nil {
-				_m.ServiceID = *value
-			}
 		case user.FieldPublicID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field public_id", values[i])
 			} else if value != nil {
 				_m.PublicID = *value
+			}
+		case user.FieldServiceID:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field service_id", values[i])
+			} else if value != nil {
+				_m.ServiceID = *value
 			}
 		case user.FieldProviderID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -169,11 +169,11 @@ func (_m *User) String() string {
 	var builder strings.Builder
 	builder.WriteString("User(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("service_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ServiceID))
-	builder.WriteString(", ")
 	builder.WriteString("public_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.PublicID))
+	builder.WriteString(", ")
+	builder.WriteString("service_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ServiceID))
 	builder.WriteString(", ")
 	builder.WriteString("provider_id=")
 	builder.WriteString(_m.ProviderID)

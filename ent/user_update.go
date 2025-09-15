@@ -31,20 +31,6 @@ func (_u *UserUpdate) Where(ps ...predicate.User) *UserUpdate {
 	return _u
 }
 
-// SetServiceID sets the "service_id" field.
-func (_u *UserUpdate) SetServiceID(v uuid.UUID) *UserUpdate {
-	_u.mutation.SetServiceID(v)
-	return _u
-}
-
-// SetNillableServiceID sets the "service_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableServiceID(v *uuid.UUID) *UserUpdate {
-	if v != nil {
-		_u.SetServiceID(*v)
-	}
-	return _u
-}
-
 // SetPublicID sets the "public_id" field.
 func (_u *UserUpdate) SetPublicID(v uuid.UUID) *UserUpdate {
 	_u.mutation.SetPublicID(v)
@@ -55,6 +41,20 @@ func (_u *UserUpdate) SetPublicID(v uuid.UUID) *UserUpdate {
 func (_u *UserUpdate) SetNillablePublicID(v *uuid.UUID) *UserUpdate {
 	if v != nil {
 		_u.SetPublicID(*v)
+	}
+	return _u
+}
+
+// SetServiceID sets the "service_id" field.
+func (_u *UserUpdate) SetServiceID(v uuid.UUID) *UserUpdate {
+	_u.mutation.SetServiceID(v)
+	return _u
+}
+
+// SetNillableServiceID sets the "service_id" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableServiceID(v *uuid.UUID) *UserUpdate {
+	if v != nil {
+		_u.SetServiceID(*v)
 	}
 	return _u
 }
@@ -186,11 +186,11 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
-	}
 	if value, ok := _u.mutation.PublicID(); ok {
 		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
+	}
+	if value, ok := _u.mutation.ServiceID(); ok {
+		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
 	}
 	if value, ok := _u.mutation.ProviderID(); ok {
 		_spec.SetField(user.FieldProviderID, field.TypeString, value)
@@ -250,20 +250,6 @@ type UserUpdateOne struct {
 	mutation *UserMutation
 }
 
-// SetServiceID sets the "service_id" field.
-func (_u *UserUpdateOne) SetServiceID(v uuid.UUID) *UserUpdateOne {
-	_u.mutation.SetServiceID(v)
-	return _u
-}
-
-// SetNillableServiceID sets the "service_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableServiceID(v *uuid.UUID) *UserUpdateOne {
-	if v != nil {
-		_u.SetServiceID(*v)
-	}
-	return _u
-}
-
 // SetPublicID sets the "public_id" field.
 func (_u *UserUpdateOne) SetPublicID(v uuid.UUID) *UserUpdateOne {
 	_u.mutation.SetPublicID(v)
@@ -274,6 +260,20 @@ func (_u *UserUpdateOne) SetPublicID(v uuid.UUID) *UserUpdateOne {
 func (_u *UserUpdateOne) SetNillablePublicID(v *uuid.UUID) *UserUpdateOne {
 	if v != nil {
 		_u.SetPublicID(*v)
+	}
+	return _u
+}
+
+// SetServiceID sets the "service_id" field.
+func (_u *UserUpdateOne) SetServiceID(v uuid.UUID) *UserUpdateOne {
+	_u.mutation.SetServiceID(v)
+	return _u
+}
+
+// SetNillableServiceID sets the "service_id" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableServiceID(v *uuid.UUID) *UserUpdateOne {
+	if v != nil {
+		_u.SetServiceID(*v)
 	}
 	return _u
 }
@@ -435,11 +435,11 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
-	}
 	if value, ok := _u.mutation.PublicID(); ok {
 		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
+	}
+	if value, ok := _u.mutation.ServiceID(); ok {
+		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
 	}
 	if value, ok := _u.mutation.ProviderID(); ok {
 		_spec.SetField(user.FieldProviderID, field.TypeString, value)

@@ -21,10 +21,10 @@ func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").
 			Unique(),
-		field.UUID("service_id", uuid.UUID{}),
 		field.UUID("public_id", uuid.UUID{}).
 			Default(uuid.New).
 			Unique(),
+		field.UUID("service_id", uuid.UUID{}),
 		field.String("provider_id").
 			NotEmpty(),
 		field.Enum("provider").
