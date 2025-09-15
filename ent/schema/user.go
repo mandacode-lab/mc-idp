@@ -1,0 +1,55 @@
+package schema
+
+import (
+	"time"
+
+	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
+	"github.com/google/uuid"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+)
+
+// User holds the schema definition for the User entity.
+type User struct {
+	ent.Schema
+}
+
+// Fields of the User.
+func (User) Fields() []ent.Field {
+	return []ent.Field{
+		field.Int64("id").
+			Unique(),
+		field.UUID("service_id", uuid.UUID{}),
+		field.UUID("public_id", uuid.UUID{}).
+			Default(uuid.New).
+			Unique(),
+		field.String("provider_id").
+			NotEmpty(),
+		field.Enum("provider").
+			GoType(shared.Provider("")),
+		field.Time("created_at").
+			Default(time.Now).
+			Immutable(),
+		field.Time("updated_at").
+			Default(time.Now).
+			UpdateDefault(time.Now),
+	}
+}
+
+// Edges of the User.
+func (User) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("user_info", UserInfo.Type).
+			Unique(),
+	}
+}
+
+// Indexes of the User.
+func (User) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("service_id", "provider", "provider_id").
+			Unique(),
+	}
+}
