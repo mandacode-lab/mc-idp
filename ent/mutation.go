@@ -1023,8 +1023,8 @@ type UserMutation struct {
 	op               Op
 	typ              string
 	id               *int64
-	service_id       *uuid.UUID
 	public_id        *uuid.UUID
+	service_id       *uuid.UUID
 	provider_id      *string
 	provider         *shared.Provider
 	created_at       *time.Time
@@ -1141,42 +1141,6 @@ func (m *UserMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
-// SetServiceID sets the "service_id" field.
-func (m *UserMutation) SetServiceID(u uuid.UUID) {
-	m.service_id = &u
-}
-
-// ServiceID returns the value of the "service_id" field in the mutation.
-func (m *UserMutation) ServiceID() (r uuid.UUID, exists bool) {
-	v := m.service_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldServiceID returns the old "service_id" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldServiceID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldServiceID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldServiceID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServiceID: %w", err)
-	}
-	return oldValue.ServiceID, nil
-}
-
-// ResetServiceID resets all changes to the "service_id" field.
-func (m *UserMutation) ResetServiceID() {
-	m.service_id = nil
-}
-
 // SetPublicID sets the "public_id" field.
 func (m *UserMutation) SetPublicID(u uuid.UUID) {
 	m.public_id = &u
@@ -1211,6 +1175,42 @@ func (m *UserMutation) OldPublicID(ctx context.Context) (v uuid.UUID, err error)
 // ResetPublicID resets all changes to the "public_id" field.
 func (m *UserMutation) ResetPublicID() {
 	m.public_id = nil
+}
+
+// SetServiceID sets the "service_id" field.
+func (m *UserMutation) SetServiceID(u uuid.UUID) {
+	m.service_id = &u
+}
+
+// ServiceID returns the value of the "service_id" field in the mutation.
+func (m *UserMutation) ServiceID() (r uuid.UUID, exists bool) {
+	v := m.service_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServiceID returns the old "service_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldServiceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServiceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServiceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServiceID: %w", err)
+	}
+	return oldValue.ServiceID, nil
+}
+
+// ResetServiceID resets all changes to the "service_id" field.
+func (m *UserMutation) ResetServiceID() {
+	m.service_id = nil
 }
 
 // SetProviderID sets the "provider_id" field.
@@ -1431,11 +1431,11 @@ func (m *UserMutation) Type() string {
 // AddedFields().
 func (m *UserMutation) Fields() []string {
 	fields := make([]string, 0, 6)
-	if m.service_id != nil {
-		fields = append(fields, user.FieldServiceID)
-	}
 	if m.public_id != nil {
 		fields = append(fields, user.FieldPublicID)
+	}
+	if m.service_id != nil {
+		fields = append(fields, user.FieldServiceID)
 	}
 	if m.provider_id != nil {
 		fields = append(fields, user.FieldProviderID)
@@ -1457,10 +1457,10 @@ func (m *UserMutation) Fields() []string {
 // schema.
 func (m *UserMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case user.FieldServiceID:
-		return m.ServiceID()
 	case user.FieldPublicID:
 		return m.PublicID()
+	case user.FieldServiceID:
+		return m.ServiceID()
 	case user.FieldProviderID:
 		return m.ProviderID()
 	case user.FieldProvider:
@@ -1478,10 +1478,10 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case user.FieldServiceID:
-		return m.OldServiceID(ctx)
 	case user.FieldPublicID:
 		return m.OldPublicID(ctx)
+	case user.FieldServiceID:
+		return m.OldServiceID(ctx)
 	case user.FieldProviderID:
 		return m.OldProviderID(ctx)
 	case user.FieldProvider:
@@ -1499,19 +1499,19 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 // type.
 func (m *UserMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case user.FieldServiceID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetServiceID(v)
-		return nil
 	case user.FieldPublicID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPublicID(v)
+		return nil
+	case user.FieldServiceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServiceID(v)
 		return nil
 	case user.FieldProviderID:
 		v, ok := value.(string)
@@ -1590,11 +1590,11 @@ func (m *UserMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *UserMutation) ResetField(name string) error {
 	switch name {
-	case user.FieldServiceID:
-		m.ResetServiceID()
-		return nil
 	case user.FieldPublicID:
 		m.ResetPublicID()
+		return nil
+	case user.FieldServiceID:
+		m.ResetServiceID()
 		return nil
 	case user.FieldProviderID:
 		m.ResetProviderID()

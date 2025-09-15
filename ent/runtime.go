@@ -55,7 +55,7 @@ func init() {
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescPublicID is the schema descriptor for public_id field.
-	userDescPublicID := userFields[2].Descriptor()
+	userDescPublicID := userFields[1].Descriptor()
 	// user.DefaultPublicID holds the default value on creation for the public_id field.
 	user.DefaultPublicID = userDescPublicID.Default.(func() uuid.UUID)
 	// userDescProviderID is the schema descriptor for provider_id field.
