@@ -1,4 +1,4 @@
-package oauthclientval
+package shared
 
 import (
 	"errors"
