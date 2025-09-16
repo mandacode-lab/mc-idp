@@ -3,12 +3,12 @@ package identify_user
 import (
 	"context"
 
-	"github.com/mandacode-com/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/userinfo"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
+	"github.com/mandacode-com/merr"
 )
 
 func (u *Usecase) findOrCreateUser(ctx context.Context, serviceIDStr string, provider shared.Provider, oauthUserInfo *out.OAuthUserInfo) (*user.User, *userinfo.UserInfo, error) {
@@ -19,8 +19,20 @@ func (u *Usecase) findOrCreateUser(ctx context.Context, serviceIDStr string, pro
 	}
 
 	// Try to find existing user
-	existingUser, err := u.userQueryRepo.FindByProviderID(ctx, serviceID, oauthUserInfo.ProviderID)
-	if err == nil {
+	filter := &out.UserListFilter{
+		ServiceID:  &serviceID,
+		Provider:   &provider,
+		ProviderID: &oauthUserInfo.ProviderID,
+	}
+	options := &out.UserListOptions{
+		Limit:  1,
+		Offset: 0,
+		Order:  out.UserListOrderCreatedAtDesc,
+	}
+
+	users, _, err := u.userQueryRepo.List(ctx, filter, options)
+	if err == nil && len(users) > 0 {
+		existingUser := users[0]
 		// User exists, get user info
 		userInfo, err := u.userInfoQueryRepo.FindByUserID(ctx, existingUser.ID())
 		if err != nil {
