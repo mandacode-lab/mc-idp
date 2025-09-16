@@ -10,8 +10,8 @@ import (
 
 type UserListFilter struct {
 	ServiceID  *userval.ServiceID
-	ProviderID *string
 	Provider   *shared.Provider
+	ProviderID *string
 }
 
 type UserListOrder string
@@ -37,7 +37,5 @@ type UserRepository interface {
 type UserQueryRepository interface {
 	FindByID(ctx context.Context, id userval.ID) (*user.User, error)
 	FindByPublicID(ctx context.Context, publicID userval.PublicID) (*user.User, error)
-	FindByProviderID(ctx context.Context, serviceID userval.ServiceID, providerID string) (*user.User, error)
-	FindByServiceID(ctx context.Context, serviceID userval.ServiceID) ([]*user.User, error)
 	List(ctx context.Context, filter *UserListFilter, options *UserListOptions) ([]*user.User, int, error)
 }
