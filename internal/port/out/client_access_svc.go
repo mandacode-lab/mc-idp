@@ -1,6 +1,10 @@
 package out
 
-import "context"
+import (
+	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+)
 
 type VerifyClientResult struct {
 	ServiceID string
@@ -9,5 +13,5 @@ type VerifyClientResult struct {
 
 // ClientAccessService defines the interface for verifying client credentials.
 type ClientAccessService interface {
-	VerifyClient(ctx context.Context, clientID, clientSecret string) (*VerifyClientResult, error)
+	VerifyClient(ctx context.Context, clientID shared.ClientAppID, clientSecret []byte) (*VerifyClientResult, error)
 }
