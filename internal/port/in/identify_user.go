@@ -42,4 +42,3 @@ type IdentifyUserUsecase interface {
 	IdentifyByToken(ctx context.Context, req *IdentifyByTokenRequest) (*UserIdentityResult, error)
 	GetAuthURL(ctx context.Context, req *GetAuthURLRequest) (*GetAuthURLResult, error)
 }
-
