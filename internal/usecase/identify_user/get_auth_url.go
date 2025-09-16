@@ -44,4 +44,3 @@ func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*i
 		State:   state,
 	}, nil
 }
-
