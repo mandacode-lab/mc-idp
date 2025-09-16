@@ -9,7 +9,7 @@ import (
 )
 
 type OAuthClientListFilter struct {
-	ClientAppID *oauthclientval.ClientAppID
+	ClientAppID *shared.ClientAppID
 	Provider    *shared.Provider
 }
 
@@ -29,13 +29,11 @@ type OAuthClientListOptions struct {
 type OAuthClientRepository interface {
 	Create(ctx context.Context, tx Tx, client *oauthclient.OAuthClient) (*oauthclient.OAuthClient, error)
 	Update(ctx context.Context, tx Tx, client *oauthclient.OAuthClient) error
-	FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error)
 	Delete(ctx context.Context, tx Tx, client *oauthclient.OAuthClient) error
 }
 
 type OAuthClientQueryRepository interface {
 	FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error)
 	FindByClientAppIDAndProvider(ctx context.Context, clientAppID shared.ClientAppID, provider shared.Provider) (*oauthclient.OAuthClient, error)
-	FindByClientAppID(ctx context.Context, clientAppID shared.ClientAppID) ([]*oauthclient.OAuthClient, error)
 	List(ctx context.Context, filter *OAuthClientListFilter, options *OAuthClientListOptions) ([]*oauthclient.OAuthClient, int, error)
 }
