@@ -9,7 +9,7 @@ import (
 
 type OAuthClient struct {
 	id                oauthclientval.ID
-	clientAppID       oauthclientval.ClientAppID
+	clientAppID       shared.ClientAppID
 	provider          shared.Provider
 	oauthClientID     string
 	oauthSecretCt     []byte
@@ -26,7 +26,7 @@ type OAuthClient struct {
 
 func NewOAuthClient(
 	id oauthclientval.ID,
-	clientAppID oauthclientval.ClientAppID,
+	clientAppID shared.ClientAppID,
 	provider shared.Provider,
 	oauthClientID string,
 	oauthSecretCt []byte,
@@ -58,7 +58,7 @@ func NewOAuthClient(
 }
 
 func DraftOAuthClient(
-	clientAppID oauthclientval.ClientAppID,
+	clientAppID shared.ClientAppID,
 	provider shared.Provider,
 	oauthClientID string,
 	oauthSecretCt []byte,
@@ -97,7 +97,7 @@ func (oc *OAuthClient) ID() oauthclientval.ID {
 	return oc.id
 }
 
-func (oc *OAuthClient) ClientAppID() oauthclientval.ClientAppID {
+func (oc *OAuthClient) ClientAppID() shared.ClientAppID {
 	return oc.clientAppID
 }
 
