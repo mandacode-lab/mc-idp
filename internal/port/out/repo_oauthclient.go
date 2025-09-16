@@ -35,7 +35,7 @@ type OAuthClientRepository interface {
 
 type OAuthClientQueryRepository interface {
 	FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error)
-	FindByClientAppIDAndProvider(ctx context.Context, clientAppID oauthclientval.ClientAppID, provider shared.Provider) (*oauthclient.OAuthClient, error)
-	FindByClientAppID(ctx context.Context, clientAppID oauthclientval.ClientAppID) ([]*oauthclient.OAuthClient, error)
+	FindByClientAppIDAndProvider(ctx context.Context, clientAppID shared.ClientAppID, provider shared.Provider) (*oauthclient.OAuthClient, error)
+	FindByClientAppID(ctx context.Context, clientAppID shared.ClientAppID) ([]*oauthclient.OAuthClient, error)
 	List(ctx context.Context, filter *OAuthClientListFilter, options *OAuthClientListOptions) ([]*oauthclient.OAuthClient, int, error)
 }
