@@ -1,4 +1,4 @@
-package user_management
+package usermgmt
 
 import (
 	"context"

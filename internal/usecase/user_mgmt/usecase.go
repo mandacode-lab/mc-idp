@@ -1,4 +1,4 @@
-package user_management
+package usermgmt
 
 import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"

@@ -1,4 +1,4 @@
-package oauth_client_management
+package oauthmgmt
 
 import (
 	"context"
