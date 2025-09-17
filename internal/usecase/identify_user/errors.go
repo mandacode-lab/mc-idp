@@ -1,4 +1,4 @@
-package identify_user
+package identifyuser
 
 const (
 	ErrInvalidProviderMsg     = "invalid provider"

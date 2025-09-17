@@ -1,10 +1,11 @@
-package identify_user
+package identifyuser
 
 import (
 	"context"
 	"encoding/json"
 
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
+	"github.com/mandacode-com/mandacode-idp/pkg/utils"
 	"github.com/mandacode-com/merr"
 )
 
@@ -50,6 +51,7 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
 	}
+	defer utils.ZeroBytes(oauthSecret)
 
 	// Exchange code for access token
 	accessToken, err := oauthProvider.GetAccessToken(ctx, req.OAuthCode, oauthClient.OAuthClientID(), oauthSecret, oauthClient.RedirectURI())

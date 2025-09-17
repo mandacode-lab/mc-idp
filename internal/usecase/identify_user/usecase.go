@@ -1,4 +1,4 @@
-package identify_user
+package identifyuser
 
 import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
