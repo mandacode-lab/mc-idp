@@ -1,4 +1,4 @@
-package user_management
+package usermgmt
 
 const (
 	ErrUserNotFoundMsg     = "user not found"
