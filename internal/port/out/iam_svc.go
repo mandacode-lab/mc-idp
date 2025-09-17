@@ -10,17 +10,13 @@ type (
 )
 
 const (
-	ResourceUser    Resource = "user"
-	ResourceProject Resource = "project"
-	ResourceFile    Resource = "file"
-	ResourceSystem  Resource = "system"
+	ResourceIDP Resource = "identity_provider"
 )
 
 const (
 	ActionRead   Action = "read"
 	ActionWrite  Action = "write"
 	ActionDelete Action = "delete"
-	ActionManage Action = "manage"
 )
 
 type Permission struct {
@@ -31,22 +27,24 @@ type Permission struct {
 
 func (p Permission) Validate() bool {
 	validResources := map[Resource]bool{
-		ResourceUser:    true,
-		ResourceProject: true,
-		ResourceFile:    true,
-		ResourceSystem:  true,
+		ResourceIDP: true,
 	}
 
 	validActions := map[Action]bool{
 		ActionRead:   true,
 		ActionWrite:  true,
 		ActionDelete: true,
-		ActionManage: true,
 	}
 
 	return validResources[p.Resource] && validActions[p.Action]
 }
 
+type PermissionAllowInfo struct {
+	Allowed  bool
+	Policy   string
+	Version  string
+}
+
 type IAMService interface {
-	CheckPermission(ctx context.Context, token string, permission Permission) (bool, error)
+	HasPermission(ctx context.Context, userID string, permission Permission, basicClientAuth string) (PermissionAllowInfo, error)
 }
