@@ -8,10 +8,9 @@ import (
 
 type VerifyClientResult struct {
 	ServiceID string
-	Verified  bool
 }
 
-// ClientAccessService defines the interface for verifying client credentials.
-type ClientAccessService interface {
+// SSAMService defines the interface for verifying client credentials.
+type SSAMService interface {
 	VerifyClient(ctx context.Context, clientID shared.ClientAppID, clientSecret []byte) (*VerifyClientResult, error)
 }
