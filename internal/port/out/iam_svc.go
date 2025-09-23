@@ -10,13 +10,15 @@ type (
 )
 
 const (
-	ResourceIDP Resource = "identity_provider"
+	ResourceIDPOAuth       Resource = "mrn:idp:OAuth"
+	ResourceIDPOAuthClient Resource = "mrn:idp:OAuthClient"
+	ResourceIDPUser        Resource = "mrn:idp:User"
 )
 
 const (
-	ActionRead   Action = "read"
-	ActionWrite  Action = "write"
-	ActionDelete Action = "delete"
+	ActionRead   Action = "idp:read"
+	ActionWrite  Action = "idp:write"
+	ActionDelete Action = "idp:delete"
 )
 
 type Permission struct {
@@ -27,7 +29,9 @@ type Permission struct {
 
 func (p Permission) Validate() bool {
 	validResources := map[Resource]bool{
-		ResourceIDP: true,
+		ResourceIDPOAuth:       true,
+		ResourceIDPOAuthClient: true,
+		ResourceIDPUser:        true,
 	}
 
 	validActions := map[Action]bool{
@@ -39,12 +43,6 @@ func (p Permission) Validate() bool {
 	return validResources[p.Resource] && validActions[p.Action]
 }
 
-type PermissionAllowInfo struct {
-	Allowed  bool
-	Policy   string
-	Version  string
-}
-
 type IAMService interface {
-	HasPermission(ctx context.Context, userID string, permission Permission, basicClientAuth string) (PermissionAllowInfo, error)
+	HasPermission(ctx context.Context, userID string, permission Permission, basicClientAuth string) (bool, error)
 }
