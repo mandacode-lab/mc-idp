@@ -9,110 +9,111 @@ env:
   REPOSITORY: ${{ vars.DOCKER_REPOSITORY }}
 
 jobs:
-  # build-and-push:
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     packages: write
-  #     security-events: write
-  #     actions: read
-  #     id-token: write
-  #   strategy:
-  #     matrix:
-  #       app: [idp]
-  #
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v5
-  #
-  #     - name: Extract metadata
-  #       id: meta
-  #       uses: docker/metadata-action@v5
-  #       with:
-  #         images: ${{ env.REGISTRY }}/${{ env.REPOSITORY }}/${{ matrix.app }}
-  #         tags: |
-  #           type=semver,pattern={{version}}
-  #           type=semver,pattern={{major}}.{{minor}}
-  #           type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
-  #         labels: |
-  #           org.opencontainers.image.title=${{ matrix.app }}
-  #           org.opencontainers.image.description=MandaCode IDP ${{ matrix.app }} service
-  #
-  #     - name: Set up Docker Buildx
-  #       uses: docker/setup-buildx-action@v3
-  #
-  #     - name: Log in to Container Registry
-  #       uses: docker/login-action@v3
-  #       with:
-  #         registry: ${{ env.REGISTRY }}
-  #         username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
-  #         password: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
-  #
-  #     - name: Build and push Docker image
-  #       uses: docker/build-push-action@v6
-  #       with:
-  #         context: .
-  #         file: ./build/package/Dockerfile.${{ matrix.app }}
-  #         platforms: linux/amd64
-  #         push: true
-  #         tags: ${{ steps.meta.outputs.tags }}
-  #         labels: ${{ steps.meta.outputs.labels }}
-  #         cache-from: type=gha,scope=${{ matrix.app }}
-  #         cache-to: type=gha,mode=max,scope=${{ matrix.app }}
-  #
-  #     - name: Log out from Container Registry
-  #       if: always()
-  #       run: docker logout ${{ env.REGISTRY }}
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+      actions: read
+      id-token: write
+    strategy:
+      matrix:
+        app: [verify, management]
 
-  # build-migration:
-  #   if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-')
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     packages: write
-  #     security-events: write
-  #     actions: read
-  #     id-token: write
-  #
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v5
-  #
-  #     - name: Extract metadata
-  #       id: meta
-  #       uses: docker/metadata-action@v5
-  #       with:
-  #         images: ${{ env.REGISTRY }}/${{ env.REPOSITORY }}/migration
-  #         tags: |
-  #           type=semver,pattern={{version}}
-  #           type=semver,pattern={{major}}.{{minor}}
-  #           type=raw,value=latest
-  #         labels: |
-  #           org.opencontainers.image.title=migration
-  #           org.opencontainers.image.description=MandaCode IDP database migration
-  #
-  #     - name: Set up Docker Buildx
-  #       uses: docker/setup-buildx-action@v3
-  #
-  #     - name: Log in to Container Registry
-  #       uses: docker/login-action@v3
-  #       with:
-  #         registry: ${{ env.REGISTRY }}
-  #         username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
-  #         password: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
-  #
-  #     - name: Build and push Migration image
-  #       uses: docker/build-push-action@v6
-  #       with:
-  #         context: .
-  #         file: ./build/package/Dockerfile.migration
-  #         platforms: linux/amd64
-  #         push: true
-  #         tags: ${{ steps.meta.outputs.tags }}
-  #         labels: ${{ steps.meta.outputs.labels }}
-  #         cache-from: type=gha,scope=migration
-  #         cache-to: type=gha,mode=max,scope=migration
-  #
-  #     - name: Log out from Container Registry
-  #       if: always()
-  #       run: docker logout ${{ env.REGISTRY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.REPOSITORY }}/${{ matrix.app }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.app }}
+            org.opencontainers.image.description=MandaCode IDP ${{ matrix.app }} service
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
+          password: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./build/package/Dockerfile.${{ matrix.app }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+      - name: Log out from Container Registry
+        if: always()
+        run: docker logout ${{ env.REGISTRY }}
+
+  build-migration:
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+      actions: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.REPOSITORY }}/migration
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=migration
+            org.opencontainers.image.description=MandaCode IDP database migration
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKER_REGISTRY_USERNAME }}
+          password: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
+
+      - name: Build and push Migration image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./build/package/Dockerfile.migration
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=migration
+          cache-to: type=gha,mode=max,scope=migration
+
+      - name: Log out from Container Registry
+        if: always()
+        run: docker logout ${{ env.REGISTRY }}
+
