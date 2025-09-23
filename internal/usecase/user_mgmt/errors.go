@@ -1,0 +1,7 @@
+package usermgmt
+
+const (
+	ErrUserNotFoundMsg     = "user not found"
+	ErrUserInfoNotFoundMsg = "user information not found"
+	ErrInternalServerMsg   = "internal server error"
+)
