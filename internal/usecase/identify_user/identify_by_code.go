@@ -54,7 +54,7 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 	defer utils.ZeroBytes(oauthSecret)
 
 	// Exchange code for access token
-	accessToken, err := oauthProvider.GetAccessToken(ctx, req.OAuthCode, oauthClient.OAuthClientID(), oauthSecret, oauthClient.RedirectURI())
+	accessToken, err := oauthProvider.GetAccessToken(ctx, req.OAuthCode, oauthClient.OAuthClientID().String(), oauthSecret, oauthClient.RedirectURI())
 	if err != nil {
 		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidOAuthCodeMsg, err)
 	}

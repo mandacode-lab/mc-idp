@@ -18,7 +18,7 @@ func (uc *Usecase) UpdateUser(ctx context.Context, req *in.UpdateUserRequest) (*
 		}
 
 		// Update provider ID if provided
-		if req.ProviderID != "" {
+		if req.ProviderID.String() != "" {
 			// Since User entity doesn't have update methods, we need to create a new one
 			// This is a limitation of the current domain design
 			// In a real implementation, you might want to add update methods to the User entity

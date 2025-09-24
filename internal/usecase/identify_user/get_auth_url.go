@@ -37,7 +37,7 @@ func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*i
 	}
 
 	// Generate auth URL
-	authURL := oauthProvider.GetAuthURL(ctx, oauthClient.OAuthClientID(), oauthClient.Scopes(), oauthClient.RedirectURI(), state)
+	authURL := oauthProvider.GetAuthURL(ctx, oauthClient.OAuthClientID().String(), oauthClient.Scopes(), oauthClient.RedirectURI(), state)
 
 	return &in.GetAuthURLResult{
 		AuthURL: authURL,
