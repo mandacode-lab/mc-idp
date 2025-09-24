@@ -3,15 +3,15 @@ package out
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 )
 
 type UserListFilter struct {
 	ServiceID  *userval.ServiceID
-	Provider   *shared.Provider
-	ProviderID *string
+	Provider   *sharedval.Provider
+	ProviderID *userval.ProviderID
 }
 
 type UserListOrder string
@@ -37,5 +37,6 @@ type UserRepository interface {
 type UserQueryRepository interface {
 	FindByID(ctx context.Context, id userval.ID) (*user.User, error)
 	FindByPublicID(ctx context.Context, publicID userval.PublicID) (*user.User, error)
+	FindByIdentity(ctx context.Context, serviceID userval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error)
 	List(ctx context.Context, filter *UserListFilter, options *UserListOptions) ([]*user.User, int, error)
 }

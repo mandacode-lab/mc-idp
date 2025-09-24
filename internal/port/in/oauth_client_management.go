@@ -4,13 +4,13 @@ import (
 	"context"
 
 	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 type CreateOAuthClientRequest struct {
-	ClientAppID   shared.ClientAppID
-	Provider      shared.Provider
-	OAuthClientID string
+	ClientAppID   sharedval.ClientAppID
+	Provider      sharedval.Provider
+	OAuthClientID oauthclientval.OAuthClientID
 	OAuthSecret   string
 	RedirectURI   string
 	Scopes        []string
@@ -28,8 +28,8 @@ type GetOAuthClientRequest struct {
 }
 
 type GetOAuthClientByAppIDRequest struct {
-	ClientAppID shared.ClientAppID
-	Provider    shared.Provider
+	ClientAppID sharedval.ClientAppID
+	Provider    sharedval.Provider
 }
 
 type DeleteOAuthClientRequest struct {
@@ -41,8 +41,8 @@ type RotateDekRequest struct {
 }
 
 type ListOAuthClientRequest struct {
-	ClientAppID *shared.ClientAppID
-	Provider    *shared.Provider
+	ClientAppID *sharedval.ClientAppID
+	Provider    *sharedval.Provider
 	Limit       int
 	Offset      int
 	Order       string
