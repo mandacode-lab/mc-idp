@@ -10,7 +10,7 @@ type VerifyClientResult struct {
 	ServiceID string
 }
 
-// SSAMService defines the interface for verifying client credentials.
-type SSAMService interface {
+// ClientVerifier defines the interface for verifying client credentials.
+type ClientVerifier interface {
 	VerifyClient(ctx context.Context, clientID shared.ClientAppID, clientSecret []byte) (*VerifyClientResult, error)
 }
