@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 // OAuthClientCreate is the builder for creating a OAuthClient entity.
@@ -29,7 +29,7 @@ func (_c *OAuthClientCreate) SetClientAppID(v uuid.UUID) *OAuthClientCreate {
 }
 
 // SetProvider sets the "provider" field.
-func (_c *OAuthClientCreate) SetProvider(v shared.Provider) *OAuthClientCreate {
+func (_c *OAuthClientCreate) SetProvider(v sharedval.Provider) *OAuthClientCreate {
 	_c.mutation.SetProvider(v)
 	return _c
 }

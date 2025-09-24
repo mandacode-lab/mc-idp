@@ -3,32 +3,31 @@ package oauthclient
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
 	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 type OAuthClient struct {
-	id                oauthclientval.ID
-	clientAppID       shared.ClientAppID
-	provider          shared.Provider
-	oauthClientID     string
-	oauthSecretCt     []byte
-	oauthSecretNonce  []byte
-	dekWrapped        []byte
-	dekNonce          []byte
-	dekRotatedAt      time.Time
-	redirectURI       string
-	scopes            []string
-	createdAt         time.Time
-	updatedAt         time.Time
-	events            []shared.DomainEvent
+	id               oauthclientval.ID
+	clientAppID      sharedval.ClientAppID
+	provider         sharedval.Provider
+	oauthClientID    oauthclientval.OAuthClientID
+	oauthSecretCt    []byte
+	oauthSecretNonce []byte
+	dekWrapped       []byte
+	dekNonce         []byte
+	dekRotatedAt     time.Time
+	redirectURI      string
+	scopes           []string
+	createdAt        time.Time
+	updatedAt        time.Time
 }
 
 func NewOAuthClient(
 	id oauthclientval.ID,
-	clientAppID shared.ClientAppID,
-	provider shared.Provider,
-	oauthClientID string,
+	clientAppID sharedval.ClientAppID,
+	provider sharedval.Provider,
+	oauthClientID oauthclientval.OAuthClientID,
 	oauthSecretCt []byte,
 	oauthSecretNonce []byte,
 	dekWrapped []byte,
@@ -40,27 +39,26 @@ func NewOAuthClient(
 	updatedAt time.Time,
 ) *OAuthClient {
 	return &OAuthClient{
-		id:                id,
-		clientAppID:       clientAppID,
-		provider:          provider,
-		oauthClientID:     oauthClientID,
-		oauthSecretCt:     oauthSecretCt,
-		oauthSecretNonce:  oauthSecretNonce,
-		dekWrapped:        dekWrapped,
-		dekNonce:          dekNonce,
-		dekRotatedAt:      dekRotatedAt,
-		redirectURI:       redirectURI,
-		scopes:            scopes,
-		createdAt:         createdAt,
-		updatedAt:         updatedAt,
-		events:            make([]shared.DomainEvent, 0),
+		id:               id,
+		clientAppID:      clientAppID,
+		provider:         provider,
+		oauthClientID:    oauthClientID,
+		oauthSecretCt:    oauthSecretCt,
+		oauthSecretNonce: oauthSecretNonce,
+		dekWrapped:       dekWrapped,
+		dekNonce:         dekNonce,
+		dekRotatedAt:     dekRotatedAt,
+		redirectURI:      redirectURI,
+		scopes:           scopes,
+		createdAt:        createdAt,
+		updatedAt:        updatedAt,
 	}
 }
 
 func DraftOAuthClient(
-	clientAppID shared.ClientAppID,
-	provider shared.Provider,
-	oauthClientID string,
+	clientAppID sharedval.ClientAppID,
+	provider sharedval.Provider,
+	oauthClientID oauthclientval.OAuthClientID,
 	oauthSecretCt []byte,
 	oauthSecretNonce []byte,
 	dekWrapped []byte,
@@ -87,7 +85,6 @@ func DraftOAuthClient(
 		now,
 	)
 
-	oc.raise(NewOAuthClientCreatedEvent(oc.clientAppID.String(), string(provider)))
 	return oc
 }
 
@@ -97,15 +94,15 @@ func (oc *OAuthClient) ID() oauthclientval.ID {
 	return oc.id
 }
 
-func (oc *OAuthClient) ClientAppID() shared.ClientAppID {
+func (oc *OAuthClient) ClientAppID() sharedval.ClientAppID {
 	return oc.clientAppID
 }
 
-func (oc *OAuthClient) Provider() shared.Provider {
+func (oc *OAuthClient) Provider() sharedval.Provider {
 	return oc.provider
 }
 
-func (oc *OAuthClient) OAuthClientID() string {
+func (oc *OAuthClient) OAuthClientID() oauthclientval.OAuthClientID {
 	return oc.oauthClientID
 }
 
@@ -151,7 +148,6 @@ func (oc *OAuthClient) UpdateOAuthSecret(secretCt, secretNonce []byte) {
 	oc.oauthSecretCt = secretCt
 	oc.oauthSecretNonce = secretNonce
 	oc.updatedAt = time.Now().UTC()
-	oc.raise(NewOAuthClientUpdatedEvent(oc.clientAppID.String(), "oauth_secret"))
 }
 
 func (oc *OAuthClient) RotateDek(dekWrapped, dekNonce []byte) {
@@ -159,29 +155,14 @@ func (oc *OAuthClient) RotateDek(dekWrapped, dekNonce []byte) {
 	oc.dekNonce = dekNonce
 	oc.dekRotatedAt = time.Now().UTC()
 	oc.updatedAt = time.Now().UTC()
-	oc.raise(NewOAuthClientUpdatedEvent(oc.clientAppID.String(), "dek_rotation"))
 }
 
 func (oc *OAuthClient) UpdateRedirectURI(redirectURI string) {
 	oc.redirectURI = redirectURI
 	oc.updatedAt = time.Now().UTC()
-	oc.raise(NewOAuthClientUpdatedEvent(oc.clientAppID.String(), "redirect_uri"))
 }
 
 func (oc *OAuthClient) UpdateScopes(scopes []string) {
 	oc.scopes = scopes
 	oc.updatedAt = time.Now().UTC()
-	oc.raise(NewOAuthClientUpdatedEvent(oc.clientAppID.String(), "scopes"))
-}
-
-// Event methods
-
-func (oc *OAuthClient) raise(e shared.DomainEvent) {
-	oc.events = append(oc.events, e)
-}
-
-func (oc *OAuthClient) PullEvents() []shared.DomainEvent {
-	events := oc.events
-	oc.events = nil
-	return events
 }

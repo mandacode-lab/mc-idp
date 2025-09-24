@@ -15,7 +15,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 // OAuthClientUpdate is the builder for updating OAuthClient entities.
@@ -46,13 +46,13 @@ func (_u *OAuthClientUpdate) SetNillableClientAppID(v *uuid.UUID) *OAuthClientUp
 }
 
 // SetProvider sets the "provider" field.
-func (_u *OAuthClientUpdate) SetProvider(v shared.Provider) *OAuthClientUpdate {
+func (_u *OAuthClientUpdate) SetProvider(v sharedval.Provider) *OAuthClientUpdate {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *OAuthClientUpdate) SetNillableProvider(v *shared.Provider) *OAuthClientUpdate {
+func (_u *OAuthClientUpdate) SetNillableProvider(v *sharedval.Provider) *OAuthClientUpdate {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
@@ -322,13 +322,13 @@ func (_u *OAuthClientUpdateOne) SetNillableClientAppID(v *uuid.UUID) *OAuthClien
 }
 
 // SetProvider sets the "provider" field.
-func (_u *OAuthClientUpdateOne) SetProvider(v shared.Provider) *OAuthClientUpdateOne {
+func (_u *OAuthClientUpdateOne) SetProvider(v sharedval.Provider) *OAuthClientUpdateOne {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *OAuthClientUpdateOne) SetNillableProvider(v *shared.Provider) *OAuthClientUpdateOne {
+func (_u *OAuthClientUpdateOne) SetNillableProvider(v *sharedval.Provider) *OAuthClientUpdateOne {
 	if v != nil {
 		_u.SetProvider(*v)
 	}

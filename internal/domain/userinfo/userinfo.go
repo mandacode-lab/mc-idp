@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
 	userinfoval "github.com/mandacode-com/mandacode-idp/internal/domain/userinfo/value"
 )
 
@@ -16,7 +15,6 @@ type UserInfo struct {
 	rawData   []byte
 	createdAt time.Time
 	updatedAt time.Time
-	events    []shared.DomainEvent
 }
 
 func NewUserInfo(
@@ -36,7 +34,6 @@ func NewUserInfo(
 		rawData:   rawData,
 		createdAt: createdAt,
 		updatedAt: updatedAt,
-		events:    make([]shared.DomainEvent, 0),
 	}
 }
 
@@ -59,7 +56,6 @@ func DraftUserInfo(
 		now,
 	)
 
-	ui.raise(NewUserInfoCreatedEvent(ui.publicID.String(), nickname, email))
 	return ui
 }
 
@@ -98,29 +94,15 @@ func (ui *UserInfo) UpdatedAt() time.Time {
 func (ui *UserInfo) UpdateNickname(nickname string) {
 	ui.nickname = nickname
 	ui.updatedAt = time.Now().UTC()
-	ui.raise(NewUserInfoUpdatedEvent(ui.publicID.String(), "nickname"))
 }
 
 func (ui *UserInfo) UpdateEmail(email string) {
 	ui.email = email
 	ui.updatedAt = time.Now().UTC()
-	ui.raise(NewUserInfoUpdatedEvent(ui.publicID.String(), "email"))
 }
 
 func (ui *UserInfo) UpdateRawData(rawData []byte) {
 	ui.rawData = rawData
 	ui.updatedAt = time.Now().UTC()
-	ui.raise(NewUserInfoUpdatedEvent(ui.publicID.String(), "raw_data"))
 }
 
-// Event methods
-
-func (ui *UserInfo) raise(e shared.DomainEvent) {
-	ui.events = append(ui.events, e)
-}
-
-func (ui *UserInfo) PullEvents() []shared.DomainEvent {
-	events := ui.events
-	ui.events = nil
-	return events
-}

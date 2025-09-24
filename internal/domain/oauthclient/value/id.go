@@ -1,4 +1,4 @@
-package oauthclientval
+package value
 
 import (
 	"errors"

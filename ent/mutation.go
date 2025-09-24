@@ -16,7 +16,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 const (
@@ -40,7 +40,7 @@ type OAuthClientMutation struct {
 	typ                string
 	id                 *int64
 	client_app_id      *uuid.UUID
-	provider           *shared.Provider
+	provider           *sharedval.Provider
 	oauth_client_id    *string
 	oauth_secret_ct    *[]byte
 	oauth_secret_nonce *[]byte
@@ -199,12 +199,12 @@ func (m *OAuthClientMutation) ResetClientAppID() {
 }
 
 // SetProvider sets the "provider" field.
-func (m *OAuthClientMutation) SetProvider(s shared.Provider) {
+func (m *OAuthClientMutation) SetProvider(s sharedval.Provider) {
 	m.provider = &s
 }
 
 // Provider returns the value of the "provider" field in the mutation.
-func (m *OAuthClientMutation) Provider() (r shared.Provider, exists bool) {
+func (m *OAuthClientMutation) Provider() (r sharedval.Provider, exists bool) {
 	v := m.provider
 	if v == nil {
 		return
@@ -215,7 +215,7 @@ func (m *OAuthClientMutation) Provider() (r shared.Provider, exists bool) {
 // OldProvider returns the old "provider" field's value of the OAuthClient entity.
 // If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldProvider(ctx context.Context) (v shared.Provider, err error) {
+func (m *OAuthClientMutation) OldProvider(ctx context.Context) (v sharedval.Provider, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
 	}
@@ -789,7 +789,7 @@ func (m *OAuthClientMutation) SetField(name string, value ent.Value) error {
 		m.SetClientAppID(v)
 		return nil
 	case oauthclient.FieldProvider:
-		v, ok := value.(shared.Provider)
+		v, ok := value.(sharedval.Provider)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -1026,7 +1026,7 @@ type UserMutation struct {
 	public_id        *uuid.UUID
 	service_id       *uuid.UUID
 	provider_id      *string
-	provider         *shared.Provider
+	provider         *sharedval.Provider
 	created_at       *time.Time
 	updated_at       *time.Time
 	clearedFields    map[string]struct{}
@@ -1250,12 +1250,12 @@ func (m *UserMutation) ResetProviderID() {
 }
 
 // SetProvider sets the "provider" field.
-func (m *UserMutation) SetProvider(s shared.Provider) {
+func (m *UserMutation) SetProvider(s sharedval.Provider) {
 	m.provider = &s
 }
 
 // Provider returns the value of the "provider" field in the mutation.
-func (m *UserMutation) Provider() (r shared.Provider, exists bool) {
+func (m *UserMutation) Provider() (r sharedval.Provider, exists bool) {
 	v := m.provider
 	if v == nil {
 		return
@@ -1266,7 +1266,7 @@ func (m *UserMutation) Provider() (r shared.Provider, exists bool) {
 // OldProvider returns the old "provider" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldProvider(ctx context.Context) (v shared.Provider, err error) {
+func (m *UserMutation) OldProvider(ctx context.Context) (v sharedval.Provider, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
 	}
@@ -1521,7 +1521,7 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		m.SetProviderID(v)
 		return nil
 	case user.FieldProvider:
-		v, ok := value.(shared.Provider)
+		v, ok := value.(sharedval.Provider)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
