@@ -9,14 +9,14 @@ type Usecase struct {
 	userRepo          out.UserRepository
 	userQueryRepo     out.UserQueryRepository
 	userInfoQueryRepo out.UserInfoQueryRepository
-	txManager         out.TransactionManager
+	txManager         out.TxManager
 }
 
 func NewUsecase(
 	userRepo out.UserRepository,
 	userQueryRepo out.UserQueryRepository,
 	userInfoQueryRepo out.UserInfoQueryRepository,
-	txManager out.TransactionManager,
+	txManager out.TxManager,
 ) in.UserManagementUsecase {
 	return &Usecase{
 		userRepo:          userRepo,

@@ -8,7 +8,7 @@ import (
 type Usecase struct {
 	oauthClientRepo      out.OAuthClientRepository
 	oauthClientQueryRepo out.OAuthClientQueryRepository
-	txManager            out.TransactionManager
+	txManager            out.TxManager
 	hasher               out.Hasher
 	kekProvider          out.KekProvider
 }
@@ -16,7 +16,7 @@ type Usecase struct {
 func NewUsecase(
 	oauthClientRepo out.OAuthClientRepository,
 	oauthClientQueryRepo out.OAuthClientQueryRepository,
-	txManager out.TransactionManager,
+	txManager out.TxManager,
 	hasher out.Hasher,
 	kekProvider out.KekProvider,
 ) in.OAuthClientManagementUsecase {
