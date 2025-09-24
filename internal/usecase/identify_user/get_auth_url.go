@@ -9,13 +9,13 @@ import (
 
 func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*in.GetAuthURLResult, error) {
 	// Verify client credentials with external service
-	clientResult, err := u.clientAccessSvc.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
+	verifyResult, err := u.clientVerifier.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
 	if err != nil {
 		return nil, merr.New(merr.ErrNotFound, ErrClientNotFoundMsg, err)
 	}
 
-	if !clientResult.Verified {
-		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidClientSecretMsg, nil)
+	if verifyResult == nil {
+		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, nil)
 	}
 
 	// Find OAuth client configuration
