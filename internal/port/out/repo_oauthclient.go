@@ -5,12 +5,12 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
 	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 type OAuthClientListFilter struct {
-	ClientAppID *shared.ClientAppID
-	Provider    *shared.Provider
+	ClientAppID *sharedval.ClientAppID
+	Provider    *sharedval.Provider
 }
 
 type OAuthClientListOrder string
@@ -34,6 +34,6 @@ type OAuthClientRepository interface {
 
 type OAuthClientQueryRepository interface {
 	FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error)
-	FindByClientAppIDAndProvider(ctx context.Context, clientAppID shared.ClientAppID, provider shared.Provider) (*oauthclient.OAuthClient, error)
+	FindByClientAppIDAndProvider(ctx context.Context, clientAppID sharedval.ClientAppID, provider sharedval.Provider) (*oauthclient.OAuthClient, error)
 	List(ctx context.Context, filter *OAuthClientListFilter, options *OAuthClientListOptions) ([]*oauthclient.OAuthClient, int, error)
 }

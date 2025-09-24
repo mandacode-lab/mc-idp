@@ -15,3 +15,6 @@ type TransactionManager interface {
 	// Otherwise, the transaction is committed.
 	WithTx(ctx context.Context, fn func(tx Tx) error) error
 }
+
+// TxManager is an alias for TransactionManager for convenience
+type TxManager = TransactionManager
