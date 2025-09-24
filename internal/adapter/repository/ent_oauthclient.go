@@ -7,7 +7,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
 	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -28,7 +28,7 @@ func (r *EntOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client
 	created, err := entTx.OAuthClient.Create().
 		SetClientAppID(uuid.UUID(client.ClientAppID().Value())).
 		SetProvider(client.Provider()).
-		SetOauthClientID(client.OAuthClientID()).
+		SetOauthClientID(client.OAuthClientID().String()).
 		SetOauthSecretCt(client.OAuthSecretCt()).
 		SetOauthSecretNonce(client.OAuthSecretNonce()).
 		SetDekWrapped(client.DekWrapped()).
@@ -74,9 +74,9 @@ func (r *EntOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client
 func (r *EntOAuthClientRepository) toDomain(entClient *ent.OAuthClient) *oauthclient.OAuthClient {
 	return oauthclient.NewOAuthClient(
 		oauthclientval.NewID(entClient.ID),
-		shared.NewClientAppID(entClient.ClientAppID),
+		sharedval.NewClientAppID(entClient.ClientAppID),
 		entClient.Provider,
-		entClient.OauthClientID,
+		oauthclientval.NewOAuthClientID(entClient.OauthClientID),
 		entClient.OauthSecretCt,
 		entClient.OauthSecretNonce,
 		entClient.DekWrapped,

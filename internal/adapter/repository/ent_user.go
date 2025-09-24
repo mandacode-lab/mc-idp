@@ -26,7 +26,7 @@ func (r *EntUserRepository) Create(ctx context.Context, tx out.Tx, u *user.User)
 	created, err := entTx.User.Create().
 		SetPublicID(u.PublicID().Value()).
 		SetServiceID(u.ServiceID().Value()).
-		SetProviderID(u.ProviderID()).
+		SetProviderID(u.ProviderID().String()).
 		SetProvider(u.Provider()).
 		SetCreatedAt(u.CreatedAt()).
 		SetUpdatedAt(u.UpdatedAt()).
@@ -72,7 +72,7 @@ func (r *EntUserRepository) toDomain(entUser *ent.User) *user.User {
 		userval.NewID(entUser.ID),
 		userval.NewServiceID(entUser.ServiceID),
 		userval.NewPublicID(entUser.PublicID),
-		entUser.ProviderID,
+		userval.NewProviderID(entUser.ProviderID),
 		entUser.Provider,
 		entUser.CreatedAt,
 		entUser.UpdatedAt,
