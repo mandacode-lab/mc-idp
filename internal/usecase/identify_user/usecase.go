@@ -13,7 +13,7 @@ type Usecase struct {
 	userQueryRepo        out.UserQueryRepository
 	userInfoRepo         out.UserInfoRepository
 	userInfoQueryRepo    out.UserInfoQueryRepository
-	clientAccessSvc      out.ClientAccessService
+	clientVerifier       out.ClientVerifier
 	txManager            out.TransactionManager
 	hasher               out.Hasher
 	kekProvider          out.KekProvider
@@ -27,7 +27,7 @@ func NewUsecase(
 	userQueryRepo out.UserQueryRepository,
 	userInfoRepo out.UserInfoRepository,
 	userInfoQueryRepo out.UserInfoQueryRepository,
-	clientAccessSvc out.ClientAccessService,
+	clientVerifier out.ClientVerifier,
 	txManager out.TransactionManager,
 	hasher out.Hasher,
 	kekProvider out.KekProvider,
@@ -40,7 +40,7 @@ func NewUsecase(
 		userQueryRepo:        userQueryRepo,
 		userInfoRepo:         userInfoRepo,
 		userInfoQueryRepo:    userInfoQueryRepo,
-		clientAccessSvc:      clientAccessSvc,
+		clientVerifier:       clientVerifier,
 		txManager:            txManager,
 		hasher:               hasher,
 		kekProvider:          kekProvider,
