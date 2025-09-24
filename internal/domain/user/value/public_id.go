@@ -1,4 +1,4 @@
-package userval
+package value
 
 import (
 	"errors"
@@ -31,4 +31,3 @@ func (pid PublicID) Value() uuid.UUID {
 func (pid PublicID) String() string {
 	return pid.value.String()
 }
-

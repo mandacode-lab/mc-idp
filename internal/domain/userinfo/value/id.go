@@ -1,4 +1,4 @@
-package userinfoval
+package value
 
 import (
 	"errors"

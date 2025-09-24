@@ -1,5 +1,5 @@
 // Package domain
-package shared
+package sharedval
 
 import (
 	"errors"

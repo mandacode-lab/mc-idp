@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 )
 
@@ -12,19 +12,18 @@ type User struct {
 	id         userval.ID
 	serviceID  userval.ServiceID
 	publicID   userval.PublicID
-	providerID string
-	provider   shared.Provider
+	providerID userval.ProviderID
+	provider   sharedval.Provider
 	createdAt  time.Time
 	updatedAt  time.Time
-	events     []shared.DomainEvent
 }
 
 func NewUser(
 	id userval.ID,
 	serviceID userval.ServiceID,
 	publicID userval.PublicID,
-	providerID string,
-	provider shared.Provider,
+	providerID userval.ProviderID,
+	provider sharedval.Provider,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *User {
@@ -36,14 +35,13 @@ func NewUser(
 		provider:   provider,
 		createdAt:  createdAt,
 		updatedAt:  updatedAt,
-		events:     make([]shared.DomainEvent, 0),
 	}
 }
 
 func DraftUser(
 	serviceID userval.ServiceID,
-	providerID string,
-	provider shared.Provider,
+	providerID userval.ProviderID,
+	provider sharedval.Provider,
 ) *User {
 	now := time.Now().UTC()
 	id := userval.NewID(0) // ID will be set by the database
@@ -59,7 +57,6 @@ func DraftUser(
 		now,
 	)
 
-	u.raise(NewUserCreatedEvent(u.publicID.String(), string(provider), providerID))
 	return u
 }
 
@@ -77,11 +74,11 @@ func (u *User) PublicID() userval.PublicID {
 	return u.publicID
 }
 
-func (u *User) ProviderID() string {
+func (u *User) ProviderID() userval.ProviderID {
 	return u.providerID
 }
 
-func (u *User) Provider() shared.Provider {
+func (u *User) Provider() sharedval.Provider {
 	return u.provider
 }
 
@@ -93,14 +90,15 @@ func (u *User) UpdatedAt() time.Time {
 	return u.updatedAt
 }
 
-// Event methods
-
-func (u *User) raise(e shared.DomainEvent) {
-	u.events = append(u.events, e)
+// Equals checks if two users represent the same identity
+func (u *User) Equals(other *User) bool {
+	return u.serviceID == other.serviceID &&
+		u.provider == other.provider &&
+		u.providerID == other.providerID
 }
 
-func (u *User) PullEvents() []shared.DomainEvent {
-	events := u.events
-	u.events = nil
-	return events
+// CanUpdate determines if user can be updated based on business rules
+func (u *User) CanUpdate() bool {
+	// Business rule: User must exist (have valid ID)
+	return u.id.Value() > 0
 }
