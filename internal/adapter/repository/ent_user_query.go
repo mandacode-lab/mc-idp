@@ -7,6 +7,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 	entuser "github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -39,6 +40,21 @@ func (r *EntUserQueryRepository) FindByPublicID(ctx context.Context, publicID us
 	return r.toDomain(entUser), nil
 }
 
+func (r *EntUserQueryRepository) FindByIdentity(ctx context.Context, serviceID userval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error) {
+	entUser, err := r.client.User.Query().
+		Where(
+			entuser.ServiceID(serviceID.Value()),
+			entuser.ProviderEQ(provider),
+			entuser.ProviderID(providerID.String()),
+		).
+		Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.toDomain(entUser), nil
+}
+
 func (r *EntUserQueryRepository) List(ctx context.Context, filter *out.UserListFilter, options *out.UserListOptions) ([]*user.User, int, error) {
 	query := r.client.User.Query()
 
@@ -50,7 +66,7 @@ func (r *EntUserQueryRepository) List(ctx context.Context, filter *out.UserListF
 		query = query.Where(entuser.ProviderEQ(*filter.Provider))
 	}
 	if filter.ProviderID != nil {
-		query = query.Where(entuser.ProviderID(*filter.ProviderID))
+		query = query.Where(entuser.ProviderID(filter.ProviderID.String()))
 	}
 
 	// Apply ordering
@@ -92,7 +108,7 @@ func (r *EntUserQueryRepository) toDomain(entUser *ent.User) *user.User {
 		userval.NewID(entUser.ID),
 		userval.NewServiceID(entUser.ServiceID),
 		userval.NewPublicID(entUser.PublicID),
-		entUser.ProviderID,
+		userval.NewProviderID(entUser.ProviderID),
 		entUser.Provider,
 		entUser.CreatedAt,
 		entUser.UpdatedAt,

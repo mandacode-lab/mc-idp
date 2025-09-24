@@ -12,7 +12,7 @@ type EntTransactionManager struct {
 	client *ent.Client
 }
 
-func NewEntTransactionManager(client *ent.Client) out.TransactionManager {
+func NewEntTransactionManager(client *ent.Client) out.TxManager {
 	return &EntTransactionManager{client: client}
 }
 
