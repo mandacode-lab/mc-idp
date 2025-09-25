@@ -8,12 +8,12 @@ import (
 )
 
 type UpdateUserRequest struct {
-	UserID     userval.ID
+	UserID     userval.PublicID
 	ProviderID userval.ProviderID
 }
 
 type GetUserRequest struct {
-	UserID userval.ID
+	UserID userval.PublicID
 }
 
 type GetUserByPublicIDRequest struct {
@@ -21,11 +21,11 @@ type GetUserByPublicIDRequest struct {
 }
 
 type DeleteUserRequest struct {
-	UserID userval.ID
+	UserID userval.PublicID
 }
 
 type ListUserRequest struct {
-	ServiceID  *userval.ServiceID
+	ServiceID  *sharedval.ServiceID
 	Provider   *sharedval.Provider
 	ProviderID *userval.ProviderID
 	Limit      int

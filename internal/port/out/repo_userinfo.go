@@ -30,7 +30,6 @@ type UserInfoListOptions struct {
 type UserInfoRepository interface {
 	Create(ctx context.Context, tx Tx, info *userinfo.UserInfo) (*userinfo.UserInfo, error)
 	Update(ctx context.Context, tx Tx, info *userinfo.UserInfo) error
-	FindByID(ctx context.Context, id userinfoval.ID) (*userinfo.UserInfo, error)
 	Delete(ctx context.Context, tx Tx, info *userinfo.UserInfo) error
 }
 

@@ -15,20 +15,20 @@ type IdentifyByCodeRequest struct {
 	Provider        sharedval.Provider
 	OAuthCode       string
 	State           string
-	ClientAppID     sharedval.ClientAppID
+	ClientAppID     sharedval.SSAMClientID
 	ClientAppSecret []byte
 }
 
 type IdentifyByTokenRequest struct {
 	Provider        sharedval.Provider
 	Token           string
-	ClientAppID     sharedval.ClientAppID
+	ClientAppID     sharedval.SSAMClientID
 	ClientAppSecret []byte
 }
 
 type GetAuthURLRequest struct {
 	Provider        sharedval.Provider
-	ClientAppID     sharedval.ClientAppID
+	ClientAppID     sharedval.SSAMClientID
 	ClientAppSecret []byte
 }
 
