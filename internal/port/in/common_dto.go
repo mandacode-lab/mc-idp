@@ -18,7 +18,7 @@ type UserInfo struct {
 }
 
 type OAuthClient struct {
-	ClientAppID   sharedval.ClientAppID
+	ClientAppID   sharedval.SSAMClientID
 	Provider      sharedval.Provider
 	OAuthClientID oauthclientval.OAuthClientID
 	RedirectURI   string

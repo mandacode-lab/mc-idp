@@ -8,7 +8,7 @@ import (
 )
 
 type CreateOAuthClientRequest struct {
-	ClientAppID   sharedval.ClientAppID
+	ClientAppID   sharedval.SSAMClientID
 	Provider      sharedval.Provider
 	OAuthClientID oauthclientval.OAuthClientID
 	OAuthSecret   string
@@ -17,31 +17,31 @@ type CreateOAuthClientRequest struct {
 }
 
 type UpdateOAuthClientRequest struct {
-	ClientID    oauthclientval.ID
+	ClientID    oauthclientval.PublicID
 	OAuthSecret *string
 	RedirectURI *string
 	Scopes      []string
 }
 
 type GetOAuthClientRequest struct {
-	ClientID oauthclientval.ID
+	ClientID oauthclientval.PublicID
 }
 
 type GetOAuthClientByAppIDRequest struct {
-	ClientAppID sharedval.ClientAppID
+	ClientAppID sharedval.SSAMClientID
 	Provider    sharedval.Provider
 }
 
 type DeleteOAuthClientRequest struct {
-	ClientID oauthclientval.ID
+	ClientID oauthclientval.PublicID
 }
 
 type RotateDekRequest struct {
-	ClientID oauthclientval.ID
+	ClientID oauthclientval.PublicID
 }
 
 type ListOAuthClientRequest struct {
-	ClientAppID *sharedval.ClientAppID
+	ClientAppID *sharedval.SSAMClientID
 	Provider    *sharedval.Provider
 	Limit       int
 	Offset      int
@@ -49,7 +49,7 @@ type ListOAuthClientRequest struct {
 }
 
 type OAuthClientResponse struct {
-	ID oauthclientval.ID
+	ID oauthclientval.PublicID
 	OAuthClient
 }
 

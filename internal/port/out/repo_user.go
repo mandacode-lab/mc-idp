@@ -9,7 +9,7 @@ import (
 )
 
 type UserListFilter struct {
-	ServiceID  *userval.ServiceID
+	ServiceID  *sharedval.ServiceID
 	Provider   *sharedval.Provider
 	ProviderID *userval.ProviderID
 }
@@ -30,13 +30,12 @@ type UserListOptions struct {
 type UserRepository interface {
 	Create(ctx context.Context, tx Tx, u *user.User) (*user.User, error)
 	Update(ctx context.Context, tx Tx, u *user.User) error
-	FindByID(ctx context.Context, id userval.ID) (*user.User, error)
 	Delete(ctx context.Context, tx Tx, u *user.User) error
 }
 
 type UserQueryRepository interface {
 	FindByID(ctx context.Context, id userval.ID) (*user.User, error)
 	FindByPublicID(ctx context.Context, publicID userval.PublicID) (*user.User, error)
-	FindByIdentity(ctx context.Context, serviceID userval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error)
+	FindByIdentity(ctx context.Context, serviceID sharedval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error)
 	List(ctx context.Context, filter *UserListFilter, options *UserListOptions) ([]*user.User, int, error)
 }
