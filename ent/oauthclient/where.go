@@ -56,9 +56,14 @@ func IDLTE(id int64) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldLTE(FieldID, id))
 }
 
-// ClientAppID applies equality check predicate on the "client_app_id" field. It's identical to ClientAppIDEQ.
-func ClientAppID(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldClientAppID, v))
+// PublicID applies equality check predicate on the "public_id" field. It's identical to PublicIDEQ.
+func PublicID(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldPublicID, v))
+}
+
+// SsamClientID applies equality check predicate on the "ssam_client_id" field. It's identical to SsamClientIDEQ.
+func SsamClientID(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldSsamClientID, v))
 }
 
 // OauthClientID applies equality check predicate on the "oauth_client_id" field. It's identical to OauthClientIDEQ.
@@ -106,44 +111,109 @@ func UpdatedAt(v time.Time) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// ClientAppIDEQ applies the EQ predicate on the "client_app_id" field.
-func ClientAppIDEQ(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldClientAppID, v))
+// PublicIDEQ applies the EQ predicate on the "public_id" field.
+func PublicIDEQ(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldPublicID, v))
 }
 
-// ClientAppIDNEQ applies the NEQ predicate on the "client_app_id" field.
-func ClientAppIDNEQ(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNEQ(FieldClientAppID, v))
+// PublicIDNEQ applies the NEQ predicate on the "public_id" field.
+func PublicIDNEQ(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNEQ(FieldPublicID, v))
 }
 
-// ClientAppIDIn applies the In predicate on the "client_app_id" field.
-func ClientAppIDIn(vs ...uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldIn(FieldClientAppID, vs...))
+// PublicIDIn applies the In predicate on the "public_id" field.
+func PublicIDIn(vs ...uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldIn(FieldPublicID, vs...))
 }
 
-// ClientAppIDNotIn applies the NotIn predicate on the "client_app_id" field.
-func ClientAppIDNotIn(vs ...uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNotIn(FieldClientAppID, vs...))
+// PublicIDNotIn applies the NotIn predicate on the "public_id" field.
+func PublicIDNotIn(vs ...uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNotIn(FieldPublicID, vs...))
 }
 
-// ClientAppIDGT applies the GT predicate on the "client_app_id" field.
-func ClientAppIDGT(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGT(FieldClientAppID, v))
+// PublicIDGT applies the GT predicate on the "public_id" field.
+func PublicIDGT(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGT(FieldPublicID, v))
 }
 
-// ClientAppIDGTE applies the GTE predicate on the "client_app_id" field.
-func ClientAppIDGTE(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGTE(FieldClientAppID, v))
+// PublicIDGTE applies the GTE predicate on the "public_id" field.
+func PublicIDGTE(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGTE(FieldPublicID, v))
 }
 
-// ClientAppIDLT applies the LT predicate on the "client_app_id" field.
-func ClientAppIDLT(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLT(FieldClientAppID, v))
+// PublicIDLT applies the LT predicate on the "public_id" field.
+func PublicIDLT(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLT(FieldPublicID, v))
 }
 
-// ClientAppIDLTE applies the LTE predicate on the "client_app_id" field.
-func ClientAppIDLTE(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLTE(FieldClientAppID, v))
+// PublicIDLTE applies the LTE predicate on the "public_id" field.
+func PublicIDLTE(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLTE(FieldPublicID, v))
+}
+
+// SsamClientIDEQ applies the EQ predicate on the "ssam_client_id" field.
+func SsamClientIDEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldSsamClientID, v))
+}
+
+// SsamClientIDNEQ applies the NEQ predicate on the "ssam_client_id" field.
+func SsamClientIDNEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNEQ(FieldSsamClientID, v))
+}
+
+// SsamClientIDIn applies the In predicate on the "ssam_client_id" field.
+func SsamClientIDIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldIn(FieldSsamClientID, vs...))
+}
+
+// SsamClientIDNotIn applies the NotIn predicate on the "ssam_client_id" field.
+func SsamClientIDNotIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNotIn(FieldSsamClientID, vs...))
+}
+
+// SsamClientIDGT applies the GT predicate on the "ssam_client_id" field.
+func SsamClientIDGT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGT(FieldSsamClientID, v))
+}
+
+// SsamClientIDGTE applies the GTE predicate on the "ssam_client_id" field.
+func SsamClientIDGTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGTE(FieldSsamClientID, v))
+}
+
+// SsamClientIDLT applies the LT predicate on the "ssam_client_id" field.
+func SsamClientIDLT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLT(FieldSsamClientID, v))
+}
+
+// SsamClientIDLTE applies the LTE predicate on the "ssam_client_id" field.
+func SsamClientIDLTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLTE(FieldSsamClientID, v))
+}
+
+// SsamClientIDContains applies the Contains predicate on the "ssam_client_id" field.
+func SsamClientIDContains(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContains(FieldSsamClientID, v))
+}
+
+// SsamClientIDHasPrefix applies the HasPrefix predicate on the "ssam_client_id" field.
+func SsamClientIDHasPrefix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasPrefix(FieldSsamClientID, v))
+}
+
+// SsamClientIDHasSuffix applies the HasSuffix predicate on the "ssam_client_id" field.
+func SsamClientIDHasSuffix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasSuffix(FieldSsamClientID, v))
+}
+
+// SsamClientIDEqualFold applies the EqualFold predicate on the "ssam_client_id" field.
+func SsamClientIDEqualFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEqualFold(FieldSsamClientID, v))
+}
+
+// SsamClientIDContainsFold applies the ContainsFold predicate on the "ssam_client_id" field.
+func SsamClientIDContainsFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContainsFold(FieldSsamClientID, v))
 }
 
 // ProviderEQ applies the EQ predicate on the "provider" field.

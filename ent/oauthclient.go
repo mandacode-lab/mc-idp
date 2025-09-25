@@ -20,8 +20,10 @@ type OAuthClient struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
-	// ClientAppID holds the value of the "client_app_id" field.
-	ClientAppID uuid.UUID `json:"client_app_id,omitempty"`
+	// PublicID holds the value of the "public_id" field.
+	PublicID uuid.UUID `json:"public_id,omitempty"`
+	// SsamClientID holds the value of the "ssam_client_id" field.
+	SsamClientID string `json:"ssam_client_id,omitempty"`
 	// Provider holds the value of the "provider" field.
 	Provider sharedval.Provider `json:"provider,omitempty"`
 	// OauthClientID holds the value of the "oauth_client_id" field.
@@ -56,11 +58,11 @@ func (*OAuthClient) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case oauthclient.FieldID:
 			values[i] = new(sql.NullInt64)
-		case oauthclient.FieldProvider, oauthclient.FieldOauthClientID, oauthclient.FieldRedirectURI:
+		case oauthclient.FieldSsamClientID, oauthclient.FieldProvider, oauthclient.FieldOauthClientID, oauthclient.FieldRedirectURI:
 			values[i] = new(sql.NullString)
 		case oauthclient.FieldDekRotatedAt, oauthclient.FieldCreatedAt, oauthclient.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case oauthclient.FieldClientAppID:
+		case oauthclient.FieldPublicID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -83,11 +85,17 @@ func (_m *OAuthClient) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
-		case oauthclient.FieldClientAppID:
+		case oauthclient.FieldPublicID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field client_app_id", values[i])
+				return fmt.Errorf("unexpected type %T for field public_id", values[i])
 			} else if value != nil {
-				_m.ClientAppID = *value
+				_m.PublicID = *value
+			}
+		case oauthclient.FieldSsamClientID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ssam_client_id", values[i])
+			} else if value.Valid {
+				_m.SsamClientID = value.String
 			}
 		case oauthclient.FieldProvider:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -193,8 +201,11 @@ func (_m *OAuthClient) String() string {
 	var builder strings.Builder
 	builder.WriteString("OAuthClient(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("client_app_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ClientAppID))
+	builder.WriteString("public_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PublicID))
+	builder.WriteString(", ")
+	builder.WriteString("ssam_client_id=")
+	builder.WriteString(_m.SsamClientID)
 	builder.WriteString(", ")
 	builder.WriteString("provider=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Provider))
