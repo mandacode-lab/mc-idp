@@ -7,9 +7,9 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 	entuser "github.com/mandacode-com/mandacode-idp/ent/user"
 	entuserinfo "github.com/mandacode-com/mandacode-idp/ent/userinfo"
+	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/userinfo"
 	userinfoval "github.com/mandacode-com/mandacode-idp/internal/domain/userinfo/value"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 

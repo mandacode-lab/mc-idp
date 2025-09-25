@@ -52,15 +52,6 @@ func (r *EntUserInfoRepository) Update(ctx context.Context, tx out.Tx, info *use
 		Exec(ctx)
 }
 
-func (r *EntUserInfoRepository) FindByID(ctx context.Context, id userinfoval.ID) (*userinfo.UserInfo, error) {
-	entUserInfo, err := r.client.UserInfo.Get(ctx, id.Value())
-	if err != nil {
-		return nil, err
-	}
-
-	return r.toDomain(entUserInfo), nil
-}
-
 func (r *EntUserInfoRepository) Delete(ctx context.Context, tx out.Tx, info *userinfo.UserInfo) error {
 	entTx, err := asEntTx(tx)
 	if err != nil {

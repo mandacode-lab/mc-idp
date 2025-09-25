@@ -5,6 +5,7 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/ent"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -49,15 +50,6 @@ func (r *EntUserRepository) Update(ctx context.Context, tx out.Tx, u *user.User)
 		Exec(ctx)
 }
 
-func (r *EntUserRepository) FindByID(ctx context.Context, id userval.ID) (*user.User, error) {
-	entUser, err := r.client.User.Get(ctx, id.Value())
-	if err != nil {
-		return nil, err
-	}
-
-	return r.toDomain(entUser), nil
-}
-
 func (r *EntUserRepository) Delete(ctx context.Context, tx out.Tx, u *user.User) error {
 	entTx, err := asEntTx(tx)
 	if err != nil {
@@ -70,7 +62,7 @@ func (r *EntUserRepository) Delete(ctx context.Context, tx out.Tx, u *user.User)
 func (r *EntUserRepository) toDomain(entUser *ent.User) *user.User {
 	return user.NewUser(
 		userval.NewID(entUser.ID),
-		userval.NewServiceID(entUser.ServiceID),
+		sharedval.NewServiceID(entUser.ServiceID),
 		userval.NewPublicID(entUser.PublicID),
 		userval.NewProviderID(entUser.ProviderID),
 		entUser.Provider,
