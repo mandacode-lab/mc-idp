@@ -29,10 +29,21 @@ func (r *EntOAuthClientQueryRepository) FindByID(ctx context.Context, id oauthcl
 	return r.toDomain(entClient), nil
 }
 
-func (r *EntOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID sharedval.ClientAppID, provider sharedval.Provider) (*oauthclient.OAuthClient, error) {
+func (r *EntOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publicID oauthclientval.PublicID) (*oauthclient.OAuthClient, error) {
+	entClient, err := r.client.OAuthClient.Query().
+		Where(entoauthclient.PublicID(publicID.Value())).
+		Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.toDomain(entClient), nil
+}
+
+func (r *EntOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID sharedval.SSAMClientID, provider sharedval.Provider) (*oauthclient.OAuthClient, error) {
 	entClient, err := r.client.OAuthClient.Query().
 		Where(
-			entoauthclient.ClientAppID(clientAppID.Value()),
+			entoauthclient.SsamClientID(clientAppID.Value()),
 			entoauthclient.ProviderEQ(provider),
 		).
 		Only(ctx)
@@ -48,7 +59,7 @@ func (r *EntOAuthClientQueryRepository) List(ctx context.Context, filter *out.OA
 
 	// Apply filters
 	if filter.ClientAppID != nil {
-		query = query.Where(entoauthclient.ClientAppID(filter.ClientAppID.Value()))
+		query = query.Where(entoauthclient.SsamClientID(filter.ClientAppID.Value()))
 	}
 	if filter.Provider != nil {
 		query = query.Where(entoauthclient.ProviderEQ(*filter.Provider))
@@ -91,7 +102,8 @@ func (r *EntOAuthClientQueryRepository) List(ctx context.Context, filter *out.OA
 func (r *EntOAuthClientQueryRepository) toDomain(entClient *ent.OAuthClient) *oauthclient.OAuthClient {
 	return oauthclient.NewOAuthClient(
 		oauthclientval.NewID(entClient.ID),
-		sharedval.NewClientAppID(entClient.ClientAppID),
+		oauthclientval.NewPublicID(entClient.PublicID),
+		sharedval.NewSSAMClientID(entClient.SsamClientID),
 		entClient.Provider,
 		oauthclientval.NewOAuthClientID(entClient.OauthClientID),
 		entClient.OauthSecretCt,

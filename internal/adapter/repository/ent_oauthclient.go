@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
 	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
@@ -26,7 +25,8 @@ func (r *EntOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client
 	}
 
 	created, err := entTx.OAuthClient.Create().
-		SetClientAppID(uuid.UUID(client.ClientAppID().Value())).
+		SetPublicID(client.PublicID().Value()).
+		SetSsamClientID(client.SSAMClientID().Value()).
 		SetProvider(client.Provider()).
 		SetOauthClientID(client.OAuthClientID().String()).
 		SetOauthSecretCt(client.OAuthSecretCt()).
@@ -74,7 +74,8 @@ func (r *EntOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client
 func (r *EntOAuthClientRepository) toDomain(entClient *ent.OAuthClient) *oauthclient.OAuthClient {
 	return oauthclient.NewOAuthClient(
 		oauthclientval.NewID(entClient.ID),
-		sharedval.NewClientAppID(entClient.ClientAppID),
+		oauthclientval.NewPublicID(entClient.PublicID),
+		sharedval.NewSSAMClientID(entClient.SsamClientID),
 		entClient.Provider,
 		oauthclientval.NewOAuthClientID(entClient.OauthClientID),
 		entClient.OauthSecretCt,

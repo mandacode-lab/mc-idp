@@ -6,8 +6,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/mandacode-com/mandacode-idp/ent"
 	entuser "github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -40,7 +40,7 @@ func (r *EntUserQueryRepository) FindByPublicID(ctx context.Context, publicID us
 	return r.toDomain(entUser), nil
 }
 
-func (r *EntUserQueryRepository) FindByIdentity(ctx context.Context, serviceID userval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error) {
+func (r *EntUserQueryRepository) FindByIdentity(ctx context.Context, serviceID sharedval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error) {
 	entUser, err := r.client.User.Query().
 		Where(
 			entuser.ServiceID(serviceID.Value()),
@@ -106,7 +106,7 @@ func (r *EntUserQueryRepository) List(ctx context.Context, filter *out.UserListF
 func (r *EntUserQueryRepository) toDomain(entUser *ent.User) *user.User {
 	return user.NewUser(
 		userval.NewID(entUser.ID),
-		userval.NewServiceID(entUser.ServiceID),
+		sharedval.NewServiceID(entUser.ServiceID),
 		userval.NewPublicID(entUser.PublicID),
 		userval.NewProviderID(entUser.ProviderID),
 		entUser.Provider,
