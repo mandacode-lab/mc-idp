@@ -23,4 +23,5 @@ type CacheStore interface {
 // CacheConfig holds configuration for cache operations including expiration
 type CacheConfig struct {
 	DefaultExpiration time.Duration
+	KeyPrefix         string
 }
