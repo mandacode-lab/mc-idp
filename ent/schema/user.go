@@ -24,7 +24,8 @@ func (User) Fields() []ent.Field {
 		field.UUID("public_id", uuid.UUID{}).
 			Default(uuid.New).
 			Unique(),
-		field.UUID("service_id", uuid.UUID{}),
+		field.String("service_id").
+			NotEmpty(),
 		field.String("provider_id").
 			NotEmpty(),
 		field.Enum("provider").

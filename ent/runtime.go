@@ -66,6 +66,10 @@ func init() {
 	userDescPublicID := userFields[1].Descriptor()
 	// user.DefaultPublicID holds the default value on creation for the public_id field.
 	user.DefaultPublicID = userDescPublicID.Default.(func() uuid.UUID)
+	// userDescServiceID is the schema descriptor for service_id field.
+	userDescServiceID := userFields[2].Descriptor()
+	// user.ServiceIDValidator is a validator for the "service_id" field. It is called by the builders before save.
+	user.ServiceIDValidator = userDescServiceID.Validators[0].(func(string) error)
 	// userDescProviderID is the schema descriptor for provider_id field.
 	userDescProviderID := userFields[3].Descriptor()
 	// user.ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.

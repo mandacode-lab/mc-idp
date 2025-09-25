@@ -66,6 +66,8 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultPublicID holds the default value on creation for the "public_id" field.
 	DefaultPublicID func() uuid.UUID
+	// ServiceIDValidator is a validator for the "service_id" field. It is called by the builders before save.
+	ServiceIDValidator func(string) error
 	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
 	ProviderIDValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.

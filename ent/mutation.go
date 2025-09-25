@@ -1078,7 +1078,7 @@ type UserMutation struct {
 	typ              string
 	id               *int64
 	public_id        *uuid.UUID
-	service_id       *uuid.UUID
+	service_id       *string
 	provider_id      *string
 	provider         *sharedval.Provider
 	created_at       *time.Time
@@ -1232,12 +1232,12 @@ func (m *UserMutation) ResetPublicID() {
 }
 
 // SetServiceID sets the "service_id" field.
-func (m *UserMutation) SetServiceID(u uuid.UUID) {
-	m.service_id = &u
+func (m *UserMutation) SetServiceID(s string) {
+	m.service_id = &s
 }
 
 // ServiceID returns the value of the "service_id" field in the mutation.
-func (m *UserMutation) ServiceID() (r uuid.UUID, exists bool) {
+func (m *UserMutation) ServiceID() (r string, exists bool) {
 	v := m.service_id
 	if v == nil {
 		return
@@ -1248,7 +1248,7 @@ func (m *UserMutation) ServiceID() (r uuid.UUID, exists bool) {
 // OldServiceID returns the old "service_id" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldServiceID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *UserMutation) OldServiceID(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldServiceID is only allowed on UpdateOne operations")
 	}
@@ -1561,7 +1561,7 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		m.SetPublicID(v)
 		return nil
 	case user.FieldServiceID:
-		v, ok := value.(uuid.UUID)
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
