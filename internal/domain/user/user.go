@@ -10,7 +10,7 @@ import (
 
 type User struct {
 	id         userval.ID
-	serviceID  userval.ServiceID
+	serviceID  sharedval.ServiceID
 	publicID   userval.PublicID
 	providerID userval.ProviderID
 	provider   sharedval.Provider
@@ -20,7 +20,7 @@ type User struct {
 
 func NewUser(
 	id userval.ID,
-	serviceID userval.ServiceID,
+	serviceID sharedval.ServiceID,
 	publicID userval.PublicID,
 	providerID userval.ProviderID,
 	provider sharedval.Provider,
@@ -39,7 +39,7 @@ func NewUser(
 }
 
 func DraftUser(
-	serviceID userval.ServiceID,
+	serviceID sharedval.ServiceID,
 	providerID userval.ProviderID,
 	provider sharedval.Provider,
 ) *User {
@@ -66,7 +66,7 @@ func (u *User) ID() userval.ID {
 	return u.id
 }
 
-func (u *User) ServiceID() userval.ServiceID {
+func (u *User) ServiceID() sharedval.ServiceID {
 	return u.serviceID
 }
 
@@ -102,3 +102,10 @@ func (u *User) CanUpdate() bool {
 	// Business rule: User must exist (have valid ID)
 	return u.id.Value() > 0
 }
+
+// UpdateProviderID updates the user's provider ID and timestamp
+func (u *User) UpdateProviderID(providerID userval.ProviderID) {
+	u.providerID = providerID
+	u.updatedAt = time.Now().UTC()
+}
+
