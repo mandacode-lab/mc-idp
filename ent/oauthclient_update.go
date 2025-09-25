@@ -31,16 +31,30 @@ func (_u *OAuthClientUpdate) Where(ps ...predicate.OAuthClient) *OAuthClientUpda
 	return _u
 }
 
-// SetClientAppID sets the "client_app_id" field.
-func (_u *OAuthClientUpdate) SetClientAppID(v uuid.UUID) *OAuthClientUpdate {
-	_u.mutation.SetClientAppID(v)
+// SetPublicID sets the "public_id" field.
+func (_u *OAuthClientUpdate) SetPublicID(v uuid.UUID) *OAuthClientUpdate {
+	_u.mutation.SetPublicID(v)
 	return _u
 }
 
-// SetNillableClientAppID sets the "client_app_id" field if the given value is not nil.
-func (_u *OAuthClientUpdate) SetNillableClientAppID(v *uuid.UUID) *OAuthClientUpdate {
+// SetNillablePublicID sets the "public_id" field if the given value is not nil.
+func (_u *OAuthClientUpdate) SetNillablePublicID(v *uuid.UUID) *OAuthClientUpdate {
 	if v != nil {
-		_u.SetClientAppID(*v)
+		_u.SetPublicID(*v)
+	}
+	return _u
+}
+
+// SetSsamClientID sets the "ssam_client_id" field.
+func (_u *OAuthClientUpdate) SetSsamClientID(v string) *OAuthClientUpdate {
+	_u.mutation.SetSsamClientID(v)
+	return _u
+}
+
+// SetNillableSsamClientID sets the "ssam_client_id" field if the given value is not nil.
+func (_u *OAuthClientUpdate) SetNillableSsamClientID(v *string) *OAuthClientUpdate {
+	if v != nil {
+		_u.SetSsamClientID(*v)
 	}
 	return _u
 }
@@ -198,6 +212,11 @@ func (_u *OAuthClientUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OAuthClientUpdate) check() error {
+	if v, ok := _u.mutation.SsamClientID(); ok {
+		if err := oauthclient.SsamClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "ssam_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.ssam_client_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Provider(); ok {
 		if err := oauthclient.ProviderValidator(v); err != nil {
 			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.provider": %w`, err)}
@@ -243,8 +262,11 @@ func (_u *OAuthClientUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			}
 		}
 	}
-	if value, ok := _u.mutation.ClientAppID(); ok {
-		_spec.SetField(oauthclient.FieldClientAppID, field.TypeUUID, value)
+	if value, ok := _u.mutation.PublicID(); ok {
+		_spec.SetField(oauthclient.FieldPublicID, field.TypeUUID, value)
+	}
+	if value, ok := _u.mutation.SsamClientID(); ok {
+		_spec.SetField(oauthclient.FieldSsamClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Provider(); ok {
 		_spec.SetField(oauthclient.FieldProvider, field.TypeEnum, value)
@@ -307,16 +329,30 @@ type OAuthClientUpdateOne struct {
 	mutation *OAuthClientMutation
 }
 
-// SetClientAppID sets the "client_app_id" field.
-func (_u *OAuthClientUpdateOne) SetClientAppID(v uuid.UUID) *OAuthClientUpdateOne {
-	_u.mutation.SetClientAppID(v)
+// SetPublicID sets the "public_id" field.
+func (_u *OAuthClientUpdateOne) SetPublicID(v uuid.UUID) *OAuthClientUpdateOne {
+	_u.mutation.SetPublicID(v)
 	return _u
 }
 
-// SetNillableClientAppID sets the "client_app_id" field if the given value is not nil.
-func (_u *OAuthClientUpdateOne) SetNillableClientAppID(v *uuid.UUID) *OAuthClientUpdateOne {
+// SetNillablePublicID sets the "public_id" field if the given value is not nil.
+func (_u *OAuthClientUpdateOne) SetNillablePublicID(v *uuid.UUID) *OAuthClientUpdateOne {
 	if v != nil {
-		_u.SetClientAppID(*v)
+		_u.SetPublicID(*v)
+	}
+	return _u
+}
+
+// SetSsamClientID sets the "ssam_client_id" field.
+func (_u *OAuthClientUpdateOne) SetSsamClientID(v string) *OAuthClientUpdateOne {
+	_u.mutation.SetSsamClientID(v)
+	return _u
+}
+
+// SetNillableSsamClientID sets the "ssam_client_id" field if the given value is not nil.
+func (_u *OAuthClientUpdateOne) SetNillableSsamClientID(v *string) *OAuthClientUpdateOne {
+	if v != nil {
+		_u.SetSsamClientID(*v)
 	}
 	return _u
 }
@@ -487,6 +523,11 @@ func (_u *OAuthClientUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OAuthClientUpdateOne) check() error {
+	if v, ok := _u.mutation.SsamClientID(); ok {
+		if err := oauthclient.SsamClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "ssam_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.ssam_client_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Provider(); ok {
 		if err := oauthclient.ProviderValidator(v); err != nil {
 			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.provider": %w`, err)}
@@ -549,8 +590,11 @@ func (_u *OAuthClientUpdateOne) sqlSave(ctx context.Context) (_node *OAuthClient
 			}
 		}
 	}
-	if value, ok := _u.mutation.ClientAppID(); ok {
-		_spec.SetField(oauthclient.FieldClientAppID, field.TypeUUID, value)
+	if value, ok := _u.mutation.PublicID(); ok {
+		_spec.SetField(oauthclient.FieldPublicID, field.TypeUUID, value)
+	}
+	if value, ok := _u.mutation.SsamClientID(); ok {
+		_spec.SetField(oauthclient.FieldSsamClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Provider(); ok {
 		_spec.SetField(oauthclient.FieldProvider, field.TypeEnum, value)

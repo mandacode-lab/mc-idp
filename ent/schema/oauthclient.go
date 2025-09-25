@@ -19,7 +19,11 @@ func (OAuthClient) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").
 			Unique(),
-		field.UUID("client_app_id", uuid.UUID{}).
+		field.UUID("public_id", uuid.UUID{}).
+			Default(uuid.New).
+			Unique(),
+		field.String("ssam_client_id").
+			NotEmpty().
 			Unique(),
 		field.Enum("provider").
 			GoType(sharedval.Provider("")),

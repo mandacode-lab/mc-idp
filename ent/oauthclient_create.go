@@ -22,9 +22,23 @@ type OAuthClientCreate struct {
 	hooks    []Hook
 }
 
-// SetClientAppID sets the "client_app_id" field.
-func (_c *OAuthClientCreate) SetClientAppID(v uuid.UUID) *OAuthClientCreate {
-	_c.mutation.SetClientAppID(v)
+// SetPublicID sets the "public_id" field.
+func (_c *OAuthClientCreate) SetPublicID(v uuid.UUID) *OAuthClientCreate {
+	_c.mutation.SetPublicID(v)
+	return _c
+}
+
+// SetNillablePublicID sets the "public_id" field if the given value is not nil.
+func (_c *OAuthClientCreate) SetNillablePublicID(v *uuid.UUID) *OAuthClientCreate {
+	if v != nil {
+		_c.SetPublicID(*v)
+	}
+	return _c
+}
+
+// SetSsamClientID sets the "ssam_client_id" field.
+func (_c *OAuthClientCreate) SetSsamClientID(v string) *OAuthClientCreate {
+	_c.mutation.SetSsamClientID(v)
 	return _c
 }
 
@@ -167,6 +181,10 @@ func (_c *OAuthClientCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *OAuthClientCreate) defaults() {
+	if _, ok := _c.mutation.PublicID(); !ok {
+		v := oauthclient.DefaultPublicID()
+		_c.mutation.SetPublicID(v)
+	}
 	if _, ok := _c.mutation.DekRotatedAt(); !ok {
 		v := oauthclient.DefaultDekRotatedAt()
 		_c.mutation.SetDekRotatedAt(v)
@@ -183,8 +201,16 @@ func (_c *OAuthClientCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *OAuthClientCreate) check() error {
-	if _, ok := _c.mutation.ClientAppID(); !ok {
-		return &ValidationError{Name: "client_app_id", err: errors.New(`ent: missing required field "OAuthClient.client_app_id"`)}
+	if _, ok := _c.mutation.PublicID(); !ok {
+		return &ValidationError{Name: "public_id", err: errors.New(`ent: missing required field "OAuthClient.public_id"`)}
+	}
+	if _, ok := _c.mutation.SsamClientID(); !ok {
+		return &ValidationError{Name: "ssam_client_id", err: errors.New(`ent: missing required field "OAuthClient.ssam_client_id"`)}
+	}
+	if v, ok := _c.mutation.SsamClientID(); ok {
+		if err := oauthclient.SsamClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "ssam_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.ssam_client_id": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Provider(); !ok {
 		return &ValidationError{Name: "provider", err: errors.New(`ent: missing required field "OAuthClient.provider"`)}
@@ -275,9 +301,13 @@ func (_c *OAuthClientCreate) createSpec() (*OAuthClient, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.ClientAppID(); ok {
-		_spec.SetField(oauthclient.FieldClientAppID, field.TypeUUID, value)
-		_node.ClientAppID = value
+	if value, ok := _c.mutation.PublicID(); ok {
+		_spec.SetField(oauthclient.FieldPublicID, field.TypeUUID, value)
+		_node.PublicID = value
+	}
+	if value, ok := _c.mutation.SsamClientID(); ok {
+		_spec.SetField(oauthclient.FieldSsamClientID, field.TypeString, value)
+		_node.SsamClientID = value
 	}
 	if value, ok := _c.mutation.Provider(); ok {
 		_spec.SetField(oauthclient.FieldProvider, field.TypeEnum, value)

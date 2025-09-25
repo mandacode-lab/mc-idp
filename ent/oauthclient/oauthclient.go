@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
@@ -15,8 +16,10 @@ const (
 	Label = "oauth_client"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldClientAppID holds the string denoting the client_app_id field in the database.
-	FieldClientAppID = "client_app_id"
+	// FieldPublicID holds the string denoting the public_id field in the database.
+	FieldPublicID = "public_id"
+	// FieldSsamClientID holds the string denoting the ssam_client_id field in the database.
+	FieldSsamClientID = "ssam_client_id"
 	// FieldProvider holds the string denoting the provider field in the database.
 	FieldProvider = "provider"
 	// FieldOauthClientID holds the string denoting the oauth_client_id field in the database.
@@ -46,7 +49,8 @@ const (
 // Columns holds all SQL columns for oauthclient fields.
 var Columns = []string{
 	FieldID,
-	FieldClientAppID,
+	FieldPublicID,
+	FieldSsamClientID,
 	FieldProvider,
 	FieldOauthClientID,
 	FieldOauthSecretCt,
@@ -71,6 +75,10 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultPublicID holds the default value on creation for the "public_id" field.
+	DefaultPublicID func() uuid.UUID
+	// SsamClientIDValidator is a validator for the "ssam_client_id" field. It is called by the builders before save.
+	SsamClientIDValidator func(string) error
 	// OauthClientIDValidator is a validator for the "oauth_client_id" field. It is called by the builders before save.
 	OauthClientIDValidator func(string) error
 	// OauthSecretCtValidator is a validator for the "oauth_secret_ct" field. It is called by the builders before save.
@@ -109,9 +117,14 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByClientAppID orders the results by the client_app_id field.
-func ByClientAppID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldClientAppID, opts...).ToFunc()
+// ByPublicID orders the results by the public_id field.
+func ByPublicID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPublicID, opts...).ToFunc()
+}
+
+// BySsamClientID orders the results by the ssam_client_id field.
+func BySsamClientID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSsamClientID, opts...).ToFunc()
 }
 
 // ByProvider orders the results by the provider field.

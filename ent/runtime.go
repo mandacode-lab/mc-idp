@@ -18,36 +18,44 @@ import (
 func init() {
 	oauthclientFields := schema.OAuthClient{}.Fields()
 	_ = oauthclientFields
+	// oauthclientDescPublicID is the schema descriptor for public_id field.
+	oauthclientDescPublicID := oauthclientFields[1].Descriptor()
+	// oauthclient.DefaultPublicID holds the default value on creation for the public_id field.
+	oauthclient.DefaultPublicID = oauthclientDescPublicID.Default.(func() uuid.UUID)
+	// oauthclientDescSsamClientID is the schema descriptor for ssam_client_id field.
+	oauthclientDescSsamClientID := oauthclientFields[2].Descriptor()
+	// oauthclient.SsamClientIDValidator is a validator for the "ssam_client_id" field. It is called by the builders before save.
+	oauthclient.SsamClientIDValidator = oauthclientDescSsamClientID.Validators[0].(func(string) error)
 	// oauthclientDescOauthClientID is the schema descriptor for oauth_client_id field.
-	oauthclientDescOauthClientID := oauthclientFields[3].Descriptor()
+	oauthclientDescOauthClientID := oauthclientFields[4].Descriptor()
 	// oauthclient.OauthClientIDValidator is a validator for the "oauth_client_id" field. It is called by the builders before save.
 	oauthclient.OauthClientIDValidator = oauthclientDescOauthClientID.Validators[0].(func(string) error)
 	// oauthclientDescOauthSecretCt is the schema descriptor for oauth_secret_ct field.
-	oauthclientDescOauthSecretCt := oauthclientFields[4].Descriptor()
+	oauthclientDescOauthSecretCt := oauthclientFields[5].Descriptor()
 	// oauthclient.OauthSecretCtValidator is a validator for the "oauth_secret_ct" field. It is called by the builders before save.
 	oauthclient.OauthSecretCtValidator = oauthclientDescOauthSecretCt.Validators[0].(func([]byte) error)
 	// oauthclientDescOauthSecretNonce is the schema descriptor for oauth_secret_nonce field.
-	oauthclientDescOauthSecretNonce := oauthclientFields[5].Descriptor()
+	oauthclientDescOauthSecretNonce := oauthclientFields[6].Descriptor()
 	// oauthclient.OauthSecretNonceValidator is a validator for the "oauth_secret_nonce" field. It is called by the builders before save.
 	oauthclient.OauthSecretNonceValidator = oauthclientDescOauthSecretNonce.Validators[0].(func([]byte) error)
 	// oauthclientDescDekWrapped is the schema descriptor for dek_wrapped field.
-	oauthclientDescDekWrapped := oauthclientFields[6].Descriptor()
+	oauthclientDescDekWrapped := oauthclientFields[7].Descriptor()
 	// oauthclient.DekWrappedValidator is a validator for the "dek_wrapped" field. It is called by the builders before save.
 	oauthclient.DekWrappedValidator = oauthclientDescDekWrapped.Validators[0].(func([]byte) error)
 	// oauthclientDescDekNonce is the schema descriptor for dek_nonce field.
-	oauthclientDescDekNonce := oauthclientFields[7].Descriptor()
+	oauthclientDescDekNonce := oauthclientFields[8].Descriptor()
 	// oauthclient.DekNonceValidator is a validator for the "dek_nonce" field. It is called by the builders before save.
 	oauthclient.DekNonceValidator = oauthclientDescDekNonce.Validators[0].(func([]byte) error)
 	// oauthclientDescDekRotatedAt is the schema descriptor for dek_rotated_at field.
-	oauthclientDescDekRotatedAt := oauthclientFields[8].Descriptor()
+	oauthclientDescDekRotatedAt := oauthclientFields[9].Descriptor()
 	// oauthclient.DefaultDekRotatedAt holds the default value on creation for the dek_rotated_at field.
 	oauthclient.DefaultDekRotatedAt = oauthclientDescDekRotatedAt.Default.(func() time.Time)
 	// oauthclientDescCreatedAt is the schema descriptor for created_at field.
-	oauthclientDescCreatedAt := oauthclientFields[11].Descriptor()
+	oauthclientDescCreatedAt := oauthclientFields[12].Descriptor()
 	// oauthclient.DefaultCreatedAt holds the default value on creation for the created_at field.
 	oauthclient.DefaultCreatedAt = oauthclientDescCreatedAt.Default.(func() time.Time)
 	// oauthclientDescUpdatedAt is the schema descriptor for updated_at field.
-	oauthclientDescUpdatedAt := oauthclientFields[12].Descriptor()
+	oauthclientDescUpdatedAt := oauthclientFields[13].Descriptor()
 	// oauthclient.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	oauthclient.DefaultUpdatedAt = oauthclientDescUpdatedAt.Default.(func() time.Time)
 	// oauthclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

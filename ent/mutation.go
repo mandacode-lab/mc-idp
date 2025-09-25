@@ -39,7 +39,8 @@ type OAuthClientMutation struct {
 	op                 Op
 	typ                string
 	id                 *int64
-	client_app_id      *uuid.UUID
+	public_id          *uuid.UUID
+	ssam_client_id     *string
 	provider           *sharedval.Provider
 	oauth_client_id    *string
 	oauth_secret_ct    *[]byte
@@ -162,40 +163,76 @@ func (m *OAuthClientMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
-// SetClientAppID sets the "client_app_id" field.
-func (m *OAuthClientMutation) SetClientAppID(u uuid.UUID) {
-	m.client_app_id = &u
+// SetPublicID sets the "public_id" field.
+func (m *OAuthClientMutation) SetPublicID(u uuid.UUID) {
+	m.public_id = &u
 }
 
-// ClientAppID returns the value of the "client_app_id" field in the mutation.
-func (m *OAuthClientMutation) ClientAppID() (r uuid.UUID, exists bool) {
-	v := m.client_app_id
+// PublicID returns the value of the "public_id" field in the mutation.
+func (m *OAuthClientMutation) PublicID() (r uuid.UUID, exists bool) {
+	v := m.public_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldClientAppID returns the old "client_app_id" field's value of the OAuthClient entity.
+// OldPublicID returns the old "public_id" field's value of the OAuthClient entity.
 // If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldClientAppID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *OAuthClientMutation) OldPublicID(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldClientAppID is only allowed on UpdateOne operations")
+		return v, errors.New("OldPublicID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldClientAppID requires an ID field in the mutation")
+		return v, errors.New("OldPublicID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldClientAppID: %w", err)
+		return v, fmt.Errorf("querying old value for OldPublicID: %w", err)
 	}
-	return oldValue.ClientAppID, nil
+	return oldValue.PublicID, nil
 }
 
-// ResetClientAppID resets all changes to the "client_app_id" field.
-func (m *OAuthClientMutation) ResetClientAppID() {
-	m.client_app_id = nil
+// ResetPublicID resets all changes to the "public_id" field.
+func (m *OAuthClientMutation) ResetPublicID() {
+	m.public_id = nil
+}
+
+// SetSsamClientID sets the "ssam_client_id" field.
+func (m *OAuthClientMutation) SetSsamClientID(s string) {
+	m.ssam_client_id = &s
+}
+
+// SsamClientID returns the value of the "ssam_client_id" field in the mutation.
+func (m *OAuthClientMutation) SsamClientID() (r string, exists bool) {
+	v := m.ssam_client_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSsamClientID returns the old "ssam_client_id" field's value of the OAuthClient entity.
+// If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OAuthClientMutation) OldSsamClientID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSsamClientID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSsamClientID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSsamClientID: %w", err)
+	}
+	return oldValue.SsamClientID, nil
+}
+
+// ResetSsamClientID resets all changes to the "ssam_client_id" field.
+func (m *OAuthClientMutation) ResetSsamClientID() {
+	m.ssam_client_id = nil
 }
 
 // SetProvider sets the "provider" field.
@@ -670,9 +707,12 @@ func (m *OAuthClientMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OAuthClientMutation) Fields() []string {
-	fields := make([]string, 0, 12)
-	if m.client_app_id != nil {
-		fields = append(fields, oauthclient.FieldClientAppID)
+	fields := make([]string, 0, 13)
+	if m.public_id != nil {
+		fields = append(fields, oauthclient.FieldPublicID)
+	}
+	if m.ssam_client_id != nil {
+		fields = append(fields, oauthclient.FieldSsamClientID)
 	}
 	if m.provider != nil {
 		fields = append(fields, oauthclient.FieldProvider)
@@ -715,8 +755,10 @@ func (m *OAuthClientMutation) Fields() []string {
 // schema.
 func (m *OAuthClientMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case oauthclient.FieldClientAppID:
-		return m.ClientAppID()
+	case oauthclient.FieldPublicID:
+		return m.PublicID()
+	case oauthclient.FieldSsamClientID:
+		return m.SsamClientID()
 	case oauthclient.FieldProvider:
 		return m.Provider()
 	case oauthclient.FieldOauthClientID:
@@ -748,8 +790,10 @@ func (m *OAuthClientMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *OAuthClientMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case oauthclient.FieldClientAppID:
-		return m.OldClientAppID(ctx)
+	case oauthclient.FieldPublicID:
+		return m.OldPublicID(ctx)
+	case oauthclient.FieldSsamClientID:
+		return m.OldSsamClientID(ctx)
 	case oauthclient.FieldProvider:
 		return m.OldProvider(ctx)
 	case oauthclient.FieldOauthClientID:
@@ -781,12 +825,19 @@ func (m *OAuthClientMutation) OldField(ctx context.Context, name string) (ent.Va
 // type.
 func (m *OAuthClientMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case oauthclient.FieldClientAppID:
+	case oauthclient.FieldPublicID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetClientAppID(v)
+		m.SetPublicID(v)
+		return nil
+	case oauthclient.FieldSsamClientID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSsamClientID(v)
 		return nil
 	case oauthclient.FieldProvider:
 		v, ok := value.(sharedval.Provider)
@@ -929,8 +980,11 @@ func (m *OAuthClientMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *OAuthClientMutation) ResetField(name string) error {
 	switch name {
-	case oauthclient.FieldClientAppID:
-		m.ResetClientAppID()
+	case oauthclient.FieldPublicID:
+		m.ResetPublicID()
+		return nil
+	case oauthclient.FieldSsamClientID:
+		m.ResetSsamClientID()
 		return nil
 	case oauthclient.FieldProvider:
 		m.ResetProvider()

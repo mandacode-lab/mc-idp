@@ -11,7 +11,8 @@ var (
 	// OauthClientsColumns holds the columns for the "oauth_clients" table.
 	OauthClientsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "client_app_id", Type: field.TypeUUID, Unique: true},
+		{Name: "public_id", Type: field.TypeUUID, Unique: true},
+		{Name: "ssam_client_id", Type: field.TypeString, Unique: true},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
 		{Name: "oauth_client_id", Type: field.TypeString},
 		{Name: "oauth_secret_ct", Type: field.TypeBytes},
