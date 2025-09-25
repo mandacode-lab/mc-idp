@@ -176,3 +176,4 @@ func (oc *OAuthClient) UpdateScopes(scopes []string) {
 	oc.scopes = scopes
 	oc.updatedAt = time.Now().UTC()
 }
+
