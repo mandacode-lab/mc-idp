@@ -63,7 +63,7 @@ func PublicID(v uuid.UUID) predicate.User {
 }
 
 // ServiceID applies equality check predicate on the "service_id" field. It's identical to ServiceIDEQ.
-func ServiceID(v uuid.UUID) predicate.User {
+func ServiceID(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldServiceID, v))
 }
 
@@ -123,43 +123,68 @@ func PublicIDLTE(v uuid.UUID) predicate.User {
 }
 
 // ServiceIDEQ applies the EQ predicate on the "service_id" field.
-func ServiceIDEQ(v uuid.UUID) predicate.User {
+func ServiceIDEQ(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldServiceID, v))
 }
 
 // ServiceIDNEQ applies the NEQ predicate on the "service_id" field.
-func ServiceIDNEQ(v uuid.UUID) predicate.User {
+func ServiceIDNEQ(v string) predicate.User {
 	return predicate.User(sql.FieldNEQ(FieldServiceID, v))
 }
 
 // ServiceIDIn applies the In predicate on the "service_id" field.
-func ServiceIDIn(vs ...uuid.UUID) predicate.User {
+func ServiceIDIn(vs ...string) predicate.User {
 	return predicate.User(sql.FieldIn(FieldServiceID, vs...))
 }
 
 // ServiceIDNotIn applies the NotIn predicate on the "service_id" field.
-func ServiceIDNotIn(vs ...uuid.UUID) predicate.User {
+func ServiceIDNotIn(vs ...string) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldServiceID, vs...))
 }
 
 // ServiceIDGT applies the GT predicate on the "service_id" field.
-func ServiceIDGT(v uuid.UUID) predicate.User {
+func ServiceIDGT(v string) predicate.User {
 	return predicate.User(sql.FieldGT(FieldServiceID, v))
 }
 
 // ServiceIDGTE applies the GTE predicate on the "service_id" field.
-func ServiceIDGTE(v uuid.UUID) predicate.User {
+func ServiceIDGTE(v string) predicate.User {
 	return predicate.User(sql.FieldGTE(FieldServiceID, v))
 }
 
 // ServiceIDLT applies the LT predicate on the "service_id" field.
-func ServiceIDLT(v uuid.UUID) predicate.User {
+func ServiceIDLT(v string) predicate.User {
 	return predicate.User(sql.FieldLT(FieldServiceID, v))
 }
 
 // ServiceIDLTE applies the LTE predicate on the "service_id" field.
-func ServiceIDLTE(v uuid.UUID) predicate.User {
+func ServiceIDLTE(v string) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldServiceID, v))
+}
+
+// ServiceIDContains applies the Contains predicate on the "service_id" field.
+func ServiceIDContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldServiceID, v))
+}
+
+// ServiceIDHasPrefix applies the HasPrefix predicate on the "service_id" field.
+func ServiceIDHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldServiceID, v))
+}
+
+// ServiceIDHasSuffix applies the HasSuffix predicate on the "service_id" field.
+func ServiceIDHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldServiceID, v))
+}
+
+// ServiceIDEqualFold applies the EqualFold predicate on the "service_id" field.
+func ServiceIDEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldServiceID, v))
+}
+
+// ServiceIDContainsFold applies the ContainsFold predicate on the "service_id" field.
+func ServiceIDContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldServiceID, v))
 }
 
 // ProviderIDEQ applies the EQ predicate on the "provider_id" field.

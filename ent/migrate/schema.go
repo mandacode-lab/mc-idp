@@ -35,7 +35,7 @@ var (
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "public_id", Type: field.TypeUUID, Unique: true},
-		{Name: "service_id", Type: field.TypeUUID},
+		{Name: "service_id", Type: field.TypeString},
 		{Name: "provider_id", Type: field.TypeString},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
 		{Name: "created_at", Type: field.TypeTime},

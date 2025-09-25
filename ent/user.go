@@ -23,7 +23,7 @@ type User struct {
 	// PublicID holds the value of the "public_id" field.
 	PublicID uuid.UUID `json:"public_id,omitempty"`
 	// ServiceID holds the value of the "service_id" field.
-	ServiceID uuid.UUID `json:"service_id,omitempty"`
+	ServiceID string `json:"service_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
 	ProviderID string `json:"provider_id,omitempty"`
 	// Provider holds the value of the "provider" field.
@@ -65,11 +65,11 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldID:
 			values[i] = new(sql.NullInt64)
-		case user.FieldProviderID, user.FieldProvider:
+		case user.FieldServiceID, user.FieldProviderID, user.FieldProvider:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case user.FieldPublicID, user.FieldServiceID:
+		case user.FieldPublicID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -99,10 +99,10 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				_m.PublicID = *value
 			}
 		case user.FieldServiceID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field service_id", values[i])
-			} else if value != nil {
-				_m.ServiceID = *value
+			} else if value.Valid {
+				_m.ServiceID = value.String
 			}
 		case user.FieldProviderID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -173,7 +173,7 @@ func (_m *User) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.PublicID))
 	builder.WriteString(", ")
 	builder.WriteString("service_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ServiceID))
+	builder.WriteString(_m.ServiceID)
 	builder.WriteString(", ")
 	builder.WriteString("provider_id=")
 	builder.WriteString(_m.ProviderID)
