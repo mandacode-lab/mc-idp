@@ -2,32 +2,22 @@ package sharedval
 
 import (
 	"errors"
-
-	"github.com/google/uuid"
 )
 
 var ErrInvalidServiceID = errors.New("invalid service ID")
 
 type ServiceID struct {
-	value uuid.UUID
+	value string
 }
 
-func NewServiceID(value uuid.UUID) ServiceID {
+func NewServiceID(value string) ServiceID {
 	return ServiceID{value: value}
 }
 
-func ParseServiceID(value string) (ServiceID, error) {
-	parsed, err := uuid.Parse(value)
-	if err != nil {
-		return ServiceID{}, ErrInvalidServiceID
-	}
-	return ServiceID{value: parsed}, nil
-}
-
-func (sid ServiceID) Value() uuid.UUID {
+func (sid ServiceID) Value() string {
 	return sid.value
 }
 
 func (sid ServiceID) String() string {
-	return sid.value.String()
+	return sid.value
 }

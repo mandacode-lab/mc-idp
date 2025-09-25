@@ -3,13 +3,15 @@ package oauthclient
 import (
 	"time"
 
+	"github.com/google/uuid"
 	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
 	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 )
 
 type OAuthClient struct {
 	id               oauthclientval.ID
-	clientAppID      sharedval.ClientAppID
+	publicID         oauthclientval.PublicID
+	ssamClientID     sharedval.SSAMClientID
 	provider         sharedval.Provider
 	oauthClientID    oauthclientval.OAuthClientID
 	oauthSecretCt    []byte
@@ -25,7 +27,8 @@ type OAuthClient struct {
 
 func NewOAuthClient(
 	id oauthclientval.ID,
-	clientAppID sharedval.ClientAppID,
+	publicID oauthclientval.PublicID,
+	ssamClientID sharedval.SSAMClientID,
 	provider sharedval.Provider,
 	oauthClientID oauthclientval.OAuthClientID,
 	oauthSecretCt []byte,
@@ -40,7 +43,8 @@ func NewOAuthClient(
 ) *OAuthClient {
 	return &OAuthClient{
 		id:               id,
-		clientAppID:      clientAppID,
+		publicID:         publicID,
+		ssamClientID:     ssamClientID,
 		provider:         provider,
 		oauthClientID:    oauthClientID,
 		oauthSecretCt:    oauthSecretCt,
@@ -56,7 +60,7 @@ func NewOAuthClient(
 }
 
 func DraftOAuthClient(
-	clientAppID sharedval.ClientAppID,
+	ssamClientID sharedval.SSAMClientID,
 	provider sharedval.Provider,
 	oauthClientID oauthclientval.OAuthClientID,
 	oauthSecretCt []byte,
@@ -68,10 +72,12 @@ func DraftOAuthClient(
 ) *OAuthClient {
 	now := time.Now().UTC()
 	id := oauthclientval.NewID(0) // ID will be set by the database
+	publicID := oauthclientval.NewPublicID(uuid.New())
 
 	oc := NewOAuthClient(
 		id,
-		clientAppID,
+		publicID,
+		ssamClientID,
 		provider,
 		oauthClientID,
 		oauthSecretCt,
@@ -94,8 +100,12 @@ func (oc *OAuthClient) ID() oauthclientval.ID {
 	return oc.id
 }
 
-func (oc *OAuthClient) ClientAppID() sharedval.ClientAppID {
-	return oc.clientAppID
+func (oc *OAuthClient) PublicID() oauthclientval.PublicID {
+	return oc.publicID
+}
+
+func (oc *OAuthClient) SSAMClientID() sharedval.SSAMClientID {
+	return oc.ssamClientID
 }
 
 func (oc *OAuthClient) Provider() sharedval.Provider {
