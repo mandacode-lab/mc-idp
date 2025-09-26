@@ -9,21 +9,13 @@ import (
 	"github.com/mandacode-com/merr"
 )
 
-type GetAuthURLRequest struct {
-	Provider        string `json:"provider" binding:"required" example:"google"`
-	ClientAppID     string `json:"client_app_id" binding:"required" example:"app_1234567890abcdef"`
-	ClientAppSecret string `json:"client_app_secret" binding:"required" example:"secret_xyz789abc123def456"`
-}
-
 type GetAuthURLResponse struct {
 	AuthURL string `json:"auth_url" example:"https://accounts.google.com/oauth/authorize?..."`
-	State   string `json:"state" example:"random_state_string"`
 }
 
 func toGetAuthURLResponse(result *in.GetAuthURLResult) *GetAuthURLResponse {
 	return &GetAuthURLResponse{
 		AuthURL: result.AuthURL,
-		State:   result.State,
 	}
 }
 
@@ -31,25 +23,30 @@ func toGetAuthURLResponse(result *in.GetAuthURLResult) *GetAuthURLResponse {
 // @Summary Get OAuth authorization URL
 // @Description Generate OAuth authorization URL for the specified provider
 // @Tags auth
-// @Accept json
 // @Produce json
-// @Param request body GetAuthURLRequest true "Auth URL request"
-// @Success 200 {object} GetAuthURLResponse "Authorization URL and state"
+// @Param provider query string true "OAuth provider" example:"google"
+// @Param client_id query string true "Client app ID" example:"app_1234567890abcdef"
+// @Param client_secret query string true "Client app secret" example:"secret_xyz789abc123def456"
+// @Success 200 {object} GetAuthURLResponse "Authorization URL"
 // @Failure 400 {object} merrmid.ErrorResponse "Invalid request"
 // @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
 // @Router /auth/auth-url [get]
 func (h *Handler) GetAuthURL(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	var req GetAuthURLRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		err := merr.New(merr.ErrBadRequest, "invalid request body", err)
+	// Get query parameters
+	providerStr := c.Query("provider")
+	clientIDStr := c.Query("client_id")
+	clientSecretStr := c.Query("client_secret")
+
+	if providerStr == "" || clientIDStr == "" || clientSecretStr == "" {
+		err := merr.New(merr.ErrBadRequest, "missing required query parameters", nil)
 		_ = c.Error(err)
 		return
 	}
 
 	// Parse provider
-	provider, err := sharedval.NewProvider(req.Provider)
+	provider, err := sharedval.NewProvider(providerStr)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid provider", err)
 		_ = c.Error(err)
@@ -57,12 +54,12 @@ func (h *Handler) GetAuthURL(c *gin.Context) {
 	}
 
 	// Parse client app ID
-	clientAppID := sharedval.NewSSAMClientID(req.ClientAppID)
+	clientAppID := sharedval.NewSSAMClientID(clientIDStr)
 
 	usecaseReq := &in.GetAuthURLRequest{
 		Provider:        provider,
 		ClientAppID:     clientAppID,
-		ClientAppSecret: []byte(req.ClientAppSecret),
+		ClientAppSecret: []byte(clientSecretStr),
 	}
 
 	result, err := h.identifyUser.GetAuthURL(ctx, usecaseReq)
