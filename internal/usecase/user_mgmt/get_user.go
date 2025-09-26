@@ -8,7 +8,7 @@ import (
 )
 
 func (uc *Usecase) GetUser(ctx context.Context, req *in.GetUserRequest) (*in.UserResponse, error) {
-	user, err := uc.userQueryRepo.FindByID(ctx, req.UserID)
+	user, err := uc.userQueryRepo.FindByPublicID(ctx, req.UserID)
 	if err != nil {
 		return nil, merr.New(merr.ErrNotFound, ErrUserNotFoundMsg, err)
 	}

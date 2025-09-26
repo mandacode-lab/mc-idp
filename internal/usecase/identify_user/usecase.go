@@ -1,7 +1,6 @@
 package identifyuser
 
 import (
-	"github.com/mandacode-com/mandacode-idp/internal/domain/service"
 	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
@@ -19,7 +18,6 @@ type Usecase struct {
 	hasher               out.Hasher
 	kekProvider          out.KekProvider
 	stateService         out.StateService
-	userInfoService      *service.UserInfoService
 }
 
 func NewUsecase(
@@ -35,9 +33,6 @@ func NewUsecase(
 	kekProvider out.KekProvider,
 	stateService out.StateService,
 ) in.IdentifyUserUsecase {
-	// Initialize domain services (pure business logic, no infrastructure dependencies)
-	userInfoService := service.NewUserInfoService()
-
 	return &Usecase{
 		oauthProviders:       oauthProviders,
 		oauthClientQueryRepo: oauthClientQueryRepo,
@@ -50,6 +45,5 @@ func NewUsecase(
 		hasher:               hasher,
 		kekProvider:          kekProvider,
 		stateService:         stateService,
-		userInfoService:      userInfoService,
 	}
 }

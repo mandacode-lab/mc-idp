@@ -7,15 +7,15 @@ import (
 )
 
 func (uc *Usecase) GetOAuthClient(ctx context.Context, req *in.GetOAuthClientRequest) (*in.OAuthClientResponse, error) {
-	client, err := uc.oauthClientQueryRepo.FindByID(ctx, req.ClientID)
+	client, err := uc.oauthClientQueryRepo.FindByPublicID(ctx, req.ClientID)
 	if err != nil {
 		return nil, err
 	}
 
 	return &in.OAuthClientResponse{
-		ID: client.ID(),
+		ID: client.PublicID(),
 		OAuthClient: in.OAuthClient{
-			ClientAppID:   client.ClientAppID(),
+			ClientAppID:   client.SSAMClientID(),
 			Provider:      client.Provider(),
 			OAuthClientID: client.OAuthClientID(),
 			RedirectURI:   client.RedirectURI(),
@@ -33,9 +33,9 @@ func (uc *Usecase) GetOAuthClientByAppID(ctx context.Context, req *in.GetOAuthCl
 	}
 
 	return &in.OAuthClientResponse{
-		ID: client.ID(),
+		ID: client.PublicID(),
 		OAuthClient: in.OAuthClient{
-			ClientAppID:   client.ClientAppID(),
+			ClientAppID:   client.SSAMClientID(),
 			Provider:      client.Provider(),
 			OAuthClientID: client.OAuthClientID(),
 			RedirectURI:   client.RedirectURI(),

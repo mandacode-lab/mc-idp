@@ -11,7 +11,7 @@ import (
 	"github.com/mandacode-com/merr"
 )
 
-func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID userval.ServiceID, provider sharedval.Provider, oauthUserInfo *out.OAuthUserInfo) (*user.User, *userinfo.UserInfo, error) {
+func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID sharedval.ServiceID, provider sharedval.Provider, oauthUserInfo *out.OAuthUserInfo) (*user.User, *userinfo.UserInfo, error) {
 	// Validate provider
 	if !provider.IsValid() {
 		return nil, nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
@@ -32,31 +32,15 @@ func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID userval.Servic
 			return nil, nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
 		}
 
-		// Use domain service to detect and apply changes
-		changes := u.userInfoService.DetectChanges(userInfo, oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
-		if u.userInfoService.ShouldUpdateUserInfo(changes) {
-			err = u.userInfoService.ApplyChanges(userInfo, changes, oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
-			if err != nil {
-				return nil, nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
-			}
-
-			err = u.txManager.WithTx(ctx, func(tx out.Tx) error {
-				return u.userInfoRepo.Update(ctx, tx, userInfo)
-			})
-			if err != nil {
-				return nil, nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
-			}
-		}
-
 		return existingUser, userInfo, nil
 	}
 
-	// User doesn't exist, create new one using domain services
+	// User doesn't exist, create new one
 	var newUser *user.User
 	var newUserInfo *userinfo.UserInfo
 
 	err = u.txManager.WithTx(ctx, func(tx out.Tx) error {
-		// Create user directly using entity factory
+		// Create user
 		draftUser := user.DraftUser(serviceID, providerID, provider)
 		createdUser, err := u.userRepo.Create(ctx, tx, draftUser)
 		if err != nil {
@@ -64,7 +48,7 @@ func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID userval.Servic
 		}
 		newUser = createdUser
 
-		// Create user info directly using entity factory
+		// Create user info
 		draftUserInfo := userinfo.DraftUserInfo(oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
 		createdUserInfo, err := u.userInfoRepo.Create(ctx, tx, draftUserInfo)
 		if err != nil {

@@ -9,7 +9,8 @@ import (
 
 type UpdateUserRequest struct {
 	UserID     userval.PublicID
-	ProviderID userval.ProviderID
+	Nickname   *string
+	Email      *string
 }
 
 type GetUserRequest struct {
