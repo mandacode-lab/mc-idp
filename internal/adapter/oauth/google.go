@@ -21,13 +21,13 @@ type GoogleOAuth struct {
 	client *http.Client
 }
 
-func NewGoogleOAuth() out.OAuthAPI {
+func NewGoogleOAuth() out.OAuthProvider {
 	return &GoogleOAuth{
 		client: &http.Client{},
 	}
 }
 
-func NewGoogleOAuthWithClient(client *http.Client) out.OAuthAPI {
+func NewGoogleOAuthWithClient(client *http.Client) out.OAuthProvider {
 	return &GoogleOAuth{
 		client: client,
 	}

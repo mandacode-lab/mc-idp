@@ -21,13 +21,13 @@ type KakaoOAuth struct {
 	client *http.Client
 }
 
-func NewKakaoOAuth() out.OAuthAPI {
+func NewKakaoOAuth() out.OAuthProvider {
 	return &KakaoOAuth{
 		client: &http.Client{},
 	}
 }
 
-func NewKakaoOAuthWithClient(client *http.Client) out.OAuthAPI {
+func NewKakaoOAuthWithClient(client *http.Client) out.OAuthProvider {
 	return &KakaoOAuth{
 		client: client,
 	}
