@@ -105,5 +105,3 @@ func (ui *UserInfo) UpdateRawData(rawData []byte) {
 	ui.rawData = rawData
 	ui.updatedAt = time.Now().UTC()
 }
-
-
