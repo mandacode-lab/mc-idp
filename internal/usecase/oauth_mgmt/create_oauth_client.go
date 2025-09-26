@@ -51,9 +51,9 @@ func (uc *Usecase) CreateOAuthClient(ctx context.Context, req *in.CreateOAuthCli
 
 		// Convert to response
 		result = &in.OAuthClientResponse{
-			ID: savedClient.ID(),
+			ID: savedClient.PublicID(),
 			OAuthClient: in.OAuthClient{
-				ClientAppID:   savedClient.ClientAppID(),
+				ClientAppID:   savedClient.SSAMClientID(),
 				Provider:      savedClient.Provider(),
 				OAuthClientID: savedClient.OAuthClientID(),
 				RedirectURI:   savedClient.RedirectURI(),

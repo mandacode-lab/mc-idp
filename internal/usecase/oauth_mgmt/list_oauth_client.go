@@ -32,9 +32,9 @@ func (uc *Usecase) ListOAuthClients(ctx context.Context, req *in.ListOAuthClient
 	clientResponses := make([]*in.OAuthClientResponse, len(clients))
 	for i, client := range clients {
 		clientResponses[i] = &in.OAuthClientResponse{
-			ID: client.ID(),
+			ID: client.PublicID(),
 			OAuthClient: in.OAuthClient{
-				ClientAppID:   client.ClientAppID(),
+				ClientAppID:   client.SSAMClientID(),
 				Provider:      client.Provider(),
 				OAuthClientID: client.OAuthClientID(),
 				RedirectURI:   client.RedirectURI(),

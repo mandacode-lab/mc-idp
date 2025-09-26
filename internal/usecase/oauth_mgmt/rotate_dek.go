@@ -11,7 +11,7 @@ func (uc *Usecase) RotateDek(ctx context.Context, req *in.RotateDekRequest) (*in
 	var result *in.OAuthClientResponse
 	err := uc.txManager.WithTx(ctx, func(tx out.Tx) error {
 		// Get existing client
-		client, err := uc.oauthClientQueryRepo.FindByID(ctx, req.ClientID)
+		client, err := uc.oauthClientQueryRepo.FindByPublicID(ctx, req.ClientID)
 		if err != nil {
 			return err
 		}
@@ -56,9 +56,9 @@ func (uc *Usecase) RotateDek(ctx context.Context, req *in.RotateDekRequest) (*in
 		}
 
 		result = &in.OAuthClientResponse{
-			ID: client.ID(),
+			ID: client.PublicID(),
 			OAuthClient: in.OAuthClient{
-				ClientAppID:   client.ClientAppID(),
+				ClientAppID:   client.SSAMClientID(),
 				Provider:      client.Provider(),
 				OAuthClientID: client.OAuthClientID(),
 				RedirectURI:   client.RedirectURI(),

@@ -8,6 +8,7 @@ import (
 type Usecase struct {
 	userRepo          out.UserRepository
 	userQueryRepo     out.UserQueryRepository
+	userInfoRepo      out.UserInfoRepository
 	userInfoQueryRepo out.UserInfoQueryRepository
 	txManager         out.TxManager
 }
@@ -15,12 +16,14 @@ type Usecase struct {
 func NewUsecase(
 	userRepo out.UserRepository,
 	userQueryRepo out.UserQueryRepository,
+	userInfoRepo out.UserInfoRepository,
 	userInfoQueryRepo out.UserInfoQueryRepository,
 	txManager out.TxManager,
 ) in.UserManagementUsecase {
 	return &Usecase{
 		userRepo:          userRepo,
 		userQueryRepo:     userQueryRepo,
+		userInfoRepo:      userInfoRepo,
 		userInfoQueryRepo: userInfoQueryRepo,
 		txManager:         txManager,
 	}
