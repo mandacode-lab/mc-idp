@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -46,6 +46,7 @@ func (r *EntUserRepository) Update(ctx context.Context, tx out.Tx, u *user.User)
 	}
 
 	return entTx.User.UpdateOneID(u.ID().Value()).
+		SetProviderID(u.ProviderID().String()).
 		SetUpdatedAt(u.UpdatedAt()).
 		Exec(ctx)
 }
