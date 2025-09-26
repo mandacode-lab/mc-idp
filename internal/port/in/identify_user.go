@@ -34,7 +34,6 @@ type GetAuthURLRequest struct {
 
 type GetAuthURLResult struct {
 	AuthURL string
-	State   string
 }
 
 type IdentifyUserUsecase interface {

@@ -46,6 +46,5 @@ func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*i
 
 	return &in.GetAuthURLResult{
 		AuthURL: authURL,
-		State:   state,
 	}, nil
 }
