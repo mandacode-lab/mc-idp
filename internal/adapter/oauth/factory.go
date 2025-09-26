@@ -24,7 +24,7 @@ func NewProviderFactoryWithClient(client *http.Client) *ProviderFactory {
 	}
 }
 
-func (f *ProviderFactory) CreateProvider(provider sharedval.Provider) (out.OAuthAPI, error) {
+func (f *ProviderFactory) CreateProvider(provider sharedval.Provider) (out.OAuthProvider, error) {
 	switch provider {
 	case sharedval.ProviderGoogle:
 		return NewGoogleOAuthWithClient(f.client), nil

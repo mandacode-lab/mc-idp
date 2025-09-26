@@ -7,7 +7,7 @@ import (
 )
 
 type Usecase struct {
-	oauthProviders       map[sharedval.Provider]out.OAuthAPI
+	oauthProviders       map[sharedval.Provider]out.OAuthProvider
 	oauthClientQueryRepo out.OAuthClientQueryRepository
 	userRepo             out.UserRepository
 	userQueryRepo        out.UserQueryRepository
@@ -21,7 +21,7 @@ type Usecase struct {
 }
 
 func NewUsecase(
-	oauthProviders map[sharedval.Provider]out.OAuthAPI,
+	oauthProviders map[sharedval.Provider]out.OAuthProvider,
 	oauthClientQueryRepo out.OAuthClientQueryRepository,
 	userRepo out.UserRepository,
 	userQueryRepo out.UserQueryRepository,

@@ -21,13 +21,13 @@ type NaverOAuth struct {
 	client *http.Client
 }
 
-func NewNaverOAuth() out.OAuthAPI {
+func NewNaverOAuth() out.OAuthProvider {
 	return &NaverOAuth{
 		client: &http.Client{},
 	}
 }
 
-func NewNaverOAuthWithClient(client *http.Client) out.OAuthAPI {
+func NewNaverOAuthWithClient(client *http.Client) out.OAuthProvider {
 	return &NaverOAuth{
 		client: client,
 	}
