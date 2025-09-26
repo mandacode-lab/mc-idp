@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
+	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 	"github.com/mandacode-com/merr"
 )
 
@@ -30,8 +31,12 @@ func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*i
 		return nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
 	}
 
-	// Generate state for CSRF protection
-	state, err := u.stateService.GenerateState(ctx)
+	// Generate state for CSRF protection with enhanced context
+	stateCtx := out.StateContext{
+		ClientAppID: req.ClientAppID,
+		Provider:    req.Provider,
+	}
+	state, err := u.stateService.GenerateState(ctx, stateCtx)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
 	}

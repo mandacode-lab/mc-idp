@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
+	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 	"github.com/mandacode-com/mandacode-idp/pkg/utils"
 	"github.com/mandacode-com/merr"
 )
@@ -15,7 +16,12 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 		return nil, merr.New(merr.ErrBadRequest, ErrMissingStateMsg, nil)
 	}
 
-	if !u.stateService.ValidateState(ctx, req.State) {
+	// Use enhanced state validation with context
+	stateCtx := out.StateContext{
+		ClientAppID: req.ClientAppID,
+		Provider:    req.Provider,
+	}
+	if !u.stateService.ValidateState(ctx, req.State, stateCtx) {
 		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidStateMsg, nil)
 	}
 
