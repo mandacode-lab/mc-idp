@@ -44,6 +44,10 @@ func (p Provider) IsValid() bool {
 	}
 }
 
+func (p Provider) String() string {
+	return string(p)
+}
+
 func (Provider) Values() (providers []string) {
 	for _, v := range []Provider{ProviderGoogle, ProviderApple, ProviderNaver, ProviderKakao, ProviderMandacode} {
 		providers = append(providers, string(v))
