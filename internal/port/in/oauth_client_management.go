@@ -63,6 +63,5 @@ type OAuthClientManagementUsecase interface {
 	GetOAuthClient(ctx context.Context, req *GetOAuthClientRequest) (*OAuthClientResponse, error)
 	GetOAuthClientByAppID(ctx context.Context, req *GetOAuthClientByAppIDRequest) (*OAuthClientResponse, error)
 	DeleteOAuthClient(ctx context.Context, req *DeleteOAuthClientRequest) error
-	RotateDek(ctx context.Context, req *RotateDekRequest) (*OAuthClientResponse, error)
 	ListOAuthClients(ctx context.Context, req *ListOAuthClientRequest) (*ListOAuthClientResponse, error)
 }

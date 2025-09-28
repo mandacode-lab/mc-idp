@@ -93,4 +93,3 @@ func (h *Handler) IdentifyByToken(c *gin.Context) {
 	response := toUserIdentityResponse(result)
 	c.JSON(http.StatusOK, response)
 }
-
