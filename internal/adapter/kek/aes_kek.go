@@ -60,8 +60,12 @@ func (p *AESKekProvider) Encrypt(ctx context.Context, plaintext []byte, keyVersi
 		return "", "", fmt.Errorf("creating GCM: %w", err)
 	}
 
-	nonceBytes := make([]byte, NonceSize)
-	if _, err := rand.Read(nonceBytes); err != nil {
+	nonceBytes, err := func() ([]byte, error) {
+		bytes := make([]byte, NonceSize)
+		_, err := rand.Read(bytes)
+		return bytes, err
+	}()
+	if err != nil {
 		return "", "", fmt.Errorf("generating nonce: %w", err)
 	}
 
