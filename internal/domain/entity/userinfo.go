@@ -1,15 +1,13 @@
-package userinfo
+package entity
 
 import (
 	"time"
 
-	"github.com/google/uuid"
-	userinfoval "github.com/mandacode-com/mandacode-idp/internal/domain/userinfo/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type UserInfo struct {
-	id        userinfoval.ID
-	publicID  userinfoval.PublicID
+	id        vo.UserInfoID
 	nickname  string
 	email     string
 	rawData   []byte
@@ -18,8 +16,7 @@ type UserInfo struct {
 }
 
 func NewUserInfo(
-	id userinfoval.ID,
-	publicID userinfoval.PublicID,
+	id vo.UserInfoID,
 	nickname string,
 	email string,
 	rawData []byte,
@@ -28,7 +25,6 @@ func NewUserInfo(
 ) *UserInfo {
 	return &UserInfo{
 		id:        id,
-		publicID:  publicID,
 		nickname:  nickname,
 		email:     email,
 		rawData:   rawData,
@@ -43,12 +39,10 @@ func DraftUserInfo(
 	rawData []byte,
 ) *UserInfo {
 	now := time.Now().UTC()
-	id := userinfoval.NewID(0) // ID will be set by the database
-	publicID := userinfoval.NewPublicID(uuid.New())
+	id := vo.NewUserInfoID(0) // ID will be set by the database
 
 	ui := NewUserInfo(
 		id,
-		publicID,
 		nickname,
 		email,
 		rawData,
@@ -61,12 +55,8 @@ func DraftUserInfo(
 
 // Getter methods
 
-func (ui *UserInfo) ID() userinfoval.ID {
+func (ui *UserInfo) ID() vo.UserInfoID {
 	return ui.id
-}
-
-func (ui *UserInfo) PublicID() userinfoval.PublicID {
-	return ui.publicID
 }
 
 func (ui *UserInfo) Nickname() string {

@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // OAuthClient is the model entity for the OAuthClient schema.
@@ -25,7 +25,7 @@ type OAuthClient struct {
 	// SsamClientID holds the value of the "ssam_client_id" field.
 	SsamClientID string `json:"ssam_client_id,omitempty"`
 	// Provider holds the value of the "provider" field.
-	Provider value.Provider `json:"provider,omitempty"`
+	Provider vo.Provider `json:"provider,omitempty"`
 	// OauthClientID holds the value of the "oauth_client_id" field.
 	OauthClientID string `json:"oauth_client_id,omitempty"`
 	// OauthSecretEncrypted holds the value of the "oauth_secret_encrypted" field.
@@ -97,7 +97,7 @@ func (_m *OAuthClient) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field provider", values[i])
 			} else if value.Valid {
-				_m.Provider = value.Provider(value.String)
+				_m.Provider = vo.Provider(value.String)
 			}
 		case oauthclient.FieldOauthClientID:
 			if value, ok := values[i].(*sql.NullString); !ok {

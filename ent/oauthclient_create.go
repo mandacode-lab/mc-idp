@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // OAuthClientCreate is the builder for creating a OAuthClient entity.
@@ -43,7 +43,7 @@ func (_c *OAuthClientCreate) SetSsamClientID(v string) *OAuthClientCreate {
 }
 
 // SetProvider sets the "provider" field.
-func (_c *OAuthClientCreate) SetProvider(v value.Provider) *OAuthClientCreate {
+func (_c *OAuthClientCreate) SetProvider(v vo.Provider) *OAuthClientCreate {
 	_c.mutation.SetProvider(v)
 	return _c
 }

@@ -1,5 +1,5 @@
 // Package domain
-package sharedval
+package vo
 
 import (
 	"errors"
@@ -35,15 +35,6 @@ func NewProvider(provider string) (Provider, error) {
 	}
 }
 
-func (p Provider) IsValid() bool {
-	switch p {
-	case ProviderGoogle, ProviderApple, ProviderNaver, ProviderKakao, ProviderMandacode:
-		return true
-	default:
-		return false
-	}
-}
-
 func (p Provider) String() string {
 	return string(p)
 }
@@ -53,4 +44,13 @@ func (Provider) Values() (providers []string) {
 		providers = append(providers, string(v))
 	}
 	return
+}
+
+func (p Provider) IsValid() bool {
+	switch p {
+	case ProviderGoogle, ProviderApple, ProviderNaver, ProviderKakao, ProviderMandacode:
+		return true
+	default:
+		return false
+	}
 }
