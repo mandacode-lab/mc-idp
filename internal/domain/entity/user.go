@@ -1,29 +1,27 @@
-package user
+package entity
 
 import (
 	"time"
 
 	"github.com/google/uuid"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
 )
 
 type User struct {
-	id         userval.ID
-	serviceID  sharedval.ServiceID
-	publicID   userval.PublicID
-	providerID userval.ProviderID
-	provider   sharedval.Provider
+	id         vo.UserID
+	publicID   vo.UserPublicID
+	serviceID  string
+	provider   vo.Provider
+	providerID string
 	createdAt  time.Time
 	updatedAt  time.Time
 }
 
 func NewUser(
-	id userval.ID,
-	serviceID sharedval.ServiceID,
-	publicID userval.PublicID,
-	providerID userval.ProviderID,
-	provider sharedval.Provider,
+	id vo.UserID,
+	serviceID string,
+	publicID vo.UserPublicID,
+	providerID string,
+	provider vo.Provider,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *User {
@@ -39,13 +37,13 @@ func NewUser(
 }
 
 func DraftUser(
-	serviceID sharedval.ServiceID,
-	providerID userval.ProviderID,
-	provider sharedval.Provider,
+	serviceID string,
+	providerID string,
+	provider vo.Provider,
 ) *User {
 	now := time.Now().UTC()
-	id := userval.NewID(0) // ID will be set by the database
-	publicID := userval.NewPublicID(uuid.New())
+	id := vo.NewUserID(0) // ID will be set by the database
+	publicID := vo.NewUserPublicID(uuid.New())
 
 	u := NewUser(
 		id,
@@ -62,23 +60,23 @@ func DraftUser(
 
 // Getter methods
 
-func (u *User) ID() userval.ID {
+func (u *User) ID() vo.UserID {
 	return u.id
 }
 
-func (u *User) ServiceID() sharedval.ServiceID {
+func (u *User) ServiceID() string {
 	return u.serviceID
 }
 
-func (u *User) PublicID() userval.PublicID {
+func (u *User) PublicID() vo.UserPublicID {
 	return u.publicID
 }
 
-func (u *User) ProviderID() userval.ProviderID {
+func (u *User) ProviderID() string {
 	return u.providerID
 }
 
-func (u *User) Provider() sharedval.Provider {
+func (u *User) Provider() vo.Provider {
 	return u.provider
 }
 
@@ -104,8 +102,7 @@ func (u *User) CanUpdate() bool {
 }
 
 // UpdateProviderID updates the user's provider ID and timestamp
-func (u *User) UpdateProviderID(providerID userval.ProviderID) {
+func (u *User) UpdateProviderID(providerID string) {
 	u.providerID = providerID
 	u.updatedAt = time.Now().UTC()
 }
-

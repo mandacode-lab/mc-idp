@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // User holds the schema definition for the User entity.
@@ -29,7 +29,7 @@ func (User) Fields() []ent.Field {
 		field.String("provider_id").
 			NotEmpty(),
 		field.Enum("provider").
-			GoType(value.Provider("")),
+			GoType(vo.Provider("")),
 		field.Time("created_at").
 			Default(time.Now).
 			Immutable(),

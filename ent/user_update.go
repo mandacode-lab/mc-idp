@@ -15,7 +15,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // UserUpdate is the builder for updating User entities.
@@ -74,13 +74,13 @@ func (_u *UserUpdate) SetNillableProviderID(v *string) *UserUpdate {
 }
 
 // SetProvider sets the "provider" field.
-func (_u *UserUpdate) SetProvider(v value.Provider) *UserUpdate {
+func (_u *UserUpdate) SetProvider(v vo.Provider) *UserUpdate {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableProvider(v *value.Provider) *UserUpdate {
+func (_u *UserUpdate) SetNillableProvider(v *vo.Provider) *UserUpdate {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
@@ -298,13 +298,13 @@ func (_u *UserUpdateOne) SetNillableProviderID(v *string) *UserUpdateOne {
 }
 
 // SetProvider sets the "provider" field.
-func (_u *UserUpdateOne) SetProvider(v value.Provider) *UserUpdateOne {
+func (_u *UserUpdateOne) SetProvider(v vo.Provider) *UserUpdateOne {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableProvider(v *value.Provider) *UserUpdateOne {
+func (_u *UserUpdateOne) SetNillableProvider(v *vo.Provider) *UserUpdateOne {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
