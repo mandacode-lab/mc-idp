@@ -85,7 +85,7 @@ func NewAdapter(config configs.AuthConfig, logger zerolog.Logger) (*Adapter, err
 	adapter.initServices(config)
 
 	// Initialize OAuth providers
-	adapter.initOAuthProviders()
+	adapter.initOAuthProviders(config)
 
 	return adapter, nil
 }
@@ -157,8 +157,8 @@ func (a *Adapter) initServices(config configs.AuthConfig) {
 	a.iamService = iam.NewNoOpIAMService()
 }
 
-func (a *Adapter) initOAuthProviders() {
-	factory := oauth.NewProviderFactory()
+func (a *Adapter) initOAuthProviders(config configs.AuthConfig) {
+	factory := oauth.NewProviderFactory(config.OAuth)
 	a.oauthProviders = make(map[vo.Provider]out.OAuthProvider)
 
 	googleProvider, _ := factory.CreateProvider(vo.ProviderGoogle)
