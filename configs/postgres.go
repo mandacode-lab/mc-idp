@@ -1,12 +1,12 @@
 package configs
 
 type PostgresConfig struct {
-	Host     string `env:"POSTGRES_HOST" envDefault:"localhost"`
-	Port     string `env:"POSTGRES_PORT" envDefault:"5432"`
-	User     string `env:"POSTGRES_USER" envDefault:"postgres"`
-	Password string `env:"POSTGRES_PASSWORD" envDefault:"postgres"`
-	Database string `env:"POSTGRES_DB" envDefault:"mandacode_idp"`
-	SSLMode  string `env:"POSTGRES_SSL_MODE" envDefault:"disable"`
+	Host     string `env:"DB_HOST" envDefault:"localhost"`
+	Port     string `env:"DB_PORT" envDefault:"5432"`
+	User     string `env:"DB_USERNAME" envDefault:"postgres"`
+	Password string `env:"DB_PASSWORD" envDefault:"postgres"`
+	Database string `env:"DB_NAME" envDefault:"mandacode_idp"`
+	SSLMode  string `env:"DB_SSL_MODE" envDefault:"disable"`
 }
 
 func (p PostgresConfig) DSN() string {
