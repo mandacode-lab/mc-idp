@@ -86,7 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [auth, management]
+        service: [auth, management, migration]
 
     steps:
       - uses: actions/checkout@v5
