@@ -13,5 +13,5 @@ type StateContext struct {
 
 type StateService interface {
 	GenerateState(ctx context.Context, stateCtx StateContext) (string, error)
-	ValidateState(ctx context.Context, state string, stateCtx StateContext) bool
+	ValidateState(ctx context.Context, state string, stateCtx StateContext) (bool, error)
 }
