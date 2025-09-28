@@ -78,24 +78,20 @@ func init() {
 	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
 	userinfoFields := schema.UserInfo{}.Fields()
 	_ = userinfoFields
-	// userinfoDescPublicID is the schema descriptor for public_id field.
-	userinfoDescPublicID := userinfoFields[1].Descriptor()
-	// userinfo.DefaultPublicID holds the default value on creation for the public_id field.
-	userinfo.DefaultPublicID = userinfoDescPublicID.Default.(func() uuid.UUID)
 	// userinfoDescNickname is the schema descriptor for nickname field.
-	userinfoDescNickname := userinfoFields[2].Descriptor()
+	userinfoDescNickname := userinfoFields[1].Descriptor()
 	// userinfo.NicknameValidator is a validator for the "nickname" field. It is called by the builders before save.
 	userinfo.NicknameValidator = userinfoDescNickname.Validators[0].(func(string) error)
 	// userinfoDescEmail is the schema descriptor for email field.
-	userinfoDescEmail := userinfoFields[3].Descriptor()
+	userinfoDescEmail := userinfoFields[2].Descriptor()
 	// userinfo.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	userinfo.EmailValidator = userinfoDescEmail.Validators[0].(func(string) error)
 	// userinfoDescCreatedAt is the schema descriptor for created_at field.
-	userinfoDescCreatedAt := userinfoFields[5].Descriptor()
+	userinfoDescCreatedAt := userinfoFields[4].Descriptor()
 	// userinfo.DefaultCreatedAt holds the default value on creation for the created_at field.
 	userinfo.DefaultCreatedAt = userinfoDescCreatedAt.Default.(func() time.Time)
 	// userinfoDescUpdatedAt is the schema descriptor for updated_at field.
-	userinfoDescUpdatedAt := userinfoFields[6].Descriptor()
+	userinfoDescUpdatedAt := userinfoFields[5].Descriptor()
 	// userinfo.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	userinfo.DefaultUpdatedAt = userinfoDescUpdatedAt.Default.(func() time.Time)
 	// userinfo.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

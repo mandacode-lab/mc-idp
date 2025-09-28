@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
 )
 
 // ID filters vertices based on their ID field.
@@ -207,19 +207,19 @@ func SsamClientIDContainsFold(v string) predicate.OAuthClient {
 }
 
 // ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v sharedval.Provider) predicate.OAuthClient {
+func ProviderEQ(v value.Provider) predicate.OAuthClient {
 	vc := v
 	return predicate.OAuthClient(sql.FieldEQ(FieldProvider, vc))
 }
 
 // ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v sharedval.Provider) predicate.OAuthClient {
+func ProviderNEQ(v value.Provider) predicate.OAuthClient {
 	vc := v
 	return predicate.OAuthClient(sql.FieldNEQ(FieldProvider, vc))
 }
 
 // ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...sharedval.Provider) predicate.OAuthClient {
+func ProviderIn(vs ...value.Provider) predicate.OAuthClient {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -228,7 +228,7 @@ func ProviderIn(vs ...sharedval.Provider) predicate.OAuthClient {
 }
 
 // ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...sharedval.Provider) predicate.OAuthClient {
+func ProviderNotIn(vs ...value.Provider) predicate.OAuthClient {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

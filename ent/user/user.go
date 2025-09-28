@@ -9,7 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
 )
 
 const (
@@ -79,7 +79,7 @@ var (
 )
 
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr sharedval.Provider) error {
+func ProviderValidator(pr value.Provider) error {
 	switch pr.String() {
 	case "google", "apple", "naver", "kakao", "mandacode":
 		return nil
