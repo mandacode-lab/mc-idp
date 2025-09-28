@@ -155,7 +155,7 @@ func (c *MemoryCache) cleanup() {
 	now := time.Now()
 	keysToDelete := make([]string, 0)
 
-	c.store.Range(func(key, value interface{}) bool {
+	c.store.Range(func(key, value any) bool {
 		keyStr, ok := key.(string)
 		if !ok {
 			return true
