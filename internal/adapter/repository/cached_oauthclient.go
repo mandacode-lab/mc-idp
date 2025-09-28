@@ -12,6 +12,25 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
+const (
+	cacheKeyPrefixID       = "oauth_client:id:"
+	cacheKeyPrefixPublicID = "oauth_client:public_id:"
+	cacheKeyPrefixApp      = "oauth_client:app:"
+)
+
+// Cache key generation functions for consistency
+func generateIDCacheKey(id vo.OAuthClientID) string {
+	return fmt.Sprintf("%s%d", cacheKeyPrefixID, id.Value())
+}
+
+func generatePublicIDCacheKey(publicID vo.OAuthClientPublicID) string {
+	return fmt.Sprintf("%s%s", cacheKeyPrefixPublicID, publicID.String())
+}
+
+func generateAppCacheKey(clientAppID string, provider vo.Provider) string {
+	return fmt.Sprintf("%s%s:provider:%s", cacheKeyPrefixApp, clientAppID, string(provider))
+}
+
 // CachedOAuthClient represents an OAuth client for caching purposes
 type CachedOAuthClient struct {
 	ID                   int64     `json:"id"`
@@ -94,7 +113,7 @@ func NewCachedOAuthClientQueryRepository(repo out.OAuthClientQueryRepository, ca
 
 // FindByID finds an OAuth client by ID with caching
 func (r *CachedOAuthClientQueryRepository) FindByID(ctx context.Context, id vo.OAuthClientID) (*entity.OAuthClient, error) {
-	cacheKey := fmt.Sprintf("id:%d", id.Value())
+	cacheKey := generateIDCacheKey(id)
 
 	// Try cache first
 	cached, err := r.cache.Get(ctx, cacheKey)
@@ -108,7 +127,7 @@ func (r *CachedOAuthClientQueryRepository) FindByID(ctx context.Context, id vo.O
 			}
 		}
 		// Invalid cache data, remove it
-		r.cache.Del(ctx, cacheKey)
+		_ = r.cache.Del(ctx, cacheKey)
 	}
 
 	// Fetch from database
@@ -119,63 +138,15 @@ func (r *CachedOAuthClientQueryRepository) FindByID(ctx context.Context, id vo.O
 
 	// Cache the result
 	if client != nil {
-		cachedClient := toCachedOAuthClient(client)
-		if data, err := json.Marshal(cachedClient); err == nil {
-			r.cache.Set(ctx, cacheKey, data)
-		}
+		_ = r.cacheClientAllKeys(ctx, client)
 	}
 
 	return client, nil
 }
 
-// FindByClientAppIDAndProvider finds an OAuth client by client app ID and provider with caching
+// FindByPublicID finds an OAuth client by public ID with caching
 func (r *CachedOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publicID vo.OAuthClientPublicID) (*entity.OAuthClient, error) {
-	cacheKey := fmt.Sprintf("public_id:%s", publicID.String())
-
-	// Try cache first
-	cached, err := r.cache.Get(ctx, cacheKey)
-	if err != nil {
-		return nil, fmt.Errorf("cache get error: %w", err)
-	}
-
-	if cached != nil {
-		var cachedClient CachedOAuthClient
-		err = json.Unmarshal(cached, &cachedClient)
-		if err != nil {
-			return nil, fmt.Errorf("unmarshal cached client error: %w", err)
-		}
-
-		client, err := cachedClient.toDomainOAuthClient()
-		if err != nil {
-			return nil, fmt.Errorf("convert cached client to domain error: %w", err)
-		}
-		return client, nil
-	}
-
-	// Cache miss, fetch from underlying repository
-	client, err := r.repo.FindByPublicID(ctx, publicID)
-	if err != nil {
-		return nil, err
-	}
-
-	// Cache the result
-	cachedClient := toCachedOAuthClient(client)
-	cachedData, err := json.Marshal(cachedClient)
-	if err != nil {
-		return nil, fmt.Errorf("marshal client for cache error: %w", err)
-	}
-
-	err = r.cache.Set(ctx, cacheKey, cachedData)
-	if err != nil {
-		// Log but don't fail the operation
-		// logger.Warn("Failed to cache OAuth client", "error", err)
-	}
-
-	return client, nil
-}
-
-func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID string, provider vo.Provider) (*entity.OAuthClient, error) {
-	cacheKey := fmt.Sprintf("app:%s:provider:%s", clientAppID, string(provider))
+	cacheKey := generatePublicIDCacheKey(publicID)
 
 	// Try cache first
 	cached, err := r.cache.Get(ctx, cacheKey)
@@ -189,7 +160,39 @@ func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx cont
 			}
 		}
 		// Invalid cache data, remove it
-		r.cache.Del(ctx, cacheKey)
+		_ = r.cache.Del(ctx, cacheKey)
+	}
+
+	// Cache miss, fetch from underlying repository
+	client, err := r.repo.FindByPublicID(ctx, publicID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Cache the result
+	if client != nil {
+		_ = r.cacheClientAllKeys(ctx, client)
+	}
+
+	return client, nil
+}
+
+func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID string, provider vo.Provider) (*entity.OAuthClient, error) {
+	cacheKey := generateAppCacheKey(clientAppID, provider)
+
+	// Try cache first
+	cached, err := r.cache.Get(ctx, cacheKey)
+	if err != nil {
+		// Log error but continue to database
+	} else if cached != nil {
+		var cachedClient CachedOAuthClient
+		if err := json.Unmarshal(cached, &cachedClient); err == nil {
+			if client, err := cachedClient.toDomainOAuthClient(); err == nil && client != nil {
+				return client, nil
+			}
+		}
+		// Invalid cache data, remove it
+		_ = r.cache.Del(ctx, cacheKey)
 	}
 
 	// Fetch from database
@@ -200,10 +203,7 @@ func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx cont
 
 	// Cache the result
 	if client != nil {
-		cachedClient := toCachedOAuthClient(client)
-		if data, err := json.Marshal(cachedClient); err == nil {
-			r.cache.Set(ctx, cacheKey, data)
-		}
+		_ = r.cacheClientAllKeys(ctx, client)
 	}
 
 	return client, nil
@@ -235,25 +235,24 @@ func (r *CachedOAuthClientRepository) Create(ctx context.Context, tx out.Tx, cli
 		return nil, err
 	}
 
-	// Cache the created client
+	// Cache the created client with all keys
 	if created != nil {
-		_ = r.cacheClient(ctx, created)
+		_ = r.cacheClientAllKeys(ctx, created)
 	}
 
 	return created, nil
 }
 
-// Update updates an OAuth client and invalidates cache
+// Update updates an OAuth client and refreshes cache
 func (r *CachedOAuthClientRepository) Update(ctx context.Context, tx out.Tx, client *entity.OAuthClient) error {
 	err := r.repo.Update(ctx, tx, client)
 	if err != nil {
 		return err
 	}
 
-	// Invalidate cache entries for this client
-	if err := r.invalidateCache(ctx, client); err != nil {
-		return err
-	}
+	// Invalidate old cache entries and cache the updated client
+	_ = r.invalidateAllKeys(ctx, client)
+	_ = r.cacheClientAllKeys(ctx, client)
 
 	return nil
 }
@@ -265,14 +264,14 @@ func (r *CachedOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, cli
 		return err
 	}
 
-	// Invalidate cache entries for this client
-	r.invalidateCache(ctx, client)
+	// Invalidate all cache entries for this client
+	_ = r.invalidateAllKeys(ctx, client)
 
 	return nil
 }
 
-// cacheClient caches an OAuth client with multiple keys
-func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *entity.OAuthClient) error {
+// cacheClientAllKeys caches an OAuth client with all possible keys for consistency
+func (r *CachedOAuthClientRepository) cacheClientAllKeys(ctx context.Context, client *entity.OAuthClient) error {
 	if client == nil {
 		return nil
 	}
@@ -283,37 +282,62 @@ func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *e
 		return fmt.Errorf("failed to marshal client for caching: %w", err)
 	}
 
-	// Cache by ID
-	idKey := fmt.Sprintf("id:%d", client.ID().Value())
-	if err := r.cache.Set(ctx, idKey, data); err != nil {
-		return fmt.Errorf("failed to cache client by ID: %w", err)
+	// Cache by all possible keys
+	keys := []string{
+		generateIDCacheKey(client.ID()),
+		generatePublicIDCacheKey(client.PublicID()),
+		generateAppCacheKey(client.SSAMClientID(), client.Provider()),
 	}
 
-	// Cache by ClientAppID and Provider
-	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID(), string(client.Provider()))
-	if err := r.cache.Set(ctx, appKey, data); err != nil {
-		return fmt.Errorf("failed to cache client by AppID and Provider: %w", err)
+	for _, key := range keys {
+		_ = r.cache.Set(ctx, key, data) // Ignore individual cache set errors
 	}
 
 	return nil
 }
 
-// invalidateCache invalidates cache entries for an OAuth client
-func (r *CachedOAuthClientRepository) invalidateCache(ctx context.Context, client *entity.OAuthClient) error {
+// cacheClientAllKeys for query repository (no error return for consistency)
+func (r *CachedOAuthClientQueryRepository) cacheClientAllKeys(ctx context.Context, client *entity.OAuthClient) error {
 	if client == nil {
 		return nil
 	}
 
-	// Delete cache by ID
-	idKey := fmt.Sprintf("id:%d", client.ID().Value())
-	if err := r.cache.Del(ctx, idKey); err != nil {
-		return fmt.Errorf("failed to invalidate cache for key %s: %w", idKey, err)
+	cachedClient := toCachedOAuthClient(client)
+	data, err := json.Marshal(cachedClient)
+	if err != nil {
+		return err
 	}
 
-	// Delete cache by ClientAppID and Provider
-	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID(), string(client.Provider()))
-	if err := r.cache.Del(ctx, appKey); err != nil {
-		return fmt.Errorf("failed to invalidate cache for key %s: %w", appKey, err)
+	// Cache by all possible keys
+	keys := []string{
+		generateIDCacheKey(client.ID()),
+		generatePublicIDCacheKey(client.PublicID()),
+		generateAppCacheKey(client.SSAMClientID(), client.Provider()),
 	}
+
+	for _, key := range keys {
+		_ = r.cache.Set(ctx, key, data) // Ignore individual cache set errors
+	}
+
+	return nil
+}
+
+// invalidateAllKeys invalidates all cache entries for an OAuth client
+func (r *CachedOAuthClientRepository) invalidateAllKeys(ctx context.Context, client *entity.OAuthClient) error {
+	if client == nil {
+		return nil
+	}
+
+	// Delete all possible cache keys
+	keys := []string{
+		generateIDCacheKey(client.ID()),
+		generatePublicIDCacheKey(client.PublicID()),
+		generateAppCacheKey(client.SSAMClientID(), client.Provider()),
+	}
+
+	for _, key := range keys {
+		_ = r.cache.Del(ctx, key) // Ignore individual cache deletion errors
+	}
+
 	return nil
 }

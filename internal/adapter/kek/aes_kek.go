@@ -102,5 +102,3 @@ func (p *AESKekProvider) Decrypt(ctx context.Context, ciphertext, nonce, keyVers
 
 	return plaintext, nil
 }
-
-

@@ -25,9 +25,9 @@ const (
 	// FieldOauthClientID holds the string denoting the oauth_client_id field in the database.
 	FieldOauthClientID = "oauth_client_id"
 	// FieldOauthSecretEncrypted holds the string denoting the oauth_secret_encrypted field in the database.
-	FieldOauthSecretEncrypted = "oauth_secret_encrypted"
+	FieldOauthSecretEncrypted = "oauth_secret_encrypted" // #nosec G101
 	// FieldOauthSecretNonce holds the string denoting the oauth_secret_nonce field in the database.
-	FieldOauthSecretNonce = "oauth_secret_nonce"
+	FieldOauthSecretNonce = "oauth_secret_nonce" // #nosec G101
 	// FieldEncryptionKeyVersion holds the string denoting the encryption_key_version field in the database.
 	FieldEncryptionKeyVersion = "encryption_key_version"
 	// FieldRedirectURI holds the string denoting the redirect_uri field in the database.
