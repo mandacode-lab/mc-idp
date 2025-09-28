@@ -21,7 +21,11 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 		ClientAppID: req.ClientAppID,
 		Provider:    req.Provider,
 	}
-	if !u.stateService.ValidateState(ctx, req.State, stateCtx) {
+	valid, err := u.stateService.ValidateState(ctx, req.State, stateCtx)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
+	}
+	if !valid {
 		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidStateMsg, nil)
 	}
 
