@@ -9,7 +9,12 @@ import (
 	"github.com/mandacode-com/merr"
 )
 
-func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID string, provider vo.Provider, oauthUserInfo *out.OAuthUserInfo) (*entity.User, *entity.UserInfo, error) {
+func (u *Usecase) findOrCreateUser(
+	ctx context.Context,
+	serviceID string,
+	provider vo.Provider,
+	oauthUserInfo *out.OAuthUserInfo,
+) (*entity.User, *entity.UserInfo, error) {
 	// Validate provider
 	if !provider.IsValid() {
 		return nil, nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
