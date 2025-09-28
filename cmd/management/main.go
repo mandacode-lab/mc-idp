@@ -36,7 +36,11 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to initialize adapter")
 	}
-	defer adapter.Close()
+	defer func() {
+		if err := adapter.Close(); err != nil {
+			logger.Fatal().Err(err).Msg("Failed to close adapter")
+		}
+	}()
 
 	// Setup HTTP server
 	engine := shared.SetupGinEngine(config.Env, logger)

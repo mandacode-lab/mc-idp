@@ -82,7 +82,9 @@ func (k *KakaoOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 	if err != nil {
 		return "", fmt.Errorf("making token request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("token request failed with status: %d", resp.StatusCode)
@@ -108,7 +110,9 @@ func (k *KakaoOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.
 	if err != nil {
 		return nil, fmt.Errorf("making user info request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("user info request failed with status: %d", resp.StatusCode)

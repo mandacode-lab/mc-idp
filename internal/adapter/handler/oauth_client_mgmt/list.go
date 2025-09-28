@@ -30,13 +30,13 @@ type ListOAuthClientsResponse struct {
 func toOAuthClientResponse(clientResp *in.OAuthClientResponse) OAuthClientResponse {
 	return OAuthClientResponse{
 		ID:            clientResp.ID.String(),
-		ClientAppID:   clientResp.OAuthClient.ClientAppID,
-		Provider:      clientResp.OAuthClient.Provider.String(),
-		OAuthClientID: clientResp.OAuthClient.OAuthClientID,
-		RedirectURI:   clientResp.OAuthClient.RedirectURI,
-		Scopes:        clientResp.OAuthClient.Scopes,
-		CreatedAt:     clientResp.OAuthClient.CreatedAt,
-		UpdatedAt:     clientResp.OAuthClient.UpdatedAt,
+		ClientAppID:   clientResp.ClientAppID,
+		Provider:      clientResp.Provider.String(),
+		OAuthClientID: clientResp.OAuthClientID,
+		RedirectURI:   clientResp.RedirectURI,
+		Scopes:        clientResp.Scopes,
+		CreatedAt:     clientResp.CreatedAt,
+		UpdatedAt:     clientResp.UpdatedAt,
 	}
 }
 
