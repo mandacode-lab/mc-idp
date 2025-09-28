@@ -22,7 +22,11 @@ func TestRedisCacheStore_Integration(t *testing.T) {
 		t.Skipf("Redis not available: %v", err)
 		return
 	}
-	defer client.Close()
+	defer func() {
+		if err := client.Close(); err != nil {
+			t.Logf("Failed to close client: %v", err)
+		}
+	}()
 
 	// Ping to ensure connection
 	if err := client.Ping(context.Background()).Err(); err != nil {
@@ -41,8 +45,12 @@ func TestRedisCacheStore_Integration(t *testing.T) {
 	value := []byte("integration-test-value")
 
 	// Clean up before and after
-	cache.Del(ctx, key)
-	defer cache.Del(ctx, key)
+	_ = cache.Del(ctx, key)
+	defer func() {
+		if err := cache.Del(ctx, key); err != nil {
+			t.Logf("Failed to delete key: %v", err)
+		}
+	}()
 
 	// Test Set and Get
 	err = cache.Set(ctx, key, value)

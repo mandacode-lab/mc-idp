@@ -53,7 +53,9 @@ func (v *HTTPClientVerifier) VerifyClient(ctx context.Context, clientID string, 
 	if err != nil {
 		return nil, fmt.Errorf("failed to send request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("client verification failed with status: %d", resp.StatusCode)

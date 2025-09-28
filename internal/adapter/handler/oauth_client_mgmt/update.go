@@ -30,13 +30,13 @@ type UpdateOAuthClientResponse struct {
 func toUpdateOAuthClientResponse(result *in.OAuthClientResponse) *UpdateOAuthClientResponse {
 	return &UpdateOAuthClientResponse{
 		ID:            result.ID.String(),
-		ClientAppID:   result.OAuthClient.ClientAppID,
-		Provider:      result.OAuthClient.Provider.String(),
-		OAuthClientID: result.OAuthClient.OAuthClientID,
-		RedirectURI:   result.OAuthClient.RedirectURI,
-		Scopes:        result.OAuthClient.Scopes,
-		CreatedAt:     result.OAuthClient.CreatedAt,
-		UpdatedAt:     result.OAuthClient.UpdatedAt,
+		ClientAppID:   result.ClientAppID,
+		Provider:      result.Provider.String(),
+		OAuthClientID: result.OAuthClientID,
+		RedirectURI:   result.RedirectURI,
+		Scopes:        result.Scopes,
+		CreatedAt:     result.CreatedAt,
+		UpdatedAt:     result.UpdatedAt,
 	}
 }
 

@@ -14,7 +14,11 @@ func TestMemoryCache_BasicOperations(t *testing.T) {
 		KeyPrefix:         "test:",
 	}
 	cache := NewMemoryCache(config)
-	defer cache.(*MemoryCache).Close()
+	defer func() {
+		if err := cache.(*MemoryCache).Close(); err != nil {
+			t.Logf("Failed to close cache: %v", err)
+		}
+	}()
 
 	ctx := context.Background()
 	key := "test-key"
@@ -66,7 +70,11 @@ func TestMemoryCache_Expiration(t *testing.T) {
 		KeyPrefix:         "expire:",
 	}
 	cache := NewMemoryCache(config)
-	defer cache.(*MemoryCache).Close()
+	defer func() {
+		if err := cache.(*MemoryCache).Close(); err != nil {
+			t.Logf("Failed to close cache: %v", err)
+		}
+	}()
 
 	ctx := context.Background()
 	key := "expire-key"
@@ -103,7 +111,11 @@ func TestMemoryCache_EmptyKey(t *testing.T) {
 		KeyPrefix:         "empty:",
 	}
 	cache := NewMemoryCache(config)
-	defer cache.(*MemoryCache).Close()
+	defer func() {
+		if err := cache.(*MemoryCache).Close(); err != nil {
+			t.Logf("Failed to close cache: %v", err)
+		}
+	}()
 
 	ctx := context.Background()
 	value := []byte("test-value")

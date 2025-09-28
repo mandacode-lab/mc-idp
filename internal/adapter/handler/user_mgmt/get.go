@@ -21,12 +21,12 @@ type GetUserResponse struct {
 
 func toGetUserResponse(result *in.UserResponse) *GetUserResponse {
 	return &GetUserResponse{
-		UserID:    result.UserInfo.UserID.String(),
-		Nickname:  result.UserInfo.Nickname,
-		Email:     result.UserInfo.Email,
-		Provider:  result.UserInfo.Provider.String(),
-		CreatedAt: result.UserInfo.CreatedAt,
-		UpdatedAt: result.UserInfo.UpdatedAt,
+		UserID:    result.UserID.String(),
+		Nickname:  result.Nickname,
+		Email:     result.Email,
+		Provider:  result.Provider.String(),
+		CreatedAt: result.CreatedAt,
+		UpdatedAt: result.UpdatedAt,
 	}
 }
 

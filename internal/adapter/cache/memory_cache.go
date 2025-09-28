@@ -25,7 +25,6 @@ func (item *cacheItem) isExpired() bool {
 type MemoryCache struct {
 	store  sync.Map
 	config out.CacheConfig
-	mutex  sync.RWMutex
 	done   chan struct{} // channel to signal cleanup goroutine to stop
 }
 
