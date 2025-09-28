@@ -3,13 +3,12 @@ package out
 import (
 	"context"
 
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/userinfo"
-	userinfoval "github.com/mandacode-com/mandacode-idp/internal/domain/userinfo/value"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type UserInfoListFilter struct {
-	UserID   *userval.ID
+	UserID   *vo.UserID
 	Email    *string
 	Nickname *string
 }
@@ -28,16 +27,15 @@ type UserInfoListOptions struct {
 }
 
 type UserInfoRepository interface {
-	Create(ctx context.Context, tx Tx, info *userinfo.UserInfo) (*userinfo.UserInfo, error)
-	Update(ctx context.Context, tx Tx, info *userinfo.UserInfo) error
-	Delete(ctx context.Context, tx Tx, info *userinfo.UserInfo) error
+	Create(ctx context.Context, tx Tx, info *entity.UserInfo) (*entity.UserInfo, error)
+	Update(ctx context.Context, tx Tx, info *entity.UserInfo) error
+	Delete(ctx context.Context, tx Tx, info *entity.UserInfo) error
 }
 
 type UserInfoQueryRepository interface {
-	FindByID(ctx context.Context, id userinfoval.ID) (*userinfo.UserInfo, error)
-	FindByPublicID(ctx context.Context, publicID userinfoval.PublicID) (*userinfo.UserInfo, error)
-	FindByUserID(ctx context.Context, userID userval.ID) (*userinfo.UserInfo, error)
-	FindByEmail(ctx context.Context, email string) (*userinfo.UserInfo, error)
-	FindByNickname(ctx context.Context, nickname string) (*userinfo.UserInfo, error)
-	List(ctx context.Context, filter *UserInfoListFilter, options *UserInfoListOptions) ([]*userinfo.UserInfo, int, error)
+	FindByID(ctx context.Context, id vo.UserInfoID) (*entity.UserInfo, error)
+	FindByUserID(ctx context.Context, userID vo.UserID) (*entity.UserInfo, error)
+	FindByEmail(ctx context.Context, email string) (*entity.UserInfo, error)
+	FindByNickname(ctx context.Context, nickname string) (*entity.UserInfo, error)
+	List(ctx context.Context, filter *UserInfoListFilter, options *UserInfoListOptions) ([]*entity.UserInfo, int, error)
 }

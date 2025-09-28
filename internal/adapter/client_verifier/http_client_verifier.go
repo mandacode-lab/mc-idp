@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -32,9 +31,9 @@ func NewHTTPClientVerifier(baseURL string) out.ClientVerifier {
 	}
 }
 
-func (v *HTTPClientVerifier) VerifyClient(ctx context.Context, clientID sharedval.SSAMClientID, clientSecret []byte) (*out.VerifyClientResult, error) {
+func (v *HTTPClientVerifier) VerifyClient(ctx context.Context, clientID string, clientSecret []byte) (*out.VerifyClientResult, error) {
 	req := verifyRequest{
-		ClientID:     clientID.String(),
+		ClientID:     clientID,
 		ClientSecret: string(clientSecret),
 	}
 
@@ -65,9 +64,7 @@ func (v *HTTPClientVerifier) VerifyClient(ctx context.Context, clientID sharedva
 		return nil, fmt.Errorf("failed to decode response: %w", err)
 	}
 
-	serviceID := sharedval.NewServiceID(verifyResp.ServiceID)
-
 	return &out.VerifyClientResult{
-		ServiceID: serviceID,
+		ServiceID: verifyResp.ServiceID,
 	}, nil
 }

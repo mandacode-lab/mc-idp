@@ -5,8 +5,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -34,9 +33,9 @@ type CreateOAuthClientResponse struct {
 func toCreateOAuthClientResponse(result *in.OAuthClientResponse) *CreateOAuthClientResponse {
 	return &CreateOAuthClientResponse{
 		ID:            result.ID.String(),
-		ClientAppID:   result.OAuthClient.ClientAppID.String(),
+		ClientAppID:   result.OAuthClient.ClientAppID,
 		Provider:      result.OAuthClient.Provider.String(),
-		OAuthClientID: result.OAuthClient.OAuthClientID.String(),
+		OAuthClientID: result.OAuthClient.OAuthClientID,
 		RedirectURI:   result.OAuthClient.RedirectURI,
 		Scopes:        result.OAuthClient.Scopes,
 		CreatedAt:     result.OAuthClient.CreatedAt,
@@ -66,10 +65,10 @@ func (h *Handler) CreateOAuthClient(c *gin.Context) {
 	}
 
 	// Parse client app ID
-	clientAppID := sharedval.NewSSAMClientID(req.ClientAppID)
+	clientAppID := req.ClientAppID
 
 	// Parse provider
-	provider, err := sharedval.NewProvider(req.Provider)
+	provider, err := vo.NewProvider(req.Provider)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid provider", err)
 		_ = c.Error(err)
@@ -77,7 +76,7 @@ func (h *Handler) CreateOAuthClient(c *gin.Context) {
 	}
 
 	// Parse OAuth client ID
-	oauthClientID := oauthclientval.NewOAuthClientID(req.OAuthClientID)
+	oauthClientID := req.OAuthClientID
 
 	usecaseReq := &in.CreateOAuthClientRequest{
 		ClientAppID:   clientAppID,

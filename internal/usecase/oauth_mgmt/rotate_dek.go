@@ -16,38 +16,21 @@ func (uc *Usecase) RotateDek(ctx context.Context, req *in.RotateDekRequest) (*in
 			return err
 		}
 
-		// Decrypt OAuth secret with old DEK
-		oldDek, err := uc.kekProvider.UnwrapDEK(ctx, client.DekWrapped(), client.DekNonce())
+		// Decrypt OAuth secret with old key
+		oauthSecretBytes, err := uc.kekProvider.Decrypt(ctx, client.OAuthSecretEncrypted(), client.OAuthSecretNonce(), client.EncryptionKeyVersion())
 		if err != nil {
 			return err
 		}
 
-		oauthSecretBytes, err := uc.kekProvider.DecryptWithDEK(ctx, oldDek, client.OAuthSecretCt(), client.OAuthSecretNonce())
+		// Re-encrypt OAuth secret with new key version
+		newKeyVersion := "v2" // or whatever new version you want
+		newOauthSecretEncrypted, newOauthSecretNonce, err := uc.kekProvider.Encrypt(ctx, oauthSecretBytes, newKeyVersion)
 		if err != nil {
 			return err
 		}
 
-		// Generate new DEK
-		newDekWrapped, newDekNonce, err := uc.kekProvider.GenerateDEK(ctx)
-		if err != nil {
-			return err
-		}
-
-		// Unwrap new DEK to encrypt OAuth secret
-		newDek, err := uc.kekProvider.UnwrapDEK(ctx, newDekWrapped, newDekNonce)
-		if err != nil {
-			return err
-		}
-
-		// Re-encrypt OAuth secret with new DEK
-		newOauthSecretCt, newOauthSecretNonce, err := uc.kekProvider.EncryptWithDEK(ctx, newDek, oauthSecretBytes)
-		if err != nil {
-			return err
-		}
-
-		// Update client with new DEK and re-encrypted secret
-		client.RotateDek(newDekWrapped, newDekNonce)
-		client.UpdateOAuthSecret(newOauthSecretCt, newOauthSecretNonce)
+		// Update client with new key version and re-encrypted secret
+		client.UpdateOAuthSecret(newOauthSecretEncrypted, newOauthSecretNonce, newKeyVersion)
 
 		// Save updated client
 		err = uc.oauthClientRepo.Update(ctx, tx, client)

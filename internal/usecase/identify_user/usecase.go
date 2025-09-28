@@ -1,13 +1,13 @@
 package identifyuser
 
 import (
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
 type Usecase struct {
-	oauthProviders       map[sharedval.Provider]out.OAuthProvider
+	oauthProviders       map[vo.Provider]out.OAuthProvider
 	oauthClientQueryRepo out.OAuthClientQueryRepository
 	userRepo             out.UserRepository
 	userQueryRepo        out.UserQueryRepository
@@ -21,7 +21,7 @@ type Usecase struct {
 }
 
 func NewUsecase(
-	oauthProviders map[sharedval.Provider]out.OAuthProvider,
+	oauthProviders map[vo.Provider]out.OAuthProvider,
 	oauthClientQueryRepo out.OAuthClientQueryRepository,
 	userRepo out.UserRepository,
 	userQueryRepo out.UserQueryRepository,

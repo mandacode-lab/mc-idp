@@ -6,9 +6,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/mandacode-com/mandacode-idp/ent"
 	entoauthclient "github.com/mandacode-com/mandacode-idp/ent/oauthclient"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -20,7 +19,7 @@ func NewEntOAuthClientQueryRepository(client *ent.Client) out.OAuthClientQueryRe
 	return &EntOAuthClientQueryRepository{client: client}
 }
 
-func (r *EntOAuthClientQueryRepository) FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error) {
+func (r *EntOAuthClientQueryRepository) FindByID(ctx context.Context, id vo.OAuthClientID) (*entity.OAuthClient, error) {
 	entClient, err := r.client.OAuthClient.Get(ctx, id.Value())
 	if err != nil {
 		return nil, err
@@ -29,7 +28,7 @@ func (r *EntOAuthClientQueryRepository) FindByID(ctx context.Context, id oauthcl
 	return r.toDomain(entClient), nil
 }
 
-func (r *EntOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publicID oauthclientval.PublicID) (*oauthclient.OAuthClient, error) {
+func (r *EntOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publicID vo.OAuthClientPublicID) (*entity.OAuthClient, error) {
 	entClient, err := r.client.OAuthClient.Query().
 		Where(entoauthclient.PublicID(publicID.Value())).
 		Only(ctx)
@@ -40,10 +39,10 @@ func (r *EntOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publ
 	return r.toDomain(entClient), nil
 }
 
-func (r *EntOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID sharedval.SSAMClientID, provider sharedval.Provider) (*oauthclient.OAuthClient, error) {
+func (r *EntOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID string, provider vo.Provider) (*entity.OAuthClient, error) {
 	entClient, err := r.client.OAuthClient.Query().
 		Where(
-			entoauthclient.SsamClientID(clientAppID.Value()),
+			entoauthclient.SsamClientID(clientAppID),
 			entoauthclient.ProviderEQ(provider),
 		).
 		Only(ctx)
@@ -54,12 +53,12 @@ func (r *EntOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context
 	return r.toDomain(entClient), nil
 }
 
-func (r *EntOAuthClientQueryRepository) List(ctx context.Context, filter *out.OAuthClientListFilter, options *out.OAuthClientListOptions) ([]*oauthclient.OAuthClient, int, error) {
+func (r *EntOAuthClientQueryRepository) List(ctx context.Context, filter *out.OAuthClientListFilter, options *out.OAuthClientListOptions) ([]*entity.OAuthClient, int, error) {
 	query := r.client.OAuthClient.Query()
 
 	// Apply filters
 	if filter.ClientAppID != nil {
-		query = query.Where(entoauthclient.SsamClientID(filter.ClientAppID.Value()))
+		query = query.Where(entoauthclient.SsamClientID(*filter.ClientAppID))
 	}
 	if filter.Provider != nil {
 		query = query.Where(entoauthclient.ProviderEQ(*filter.Provider))
@@ -91,7 +90,7 @@ func (r *EntOAuthClientQueryRepository) List(ctx context.Context, filter *out.OA
 	}
 
 	// Convert to domain objects
-	clients := make([]*oauthclient.OAuthClient, len(entClients))
+	clients := make([]*entity.OAuthClient, len(entClients))
 	for i, entClient := range entClients {
 		clients[i] = r.toDomain(entClient)
 	}
@@ -99,18 +98,16 @@ func (r *EntOAuthClientQueryRepository) List(ctx context.Context, filter *out.OA
 	return clients, total, nil
 }
 
-func (r *EntOAuthClientQueryRepository) toDomain(entClient *ent.OAuthClient) *oauthclient.OAuthClient {
-	return oauthclient.NewOAuthClient(
-		oauthclientval.NewID(entClient.ID),
-		oauthclientval.NewPublicID(entClient.PublicID),
-		sharedval.NewSSAMClientID(entClient.SsamClientID),
+func (r *EntOAuthClientQueryRepository) toDomain(entClient *ent.OAuthClient) *entity.OAuthClient {
+	return entity.NewOAuthClient(
+		vo.NewOAuthClientID(entClient.ID),
+		vo.NewOAuthClientPublicID(entClient.PublicID),
+		entClient.SsamClientID,
 		entClient.Provider,
-		oauthclientval.NewOAuthClientID(entClient.OauthClientID),
-		entClient.OauthSecretCt,
+		entClient.OauthClientID,
+		entClient.OauthSecretEncrypted,
 		entClient.OauthSecretNonce,
-		entClient.DekWrapped,
-		entClient.DekNonce,
-		entClient.DekRotatedAt,
+		entClient.EncryptionKeyVersion,
 		entClient.RedirectURI,
 		entClient.Scopes,
 		entClient.CreatedAt,

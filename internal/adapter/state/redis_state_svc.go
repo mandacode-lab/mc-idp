@@ -7,15 +7,15 @@ import (
 	"encoding/json"
 	"time"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
 type StateData struct {
-	ClientAppID sharedval.SSAMClientID `json:"client_app_id"`
-	Provider    sharedval.Provider     `json:"provider"`
-	CreatedAt   time.Time              `json:"created_at"`
-	Nonce       string                 `json:"nonce"`
+	ClientAppID string             `json:"client_app_id"`
+	Provider    vo.Provider `json:"provider"`
+	CreatedAt   time.Time          `json:"created_at"`
+	Nonce       string             `json:"nonce"`
 }
 
 type RedisStateService struct {
@@ -106,7 +106,7 @@ func (s *RedisStateService) ValidateState(ctx context.Context, state string, sta
 
 func (s *RedisStateService) validateContext(stored StateData, provided out.StateContext) bool {
 	// Validate ClientAppID
-	if stored.ClientAppID.String() != provided.ClientAppID.String() {
+	if stored.ClientAppID != provided.ClientAppID {
 		return false
 	}
 

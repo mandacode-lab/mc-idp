@@ -3,24 +3,22 @@ package in
 import (
 	"time"
 
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type UserInfo struct {
-	UserID    userval.PublicID
+	UserID    vo.UserPublicID
 	Nickname  string
 	Email     string
-	Provider  sharedval.Provider
+	Provider  vo.Provider
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
 
 type OAuthClient struct {
-	ClientAppID   sharedval.SSAMClientID
-	Provider      sharedval.Provider
-	OAuthClientID oauthclientval.OAuthClientID
+	ClientAppID   string
+	Provider      vo.Provider
+	OAuthClientID string
 	RedirectURI   string
 	Scopes        []string
 	CreatedAt     time.Time

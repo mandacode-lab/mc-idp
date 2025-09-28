@@ -3,53 +3,52 @@ package in
 import (
 	"context"
 
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type CreateOAuthClientRequest struct {
-	ClientAppID   sharedval.SSAMClientID
-	Provider      sharedval.Provider
-	OAuthClientID oauthclientval.OAuthClientID
+	ClientAppID   string
+	Provider      vo.Provider
+	OAuthClientID string
 	OAuthSecret   string
 	RedirectURI   string
 	Scopes        []string
 }
 
 type UpdateOAuthClientRequest struct {
-	ClientID    oauthclientval.PublicID
+	ClientID    vo.OAuthClientPublicID
 	OAuthSecret *string
 	RedirectURI *string
 	Scopes      []string
 }
 
 type GetOAuthClientRequest struct {
-	ClientID oauthclientval.PublicID
+	ClientID vo.OAuthClientPublicID
 }
 
 type GetOAuthClientByAppIDRequest struct {
-	ClientAppID sharedval.SSAMClientID
-	Provider    sharedval.Provider
+	ClientAppID string
+	Provider    vo.Provider
 }
 
 type DeleteOAuthClientRequest struct {
-	ClientID oauthclientval.PublicID
+	ClientID vo.OAuthClientPublicID
 }
 
 type RotateDekRequest struct {
-	ClientID oauthclientval.PublicID
+	ClientID vo.OAuthClientPublicID
 }
 
 type ListOAuthClientRequest struct {
-	ClientAppID *sharedval.SSAMClientID
-	Provider    *sharedval.Provider
+	ClientAppID *string
+	Provider    *vo.Provider
 	Limit       int
 	Offset      int
 	Order       string
 }
 
 type OAuthClientResponse struct {
-	ID oauthclientval.PublicID
+	ID vo.OAuthClientPublicID
 	OAuthClient
 }
 

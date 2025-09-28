@@ -3,15 +3,14 @@ package out
 import (
 	"context"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type UserListFilter struct {
-	ServiceID  *sharedval.ServiceID
-	Provider   *sharedval.Provider
-	ProviderID *userval.ProviderID
+	ServiceID  *string
+	Provider   *vo.Provider
+	ProviderID *string
 }
 
 type UserListOrder string
@@ -28,14 +27,14 @@ type UserListOptions struct {
 }
 
 type UserRepository interface {
-	Create(ctx context.Context, tx Tx, u *user.User) (*user.User, error)
-	Update(ctx context.Context, tx Tx, u *user.User) error
-	Delete(ctx context.Context, tx Tx, u *user.User) error
+	Create(ctx context.Context, tx Tx, u *entity.User) (*entity.User, error)
+	Update(ctx context.Context, tx Tx, u *entity.User) error
+	Delete(ctx context.Context, tx Tx, u *entity.User) error
 }
 
 type UserQueryRepository interface {
-	FindByID(ctx context.Context, id userval.ID) (*user.User, error)
-	FindByPublicID(ctx context.Context, publicID userval.PublicID) (*user.User, error)
-	FindByIdentity(ctx context.Context, serviceID sharedval.ServiceID, provider sharedval.Provider, providerID userval.ProviderID) (*user.User, error)
-	List(ctx context.Context, filter *UserListFilter, options *UserListOptions) ([]*user.User, int, error)
+	FindByID(ctx context.Context, id vo.UserID) (*entity.User, error)
+	FindByPublicID(ctx context.Context, publicID vo.UserPublicID) (*entity.User, error)
+	FindByIdentity(ctx context.Context, serviceID string, provider vo.Provider, providerID string) (*entity.User, error)
+	List(ctx context.Context, filter *UserListFilter, options *UserListOptions) ([]*entity.User, int, error)
 }

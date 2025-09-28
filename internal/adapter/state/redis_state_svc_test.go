@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/cache"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -21,7 +21,7 @@ func TestRedisStateSvc_GenerateState(t *testing.T) {
 
 	stateCtx := out.StateContext{
 		ClientAppID: sharedval.NewSSAMClientID("app_test123"),
-		Provider:    sharedval.ProviderGoogle,
+		Provider:    vo.ProviderGoogle,
 	}
 
 	// Generate state with context
@@ -50,7 +50,7 @@ func TestRedisStateSvc_ValidateState_Mismatch(t *testing.T) {
 
 	originalCtx := out.StateContext{
 		ClientAppID: sharedval.NewSSAMClientID("app_test123"),
-		Provider:    sharedval.ProviderGoogle,
+		Provider:    vo.ProviderGoogle,
 	}
 
 	state, err := service.GenerateStateWithContext(ctx, originalCtx)
@@ -61,7 +61,7 @@ func TestRedisStateSvc_ValidateState_Mismatch(t *testing.T) {
 	// Test different ClientAppID
 	differentClient := out.StateContext{
 		ClientAppID: sharedval.NewSSAMClientID("app_different"),
-		Provider:    sharedval.ProviderGoogle,
+		Provider:    vo.ProviderGoogle,
 	}
 	if service.ValidateState(ctx, state, differentClient) {
 		t.Fatal("Expected validation to fail with different ClientAppID")
@@ -76,7 +76,7 @@ func TestRedisStateSvc_ValidateState_Mismatch(t *testing.T) {
 	// Test different Provider
 	differentProvider := out.StateContext{
 		ClientAppID: sharedval.NewSSAMClientID("app_test123"),
-		Provider:    sharedval.ProviderApple,
+		Provider:    vo.ProviderApple,
 	}
 	if service.ValidateState(ctx, state2, differentProvider) {
 		t.Fatal("Expected validation to fail with different Provider")
@@ -93,7 +93,7 @@ func TestRedisStateSvc_OneTimeUse(t *testing.T) {
 
 	stateCtx := out.StateContext{
 		ClientAppID: sharedval.NewSSAMClientID("app_test123"),
-		Provider:    sharedval.ProviderGoogle,
+		Provider:    vo.ProviderGoogle,
 	}
 
 	// Generate state with context
