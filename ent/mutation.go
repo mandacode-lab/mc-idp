@@ -16,7 +16,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
 )
 
 const (
@@ -41,7 +41,7 @@ type OAuthClientMutation struct {
 	id                     *int64
 	public_id              *uuid.UUID
 	ssam_client_id         *string
-	provider               *sharedval.Provider
+	provider               *value.Provider
 	oauth_client_id        *string
 	oauth_secret_encrypted *string
 	oauth_secret_nonce     *string
@@ -234,12 +234,12 @@ func (m *OAuthClientMutation) ResetSsamClientID() {
 }
 
 // SetProvider sets the "provider" field.
-func (m *OAuthClientMutation) SetProvider(s sharedval.Provider) {
-	m.provider = &s
+func (m *OAuthClientMutation) SetProvider(v value.Provider) {
+	m.provider = &v
 }
 
 // Provider returns the value of the "provider" field in the mutation.
-func (m *OAuthClientMutation) Provider() (r sharedval.Provider, exists bool) {
+func (m *OAuthClientMutation) Provider() (r value.Provider, exists bool) {
 	v := m.provider
 	if v == nil {
 		return
@@ -250,7 +250,7 @@ func (m *OAuthClientMutation) Provider() (r sharedval.Provider, exists bool) {
 // OldProvider returns the old "provider" field's value of the OAuthClient entity.
 // If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldProvider(ctx context.Context) (v sharedval.Provider, err error) {
+func (m *OAuthClientMutation) OldProvider(ctx context.Context) (v value.Provider, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
 	}
@@ -752,7 +752,7 @@ func (m *OAuthClientMutation) SetField(name string, value ent.Value) error {
 		m.SetSsamClientID(v)
 		return nil
 	case oauthclient.FieldProvider:
-		v, ok := value.(sharedval.Provider)
+		v, ok := value.(value.Provider)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -972,7 +972,7 @@ type UserMutation struct {
 	public_id        *uuid.UUID
 	service_id       *string
 	provider_id      *string
-	provider         *sharedval.Provider
+	provider         *value.Provider
 	created_at       *time.Time
 	updated_at       *time.Time
 	clearedFields    map[string]struct{}
@@ -1196,12 +1196,12 @@ func (m *UserMutation) ResetProviderID() {
 }
 
 // SetProvider sets the "provider" field.
-func (m *UserMutation) SetProvider(s sharedval.Provider) {
-	m.provider = &s
+func (m *UserMutation) SetProvider(v value.Provider) {
+	m.provider = &v
 }
 
 // Provider returns the value of the "provider" field in the mutation.
-func (m *UserMutation) Provider() (r sharedval.Provider, exists bool) {
+func (m *UserMutation) Provider() (r value.Provider, exists bool) {
 	v := m.provider
 	if v == nil {
 		return
@@ -1212,7 +1212,7 @@ func (m *UserMutation) Provider() (r sharedval.Provider, exists bool) {
 // OldProvider returns the old "provider" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldProvider(ctx context.Context) (v sharedval.Provider, err error) {
+func (m *UserMutation) OldProvider(ctx context.Context) (v value.Provider, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
 	}
@@ -1467,7 +1467,7 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		m.SetProviderID(v)
 		return nil
 	case user.FieldProvider:
-		v, ok := value.(sharedval.Provider)
+		v, ok := value.(value.Provider)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -1638,7 +1638,6 @@ type UserInfoMutation struct {
 	op            Op
 	typ           string
 	id            *int64
-	public_id     *uuid.UUID
 	nickname      *string
 	email         *string
 	raw_data      *[]byte
@@ -1754,42 +1753,6 @@ func (m *UserInfoMutation) IDs(ctx context.Context) ([]int64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetPublicID sets the "public_id" field.
-func (m *UserInfoMutation) SetPublicID(u uuid.UUID) {
-	m.public_id = &u
-}
-
-// PublicID returns the value of the "public_id" field in the mutation.
-func (m *UserInfoMutation) PublicID() (r uuid.UUID, exists bool) {
-	v := m.public_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPublicID returns the old "public_id" field's value of the UserInfo entity.
-// If the UserInfo object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserInfoMutation) OldPublicID(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPublicID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPublicID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPublicID: %w", err)
-	}
-	return oldValue.PublicID, nil
-}
-
-// ResetPublicID resets all changes to the "public_id" field.
-func (m *UserInfoMutation) ResetPublicID() {
-	m.public_id = nil
 }
 
 // SetNickname sets the "nickname" field.
@@ -2058,10 +2021,7 @@ func (m *UserInfoMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserInfoMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.public_id != nil {
-		fields = append(fields, userinfo.FieldPublicID)
-	}
+	fields := make([]string, 0, 5)
 	if m.nickname != nil {
 		fields = append(fields, userinfo.FieldNickname)
 	}
@@ -2085,8 +2045,6 @@ func (m *UserInfoMutation) Fields() []string {
 // schema.
 func (m *UserInfoMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case userinfo.FieldPublicID:
-		return m.PublicID()
 	case userinfo.FieldNickname:
 		return m.Nickname()
 	case userinfo.FieldEmail:
@@ -2106,8 +2064,6 @@ func (m *UserInfoMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *UserInfoMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case userinfo.FieldPublicID:
-		return m.OldPublicID(ctx)
 	case userinfo.FieldNickname:
 		return m.OldNickname(ctx)
 	case userinfo.FieldEmail:
@@ -2127,13 +2083,6 @@ func (m *UserInfoMutation) OldField(ctx context.Context, name string) (ent.Value
 // type.
 func (m *UserInfoMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case userinfo.FieldPublicID:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPublicID(v)
-		return nil
 	case userinfo.FieldNickname:
 		v, ok := value.(string)
 		if !ok {
@@ -2227,9 +2176,6 @@ func (m *UserInfoMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *UserInfoMutation) ResetField(name string) error {
 	switch name {
-	case userinfo.FieldPublicID:
-		m.ResetPublicID()
-		return nil
 	case userinfo.FieldNickname:
 		m.ResetNickname()
 		return nil

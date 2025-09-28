@@ -55,7 +55,6 @@ var (
 	// UserInfosColumns holds the columns for the "user_infos" table.
 	UserInfosColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "public_id", Type: field.TypeUUID, Unique: true},
 		{Name: "nickname", Type: field.TypeString},
 		{Name: "email", Type: field.TypeString},
 		{Name: "raw_data", Type: field.TypeBytes, Nullable: true},
@@ -71,7 +70,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "user_infos_users_user_info",
-				Columns:    []*schema.Column{UserInfosColumns[7]},
+				Columns:    []*schema.Column{UserInfosColumns[6]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},

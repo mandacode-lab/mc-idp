@@ -6,7 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
 )
 
 // OAuthClient holds the schema definition for the OAuthClient entity.
@@ -26,7 +26,7 @@ func (OAuthClient) Fields() []ent.Field {
 			NotEmpty().
 			Unique(),
 		field.Enum("provider").
-			GoType(sharedval.Provider("")),
+			GoType(value.Provider("")),
 		field.String("oauth_client_id").
 			NotEmpty(),
 		field.String("oauth_secret_encrypted").

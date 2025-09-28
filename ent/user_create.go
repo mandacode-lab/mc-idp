@@ -13,7 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
 )
 
 // UserCreate is the builder for creating a User entity.
@@ -50,7 +50,7 @@ func (_c *UserCreate) SetProviderID(v string) *UserCreate {
 }
 
 // SetProvider sets the "provider" field.
-func (_c *UserCreate) SetProvider(v sharedval.Provider) *UserCreate {
+func (_c *UserCreate) SetProvider(v value.Provider) *UserCreate {
 	_c.mutation.SetProvider(v)
 	return _c
 }

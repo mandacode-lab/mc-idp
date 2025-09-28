@@ -9,7 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/value"
 )
 
 // ID filters vertices based on their ID field.
@@ -253,19 +253,19 @@ func ProviderIDContainsFold(v string) predicate.User {
 }
 
 // ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v sharedval.Provider) predicate.User {
+func ProviderEQ(v value.Provider) predicate.User {
 	vc := v
 	return predicate.User(sql.FieldEQ(FieldProvider, vc))
 }
 
 // ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v sharedval.Provider) predicate.User {
+func ProviderNEQ(v value.Provider) predicate.User {
 	vc := v
 	return predicate.User(sql.FieldNEQ(FieldProvider, vc))
 }
 
 // ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...sharedval.Provider) predicate.User {
+func ProviderIn(vs ...value.Provider) predicate.User {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -274,7 +274,7 @@ func ProviderIn(vs ...sharedval.Provider) predicate.User {
 }
 
 // ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...sharedval.Provider) predicate.User {
+func ProviderNotIn(vs ...value.Provider) predicate.User {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
