@@ -24,7 +24,7 @@ func (tm *EntTxManager) WithTx(ctx context.Context, fn func(tx out.Tx) error) er
 
 	defer func() {
 		if r := recover(); r != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			panic(r)
 		}
 	}()

@@ -14,18 +14,18 @@ import (
 
 // CachedOAuthClient represents an OAuth client for caching purposes
 type CachedOAuthClient struct {
-	ID                     int64     `json:"id"`
-	PublicID               string    `json:"public_id"`
-	SSAMClientID           string    `json:"ssam_client_id"`
-	Provider               string    `json:"provider"`
-	OAuthClientID          string    `json:"oauth_client_id"`
-	OAuthSecretEncrypted   string    `json:"oauth_secret_encrypted"`
-	OAuthSecretNonce       string    `json:"oauth_secret_nonce"`
-	EncryptionKeyVersion   string    `json:"encryption_key_version"`
-	RedirectURI            string    `json:"redirect_uri"`
-	Scopes                 []string  `json:"scopes"`
-	CreatedAt              time.Time `json:"created_at"`
-	UpdatedAt              time.Time `json:"updated_at"`
+	ID                   int64     `json:"id"`
+	PublicID             string    `json:"public_id"`
+	SSAMClientID         string    `json:"ssam_client_id"`
+	Provider             string    `json:"provider"`
+	OAuthClientID        string    `json:"oauth_client_id"`
+	OAuthSecretEncrypted string    `json:"oauth_secret_encrypted"`
+	OAuthSecretNonce     string    `json:"oauth_secret_nonce"`
+	EncryptionKeyVersion string    `json:"encryption_key_version"`
+	RedirectURI          string    `json:"redirect_uri"`
+	Scopes               []string  `json:"scopes"`
+	CreatedAt            time.Time `json:"created_at"`
+	UpdatedAt            time.Time `json:"updated_at"`
 }
 
 // toCachedOAuthClient converts a domain OAuth client to a cached representation
@@ -237,7 +237,7 @@ func (r *CachedOAuthClientRepository) Create(ctx context.Context, tx out.Tx, cli
 
 	// Cache the created client
 	if created != nil {
-		r.cacheClient(ctx, created)
+		_ = r.cacheClient(ctx, created)
 	}
 
 	return created, nil
@@ -251,7 +251,9 @@ func (r *CachedOAuthClientRepository) Update(ctx context.Context, tx out.Tx, cli
 	}
 
 	// Invalidate cache entries for this client
-	r.invalidateCache(ctx, client)
+	if err := r.invalidateCache(ctx, client); err != nil {
+		return err
+	}
 
 	return nil
 }
@@ -270,37 +272,48 @@ func (r *CachedOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, cli
 }
 
 // cacheClient caches an OAuth client with multiple keys
-func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *entity.OAuthClient) {
+func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *entity.OAuthClient) error {
 	if client == nil {
-		return
+		return nil
 	}
 
 	cachedClient := toCachedOAuthClient(client)
 	data, err := json.Marshal(cachedClient)
 	if err != nil {
-		return
+		return fmt.Errorf("failed to marshal client for caching: %w", err)
 	}
 
 	// Cache by ID
 	idKey := fmt.Sprintf("id:%d", client.ID().Value())
-	r.cache.Set(ctx, idKey, data)
+	if err := r.cache.Set(ctx, idKey, data); err != nil {
+		return fmt.Errorf("failed to cache client by ID: %w", err)
+	}
 
 	// Cache by ClientAppID and Provider
 	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID(), string(client.Provider()))
-	r.cache.Set(ctx, appKey, data)
+	if err := r.cache.Set(ctx, appKey, data); err != nil {
+		return fmt.Errorf("failed to cache client by AppID and Provider: %w", err)
+	}
+
+	return nil
 }
 
 // invalidateCache invalidates cache entries for an OAuth client
-func (r *CachedOAuthClientRepository) invalidateCache(ctx context.Context, client *entity.OAuthClient) {
+func (r *CachedOAuthClientRepository) invalidateCache(ctx context.Context, client *entity.OAuthClient) error {
 	if client == nil {
-		return
+		return nil
 	}
 
 	// Delete cache by ID
 	idKey := fmt.Sprintf("id:%d", client.ID().Value())
-	r.cache.Del(ctx, idKey)
+	if err := r.cache.Del(ctx, idKey); err != nil {
+		return fmt.Errorf("failed to invalidate cache for key %s: %w", idKey, err)
+	}
 
 	// Delete cache by ClientAppID and Provider
 	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID(), string(client.Provider()))
-	r.cache.Del(ctx, appKey)
+	if err := r.cache.Del(ctx, appKey); err != nil {
+		return fmt.Errorf("failed to invalidate cache for key %s: %w", appKey, err)
+	}
+	return nil
 }
