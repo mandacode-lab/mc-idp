@@ -8,28 +8,37 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
-const (
-	GoogleTokenURL    = "https://oauth2.googleapis.com/token"
-	GoogleUserInfoURL = "https://www.googleapis.com/oauth2/v2/userinfo"
-	GoogleAuthURL     = "https://accounts.google.com/o/oauth2/auth"
-)
-
 type GoogleOAuth struct {
-	client *http.Client
+	client      *http.Client
+	tokenURL    string
+	userInfoURL string
+	authURL     string
 }
 
-func NewGoogleOAuth() out.OAuthProvider {
+func NewGoogleOAuth(
+	config configs.OAuthConfig,
+) out.OAuthProvider {
 	return &GoogleOAuth{
-		client: &http.Client{},
+		client:      &http.Client{},
+		tokenURL:    config.TokenURL,
+		userInfoURL: config.UserInfoURL,
+		authURL:     config.AuthURL,
 	}
 }
 
-func NewGoogleOAuthWithClient(client *http.Client) out.OAuthProvider {
+func NewGoogleOAuthWithClient(
+	client *http.Client,
+	config configs.OAuthConfig,
+) out.OAuthProvider {
 	return &GoogleOAuth{
-		client: client,
+		client:      client,
+		tokenURL:    config.TokenURL,
+		userInfoURL: config.UserInfoURL,
+		authURL:     config.AuthURL,
 	}
 }
 
@@ -58,7 +67,7 @@ func (g *GoogleOAuth) GetAccessToken(ctx context.Context, code string, clientID 
 	data.Set("client_secret", string(clientSecret))
 	data.Set("redirect_uri", redirectURI)
 
-	req, err := http.NewRequestWithContext(ctx, "POST", GoogleTokenURL, strings.NewReader(data.Encode()))
+	req, err := http.NewRequestWithContext(ctx, "POST", g.tokenURL, strings.NewReader(data.Encode()))
 	if err != nil {
 		return "", fmt.Errorf("creating token request: %w", err)
 	}
@@ -84,7 +93,7 @@ func (g *GoogleOAuth) GetAccessToken(ctx context.Context, code string, clientID 
 }
 
 func (g *GoogleOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.OAuthUserInfo, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", GoogleUserInfoURL, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", g.userInfoURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("creating user info request: %w", err)
 	}
@@ -127,5 +136,5 @@ func (g *GoogleOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []
 	params.Set("scope", strings.Join(scopes, " "))
 	params.Set("state", state)
 
-	return GoogleAuthURL + "?" + params.Encode()
+	return g.authURL + "?" + params.Encode()
 }

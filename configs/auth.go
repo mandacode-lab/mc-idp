@@ -6,4 +6,5 @@ type AuthConfig struct {
 	Postgres PostgresConfig `envPrefix:""`
 	Redis    RedisConfig    `envPrefix:""`
 	Kek      KekConfig      `envPrefix:""`
+	OAuth    OAuthConfigs   `envPrefix:""`
 }
