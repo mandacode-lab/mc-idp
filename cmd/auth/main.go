@@ -18,8 +18,10 @@ func main() {
 	defer cancel()
 
 	// Load environment variables
-	if err := godotenv.Load(".env.dev.auth"); err != nil {
-		log.Debug().Msg("No .env.dev.auth file found, using system environment")
+	if os.Getenv("ENV") != "prod" {
+		if err := godotenv.Load(".env.dev.auth"); err != nil {
+			log.Debug().Msg("No .env.dev.auth file found, using system environment")
+		}
 	}
 
 	// Load configuration
