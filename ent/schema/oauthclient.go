@@ -29,16 +29,12 @@ func (OAuthClient) Fields() []ent.Field {
 			GoType(sharedval.Provider("")),
 		field.String("oauth_client_id").
 			NotEmpty(),
-		field.Bytes("oauth_secret_ct").
+		field.String("oauth_secret_encrypted").
 			NotEmpty(),
-		field.Bytes("oauth_secret_nonce").
+		field.String("oauth_secret_nonce").
 			NotEmpty(),
-		field.Bytes("dek_wrapped").
-			NotEmpty(),
-		field.Bytes("dek_nonce").
-			NotEmpty(),
-		field.Time("dek_rotated_at").
-			Default(time.Now),
+		field.String("encryption_key_version").
+			Default("default"),
 		field.String("redirect_uri").
 			Optional(),
 		field.Strings("scopes").

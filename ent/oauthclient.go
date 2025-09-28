@@ -28,16 +28,12 @@ type OAuthClient struct {
 	Provider sharedval.Provider `json:"provider,omitempty"`
 	// OauthClientID holds the value of the "oauth_client_id" field.
 	OauthClientID string `json:"oauth_client_id,omitempty"`
-	// OauthSecretCt holds the value of the "oauth_secret_ct" field.
-	OauthSecretCt []byte `json:"oauth_secret_ct,omitempty"`
+	// OauthSecretEncrypted holds the value of the "oauth_secret_encrypted" field.
+	OauthSecretEncrypted string `json:"oauth_secret_encrypted,omitempty"`
 	// OauthSecretNonce holds the value of the "oauth_secret_nonce" field.
-	OauthSecretNonce []byte `json:"oauth_secret_nonce,omitempty"`
-	// DekWrapped holds the value of the "dek_wrapped" field.
-	DekWrapped []byte `json:"dek_wrapped,omitempty"`
-	// DekNonce holds the value of the "dek_nonce" field.
-	DekNonce []byte `json:"dek_nonce,omitempty"`
-	// DekRotatedAt holds the value of the "dek_rotated_at" field.
-	DekRotatedAt time.Time `json:"dek_rotated_at,omitempty"`
+	OauthSecretNonce string `json:"oauth_secret_nonce,omitempty"`
+	// EncryptionKeyVersion holds the value of the "encryption_key_version" field.
+	EncryptionKeyVersion string `json:"encryption_key_version,omitempty"`
 	// RedirectURI holds the value of the "redirect_uri" field.
 	RedirectURI string `json:"redirect_uri,omitempty"`
 	// Scopes holds the value of the "scopes" field.
@@ -54,13 +50,13 @@ func (*OAuthClient) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case oauthclient.FieldOauthSecretCt, oauthclient.FieldOauthSecretNonce, oauthclient.FieldDekWrapped, oauthclient.FieldDekNonce, oauthclient.FieldScopes:
+		case oauthclient.FieldScopes:
 			values[i] = new([]byte)
 		case oauthclient.FieldID:
 			values[i] = new(sql.NullInt64)
-		case oauthclient.FieldSsamClientID, oauthclient.FieldProvider, oauthclient.FieldOauthClientID, oauthclient.FieldRedirectURI:
+		case oauthclient.FieldSsamClientID, oauthclient.FieldProvider, oauthclient.FieldOauthClientID, oauthclient.FieldOauthSecretEncrypted, oauthclient.FieldOauthSecretNonce, oauthclient.FieldEncryptionKeyVersion, oauthclient.FieldRedirectURI:
 			values[i] = new(sql.NullString)
-		case oauthclient.FieldDekRotatedAt, oauthclient.FieldCreatedAt, oauthclient.FieldUpdatedAt:
+		case oauthclient.FieldCreatedAt, oauthclient.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		case oauthclient.FieldPublicID:
 			values[i] = new(uuid.UUID)
@@ -109,35 +105,23 @@ func (_m *OAuthClient) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OauthClientID = value.String
 			}
-		case oauthclient.FieldOauthSecretCt:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field oauth_secret_ct", values[i])
-			} else if value != nil {
-				_m.OauthSecretCt = *value
+		case oauthclient.FieldOauthSecretEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field oauth_secret_encrypted", values[i])
+			} else if value.Valid {
+				_m.OauthSecretEncrypted = value.String
 			}
 		case oauthclient.FieldOauthSecretNonce:
-			if value, ok := values[i].(*[]byte); !ok {
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field oauth_secret_nonce", values[i])
-			} else if value != nil {
-				_m.OauthSecretNonce = *value
-			}
-		case oauthclient.FieldDekWrapped:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field dek_wrapped", values[i])
-			} else if value != nil {
-				_m.DekWrapped = *value
-			}
-		case oauthclient.FieldDekNonce:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field dek_nonce", values[i])
-			} else if value != nil {
-				_m.DekNonce = *value
-			}
-		case oauthclient.FieldDekRotatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field dek_rotated_at", values[i])
 			} else if value.Valid {
-				_m.DekRotatedAt = value.Time
+				_m.OauthSecretNonce = value.String
+			}
+		case oauthclient.FieldEncryptionKeyVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field encryption_key_version", values[i])
+			} else if value.Valid {
+				_m.EncryptionKeyVersion = value.String
 			}
 		case oauthclient.FieldRedirectURI:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -213,20 +197,14 @@ func (_m *OAuthClient) String() string {
 	builder.WriteString("oauth_client_id=")
 	builder.WriteString(_m.OauthClientID)
 	builder.WriteString(", ")
-	builder.WriteString("oauth_secret_ct=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OauthSecretCt))
+	builder.WriteString("oauth_secret_encrypted=")
+	builder.WriteString(_m.OauthSecretEncrypted)
 	builder.WriteString(", ")
 	builder.WriteString("oauth_secret_nonce=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OauthSecretNonce))
+	builder.WriteString(_m.OauthSecretNonce)
 	builder.WriteString(", ")
-	builder.WriteString("dek_wrapped=")
-	builder.WriteString(fmt.Sprintf("%v", _m.DekWrapped))
-	builder.WriteString(", ")
-	builder.WriteString("dek_nonce=")
-	builder.WriteString(fmt.Sprintf("%v", _m.DekNonce))
-	builder.WriteString(", ")
-	builder.WriteString("dek_rotated_at=")
-	builder.WriteString(_m.DekRotatedAt.Format(time.ANSIC))
+	builder.WriteString("encryption_key_version=")
+	builder.WriteString(_m.EncryptionKeyVersion)
 	builder.WriteString(", ")
 	builder.WriteString("redirect_uri=")
 	builder.WriteString(_m.RedirectURI)

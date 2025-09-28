@@ -80,7 +80,7 @@ var (
 
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
 func ProviderValidator(pr sharedval.Provider) error {
-	switch pr {
+	switch pr.String() {
 	case "google", "apple", "naver", "kakao", "mandacode":
 		return nil
 	default:

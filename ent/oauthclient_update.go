@@ -87,40 +87,44 @@ func (_u *OAuthClientUpdate) SetNillableOauthClientID(v *string) *OAuthClientUpd
 	return _u
 }
 
-// SetOauthSecretCt sets the "oauth_secret_ct" field.
-func (_u *OAuthClientUpdate) SetOauthSecretCt(v []byte) *OAuthClientUpdate {
-	_u.mutation.SetOauthSecretCt(v)
+// SetOauthSecretEncrypted sets the "oauth_secret_encrypted" field.
+func (_u *OAuthClientUpdate) SetOauthSecretEncrypted(v string) *OAuthClientUpdate {
+	_u.mutation.SetOauthSecretEncrypted(v)
+	return _u
+}
+
+// SetNillableOauthSecretEncrypted sets the "oauth_secret_encrypted" field if the given value is not nil.
+func (_u *OAuthClientUpdate) SetNillableOauthSecretEncrypted(v *string) *OAuthClientUpdate {
+	if v != nil {
+		_u.SetOauthSecretEncrypted(*v)
+	}
 	return _u
 }
 
 // SetOauthSecretNonce sets the "oauth_secret_nonce" field.
-func (_u *OAuthClientUpdate) SetOauthSecretNonce(v []byte) *OAuthClientUpdate {
+func (_u *OAuthClientUpdate) SetOauthSecretNonce(v string) *OAuthClientUpdate {
 	_u.mutation.SetOauthSecretNonce(v)
 	return _u
 }
 
-// SetDekWrapped sets the "dek_wrapped" field.
-func (_u *OAuthClientUpdate) SetDekWrapped(v []byte) *OAuthClientUpdate {
-	_u.mutation.SetDekWrapped(v)
-	return _u
-}
-
-// SetDekNonce sets the "dek_nonce" field.
-func (_u *OAuthClientUpdate) SetDekNonce(v []byte) *OAuthClientUpdate {
-	_u.mutation.SetDekNonce(v)
-	return _u
-}
-
-// SetDekRotatedAt sets the "dek_rotated_at" field.
-func (_u *OAuthClientUpdate) SetDekRotatedAt(v time.Time) *OAuthClientUpdate {
-	_u.mutation.SetDekRotatedAt(v)
-	return _u
-}
-
-// SetNillableDekRotatedAt sets the "dek_rotated_at" field if the given value is not nil.
-func (_u *OAuthClientUpdate) SetNillableDekRotatedAt(v *time.Time) *OAuthClientUpdate {
+// SetNillableOauthSecretNonce sets the "oauth_secret_nonce" field if the given value is not nil.
+func (_u *OAuthClientUpdate) SetNillableOauthSecretNonce(v *string) *OAuthClientUpdate {
 	if v != nil {
-		_u.SetDekRotatedAt(*v)
+		_u.SetOauthSecretNonce(*v)
+	}
+	return _u
+}
+
+// SetEncryptionKeyVersion sets the "encryption_key_version" field.
+func (_u *OAuthClientUpdate) SetEncryptionKeyVersion(v string) *OAuthClientUpdate {
+	_u.mutation.SetEncryptionKeyVersion(v)
+	return _u
+}
+
+// SetNillableEncryptionKeyVersion sets the "encryption_key_version" field if the given value is not nil.
+func (_u *OAuthClientUpdate) SetNillableEncryptionKeyVersion(v *string) *OAuthClientUpdate {
+	if v != nil {
+		_u.SetEncryptionKeyVersion(*v)
 	}
 	return _u
 }
@@ -227,24 +231,14 @@ func (_u *OAuthClientUpdate) check() error {
 			return &ValidationError{Name: "oauth_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_client_id": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.OauthSecretCt(); ok {
-		if err := oauthclient.OauthSecretCtValidator(v); err != nil {
-			return &ValidationError{Name: "oauth_secret_ct", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_ct": %w`, err)}
+	if v, ok := _u.mutation.OauthSecretEncrypted(); ok {
+		if err := oauthclient.OauthSecretEncryptedValidator(v); err != nil {
+			return &ValidationError{Name: "oauth_secret_encrypted", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_encrypted": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.OauthSecretNonce(); ok {
 		if err := oauthclient.OauthSecretNonceValidator(v); err != nil {
 			return &ValidationError{Name: "oauth_secret_nonce", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_nonce": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.DekWrapped(); ok {
-		if err := oauthclient.DekWrappedValidator(v); err != nil {
-			return &ValidationError{Name: "dek_wrapped", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.dek_wrapped": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.DekNonce(); ok {
-		if err := oauthclient.DekNonceValidator(v); err != nil {
-			return &ValidationError{Name: "dek_nonce", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.dek_nonce": %w`, err)}
 		}
 	}
 	return nil
@@ -274,20 +268,14 @@ func (_u *OAuthClientUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.OauthClientID(); ok {
 		_spec.SetField(oauthclient.FieldOauthClientID, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.OauthSecretCt(); ok {
-		_spec.SetField(oauthclient.FieldOauthSecretCt, field.TypeBytes, value)
+	if value, ok := _u.mutation.OauthSecretEncrypted(); ok {
+		_spec.SetField(oauthclient.FieldOauthSecretEncrypted, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.OauthSecretNonce(); ok {
-		_spec.SetField(oauthclient.FieldOauthSecretNonce, field.TypeBytes, value)
+		_spec.SetField(oauthclient.FieldOauthSecretNonce, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.DekWrapped(); ok {
-		_spec.SetField(oauthclient.FieldDekWrapped, field.TypeBytes, value)
-	}
-	if value, ok := _u.mutation.DekNonce(); ok {
-		_spec.SetField(oauthclient.FieldDekNonce, field.TypeBytes, value)
-	}
-	if value, ok := _u.mutation.DekRotatedAt(); ok {
-		_spec.SetField(oauthclient.FieldDekRotatedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.EncryptionKeyVersion(); ok {
+		_spec.SetField(oauthclient.FieldEncryptionKeyVersion, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.RedirectURI(); ok {
 		_spec.SetField(oauthclient.FieldRedirectURI, field.TypeString, value)
@@ -385,40 +373,44 @@ func (_u *OAuthClientUpdateOne) SetNillableOauthClientID(v *string) *OAuthClient
 	return _u
 }
 
-// SetOauthSecretCt sets the "oauth_secret_ct" field.
-func (_u *OAuthClientUpdateOne) SetOauthSecretCt(v []byte) *OAuthClientUpdateOne {
-	_u.mutation.SetOauthSecretCt(v)
+// SetOauthSecretEncrypted sets the "oauth_secret_encrypted" field.
+func (_u *OAuthClientUpdateOne) SetOauthSecretEncrypted(v string) *OAuthClientUpdateOne {
+	_u.mutation.SetOauthSecretEncrypted(v)
+	return _u
+}
+
+// SetNillableOauthSecretEncrypted sets the "oauth_secret_encrypted" field if the given value is not nil.
+func (_u *OAuthClientUpdateOne) SetNillableOauthSecretEncrypted(v *string) *OAuthClientUpdateOne {
+	if v != nil {
+		_u.SetOauthSecretEncrypted(*v)
+	}
 	return _u
 }
 
 // SetOauthSecretNonce sets the "oauth_secret_nonce" field.
-func (_u *OAuthClientUpdateOne) SetOauthSecretNonce(v []byte) *OAuthClientUpdateOne {
+func (_u *OAuthClientUpdateOne) SetOauthSecretNonce(v string) *OAuthClientUpdateOne {
 	_u.mutation.SetOauthSecretNonce(v)
 	return _u
 }
 
-// SetDekWrapped sets the "dek_wrapped" field.
-func (_u *OAuthClientUpdateOne) SetDekWrapped(v []byte) *OAuthClientUpdateOne {
-	_u.mutation.SetDekWrapped(v)
-	return _u
-}
-
-// SetDekNonce sets the "dek_nonce" field.
-func (_u *OAuthClientUpdateOne) SetDekNonce(v []byte) *OAuthClientUpdateOne {
-	_u.mutation.SetDekNonce(v)
-	return _u
-}
-
-// SetDekRotatedAt sets the "dek_rotated_at" field.
-func (_u *OAuthClientUpdateOne) SetDekRotatedAt(v time.Time) *OAuthClientUpdateOne {
-	_u.mutation.SetDekRotatedAt(v)
-	return _u
-}
-
-// SetNillableDekRotatedAt sets the "dek_rotated_at" field if the given value is not nil.
-func (_u *OAuthClientUpdateOne) SetNillableDekRotatedAt(v *time.Time) *OAuthClientUpdateOne {
+// SetNillableOauthSecretNonce sets the "oauth_secret_nonce" field if the given value is not nil.
+func (_u *OAuthClientUpdateOne) SetNillableOauthSecretNonce(v *string) *OAuthClientUpdateOne {
 	if v != nil {
-		_u.SetDekRotatedAt(*v)
+		_u.SetOauthSecretNonce(*v)
+	}
+	return _u
+}
+
+// SetEncryptionKeyVersion sets the "encryption_key_version" field.
+func (_u *OAuthClientUpdateOne) SetEncryptionKeyVersion(v string) *OAuthClientUpdateOne {
+	_u.mutation.SetEncryptionKeyVersion(v)
+	return _u
+}
+
+// SetNillableEncryptionKeyVersion sets the "encryption_key_version" field if the given value is not nil.
+func (_u *OAuthClientUpdateOne) SetNillableEncryptionKeyVersion(v *string) *OAuthClientUpdateOne {
+	if v != nil {
+		_u.SetEncryptionKeyVersion(*v)
 	}
 	return _u
 }
@@ -538,24 +530,14 @@ func (_u *OAuthClientUpdateOne) check() error {
 			return &ValidationError{Name: "oauth_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_client_id": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.OauthSecretCt(); ok {
-		if err := oauthclient.OauthSecretCtValidator(v); err != nil {
-			return &ValidationError{Name: "oauth_secret_ct", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_ct": %w`, err)}
+	if v, ok := _u.mutation.OauthSecretEncrypted(); ok {
+		if err := oauthclient.OauthSecretEncryptedValidator(v); err != nil {
+			return &ValidationError{Name: "oauth_secret_encrypted", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_encrypted": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.OauthSecretNonce(); ok {
 		if err := oauthclient.OauthSecretNonceValidator(v); err != nil {
 			return &ValidationError{Name: "oauth_secret_nonce", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_nonce": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.DekWrapped(); ok {
-		if err := oauthclient.DekWrappedValidator(v); err != nil {
-			return &ValidationError{Name: "dek_wrapped", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.dek_wrapped": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.DekNonce(); ok {
-		if err := oauthclient.DekNonceValidator(v); err != nil {
-			return &ValidationError{Name: "dek_nonce", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.dek_nonce": %w`, err)}
 		}
 	}
 	return nil
@@ -602,20 +584,14 @@ func (_u *OAuthClientUpdateOne) sqlSave(ctx context.Context) (_node *OAuthClient
 	if value, ok := _u.mutation.OauthClientID(); ok {
 		_spec.SetField(oauthclient.FieldOauthClientID, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.OauthSecretCt(); ok {
-		_spec.SetField(oauthclient.FieldOauthSecretCt, field.TypeBytes, value)
+	if value, ok := _u.mutation.OauthSecretEncrypted(); ok {
+		_spec.SetField(oauthclient.FieldOauthSecretEncrypted, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.OauthSecretNonce(); ok {
-		_spec.SetField(oauthclient.FieldOauthSecretNonce, field.TypeBytes, value)
+		_spec.SetField(oauthclient.FieldOauthSecretNonce, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.DekWrapped(); ok {
-		_spec.SetField(oauthclient.FieldDekWrapped, field.TypeBytes, value)
-	}
-	if value, ok := _u.mutation.DekNonce(); ok {
-		_spec.SetField(oauthclient.FieldDekNonce, field.TypeBytes, value)
-	}
-	if value, ok := _u.mutation.DekRotatedAt(); ok {
-		_spec.SetField(oauthclient.FieldDekRotatedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.EncryptionKeyVersion(); ok {
+		_spec.SetField(oauthclient.FieldEncryptionKeyVersion, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.RedirectURI(); ok {
 		_spec.SetField(oauthclient.FieldRedirectURI, field.TypeString, value)

@@ -36,27 +36,25 @@ const (
 // OAuthClientMutation represents an operation that mutates the OAuthClient nodes in the graph.
 type OAuthClientMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *int64
-	public_id          *uuid.UUID
-	ssam_client_id     *string
-	provider           *sharedval.Provider
-	oauth_client_id    *string
-	oauth_secret_ct    *[]byte
-	oauth_secret_nonce *[]byte
-	dek_wrapped        *[]byte
-	dek_nonce          *[]byte
-	dek_rotated_at     *time.Time
-	redirect_uri       *string
-	scopes             *[]string
-	appendscopes       []string
-	created_at         *time.Time
-	updated_at         *time.Time
-	clearedFields      map[string]struct{}
-	done               bool
-	oldValue           func(context.Context) (*OAuthClient, error)
-	predicates         []predicate.OAuthClient
+	op                     Op
+	typ                    string
+	id                     *int64
+	public_id              *uuid.UUID
+	ssam_client_id         *string
+	provider               *sharedval.Provider
+	oauth_client_id        *string
+	oauth_secret_encrypted *string
+	oauth_secret_nonce     *string
+	encryption_key_version *string
+	redirect_uri           *string
+	scopes                 *[]string
+	appendscopes           []string
+	created_at             *time.Time
+	updated_at             *time.Time
+	clearedFields          map[string]struct{}
+	done                   bool
+	oldValue               func(context.Context) (*OAuthClient, error)
+	predicates             []predicate.OAuthClient
 }
 
 var _ ent.Mutation = (*OAuthClientMutation)(nil)
@@ -307,49 +305,49 @@ func (m *OAuthClientMutation) ResetOauthClientID() {
 	m.oauth_client_id = nil
 }
 
-// SetOauthSecretCt sets the "oauth_secret_ct" field.
-func (m *OAuthClientMutation) SetOauthSecretCt(b []byte) {
-	m.oauth_secret_ct = &b
+// SetOauthSecretEncrypted sets the "oauth_secret_encrypted" field.
+func (m *OAuthClientMutation) SetOauthSecretEncrypted(s string) {
+	m.oauth_secret_encrypted = &s
 }
 
-// OauthSecretCt returns the value of the "oauth_secret_ct" field in the mutation.
-func (m *OAuthClientMutation) OauthSecretCt() (r []byte, exists bool) {
-	v := m.oauth_secret_ct
+// OauthSecretEncrypted returns the value of the "oauth_secret_encrypted" field in the mutation.
+func (m *OAuthClientMutation) OauthSecretEncrypted() (r string, exists bool) {
+	v := m.oauth_secret_encrypted
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOauthSecretCt returns the old "oauth_secret_ct" field's value of the OAuthClient entity.
+// OldOauthSecretEncrypted returns the old "oauth_secret_encrypted" field's value of the OAuthClient entity.
 // If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldOauthSecretCt(ctx context.Context) (v []byte, err error) {
+func (m *OAuthClientMutation) OldOauthSecretEncrypted(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOauthSecretCt is only allowed on UpdateOne operations")
+		return v, errors.New("OldOauthSecretEncrypted is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOauthSecretCt requires an ID field in the mutation")
+		return v, errors.New("OldOauthSecretEncrypted requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOauthSecretCt: %w", err)
+		return v, fmt.Errorf("querying old value for OldOauthSecretEncrypted: %w", err)
 	}
-	return oldValue.OauthSecretCt, nil
+	return oldValue.OauthSecretEncrypted, nil
 }
 
-// ResetOauthSecretCt resets all changes to the "oauth_secret_ct" field.
-func (m *OAuthClientMutation) ResetOauthSecretCt() {
-	m.oauth_secret_ct = nil
+// ResetOauthSecretEncrypted resets all changes to the "oauth_secret_encrypted" field.
+func (m *OAuthClientMutation) ResetOauthSecretEncrypted() {
+	m.oauth_secret_encrypted = nil
 }
 
 // SetOauthSecretNonce sets the "oauth_secret_nonce" field.
-func (m *OAuthClientMutation) SetOauthSecretNonce(b []byte) {
-	m.oauth_secret_nonce = &b
+func (m *OAuthClientMutation) SetOauthSecretNonce(s string) {
+	m.oauth_secret_nonce = &s
 }
 
 // OauthSecretNonce returns the value of the "oauth_secret_nonce" field in the mutation.
-func (m *OAuthClientMutation) OauthSecretNonce() (r []byte, exists bool) {
+func (m *OAuthClientMutation) OauthSecretNonce() (r string, exists bool) {
 	v := m.oauth_secret_nonce
 	if v == nil {
 		return
@@ -360,7 +358,7 @@ func (m *OAuthClientMutation) OauthSecretNonce() (r []byte, exists bool) {
 // OldOauthSecretNonce returns the old "oauth_secret_nonce" field's value of the OAuthClient entity.
 // If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldOauthSecretNonce(ctx context.Context) (v []byte, err error) {
+func (m *OAuthClientMutation) OldOauthSecretNonce(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldOauthSecretNonce is only allowed on UpdateOne operations")
 	}
@@ -379,112 +377,40 @@ func (m *OAuthClientMutation) ResetOauthSecretNonce() {
 	m.oauth_secret_nonce = nil
 }
 
-// SetDekWrapped sets the "dek_wrapped" field.
-func (m *OAuthClientMutation) SetDekWrapped(b []byte) {
-	m.dek_wrapped = &b
+// SetEncryptionKeyVersion sets the "encryption_key_version" field.
+func (m *OAuthClientMutation) SetEncryptionKeyVersion(s string) {
+	m.encryption_key_version = &s
 }
 
-// DekWrapped returns the value of the "dek_wrapped" field in the mutation.
-func (m *OAuthClientMutation) DekWrapped() (r []byte, exists bool) {
-	v := m.dek_wrapped
+// EncryptionKeyVersion returns the value of the "encryption_key_version" field in the mutation.
+func (m *OAuthClientMutation) EncryptionKeyVersion() (r string, exists bool) {
+	v := m.encryption_key_version
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldDekWrapped returns the old "dek_wrapped" field's value of the OAuthClient entity.
+// OldEncryptionKeyVersion returns the old "encryption_key_version" field's value of the OAuthClient entity.
 // If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldDekWrapped(ctx context.Context) (v []byte, err error) {
+func (m *OAuthClientMutation) OldEncryptionKeyVersion(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDekWrapped is only allowed on UpdateOne operations")
+		return v, errors.New("OldEncryptionKeyVersion is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDekWrapped requires an ID field in the mutation")
+		return v, errors.New("OldEncryptionKeyVersion requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDekWrapped: %w", err)
+		return v, fmt.Errorf("querying old value for OldEncryptionKeyVersion: %w", err)
 	}
-	return oldValue.DekWrapped, nil
+	return oldValue.EncryptionKeyVersion, nil
 }
 
-// ResetDekWrapped resets all changes to the "dek_wrapped" field.
-func (m *OAuthClientMutation) ResetDekWrapped() {
-	m.dek_wrapped = nil
-}
-
-// SetDekNonce sets the "dek_nonce" field.
-func (m *OAuthClientMutation) SetDekNonce(b []byte) {
-	m.dek_nonce = &b
-}
-
-// DekNonce returns the value of the "dek_nonce" field in the mutation.
-func (m *OAuthClientMutation) DekNonce() (r []byte, exists bool) {
-	v := m.dek_nonce
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDekNonce returns the old "dek_nonce" field's value of the OAuthClient entity.
-// If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldDekNonce(ctx context.Context) (v []byte, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDekNonce is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDekNonce requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDekNonce: %w", err)
-	}
-	return oldValue.DekNonce, nil
-}
-
-// ResetDekNonce resets all changes to the "dek_nonce" field.
-func (m *OAuthClientMutation) ResetDekNonce() {
-	m.dek_nonce = nil
-}
-
-// SetDekRotatedAt sets the "dek_rotated_at" field.
-func (m *OAuthClientMutation) SetDekRotatedAt(t time.Time) {
-	m.dek_rotated_at = &t
-}
-
-// DekRotatedAt returns the value of the "dek_rotated_at" field in the mutation.
-func (m *OAuthClientMutation) DekRotatedAt() (r time.Time, exists bool) {
-	v := m.dek_rotated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDekRotatedAt returns the old "dek_rotated_at" field's value of the OAuthClient entity.
-// If the OAuthClient object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OAuthClientMutation) OldDekRotatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDekRotatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDekRotatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDekRotatedAt: %w", err)
-	}
-	return oldValue.DekRotatedAt, nil
-}
-
-// ResetDekRotatedAt resets all changes to the "dek_rotated_at" field.
-func (m *OAuthClientMutation) ResetDekRotatedAt() {
-	m.dek_rotated_at = nil
+// ResetEncryptionKeyVersion resets all changes to the "encryption_key_version" field.
+func (m *OAuthClientMutation) ResetEncryptionKeyVersion() {
+	m.encryption_key_version = nil
 }
 
 // SetRedirectURI sets the "redirect_uri" field.
@@ -707,7 +633,7 @@ func (m *OAuthClientMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OAuthClientMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 11)
 	if m.public_id != nil {
 		fields = append(fields, oauthclient.FieldPublicID)
 	}
@@ -720,20 +646,14 @@ func (m *OAuthClientMutation) Fields() []string {
 	if m.oauth_client_id != nil {
 		fields = append(fields, oauthclient.FieldOauthClientID)
 	}
-	if m.oauth_secret_ct != nil {
-		fields = append(fields, oauthclient.FieldOauthSecretCt)
+	if m.oauth_secret_encrypted != nil {
+		fields = append(fields, oauthclient.FieldOauthSecretEncrypted)
 	}
 	if m.oauth_secret_nonce != nil {
 		fields = append(fields, oauthclient.FieldOauthSecretNonce)
 	}
-	if m.dek_wrapped != nil {
-		fields = append(fields, oauthclient.FieldDekWrapped)
-	}
-	if m.dek_nonce != nil {
-		fields = append(fields, oauthclient.FieldDekNonce)
-	}
-	if m.dek_rotated_at != nil {
-		fields = append(fields, oauthclient.FieldDekRotatedAt)
+	if m.encryption_key_version != nil {
+		fields = append(fields, oauthclient.FieldEncryptionKeyVersion)
 	}
 	if m.redirect_uri != nil {
 		fields = append(fields, oauthclient.FieldRedirectURI)
@@ -763,16 +683,12 @@ func (m *OAuthClientMutation) Field(name string) (ent.Value, bool) {
 		return m.Provider()
 	case oauthclient.FieldOauthClientID:
 		return m.OauthClientID()
-	case oauthclient.FieldOauthSecretCt:
-		return m.OauthSecretCt()
+	case oauthclient.FieldOauthSecretEncrypted:
+		return m.OauthSecretEncrypted()
 	case oauthclient.FieldOauthSecretNonce:
 		return m.OauthSecretNonce()
-	case oauthclient.FieldDekWrapped:
-		return m.DekWrapped()
-	case oauthclient.FieldDekNonce:
-		return m.DekNonce()
-	case oauthclient.FieldDekRotatedAt:
-		return m.DekRotatedAt()
+	case oauthclient.FieldEncryptionKeyVersion:
+		return m.EncryptionKeyVersion()
 	case oauthclient.FieldRedirectURI:
 		return m.RedirectURI()
 	case oauthclient.FieldScopes:
@@ -798,16 +714,12 @@ func (m *OAuthClientMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldProvider(ctx)
 	case oauthclient.FieldOauthClientID:
 		return m.OldOauthClientID(ctx)
-	case oauthclient.FieldOauthSecretCt:
-		return m.OldOauthSecretCt(ctx)
+	case oauthclient.FieldOauthSecretEncrypted:
+		return m.OldOauthSecretEncrypted(ctx)
 	case oauthclient.FieldOauthSecretNonce:
 		return m.OldOauthSecretNonce(ctx)
-	case oauthclient.FieldDekWrapped:
-		return m.OldDekWrapped(ctx)
-	case oauthclient.FieldDekNonce:
-		return m.OldDekNonce(ctx)
-	case oauthclient.FieldDekRotatedAt:
-		return m.OldDekRotatedAt(ctx)
+	case oauthclient.FieldEncryptionKeyVersion:
+		return m.OldEncryptionKeyVersion(ctx)
 	case oauthclient.FieldRedirectURI:
 		return m.OldRedirectURI(ctx)
 	case oauthclient.FieldScopes:
@@ -853,40 +765,26 @@ func (m *OAuthClientMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOauthClientID(v)
 		return nil
-	case oauthclient.FieldOauthSecretCt:
-		v, ok := value.([]byte)
+	case oauthclient.FieldOauthSecretEncrypted:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOauthSecretCt(v)
+		m.SetOauthSecretEncrypted(v)
 		return nil
 	case oauthclient.FieldOauthSecretNonce:
-		v, ok := value.([]byte)
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOauthSecretNonce(v)
 		return nil
-	case oauthclient.FieldDekWrapped:
-		v, ok := value.([]byte)
+	case oauthclient.FieldEncryptionKeyVersion:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDekWrapped(v)
-		return nil
-	case oauthclient.FieldDekNonce:
-		v, ok := value.([]byte)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDekNonce(v)
-		return nil
-	case oauthclient.FieldDekRotatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDekRotatedAt(v)
+		m.SetEncryptionKeyVersion(v)
 		return nil
 	case oauthclient.FieldRedirectURI:
 		v, ok := value.(string)
@@ -992,20 +890,14 @@ func (m *OAuthClientMutation) ResetField(name string) error {
 	case oauthclient.FieldOauthClientID:
 		m.ResetOauthClientID()
 		return nil
-	case oauthclient.FieldOauthSecretCt:
-		m.ResetOauthSecretCt()
+	case oauthclient.FieldOauthSecretEncrypted:
+		m.ResetOauthSecretEncrypted()
 		return nil
 	case oauthclient.FieldOauthSecretNonce:
 		m.ResetOauthSecretNonce()
 		return nil
-	case oauthclient.FieldDekWrapped:
-		m.ResetDekWrapped()
-		return nil
-	case oauthclient.FieldDekNonce:
-		m.ResetDekNonce()
-		return nil
-	case oauthclient.FieldDekRotatedAt:
-		m.ResetDekRotatedAt()
+	case oauthclient.FieldEncryptionKeyVersion:
+		m.ResetEncryptionKeyVersion()
 		return nil
 	case oauthclient.FieldRedirectURI:
 		m.ResetRedirectURI()
