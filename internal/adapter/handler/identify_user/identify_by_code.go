@@ -90,4 +90,3 @@ func (h *Handler) IdentifyByCode(c *gin.Context) {
 	response := toUserIdentityResponse(result)
 	c.JSON(http.StatusOK, response)
 }
-

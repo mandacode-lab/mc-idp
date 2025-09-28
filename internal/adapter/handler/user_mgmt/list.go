@@ -145,4 +145,3 @@ func (h *Handler) ListUsers(c *gin.Context) {
 	response := toListUsersResponse(result)
 	c.JSON(http.StatusOK, response)
 }
-
