@@ -3,12 +3,12 @@ package out
 import (
 	"context"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type StateContext struct {
-	ClientAppID sharedval.SSAMClientID
-	Provider    sharedval.Provider
+	ClientAppID string
+	Provider    vo.Provider
 }
 
 type StateService interface {

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -24,13 +24,13 @@ func NewProviderFactoryWithClient(client *http.Client) *ProviderFactory {
 	}
 }
 
-func (f *ProviderFactory) CreateProvider(provider sharedval.Provider) (out.OAuthProvider, error) {
+func (f *ProviderFactory) CreateProvider(provider vo.Provider) (out.OAuthProvider, error) {
 	switch provider {
-	case sharedval.ProviderGoogle:
+	case vo.ProviderGoogle:
 		return NewGoogleOAuthWithClient(f.client), nil
-	case sharedval.ProviderKakao:
+	case vo.ProviderKakao:
 		return NewKakaoOAuthWithClient(f.client), nil
-	case sharedval.ProviderNaver:
+	case vo.ProviderNaver:
 		return NewNaverOAuthWithClient(f.client), nil
 	default:
 		return nil, fmt.Errorf("unsupported OAuth provider: %s", provider)

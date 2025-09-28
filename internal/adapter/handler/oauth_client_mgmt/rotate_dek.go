@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -24,9 +24,9 @@ type RotateDekResponse struct {
 func toRotateDekResponse(result *in.OAuthClientResponse) *RotateDekResponse {
 	return &RotateDekResponse{
 		ID:            result.ID.String(),
-		ClientAppID:   result.OAuthClient.ClientAppID.String(),
+		ClientAppID:   result.OAuthClient.ClientAppID,
 		Provider:      result.OAuthClient.Provider.String(),
-		OAuthClientID: result.OAuthClient.OAuthClientID.String(),
+		OAuthClientID: result.OAuthClient.OAuthClientID,
 		RedirectURI:   result.OAuthClient.RedirectURI,
 		Scopes:        result.OAuthClient.Scopes,
 		CreatedAt:     result.OAuthClient.CreatedAt,
@@ -56,7 +56,7 @@ func (h *Handler) RotateDek(c *gin.Context) {
 	}
 
 	// Parse client ID
-	publicID, err := oauthclientval.ParsePublicID(clientID)
+	publicID, err := vo.ParseOAuthClientPublicID(clientID)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid client ID", err)
 		_ = c.Error(err)

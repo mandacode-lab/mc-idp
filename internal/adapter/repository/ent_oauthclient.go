@@ -4,9 +4,8 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -18,7 +17,7 @@ func NewEntOAuthClientRepository(client *ent.Client) out.OAuthClientRepository {
 	return &EntOAuthClientRepository{client: client}
 }
 
-func (r *EntOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client *oauthclient.OAuthClient) (*oauthclient.OAuthClient, error) {
+func (r *EntOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client *entity.OAuthClient) (*entity.OAuthClient, error) {
 	entTx, err := asEntTx(tx)
 	if err != nil {
 		return nil, err
@@ -26,13 +25,12 @@ func (r *EntOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client
 
 	created, err := entTx.OAuthClient.Create().
 		SetPublicID(client.PublicID().Value()).
-		SetSsamClientID(client.SSAMClientID().Value()).
+		SetSsamClientID(client.SSAMClientID()).
 		SetProvider(client.Provider()).
-		SetOauthClientID(client.OAuthClientID().String()).
-		SetOauthSecretCt(client.OAuthSecretCt()).
+		SetOauthClientID(client.OAuthClientID()).
+		SetOauthSecretEncrypted(client.OAuthSecretEncrypted()).
 		SetOauthSecretNonce(client.OAuthSecretNonce()).
-		SetDekWrapped(client.DekWrapped()).
-		SetDekNonce(client.DekNonce()).
+		SetEncryptionKeyVersion(client.EncryptionKeyVersion()).
 		SetRedirectURI(client.RedirectURI()).
 		SetScopes(client.Scopes()).
 		SetCreatedAt(client.CreatedAt()).
@@ -45,24 +43,23 @@ func (r *EntOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client
 	return r.toDomain(created), nil
 }
 
-func (r *EntOAuthClientRepository) Update(ctx context.Context, tx out.Tx, client *oauthclient.OAuthClient) error {
+func (r *EntOAuthClientRepository) Update(ctx context.Context, tx out.Tx, client *entity.OAuthClient) error {
 	entTx, err := asEntTx(tx)
 	if err != nil {
 		return err
 	}
 
 	return entTx.OAuthClient.UpdateOneID(client.ID().Value()).
-		SetOauthSecretCt(client.OAuthSecretCt()).
+		SetOauthSecretEncrypted(client.OAuthSecretEncrypted()).
 		SetOauthSecretNonce(client.OAuthSecretNonce()).
-		SetDekWrapped(client.DekWrapped()).
-		SetDekNonce(client.DekNonce()).
+		SetEncryptionKeyVersion(client.EncryptionKeyVersion()).
 		SetRedirectURI(client.RedirectURI()).
 		SetScopes(client.Scopes()).
 		SetUpdatedAt(client.UpdatedAt()).
 		Exec(ctx)
 }
 
-func (r *EntOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client *oauthclient.OAuthClient) error {
+func (r *EntOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client *entity.OAuthClient) error {
 	entTx, err := asEntTx(tx)
 	if err != nil {
 		return err
@@ -71,21 +68,20 @@ func (r *EntOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client
 	return entTx.OAuthClient.DeleteOneID(client.ID().Value()).Exec(ctx)
 }
 
-func (r *EntOAuthClientRepository) toDomain(entClient *ent.OAuthClient) *oauthclient.OAuthClient {
-	return oauthclient.NewOAuthClient(
-		oauthclientval.NewID(entClient.ID),
-		oauthclientval.NewPublicID(entClient.PublicID),
-		sharedval.NewSSAMClientID(entClient.SsamClientID),
+func (r *EntOAuthClientRepository) toDomain(entClient *ent.OAuthClient) *entity.OAuthClient {
+	return entity.NewOAuthClient(
+		vo.NewOAuthClientID(entClient.ID),
+		vo.NewOAuthClientPublicID(entClient.PublicID),
+		entClient.SsamClientID,
 		entClient.Provider,
-		oauthclientval.NewOAuthClientID(entClient.OauthClientID),
-		entClient.OauthSecretCt,
+		entClient.OauthClientID,
+		entClient.OauthSecretEncrypted,
 		entClient.OauthSecretNonce,
-		entClient.DekWrapped,
-		entClient.DekNonce,
-		entClient.DekRotatedAt,
+		entClient.EncryptionKeyVersion,
 		entClient.RedirectURI,
 		entClient.Scopes,
 		entClient.CreatedAt,
 		entClient.UpdatedAt,
 	)
 }
+

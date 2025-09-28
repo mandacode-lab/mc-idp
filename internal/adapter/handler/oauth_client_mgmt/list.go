@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -30,9 +30,9 @@ type ListOAuthClientsResponse struct {
 func toOAuthClientResponse(clientResp *in.OAuthClientResponse) OAuthClientResponse {
 	return OAuthClientResponse{
 		ID:            clientResp.ID.String(),
-		ClientAppID:   clientResp.OAuthClient.ClientAppID.String(),
+		ClientAppID:   clientResp.OAuthClient.ClientAppID,
 		Provider:      clientResp.OAuthClient.Provider.String(),
-		OAuthClientID: clientResp.OAuthClient.OAuthClientID.String(),
+		OAuthClientID: clientResp.OAuthClient.OAuthClientID,
 		RedirectURI:   clientResp.OAuthClient.RedirectURI,
 		Scopes:        clientResp.OAuthClient.Scopes,
 		CreatedAt:     clientResp.OAuthClient.CreatedAt,
@@ -77,13 +77,12 @@ func (h *Handler) ListOAuthClients(c *gin.Context) {
 
 	// Parse client_app_id
 	if clientAppIDStr := c.Query("client_app_id"); clientAppIDStr != "" {
-		clientAppID := sharedval.NewSSAMClientID(clientAppIDStr)
-		usecaseReq.ClientAppID = &clientAppID
+		usecaseReq.ClientAppID = &clientAppIDStr
 	}
 
 	// Parse provider
 	if providerStr := c.Query("provider"); providerStr != "" {
-		provider, err := sharedval.NewProvider(providerStr)
+		provider, err := vo.NewProvider(providerStr)
 		if err != nil {
 			err := merr.New(merr.ErrBadRequest, "invalid provider", err)
 			_ = c.Error(err)

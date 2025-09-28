@@ -4,9 +4,8 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -18,7 +17,7 @@ func NewEntUserRepository(client *ent.Client) out.UserRepository {
 	return &EntUserRepository{client: client}
 }
 
-func (r *EntUserRepository) Create(ctx context.Context, tx out.Tx, u *user.User) (*user.User, error) {
+func (r *EntUserRepository) Create(ctx context.Context, tx out.Tx, u *entity.User) (*entity.User, error) {
 	entTx, err := asEntTx(tx)
 	if err != nil {
 		return nil, err
@@ -26,8 +25,8 @@ func (r *EntUserRepository) Create(ctx context.Context, tx out.Tx, u *user.User)
 
 	created, err := entTx.User.Create().
 		SetPublicID(u.PublicID().Value()).
-		SetServiceID(u.ServiceID().Value()).
-		SetProviderID(u.ProviderID().String()).
+		SetServiceID(u.ServiceID()).
+		SetProviderID(u.ProviderID()).
 		SetProvider(u.Provider()).
 		SetCreatedAt(u.CreatedAt()).
 		SetUpdatedAt(u.UpdatedAt()).
@@ -39,19 +38,19 @@ func (r *EntUserRepository) Create(ctx context.Context, tx out.Tx, u *user.User)
 	return r.toDomain(created), nil
 }
 
-func (r *EntUserRepository) Update(ctx context.Context, tx out.Tx, u *user.User) error {
+func (r *EntUserRepository) Update(ctx context.Context, tx out.Tx, u *entity.User) error {
 	entTx, err := asEntTx(tx)
 	if err != nil {
 		return err
 	}
 
 	return entTx.User.UpdateOneID(u.ID().Value()).
-		SetProviderID(u.ProviderID().String()).
+		SetProviderID(u.ProviderID()).
 		SetUpdatedAt(u.UpdatedAt()).
 		Exec(ctx)
 }
 
-func (r *EntUserRepository) Delete(ctx context.Context, tx out.Tx, u *user.User) error {
+func (r *EntUserRepository) Delete(ctx context.Context, tx out.Tx, u *entity.User) error {
 	entTx, err := asEntTx(tx)
 	if err != nil {
 		return err
@@ -60,12 +59,12 @@ func (r *EntUserRepository) Delete(ctx context.Context, tx out.Tx, u *user.User)
 	return entTx.User.DeleteOneID(u.ID().Value()).Exec(ctx)
 }
 
-func (r *EntUserRepository) toDomain(entUser *ent.User) *user.User {
-	return user.NewUser(
-		userval.NewID(entUser.ID),
-		sharedval.NewServiceID(entUser.ServiceID),
-		userval.NewPublicID(entUser.PublicID),
-		userval.NewProviderID(entUser.ProviderID),
+func (r *EntUserRepository) toDomain(entUser *ent.User) *entity.User {
+	return entity.NewUser(
+		vo.NewUserID(entUser.ID),
+		entUser.ServiceID,
+		vo.NewUserPublicID(entUser.PublicID),
+		entUser.ProviderID,
 		entUser.Provider,
 		entUser.CreatedAt,
 		entUser.UpdatedAt,

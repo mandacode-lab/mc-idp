@@ -3,25 +3,20 @@ package identifyuser
 import (
 	"context"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/userinfo"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 	"github.com/mandacode-com/merr"
 )
 
-func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID sharedval.ServiceID, provider sharedval.Provider, oauthUserInfo *out.OAuthUserInfo) (*user.User, *userinfo.UserInfo, error) {
+func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID string, provider vo.Provider, oauthUserInfo *out.OAuthUserInfo) (*entity.User, *entity.UserInfo, error) {
 	// Validate provider
 	if !provider.IsValid() {
 		return nil, nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
 	}
 
-	// Convert external provider ID to domain value object
-	providerID, err := userval.ParseProviderID(oauthUserInfo.ProviderID)
-	if err != nil {
-		return nil, nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, err)
-	}
+	// Get provider ID from OAuth user info
+	providerID := oauthUserInfo.ProviderID
 
 	// Try to find existing user
 	existingUser, err := u.userQueryRepo.FindByIdentity(ctx, serviceID, provider, providerID)
@@ -36,12 +31,12 @@ func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID sharedval.Serv
 	}
 
 	// User doesn't exist, create new one
-	var newUser *user.User
-	var newUserInfo *userinfo.UserInfo
+	var newUser *entity.User
+	var newUserInfo *entity.UserInfo
 
 	err = u.txManager.WithTx(ctx, func(tx out.Tx) error {
 		// Create user
-		draftUser := user.DraftUser(serviceID, providerID, provider)
+		draftUser := entity.DraftUser(serviceID, providerID, provider)
 		createdUser, err := u.userRepo.Create(ctx, tx, draftUser)
 		if err != nil {
 			return err
@@ -49,7 +44,7 @@ func (u *Usecase) findOrCreateUser(ctx context.Context, serviceID sharedval.Serv
 		newUser = createdUser
 
 		// Create user info
-		draftUserInfo := userinfo.DraftUserInfo(oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
+		draftUserInfo := entity.DraftUserInfo(oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
 		createdUserInfo, err := u.userInfoRepo.Create(ctx, tx, draftUserInfo)
 		if err != nil {
 			return err

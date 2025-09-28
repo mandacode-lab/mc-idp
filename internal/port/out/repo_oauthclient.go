@@ -3,14 +3,13 @@ package out
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type OAuthClientListFilter struct {
-	ClientAppID *sharedval.SSAMClientID
-	Provider    *sharedval.Provider
+	ClientAppID *string
+	Provider    *vo.Provider
 }
 
 type OAuthClientListOrder string
@@ -27,14 +26,14 @@ type OAuthClientListOptions struct {
 }
 
 type OAuthClientRepository interface {
-	Create(ctx context.Context, tx Tx, client *oauthclient.OAuthClient) (*oauthclient.OAuthClient, error)
-	Update(ctx context.Context, tx Tx, client *oauthclient.OAuthClient) error
-	Delete(ctx context.Context, tx Tx, client *oauthclient.OAuthClient) error
+	Create(ctx context.Context, tx Tx, client *entity.OAuthClient) (*entity.OAuthClient, error)
+	Update(ctx context.Context, tx Tx, client *entity.OAuthClient) error
+	Delete(ctx context.Context, tx Tx, client *entity.OAuthClient) error
 }
 
 type OAuthClientQueryRepository interface {
-	FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error)
-	FindByPublicID(ctx context.Context, publicID oauthclientval.PublicID) (*oauthclient.OAuthClient, error)
-	FindByClientAppIDAndProvider(ctx context.Context, clientAppID sharedval.SSAMClientID, provider sharedval.Provider) (*oauthclient.OAuthClient, error)
-	List(ctx context.Context, filter *OAuthClientListFilter, options *OAuthClientListOptions) ([]*oauthclient.OAuthClient, int, error)
+	FindByID(ctx context.Context, id vo.OAuthClientID) (*entity.OAuthClient, error)
+	FindByPublicID(ctx context.Context, publicID vo.OAuthClientPublicID) (*entity.OAuthClient, error)
+	FindByClientAppIDAndProvider(ctx context.Context, clientAppID string, provider vo.Provider) (*entity.OAuthClient, error)
+	List(ctx context.Context, filter *OAuthClientListFilter, options *OAuthClientListOptions) ([]*entity.OAuthClient, int, error)
 }

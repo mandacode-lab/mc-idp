@@ -3,32 +3,31 @@ package in
 import (
 	"context"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type UpdateUserRequest struct {
-	UserID     userval.PublicID
+	UserID     vo.UserPublicID
 	Nickname   *string
 	Email      *string
 }
 
 type GetUserRequest struct {
-	UserID userval.PublicID
+	UserID vo.UserPublicID
 }
 
 type GetUserByPublicIDRequest struct {
-	PublicID userval.PublicID
+	PublicID vo.UserPublicID
 }
 
 type DeleteUserRequest struct {
-	UserID userval.PublicID
+	UserID vo.UserPublicID
 }
 
 type ListUserRequest struct {
-	ServiceID  *sharedval.ServiceID
-	Provider   *sharedval.Provider
-	ProviderID *userval.ProviderID
+	ServiceID  *string
+	Provider   *vo.Provider
+	ProviderID *string
 	Limit      int
 	Offset     int
 	Order      string

@@ -5,8 +5,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -25,9 +24,9 @@ type GetOAuthClientResponse struct {
 func toGetOAuthClientResponse(result *in.OAuthClientResponse) *GetOAuthClientResponse {
 	return &GetOAuthClientResponse{
 		ID:            result.ID.String(),
-		ClientAppID:   result.OAuthClient.ClientAppID.String(),
+		ClientAppID:   result.OAuthClient.ClientAppID,
 		Provider:      result.OAuthClient.Provider.String(),
-		OAuthClientID: result.OAuthClient.OAuthClientID.String(),
+		OAuthClientID: result.OAuthClient.OAuthClientID,
 		RedirectURI:   result.OAuthClient.RedirectURI,
 		Scopes:        result.OAuthClient.Scopes,
 		CreatedAt:     result.OAuthClient.CreatedAt,
@@ -57,7 +56,7 @@ func (h *Handler) GetOAuthClient(c *gin.Context) {
 	}
 
 	// Parse client ID
-	publicID, err := oauthclientval.ParsePublicID(clientID)
+	publicID, err := vo.ParseOAuthClientPublicID(clientID)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid client ID", err)
 		_ = c.Error(err)
@@ -109,10 +108,10 @@ func (h *Handler) GetOAuthClientByAppID(c *gin.Context) {
 	}
 
 	// Parse client app ID
-	clientAppID := sharedval.NewSSAMClientID(clientAppIDStr)
+	clientAppID := clientAppIDStr
 
 	// Parse provider
-	provider, err := sharedval.NewProvider(providerStr)
+	provider, err := vo.NewProvider(providerStr)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid provider", err)
 		_ = c.Error(err)

@@ -7,56 +7,51 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
 // CachedOAuthClient represents an OAuth client for caching purposes
 type CachedOAuthClient struct {
-	ID               int64     `json:"id"`
-	PublicID         string    `json:"public_id"`
-	ClientAppID      string    `json:"client_app_id"`
-	Provider         string    `json:"provider"`
-	OAuthClientID    string    `json:"oauth_client_id"`
-	OAuthSecretCt    []byte    `json:"oauth_secret_ct"`
-	OAuthSecretNonce []byte    `json:"oauth_secret_nonce"`
-	DekWrapped       []byte    `json:"dek_wrapped"`
-	DekNonce         []byte    `json:"dek_nonce"`
-	DekRotatedAt     time.Time `json:"dek_rotated_at"`
-	RedirectURI      string    `json:"redirect_uri"`
-	Scopes           []string  `json:"scopes"`
-	CreatedAt        time.Time `json:"created_at"`
-	UpdatedAt        time.Time `json:"updated_at"`
+	ID                     int64     `json:"id"`
+	PublicID               string    `json:"public_id"`
+	SSAMClientID           string    `json:"ssam_client_id"`
+	Provider               string    `json:"provider"`
+	OAuthClientID          string    `json:"oauth_client_id"`
+	OAuthSecretEncrypted   string    `json:"oauth_secret_encrypted"`
+	OAuthSecretNonce       string    `json:"oauth_secret_nonce"`
+	EncryptionKeyVersion   string    `json:"encryption_key_version"`
+	RedirectURI            string    `json:"redirect_uri"`
+	Scopes                 []string  `json:"scopes"`
+	CreatedAt              time.Time `json:"created_at"`
+	UpdatedAt              time.Time `json:"updated_at"`
 }
 
 // toCachedOAuthClient converts a domain OAuth client to a cached representation
-func toCachedOAuthClient(client *oauthclient.OAuthClient) *CachedOAuthClient {
+func toCachedOAuthClient(client *entity.OAuthClient) *CachedOAuthClient {
 	if client == nil {
 		return nil
 	}
 
 	return &CachedOAuthClient{
-		ID:               client.ID().Value(),
-		PublicID:         client.PublicID().String(),
-		ClientAppID:      client.SSAMClientID().Value(),
-		Provider:         string(client.Provider()),
-		OAuthClientID:    client.OAuthClientID().String(),
-		OAuthSecretCt:    client.OAuthSecretCt(),
-		OAuthSecretNonce: client.OAuthSecretNonce(),
-		DekWrapped:       client.DekWrapped(),
-		DekNonce:         client.DekNonce(),
-		DekRotatedAt:     client.DekRotatedAt(),
-		RedirectURI:      client.RedirectURI(),
-		Scopes:           client.Scopes(),
-		CreatedAt:        client.CreatedAt(),
-		UpdatedAt:        client.UpdatedAt(),
+		ID:                   client.ID().Value(),
+		PublicID:             client.PublicID().String(),
+		SSAMClientID:         client.SSAMClientID(),
+		Provider:             string(client.Provider()),
+		OAuthClientID:        client.OAuthClientID(),
+		OAuthSecretEncrypted: client.OAuthSecretEncrypted(),
+		OAuthSecretNonce:     client.OAuthSecretNonce(),
+		EncryptionKeyVersion: client.EncryptionKeyVersion(),
+		RedirectURI:          client.RedirectURI(),
+		Scopes:               client.Scopes(),
+		CreatedAt:            client.CreatedAt(),
+		UpdatedAt:            client.UpdatedAt(),
 	}
 }
 
 // toDomainOAuthClient converts a cached representation back to a domain OAuth client
-func (c *CachedOAuthClient) toDomainOAuthClient() (*oauthclient.OAuthClient, error) {
+func (c *CachedOAuthClient) toDomainOAuthClient() (*entity.OAuthClient, error) {
 	if c == nil {
 		return nil, nil
 	}
@@ -67,17 +62,15 @@ func (c *CachedOAuthClient) toDomainOAuthClient() (*oauthclient.OAuthClient, err
 		return nil, fmt.Errorf("parsing public ID: %w", err)
 	}
 
-	return oauthclient.NewOAuthClient(
-		oauthclientval.NewID(c.ID),
-		oauthclientval.NewPublicID(publicUUID),
-		sharedval.NewSSAMClientID(c.ClientAppID),
-		sharedval.Provider(c.Provider),
-		oauthclientval.NewOAuthClientID(c.OAuthClientID),
-		c.OAuthSecretCt,
+	return entity.NewOAuthClient(
+		vo.NewOAuthClientID(c.ID),
+		vo.NewOAuthClientPublicID(publicUUID),
+		c.SSAMClientID,
+		vo.Provider(c.Provider),
+		c.OAuthClientID,
+		c.OAuthSecretEncrypted,
 		c.OAuthSecretNonce,
-		c.DekWrapped,
-		c.DekNonce,
-		c.DekRotatedAt,
+		c.EncryptionKeyVersion,
 		c.RedirectURI,
 		c.Scopes,
 		c.CreatedAt,
@@ -100,7 +93,7 @@ func NewCachedOAuthClientQueryRepository(repo out.OAuthClientQueryRepository, ca
 }
 
 // FindByID finds an OAuth client by ID with caching
-func (r *CachedOAuthClientQueryRepository) FindByID(ctx context.Context, id oauthclientval.ID) (*oauthclient.OAuthClient, error) {
+func (r *CachedOAuthClientQueryRepository) FindByID(ctx context.Context, id vo.OAuthClientID) (*entity.OAuthClient, error) {
 	cacheKey := fmt.Sprintf("id:%d", id.Value())
 
 	// Try cache first
@@ -136,7 +129,7 @@ func (r *CachedOAuthClientQueryRepository) FindByID(ctx context.Context, id oaut
 }
 
 // FindByClientAppIDAndProvider finds an OAuth client by client app ID and provider with caching
-func (r *CachedOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publicID oauthclientval.PublicID) (*oauthclient.OAuthClient, error) {
+func (r *CachedOAuthClientQueryRepository) FindByPublicID(ctx context.Context, publicID vo.OAuthClientPublicID) (*entity.OAuthClient, error) {
 	cacheKey := fmt.Sprintf("public_id:%s", publicID.String())
 
 	// Try cache first
@@ -181,8 +174,8 @@ func (r *CachedOAuthClientQueryRepository) FindByPublicID(ctx context.Context, p
 	return client, nil
 }
 
-func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID sharedval.SSAMClientID, provider sharedval.Provider) (*oauthclient.OAuthClient, error) {
-	cacheKey := fmt.Sprintf("app:%s:provider:%s", clientAppID.Value(), string(provider))
+func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx context.Context, clientAppID string, provider vo.Provider) (*entity.OAuthClient, error) {
+	cacheKey := fmt.Sprintf("app:%s:provider:%s", clientAppID, string(provider))
 
 	// Try cache first
 	cached, err := r.cache.Get(ctx, cacheKey)
@@ -217,7 +210,7 @@ func (r *CachedOAuthClientQueryRepository) FindByClientAppIDAndProvider(ctx cont
 }
 
 // List delegates to the underlying repository (no caching for list operations)
-func (r *CachedOAuthClientQueryRepository) List(ctx context.Context, filter *out.OAuthClientListFilter, options *out.OAuthClientListOptions) ([]*oauthclient.OAuthClient, int, error) {
+func (r *CachedOAuthClientQueryRepository) List(ctx context.Context, filter *out.OAuthClientListFilter, options *out.OAuthClientListOptions) ([]*entity.OAuthClient, int, error) {
 	return r.repo.List(ctx, filter, options)
 }
 
@@ -236,7 +229,7 @@ func NewCachedOAuthClientRepository(repo out.OAuthClientRepository, cache out.Ca
 }
 
 // Create creates an OAuth client and caches it
-func (r *CachedOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client *oauthclient.OAuthClient) (*oauthclient.OAuthClient, error) {
+func (r *CachedOAuthClientRepository) Create(ctx context.Context, tx out.Tx, client *entity.OAuthClient) (*entity.OAuthClient, error) {
 	created, err := r.repo.Create(ctx, tx, client)
 	if err != nil {
 		return nil, err
@@ -251,7 +244,7 @@ func (r *CachedOAuthClientRepository) Create(ctx context.Context, tx out.Tx, cli
 }
 
 // Update updates an OAuth client and invalidates cache
-func (r *CachedOAuthClientRepository) Update(ctx context.Context, tx out.Tx, client *oauthclient.OAuthClient) error {
+func (r *CachedOAuthClientRepository) Update(ctx context.Context, tx out.Tx, client *entity.OAuthClient) error {
 	err := r.repo.Update(ctx, tx, client)
 	if err != nil {
 		return err
@@ -264,7 +257,7 @@ func (r *CachedOAuthClientRepository) Update(ctx context.Context, tx out.Tx, cli
 }
 
 // Delete deletes an OAuth client and invalidates cache
-func (r *CachedOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client *oauthclient.OAuthClient) error {
+func (r *CachedOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, client *entity.OAuthClient) error {
 	err := r.repo.Delete(ctx, tx, client)
 	if err != nil {
 		return err
@@ -277,7 +270,7 @@ func (r *CachedOAuthClientRepository) Delete(ctx context.Context, tx out.Tx, cli
 }
 
 // cacheClient caches an OAuth client with multiple keys
-func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *oauthclient.OAuthClient) {
+func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *entity.OAuthClient) {
 	if client == nil {
 		return
 	}
@@ -293,12 +286,12 @@ func (r *CachedOAuthClientRepository) cacheClient(ctx context.Context, client *o
 	r.cache.Set(ctx, idKey, data)
 
 	// Cache by ClientAppID and Provider
-	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID().Value(), string(client.Provider()))
+	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID(), string(client.Provider()))
 	r.cache.Set(ctx, appKey, data)
 }
 
 // invalidateCache invalidates cache entries for an OAuth client
-func (r *CachedOAuthClientRepository) invalidateCache(ctx context.Context, client *oauthclient.OAuthClient) {
+func (r *CachedOAuthClientRepository) invalidateCache(ctx context.Context, client *entity.OAuthClient) {
 	if client == nil {
 		return
 	}
@@ -308,6 +301,6 @@ func (r *CachedOAuthClientRepository) invalidateCache(ctx context.Context, clien
 	r.cache.Del(ctx, idKey)
 
 	// Delete cache by ClientAppID and Provider
-	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID().Value(), string(client.Provider()))
+	appKey := fmt.Sprintf("app:%s:provider:%s", client.SSAMClientID(), string(client.Provider()))
 	r.cache.Del(ctx, appKey)
 }

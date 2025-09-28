@@ -18,20 +18,15 @@ func (uc *Usecase) UpdateOAuthClient(ctx context.Context, req *in.UpdateOAuthCli
 
 		// Update OAuth secret if provided
 		if req.OAuthSecret != nil {
-			// Decrypt current DEK
-			dek, err := uc.kekProvider.UnwrapDEK(ctx, client.DekWrapped(), client.DekNonce())
-			if err != nil {
-				return err
-			}
-
-			// Encrypt new OAuth secret
+			// Encrypt new OAuth secret with KEK
+			keyVersion := "default"
 			oauthSecretBytes := []byte(*req.OAuthSecret)
-			oauthSecretCt, oauthSecretNonce, err := uc.kekProvider.EncryptWithDEK(ctx, dek, oauthSecretBytes)
+			oauthSecretEncrypted, oauthSecretNonce, err := uc.kekProvider.Encrypt(ctx, oauthSecretBytes, keyVersion)
 			if err != nil {
 				return err
 			}
 
-			client.UpdateOAuthSecret(oauthSecretCt, oauthSecretNonce)
+			client.UpdateOAuthSecret(oauthSecretEncrypted, oauthSecretNonce, keyVersion)
 		}
 
 		// Update redirect URI if provided

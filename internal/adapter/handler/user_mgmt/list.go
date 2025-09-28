@@ -6,8 +6,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -80,13 +79,13 @@ func (h *Handler) ListUsers(c *gin.Context) {
 			_ = c.Error(err)
 			return
 		}
-		serviceID := sharedval.NewServiceID(serviceIDStr)
+		serviceID := (serviceIDStr)
 		usecaseReq.ServiceID = &serviceID
 	}
 
 	// Parse provider
 	if providerStr := c.Query("provider"); providerStr != "" {
-		provider, err := sharedval.NewProvider(providerStr)
+		provider, err := vo.NewProvider(providerStr)
 		if err != nil {
 			err := merr.New(merr.ErrBadRequest, "invalid provider", err)
 			_ = c.Error(err)
@@ -97,13 +96,12 @@ func (h *Handler) ListUsers(c *gin.Context) {
 
 	// Parse provider_id
 	if providerIDStr := c.Query("provider_id"); providerIDStr != "" {
-		providerID, err := userval.ParseProviderID(providerIDStr)
-		if err != nil {
-			err := merr.New(merr.ErrBadRequest, "invalid provider ID", err)
+		if providerIDStr == "" {
+			err := merr.New(merr.ErrBadRequest, "provider ID cannot be empty", nil)
 			_ = c.Error(err)
 			return
 		}
-		usecaseReq.ProviderID = &providerID
+		usecaseReq.ProviderID = &providerIDStr
 	}
 
 	// Parse limit

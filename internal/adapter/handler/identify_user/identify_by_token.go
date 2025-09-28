@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -67,7 +67,7 @@ func (h *Handler) IdentifyByToken(c *gin.Context) {
 	}
 
 	// Parse provider
-	provider, err := sharedval.NewProvider(providerStr)
+	provider, err := vo.NewProvider(providerStr)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid provider", err)
 		_ = c.Error(err)
@@ -75,7 +75,7 @@ func (h *Handler) IdentifyByToken(c *gin.Context) {
 	}
 
 	// Parse client app ID
-	clientAppID := sharedval.NewSSAMClientID(clientIDStr)
+	clientAppID := clientIDStr
 
 	usecaseReq := &in.IdentifyByTokenRequest{
 		Provider:        provider,

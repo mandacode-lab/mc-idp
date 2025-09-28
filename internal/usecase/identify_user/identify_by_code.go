@@ -48,19 +48,14 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 	}
 
 	// Decrypt OAuth secret
-	dek, err := u.kekProvider.UnwrapDEK(ctx, oauthClient.DekWrapped(), oauthClient.DekNonce())
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
-	}
-
-	oauthSecret, err := u.kekProvider.DecryptWithDEK(ctx, dek, oauthClient.OAuthSecretCt(), oauthClient.OAuthSecretNonce())
+	oauthSecret, err := u.kekProvider.Decrypt(ctx, oauthClient.OAuthSecretEncrypted(), oauthClient.OAuthSecretNonce(), oauthClient.EncryptionKeyVersion())
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
 	}
 	defer utils.ZeroBytes(oauthSecret)
 
 	// Exchange code for access token
-	accessToken, err := oauthProvider.GetAccessToken(ctx, req.OAuthCode, oauthClient.OAuthClientID().String(), oauthSecret, oauthClient.RedirectURI())
+	accessToken, err := oauthProvider.GetAccessToken(ctx, req.OAuthCode, oauthClient.OAuthClientID(), oauthSecret, oauthClient.RedirectURI())
 	if err != nil {
 		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidOAuthCodeMsg, err)
 	}

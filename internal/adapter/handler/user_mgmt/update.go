@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -59,7 +59,7 @@ func (h *Handler) UpdateUser(c *gin.Context) {
 	}
 
 	// Parse user ID
-	publicID, err := userval.ParsePublicID(userID)
+	publicID, err := vo.ParseUserPublicID(userID)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid user ID", err)
 		_ = c.Error(err)

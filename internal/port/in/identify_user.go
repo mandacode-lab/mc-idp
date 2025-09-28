@@ -3,7 +3,7 @@ package in
 import (
 	"context"
 
-	sharedval "github.com/mandacode-com/mandacode-idp/internal/domain/shared_val"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type UserIdentityResult struct {
@@ -12,23 +12,23 @@ type UserIdentityResult struct {
 }
 
 type IdentifyByCodeRequest struct {
-	Provider        sharedval.Provider
+	Provider        vo.Provider
 	OAuthCode       string
 	State           string
-	ClientAppID     sharedval.SSAMClientID
+	ClientAppID     string
 	ClientAppSecret []byte
 }
 
 type IdentifyByTokenRequest struct {
-	Provider        sharedval.Provider
+	Provider        vo.Provider
 	Token           string
-	ClientAppID     sharedval.SSAMClientID
+	ClientAppID     string
 	ClientAppSecret []byte
 }
 
 type GetAuthURLRequest struct {
-	Provider        sharedval.Provider
-	ClientAppID     sharedval.SSAMClientID
+	Provider        vo.Provider
+	ClientAppID     string
 	ClientAppSecret []byte
 }
 

@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
 )
@@ -30,7 +30,7 @@ func (h *Handler) DeleteOAuthClient(c *gin.Context) {
 	}
 
 	// Parse client ID
-	publicID, err := oauthclientval.ParsePublicID(clientID)
+	publicID, err := vo.ParseOAuthClientPublicID(clientID)
 	if err != nil {
 		err := merr.New(merr.ErrBadRequest, "invalid client ID", err)
 		_ = c.Error(err)
