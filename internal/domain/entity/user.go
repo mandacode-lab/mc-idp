@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type User struct {
