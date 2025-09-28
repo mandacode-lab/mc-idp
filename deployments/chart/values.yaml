@@ -92,6 +92,21 @@ kek:
   existingSecret: ""
   key: ""
 
+# OAuth configuration
+oauth:
+  google:
+    tokenURL: "https://oauth2.googleapis.com/token"
+    userInfoURL: "https://www.googleapis.com/oauth2/v2/userinfo"
+    authURL: "https://accounts.google.com/o/oauth2/auth"
+  kakao:
+    tokenURL: "https://kauth.kakao.com/oauth/token"
+    userInfoURL: "https://kapi.kakao.com/v2/user/me"
+    authURL: "https://kauth.kakao.com/oauth/authorize"
+  naver:
+    tokenURL: "https://nid.naver.com/oauth2.0/token"
+    userInfoURL: "https://openapi.naver.com/v1/nid/me"
+    authURL: "https://nid.naver.com/oauth2.0/authorize"
+
 # Database migration configuration
 migration:
   enabled: true
