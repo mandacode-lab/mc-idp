@@ -9,9 +9,19 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/mandacode-com/mandacode-idp/cmd/shared"
 	"github.com/mandacode-com/mandacode-idp/configs"
+	_ "github.com/mandacode-com/mandacode-idp/docs/auth"
 	"github.com/rs/zerolog/log"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// @title Mandacode IDP Auth API
+// @version 1.0
+// @description Identity Provider Authentication API for Mandacode platform
+//
+// @contact.name API Support
+//
+// @schemes http https
 func main() {
 	// Setup context for graceful shutdown
 	ctx, cancel := context.WithCancel(context.Background())
@@ -51,6 +61,9 @@ func main() {
 	identifyUserHandler := adapter.ProvideIdentifyUserHandler()
 	authGroup := engine.Group("/auth")
 	identifyUserHandler.RegisterRoutes(authGroup)
+
+	// Swagger documentation
+	engine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	// Start server
 	server := shared.StartServer(ctx, engine, config.Server)

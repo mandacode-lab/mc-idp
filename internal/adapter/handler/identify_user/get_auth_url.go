@@ -7,6 +7,7 @@ import (
 	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/merr"
+	_ "github.com/mandacode-com/merr/middleware"
 )
 
 type GetAuthURLResponse struct {
