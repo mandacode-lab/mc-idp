@@ -9,7 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 const (
@@ -66,6 +66,8 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultPublicID holds the default value on creation for the "public_id" field.
 	DefaultPublicID func() uuid.UUID
+	// ServiceIDValidator is a validator for the "service_id" field. It is called by the builders before save.
+	ServiceIDValidator func(string) error
 	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
 	ProviderIDValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -77,8 +79,8 @@ var (
 )
 
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr shared.Provider) error {
-	switch pr {
+func ProviderValidator(pr vo.Provider) error {
+	switch pr.String() {
 	case "google", "apple", "naver", "kakao", "mandacode":
 		return nil
 	default:

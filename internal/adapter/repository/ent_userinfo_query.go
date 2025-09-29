@@ -7,9 +7,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 	entuser "github.com/mandacode-com/mandacode-idp/ent/user"
 	entuserinfo "github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/userinfo"
-	userinfoval "github.com/mandacode-com/mandacode-idp/internal/domain/userinfo/value"
-	userval "github.com/mandacode-com/mandacode-idp/internal/domain/user/value"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
@@ -21,7 +20,7 @@ func NewEntUserInfoQueryRepository(client *ent.Client) out.UserInfoQueryReposito
 	return &EntUserInfoQueryRepository{client: client}
 }
 
-func (r *EntUserInfoQueryRepository) FindByID(ctx context.Context, id userinfoval.ID) (*userinfo.UserInfo, error) {
+func (r *EntUserInfoQueryRepository) FindByID(ctx context.Context, id vo.UserInfoID) (*entity.UserInfo, error) {
 	entUserInfo, err := r.client.UserInfo.Get(ctx, id.Value())
 	if err != nil {
 		return nil, err
@@ -30,18 +29,8 @@ func (r *EntUserInfoQueryRepository) FindByID(ctx context.Context, id userinfova
 	return r.toDomain(entUserInfo), nil
 }
 
-func (r *EntUserInfoQueryRepository) FindByPublicID(ctx context.Context, publicID userinfoval.PublicID) (*userinfo.UserInfo, error) {
-	entUserInfo, err := r.client.UserInfo.Query().
-		Where(entuserinfo.PublicID(publicID.Value())).
-		Only(ctx)
-	if err != nil {
-		return nil, err
-	}
 
-	return r.toDomain(entUserInfo), nil
-}
-
-func (r *EntUserInfoQueryRepository) FindByUserID(ctx context.Context, userID userval.ID) (*userinfo.UserInfo, error) {
+func (r *EntUserInfoQueryRepository) FindByUserID(ctx context.Context, userID vo.UserID) (*entity.UserInfo, error) {
 	entUserInfo, err := r.client.UserInfo.Query().
 		Where(entuserinfo.HasUserWith(entuser.ID(userID.Value()))).
 		Only(ctx)
@@ -52,7 +41,7 @@ func (r *EntUserInfoQueryRepository) FindByUserID(ctx context.Context, userID us
 	return r.toDomain(entUserInfo), nil
 }
 
-func (r *EntUserInfoQueryRepository) FindByEmail(ctx context.Context, email string) (*userinfo.UserInfo, error) {
+func (r *EntUserInfoQueryRepository) FindByEmail(ctx context.Context, email string) (*entity.UserInfo, error) {
 	entUserInfo, err := r.client.UserInfo.Query().
 		Where(entuserinfo.Email(email)).
 		Only(ctx)
@@ -63,7 +52,7 @@ func (r *EntUserInfoQueryRepository) FindByEmail(ctx context.Context, email stri
 	return r.toDomain(entUserInfo), nil
 }
 
-func (r *EntUserInfoQueryRepository) FindByNickname(ctx context.Context, nickname string) (*userinfo.UserInfo, error) {
+func (r *EntUserInfoQueryRepository) FindByNickname(ctx context.Context, nickname string) (*entity.UserInfo, error) {
 	entUserInfo, err := r.client.UserInfo.Query().
 		Where(entuserinfo.Nickname(nickname)).
 		Only(ctx)
@@ -74,7 +63,7 @@ func (r *EntUserInfoQueryRepository) FindByNickname(ctx context.Context, nicknam
 	return r.toDomain(entUserInfo), nil
 }
 
-func (r *EntUserInfoQueryRepository) List(ctx context.Context, filter *out.UserInfoListFilter, options *out.UserInfoListOptions) ([]*userinfo.UserInfo, int, error) {
+func (r *EntUserInfoQueryRepository) List(ctx context.Context, filter *out.UserInfoListFilter, options *out.UserInfoListOptions) ([]*entity.UserInfo, int, error) {
 	query := r.client.UserInfo.Query()
 
 	// Apply filters
@@ -114,7 +103,7 @@ func (r *EntUserInfoQueryRepository) List(ctx context.Context, filter *out.UserI
 	}
 
 	// Convert to domain objects
-	userInfos := make([]*userinfo.UserInfo, len(entUserInfos))
+	userInfos := make([]*entity.UserInfo, len(entUserInfos))
 	for i, entUserInfo := range entUserInfos {
 		userInfos[i] = r.toDomain(entUserInfo)
 	}
@@ -122,10 +111,9 @@ func (r *EntUserInfoQueryRepository) List(ctx context.Context, filter *out.UserI
 	return userInfos, total, nil
 }
 
-func (r *EntUserInfoQueryRepository) toDomain(entUserInfo *ent.UserInfo) *userinfo.UserInfo {
-	return userinfo.NewUserInfo(
-		userinfoval.NewID(entUserInfo.ID),
-		userinfoval.NewPublicID(entUserInfo.PublicID),
+func (r *EntUserInfoQueryRepository) toDomain(entUserInfo *ent.UserInfo) *entity.UserInfo {
+	return entity.NewUserInfo(
+		vo.NewUserInfoID(entUserInfo.ID),
 		entUserInfo.Nickname,
 		entUserInfo.Email,
 		entUserInfo.RawData,

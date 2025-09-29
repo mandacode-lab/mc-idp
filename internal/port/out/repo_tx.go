@@ -9,7 +9,7 @@ type Tx interface {
 	Commit() error
 }
 
-type TransactionManager interface {
+type TxManager interface {
 	// WithTx executes the provided function within a database transaction.
 	// If the function returns an error, the transaction is rolled back.
 	// Otherwise, the transaction is committed.

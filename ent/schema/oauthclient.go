@@ -6,7 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // OAuthClient holds the schema definition for the OAuthClient entity.
@@ -19,22 +19,22 @@ func (OAuthClient) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").
 			Unique(),
-		field.UUID("client_app_id", uuid.UUID{}).
+		field.UUID("public_id", uuid.UUID{}).
+			Default(uuid.New).
+			Unique(),
+		field.String("ssam_client_id").
+			NotEmpty().
 			Unique(),
 		field.Enum("provider").
-			GoType(shared.Provider("")),
+			GoType(vo.Provider("")),
 		field.String("oauth_client_id").
 			NotEmpty(),
-		field.Bytes("oauth_secret_ct").
+		field.String("oauth_secret_encrypted").
 			NotEmpty(),
-		field.Bytes("oauth_secret_nonce").
+		field.String("oauth_secret_nonce").
 			NotEmpty(),
-		field.Bytes("dek_wrapped").
-			NotEmpty(),
-		field.Bytes("dek_nonce").
-			NotEmpty(),
-		field.Time("dek_rotated_at").
-			Default(time.Now),
+		field.String("encryption_key_version").
+			Default("default"),
 		field.String("redirect_uri").
 			Optional(),
 		field.Strings("scopes").

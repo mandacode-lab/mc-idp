@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // OAuthClientCreate is the builder for creating a OAuthClient entity.
@@ -22,14 +22,28 @@ type OAuthClientCreate struct {
 	hooks    []Hook
 }
 
-// SetClientAppID sets the "client_app_id" field.
-func (_c *OAuthClientCreate) SetClientAppID(v uuid.UUID) *OAuthClientCreate {
-	_c.mutation.SetClientAppID(v)
+// SetPublicID sets the "public_id" field.
+func (_c *OAuthClientCreate) SetPublicID(v uuid.UUID) *OAuthClientCreate {
+	_c.mutation.SetPublicID(v)
+	return _c
+}
+
+// SetNillablePublicID sets the "public_id" field if the given value is not nil.
+func (_c *OAuthClientCreate) SetNillablePublicID(v *uuid.UUID) *OAuthClientCreate {
+	if v != nil {
+		_c.SetPublicID(*v)
+	}
+	return _c
+}
+
+// SetSsamClientID sets the "ssam_client_id" field.
+func (_c *OAuthClientCreate) SetSsamClientID(v string) *OAuthClientCreate {
+	_c.mutation.SetSsamClientID(v)
 	return _c
 }
 
 // SetProvider sets the "provider" field.
-func (_c *OAuthClientCreate) SetProvider(v shared.Provider) *OAuthClientCreate {
+func (_c *OAuthClientCreate) SetProvider(v vo.Provider) *OAuthClientCreate {
 	_c.mutation.SetProvider(v)
 	return _c
 }
@@ -40,40 +54,28 @@ func (_c *OAuthClientCreate) SetOauthClientID(v string) *OAuthClientCreate {
 	return _c
 }
 
-// SetOauthSecretCt sets the "oauth_secret_ct" field.
-func (_c *OAuthClientCreate) SetOauthSecretCt(v []byte) *OAuthClientCreate {
-	_c.mutation.SetOauthSecretCt(v)
+// SetOauthSecretEncrypted sets the "oauth_secret_encrypted" field.
+func (_c *OAuthClientCreate) SetOauthSecretEncrypted(v string) *OAuthClientCreate {
+	_c.mutation.SetOauthSecretEncrypted(v)
 	return _c
 }
 
 // SetOauthSecretNonce sets the "oauth_secret_nonce" field.
-func (_c *OAuthClientCreate) SetOauthSecretNonce(v []byte) *OAuthClientCreate {
+func (_c *OAuthClientCreate) SetOauthSecretNonce(v string) *OAuthClientCreate {
 	_c.mutation.SetOauthSecretNonce(v)
 	return _c
 }
 
-// SetDekWrapped sets the "dek_wrapped" field.
-func (_c *OAuthClientCreate) SetDekWrapped(v []byte) *OAuthClientCreate {
-	_c.mutation.SetDekWrapped(v)
+// SetEncryptionKeyVersion sets the "encryption_key_version" field.
+func (_c *OAuthClientCreate) SetEncryptionKeyVersion(v string) *OAuthClientCreate {
+	_c.mutation.SetEncryptionKeyVersion(v)
 	return _c
 }
 
-// SetDekNonce sets the "dek_nonce" field.
-func (_c *OAuthClientCreate) SetDekNonce(v []byte) *OAuthClientCreate {
-	_c.mutation.SetDekNonce(v)
-	return _c
-}
-
-// SetDekRotatedAt sets the "dek_rotated_at" field.
-func (_c *OAuthClientCreate) SetDekRotatedAt(v time.Time) *OAuthClientCreate {
-	_c.mutation.SetDekRotatedAt(v)
-	return _c
-}
-
-// SetNillableDekRotatedAt sets the "dek_rotated_at" field if the given value is not nil.
-func (_c *OAuthClientCreate) SetNillableDekRotatedAt(v *time.Time) *OAuthClientCreate {
+// SetNillableEncryptionKeyVersion sets the "encryption_key_version" field if the given value is not nil.
+func (_c *OAuthClientCreate) SetNillableEncryptionKeyVersion(v *string) *OAuthClientCreate {
 	if v != nil {
-		_c.SetDekRotatedAt(*v)
+		_c.SetEncryptionKeyVersion(*v)
 	}
 	return _c
 }
@@ -167,9 +169,13 @@ func (_c *OAuthClientCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *OAuthClientCreate) defaults() {
-	if _, ok := _c.mutation.DekRotatedAt(); !ok {
-		v := oauthclient.DefaultDekRotatedAt()
-		_c.mutation.SetDekRotatedAt(v)
+	if _, ok := _c.mutation.PublicID(); !ok {
+		v := oauthclient.DefaultPublicID()
+		_c.mutation.SetPublicID(v)
+	}
+	if _, ok := _c.mutation.EncryptionKeyVersion(); !ok {
+		v := oauthclient.DefaultEncryptionKeyVersion
+		_c.mutation.SetEncryptionKeyVersion(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := oauthclient.DefaultCreatedAt()
@@ -183,8 +189,16 @@ func (_c *OAuthClientCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *OAuthClientCreate) check() error {
-	if _, ok := _c.mutation.ClientAppID(); !ok {
-		return &ValidationError{Name: "client_app_id", err: errors.New(`ent: missing required field "OAuthClient.client_app_id"`)}
+	if _, ok := _c.mutation.PublicID(); !ok {
+		return &ValidationError{Name: "public_id", err: errors.New(`ent: missing required field "OAuthClient.public_id"`)}
+	}
+	if _, ok := _c.mutation.SsamClientID(); !ok {
+		return &ValidationError{Name: "ssam_client_id", err: errors.New(`ent: missing required field "OAuthClient.ssam_client_id"`)}
+	}
+	if v, ok := _c.mutation.SsamClientID(); ok {
+		if err := oauthclient.SsamClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "ssam_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.ssam_client_id": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Provider(); !ok {
 		return &ValidationError{Name: "provider", err: errors.New(`ent: missing required field "OAuthClient.provider"`)}
@@ -202,12 +216,12 @@ func (_c *OAuthClientCreate) check() error {
 			return &ValidationError{Name: "oauth_client_id", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_client_id": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.OauthSecretCt(); !ok {
-		return &ValidationError{Name: "oauth_secret_ct", err: errors.New(`ent: missing required field "OAuthClient.oauth_secret_ct"`)}
+	if _, ok := _c.mutation.OauthSecretEncrypted(); !ok {
+		return &ValidationError{Name: "oauth_secret_encrypted", err: errors.New(`ent: missing required field "OAuthClient.oauth_secret_encrypted"`)}
 	}
-	if v, ok := _c.mutation.OauthSecretCt(); ok {
-		if err := oauthclient.OauthSecretCtValidator(v); err != nil {
-			return &ValidationError{Name: "oauth_secret_ct", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_ct": %w`, err)}
+	if v, ok := _c.mutation.OauthSecretEncrypted(); ok {
+		if err := oauthclient.OauthSecretEncryptedValidator(v); err != nil {
+			return &ValidationError{Name: "oauth_secret_encrypted", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_encrypted": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.OauthSecretNonce(); !ok {
@@ -218,24 +232,8 @@ func (_c *OAuthClientCreate) check() error {
 			return &ValidationError{Name: "oauth_secret_nonce", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.oauth_secret_nonce": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.DekWrapped(); !ok {
-		return &ValidationError{Name: "dek_wrapped", err: errors.New(`ent: missing required field "OAuthClient.dek_wrapped"`)}
-	}
-	if v, ok := _c.mutation.DekWrapped(); ok {
-		if err := oauthclient.DekWrappedValidator(v); err != nil {
-			return &ValidationError{Name: "dek_wrapped", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.dek_wrapped": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.DekNonce(); !ok {
-		return &ValidationError{Name: "dek_nonce", err: errors.New(`ent: missing required field "OAuthClient.dek_nonce"`)}
-	}
-	if v, ok := _c.mutation.DekNonce(); ok {
-		if err := oauthclient.DekNonceValidator(v); err != nil {
-			return &ValidationError{Name: "dek_nonce", err: fmt.Errorf(`ent: validator failed for field "OAuthClient.dek_nonce": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.DekRotatedAt(); !ok {
-		return &ValidationError{Name: "dek_rotated_at", err: errors.New(`ent: missing required field "OAuthClient.dek_rotated_at"`)}
+	if _, ok := _c.mutation.EncryptionKeyVersion(); !ok {
+		return &ValidationError{Name: "encryption_key_version", err: errors.New(`ent: missing required field "OAuthClient.encryption_key_version"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "OAuthClient.created_at"`)}
@@ -275,9 +273,13 @@ func (_c *OAuthClientCreate) createSpec() (*OAuthClient, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.ClientAppID(); ok {
-		_spec.SetField(oauthclient.FieldClientAppID, field.TypeUUID, value)
-		_node.ClientAppID = value
+	if value, ok := _c.mutation.PublicID(); ok {
+		_spec.SetField(oauthclient.FieldPublicID, field.TypeUUID, value)
+		_node.PublicID = value
+	}
+	if value, ok := _c.mutation.SsamClientID(); ok {
+		_spec.SetField(oauthclient.FieldSsamClientID, field.TypeString, value)
+		_node.SsamClientID = value
 	}
 	if value, ok := _c.mutation.Provider(); ok {
 		_spec.SetField(oauthclient.FieldProvider, field.TypeEnum, value)
@@ -287,25 +289,17 @@ func (_c *OAuthClientCreate) createSpec() (*OAuthClient, *sqlgraph.CreateSpec) {
 		_spec.SetField(oauthclient.FieldOauthClientID, field.TypeString, value)
 		_node.OauthClientID = value
 	}
-	if value, ok := _c.mutation.OauthSecretCt(); ok {
-		_spec.SetField(oauthclient.FieldOauthSecretCt, field.TypeBytes, value)
-		_node.OauthSecretCt = value
+	if value, ok := _c.mutation.OauthSecretEncrypted(); ok {
+		_spec.SetField(oauthclient.FieldOauthSecretEncrypted, field.TypeString, value)
+		_node.OauthSecretEncrypted = value
 	}
 	if value, ok := _c.mutation.OauthSecretNonce(); ok {
-		_spec.SetField(oauthclient.FieldOauthSecretNonce, field.TypeBytes, value)
+		_spec.SetField(oauthclient.FieldOauthSecretNonce, field.TypeString, value)
 		_node.OauthSecretNonce = value
 	}
-	if value, ok := _c.mutation.DekWrapped(); ok {
-		_spec.SetField(oauthclient.FieldDekWrapped, field.TypeBytes, value)
-		_node.DekWrapped = value
-	}
-	if value, ok := _c.mutation.DekNonce(); ok {
-		_spec.SetField(oauthclient.FieldDekNonce, field.TypeBytes, value)
-		_node.DekNonce = value
-	}
-	if value, ok := _c.mutation.DekRotatedAt(); ok {
-		_spec.SetField(oauthclient.FieldDekRotatedAt, field.TypeTime, value)
-		_node.DekRotatedAt = value
+	if value, ok := _c.mutation.EncryptionKeyVersion(); ok {
+		_spec.SetField(oauthclient.FieldEncryptionKeyVersion, field.TypeString, value)
+		_node.EncryptionKeyVersion = value
 	}
 	if value, ok := _c.mutation.RedirectURI(); ok {
 		_spec.SetField(oauthclient.FieldRedirectURI, field.TypeString, value)

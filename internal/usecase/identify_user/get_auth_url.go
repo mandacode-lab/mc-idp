@@ -4,18 +4,19 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
+	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 	"github.com/mandacode-com/merr"
 )
 
 func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*in.GetAuthURLResult, error) {
 	// Verify client credentials with external service
-	clientResult, err := u.clientAccessSvc.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
+	verifyResult, err := u.clientVerifier.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
 	if err != nil {
 		return nil, merr.New(merr.ErrNotFound, ErrClientNotFoundMsg, err)
 	}
 
-	if !clientResult.Verified {
-		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidClientSecretMsg, nil)
+	if verifyResult == nil {
+		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, nil)
 	}
 
 	// Find OAuth client configuration
@@ -30,8 +31,12 @@ func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*i
 		return nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
 	}
 
-	// Generate state for CSRF protection
-	state, err := u.stateService.GenerateState(ctx)
+	// Generate state for CSRF protection with enhanced context
+	stateCtx := out.StateContext{
+		ClientAppID: req.ClientAppID,
+		Provider:    req.Provider,
+	}
+	state, err := u.stateService.GenerateState(ctx, stateCtx)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
 	}
@@ -41,6 +46,5 @@ func (u *Usecase) GetAuthURL(ctx context.Context, req *in.GetAuthURLRequest) (*i
 
 	return &in.GetAuthURLResult{
 		AuthURL: authURL,
-		State:   state,
 	}, nil
 }

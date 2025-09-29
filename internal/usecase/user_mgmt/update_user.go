@@ -12,27 +12,37 @@ func (uc *Usecase) UpdateUser(ctx context.Context, req *in.UpdateUserRequest) (*
 	var result *in.UserResponse
 	err := uc.txManager.WithTx(ctx, func(tx out.Tx) error {
 		// Get existing user
-		user, err := uc.userQueryRepo.FindByID(ctx, req.UserID)
+		user, err := uc.userQueryRepo.FindByPublicID(ctx, req.UserID)
 		if err != nil {
 			return merr.New(merr.ErrNotFound, ErrUserNotFoundMsg, err)
 		}
 
-		// Update provider ID if provided
-		if req.ProviderID != "" {
-			// Since User entity doesn't have update methods, we need to create a new one
-			// This is a limitation of the current domain design
-			// In a real implementation, you might want to add update methods to the User entity
-		}
-
-		// Save updated user
-		err = uc.userRepo.Update(ctx, tx, user)
-		if err != nil {
-			return merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
-		}
-
+		// Get user info for potential updates
 		userInfo, err := uc.userInfoQueryRepo.FindByUserID(ctx, user.ID())
 		if err != nil {
 			return merr.New(merr.ErrNotFound, ErrUserInfoNotFoundMsg, err)
+		}
+
+		userInfoUpdated := false
+
+		// Update nickname if provided
+		if req.Nickname != nil && userInfo.Nickname() != *req.Nickname {
+			userInfo.UpdateNickname(*req.Nickname)
+			userInfoUpdated = true
+		}
+
+		// Update email if provided
+		if req.Email != nil && userInfo.Email() != *req.Email {
+			userInfo.UpdateEmail(*req.Email)
+			userInfoUpdated = true
+		}
+
+		// Save updated user info if changed
+		if userInfoUpdated {
+			err = uc.userInfoRepo.Update(ctx, tx, userInfo)
+			if err != nil {
+				return merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
+			}
 		}
 
 		result = &in.UserResponse{

@@ -8,28 +8,37 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
-const (
-	NaverTokenURL    = "https://nid.naver.com/oauth2.0/token"
-	NaverUserInfoURL = "https://openapi.naver.com/v1/nid/me"
-	NaverAuthURL     = "https://nid.naver.com/oauth2.0/authorize"
-)
-
 type NaverOAuth struct {
-	client *http.Client
+	client      *http.Client
+	tokenURL    string
+	userInfoURL string
+	authURL     string
 }
 
-func NewNaverOAuth() out.OAuthAPI {
+func NewNaverOAuth(
+	config configs.OAuthConfig,
+) out.OAuthProvider {
 	return &NaverOAuth{
-		client: &http.Client{},
+		client:      &http.Client{},
+		tokenURL:    config.TokenURL,
+		userInfoURL: config.UserInfoURL,
+		authURL:     config.AuthURL,
 	}
 }
 
-func NewNaverOAuthWithClient(client *http.Client) out.OAuthAPI {
+func NewNaverOAuthWithClient(
+	client *http.Client,
+	config configs.OAuthConfig,
+) out.OAuthProvider {
 	return &NaverOAuth{
-		client: client,
+		client:      client,
+		tokenURL:    config.TokenURL,
+		userInfoURL: config.UserInfoURL,
+		authURL:     config.AuthURL,
 	}
 }
 
@@ -62,7 +71,7 @@ func (n *NaverOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 	data.Set("code", code)
 	data.Set("state", "STATE_STRING") // Naver requires state for token request
 
-	req, err := http.NewRequestWithContext(ctx, "POST", NaverTokenURL, strings.NewReader(data.Encode()))
+	req, err := http.NewRequestWithContext(ctx, "POST", n.tokenURL, strings.NewReader(data.Encode()))
 	if err != nil {
 		return "", fmt.Errorf("creating token request: %w", err)
 	}
@@ -73,7 +82,9 @@ func (n *NaverOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 	if err != nil {
 		return "", fmt.Errorf("making token request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("token request failed with status: %d", resp.StatusCode)
@@ -88,7 +99,7 @@ func (n *NaverOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 }
 
 func (n *NaverOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.OAuthUserInfo, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", NaverUserInfoURL, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", n.userInfoURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("creating user info request: %w", err)
 	}
@@ -99,7 +110,9 @@ func (n *NaverOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.
 	if err != nil {
 		return nil, fmt.Errorf("making user info request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("user info request failed with status: %d", resp.StatusCode)
@@ -134,6 +147,6 @@ func (n *NaverOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []s
 	params.Set("redirect_uri", redirectURI)
 	params.Set("state", state)
 
-	return NaverAuthURL + "?" + params.Encode()
+	return n.authURL + "?" + params.Encode()
 }
 

@@ -8,28 +8,37 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
-const (
-	KakaoTokenURL    = "https://kauth.kakao.com/oauth/token"
-	KakaoUserInfoURL = "https://kapi.kakao.com/v2/user/me"
-	KakaoAuthURL     = "https://kauth.kakao.com/oauth/authorize"
-)
-
 type KakaoOAuth struct {
-	client *http.Client
+	client      *http.Client
+	tokenURL    string
+	userInfoURL string
+	authURL     string
 }
 
-func NewKakaoOAuth() out.OAuthAPI {
+func NewKakaoOAuth(
+	config configs.OAuthConfig,
+) out.OAuthProvider {
 	return &KakaoOAuth{
-		client: &http.Client{},
+		client:      &http.Client{},
+		tokenURL:    config.TokenURL,
+		userInfoURL: config.UserInfoURL,
+		authURL:     config.AuthURL,
 	}
 }
 
-func NewKakaoOAuthWithClient(client *http.Client) out.OAuthAPI {
+func NewKakaoOAuthWithClient(
+	client *http.Client,
+	config configs.OAuthConfig,
+) out.OAuthProvider {
 	return &KakaoOAuth{
-		client: client,
+		client:      client,
+		tokenURL:    config.TokenURL,
+		userInfoURL: config.UserInfoURL,
+		authURL:     config.AuthURL,
 	}
 }
 
@@ -62,7 +71,7 @@ func (k *KakaoOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 	data.Set("redirect_uri", redirectURI)
 	data.Set("code", code)
 
-	req, err := http.NewRequestWithContext(ctx, "POST", KakaoTokenURL, strings.NewReader(data.Encode()))
+	req, err := http.NewRequestWithContext(ctx, "POST", k.tokenURL, strings.NewReader(data.Encode()))
 	if err != nil {
 		return "", fmt.Errorf("creating token request: %w", err)
 	}
@@ -73,7 +82,9 @@ func (k *KakaoOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 	if err != nil {
 		return "", fmt.Errorf("making token request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("token request failed with status: %d", resp.StatusCode)
@@ -88,7 +99,7 @@ func (k *KakaoOAuth) GetAccessToken(ctx context.Context, code string, clientID s
 }
 
 func (k *KakaoOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.OAuthUserInfo, error) {
-	req, err := http.NewRequestWithContext(ctx, "GET", KakaoUserInfoURL, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", k.userInfoURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("creating user info request: %w", err)
 	}
@@ -99,7 +110,9 @@ func (k *KakaoOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.
 	if err != nil {
 		return nil, fmt.Errorf("making user info request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close() // Ignore close error
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("user info request failed with status: %d", resp.StatusCode)
@@ -131,5 +144,5 @@ func (k *KakaoOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []s
 	params.Set("scope", strings.Join(scopes, ","))
 	params.Set("state", state)
 
-	return KakaoAuthURL + "?" + params.Encode()
+	return k.authURL + "?" + params.Encode()
 }

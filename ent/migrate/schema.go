@@ -11,14 +11,13 @@ var (
 	// OauthClientsColumns holds the columns for the "oauth_clients" table.
 	OauthClientsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "client_app_id", Type: field.TypeUUID, Unique: true},
+		{Name: "public_id", Type: field.TypeUUID, Unique: true},
+		{Name: "ssam_client_id", Type: field.TypeString, Unique: true},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
 		{Name: "oauth_client_id", Type: field.TypeString},
-		{Name: "oauth_secret_ct", Type: field.TypeBytes},
-		{Name: "oauth_secret_nonce", Type: field.TypeBytes},
-		{Name: "dek_wrapped", Type: field.TypeBytes},
-		{Name: "dek_nonce", Type: field.TypeBytes},
-		{Name: "dek_rotated_at", Type: field.TypeTime},
+		{Name: "oauth_secret_encrypted", Type: field.TypeString},
+		{Name: "oauth_secret_nonce", Type: field.TypeString},
+		{Name: "encryption_key_version", Type: field.TypeString, Default: "default"},
 		{Name: "redirect_uri", Type: field.TypeString, Nullable: true},
 		{Name: "scopes", Type: field.TypeJSON, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
@@ -34,7 +33,7 @@ var (
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "public_id", Type: field.TypeUUID, Unique: true},
-		{Name: "service_id", Type: field.TypeUUID},
+		{Name: "service_id", Type: field.TypeString},
 		{Name: "provider_id", Type: field.TypeString},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
 		{Name: "created_at", Type: field.TypeTime},
@@ -56,7 +55,6 @@ var (
 	// UserInfosColumns holds the columns for the "user_infos" table.
 	UserInfosColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "public_id", Type: field.TypeUUID, Unique: true},
 		{Name: "nickname", Type: field.TypeString},
 		{Name: "email", Type: field.TypeString},
 		{Name: "raw_data", Type: field.TypeBytes, Nullable: true},
@@ -72,7 +70,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "user_infos_users_user_info",
-				Columns:    []*schema.Column{UserInfosColumns[7]},
+				Columns:    []*schema.Column{UserInfosColumns[6]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},

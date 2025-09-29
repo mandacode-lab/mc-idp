@@ -7,7 +7,8 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	"github.com/google/uuid"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 const (
@@ -15,22 +16,20 @@ const (
 	Label = "oauth_client"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldClientAppID holds the string denoting the client_app_id field in the database.
-	FieldClientAppID = "client_app_id"
+	// FieldPublicID holds the string denoting the public_id field in the database.
+	FieldPublicID = "public_id"
+	// FieldSsamClientID holds the string denoting the ssam_client_id field in the database.
+	FieldSsamClientID = "ssam_client_id"
 	// FieldProvider holds the string denoting the provider field in the database.
 	FieldProvider = "provider"
 	// FieldOauthClientID holds the string denoting the oauth_client_id field in the database.
 	FieldOauthClientID = "oauth_client_id"
-	// FieldOauthSecretCt holds the string denoting the oauth_secret_ct field in the database.
-	FieldOauthSecretCt = "oauth_secret_ct"
+	// FieldOauthSecretEncrypted holds the string denoting the oauth_secret_encrypted field in the database.
+	FieldOauthSecretEncrypted = "oauth_secret_encrypted" // #nosec G101
 	// FieldOauthSecretNonce holds the string denoting the oauth_secret_nonce field in the database.
-	FieldOauthSecretNonce = "oauth_secret_nonce"
-	// FieldDekWrapped holds the string denoting the dek_wrapped field in the database.
-	FieldDekWrapped = "dek_wrapped"
-	// FieldDekNonce holds the string denoting the dek_nonce field in the database.
-	FieldDekNonce = "dek_nonce"
-	// FieldDekRotatedAt holds the string denoting the dek_rotated_at field in the database.
-	FieldDekRotatedAt = "dek_rotated_at"
+	FieldOauthSecretNonce = "oauth_secret_nonce" // #nosec G101
+	// FieldEncryptionKeyVersion holds the string denoting the encryption_key_version field in the database.
+	FieldEncryptionKeyVersion = "encryption_key_version"
 	// FieldRedirectURI holds the string denoting the redirect_uri field in the database.
 	FieldRedirectURI = "redirect_uri"
 	// FieldScopes holds the string denoting the scopes field in the database.
@@ -46,14 +45,13 @@ const (
 // Columns holds all SQL columns for oauthclient fields.
 var Columns = []string{
 	FieldID,
-	FieldClientAppID,
+	FieldPublicID,
+	FieldSsamClientID,
 	FieldProvider,
 	FieldOauthClientID,
-	FieldOauthSecretCt,
+	FieldOauthSecretEncrypted,
 	FieldOauthSecretNonce,
-	FieldDekWrapped,
-	FieldDekNonce,
-	FieldDekRotatedAt,
+	FieldEncryptionKeyVersion,
 	FieldRedirectURI,
 	FieldScopes,
 	FieldCreatedAt,
@@ -71,18 +69,18 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultPublicID holds the default value on creation for the "public_id" field.
+	DefaultPublicID func() uuid.UUID
+	// SsamClientIDValidator is a validator for the "ssam_client_id" field. It is called by the builders before save.
+	SsamClientIDValidator func(string) error
 	// OauthClientIDValidator is a validator for the "oauth_client_id" field. It is called by the builders before save.
 	OauthClientIDValidator func(string) error
-	// OauthSecretCtValidator is a validator for the "oauth_secret_ct" field. It is called by the builders before save.
-	OauthSecretCtValidator func([]byte) error
+	// OauthSecretEncryptedValidator is a validator for the "oauth_secret_encrypted" field. It is called by the builders before save.
+	OauthSecretEncryptedValidator func(string) error
 	// OauthSecretNonceValidator is a validator for the "oauth_secret_nonce" field. It is called by the builders before save.
-	OauthSecretNonceValidator func([]byte) error
-	// DekWrappedValidator is a validator for the "dek_wrapped" field. It is called by the builders before save.
-	DekWrappedValidator func([]byte) error
-	// DekNonceValidator is a validator for the "dek_nonce" field. It is called by the builders before save.
-	DekNonceValidator func([]byte) error
-	// DefaultDekRotatedAt holds the default value on creation for the "dek_rotated_at" field.
-	DefaultDekRotatedAt func() time.Time
+	OauthSecretNonceValidator func(string) error
+	// DefaultEncryptionKeyVersion holds the default value on creation for the "encryption_key_version" field.
+	DefaultEncryptionKeyVersion string
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -92,8 +90,8 @@ var (
 )
 
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr shared.Provider) error {
-	switch pr {
+func ProviderValidator(pr vo.Provider) error {
+	switch pr.String() {
 	case "google", "apple", "naver", "kakao", "mandacode":
 		return nil
 	default:
@@ -109,9 +107,14 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByClientAppID orders the results by the client_app_id field.
-func ByClientAppID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldClientAppID, opts...).ToFunc()
+// ByPublicID orders the results by the public_id field.
+func ByPublicID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPublicID, opts...).ToFunc()
+}
+
+// BySsamClientID orders the results by the ssam_client_id field.
+func BySsamClientID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSsamClientID, opts...).ToFunc()
 }
 
 // ByProvider orders the results by the provider field.
@@ -124,9 +127,19 @@ func ByOauthClientID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOauthClientID, opts...).ToFunc()
 }
 
-// ByDekRotatedAt orders the results by the dek_rotated_at field.
-func ByDekRotatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDekRotatedAt, opts...).ToFunc()
+// ByOauthSecretEncrypted orders the results by the oauth_secret_encrypted field.
+func ByOauthSecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOauthSecretEncrypted, opts...).ToFunc()
+}
+
+// ByOauthSecretNonce orders the results by the oauth_secret_nonce field.
+func ByOauthSecretNonce(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOauthSecretNonce, opts...).ToFunc()
+}
+
+// ByEncryptionKeyVersion orders the results by the encryption_key_version field.
+func ByEncryptionKeyVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEncryptionKeyVersion, opts...).ToFunc()
 }
 
 // ByRedirectURI orders the results by the redirect_uri field.
