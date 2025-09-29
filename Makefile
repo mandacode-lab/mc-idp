@@ -86,7 +86,7 @@ install-tools:
 # Swagger documentation
 swagger-gen:
 	@echo "Generating Swagger documentation..."
-	@swag init --parseDependency --parseInternal --generalInfo ./cmd/client/main.go --output ./docs/client
+	@swag init --parseDependency --parseInternal --generalInfo ./cmd/auth/main.go --output ./docs/auth
 	@swag init --parseDependency --parseInternal --generalInfo ./cmd/management/main.go --output ./docs/management
 
 swagger-clean:
@@ -100,7 +100,7 @@ swagger-clean:
 
 # Help
 help:
-	@echo "MandaCode Service Hub - Available Commands"
+	@echo "MandaCode IDP - Available Commands"
 	@echo "="`printf '%.0s' {1..50}`
 	@echo ""
 	@echo "Database Migration Commands:"
