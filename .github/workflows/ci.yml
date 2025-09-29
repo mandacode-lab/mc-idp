@@ -88,15 +88,6 @@ jobs:
       matrix:
         service: [auth, management, migration]
 
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: mandacode_idp_test
-        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
-        ports: [5432:5432]
-
     steps:
       - uses: actions/checkout@v5
 
@@ -114,14 +105,11 @@ jobs:
 
       - name: Verify Image
         run: |
-          if [ "${{ matrix.service }}" = "migration" ]; then
-            # Migration service needs DATABASE_URL for testing
-            export DATABASE_URL="postgres://postgres:postgres@localhost:5432/mandacode_idp_test?sslmode=disable"
-            docker run --rm -e DATABASE_URL="$DATABASE_URL" mandacode-${{ matrix.service }}:test 2>/dev/null || echo "Migration image built successfully"
-          else
-            docker run --rm mandacode-${{ matrix.service }}:test --version 2>/dev/null || echo "Image built successfully"
-          fi
-          docker inspect mandacode-${{ matrix.service }}:test --format='{{.Config.User}}' | grep -q "1001" && echo "Security: Running as non-root user"
+          # Verify image was built successfully
+          docker inspect mandacode-${{ matrix.service }}:test >/dev/null && echo "✅ ${{ matrix.service }} image built successfully"
+
+          # Verify security: running as non-root user
+          docker inspect mandacode-${{ matrix.service }}:test --format='{{.Config.User}}' | grep -q "1001" && echo "🔒 Security: Running as non-root user"
 
   helm:
     name: Helm Validation
