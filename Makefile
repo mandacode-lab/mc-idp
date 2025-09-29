@@ -4,7 +4,7 @@
 
 -include .env.make
 
-.PHONY: install-tools swagger-gen swagger-clean help \
+.PHONY: swagger-gen swagger-clean help \
         generate-migrate apply-migrate build-migrate push-migrate check-migrate-name check-migrate-tag
 
 # =============================================================================
@@ -69,17 +69,6 @@ ifndef MIGRATE_TAG
 endif
 
 # =============================================================================
-# TOOLS INSTALLATION
-# =============================================================================
-
-# Install required tools
-install-tools:
-	@echo "Installing development tools..."
-	@echo "  - swag"
-	@go install github.com/swaggo/swag/cmd/swag@latest
-	@echo "Tools installed!"
-
-# =============================================================================
 # SWAGGER DOCUMENTATION
 # =============================================================================
 
@@ -112,7 +101,4 @@ help:
 	@echo "Documentation Commands:"
 	@echo "  swagger-gen    - Generate Swagger documentation"
 	@echo "  swagger-clean  - Clean generated Swagger files"
-	@echo ""
-	@echo "Setup Commands:"
-	@echo "  install-tools  - Install required development tools"
 	@echo ""
