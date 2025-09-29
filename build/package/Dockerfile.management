@@ -24,10 +24,11 @@ COPY . .
 RUN go build -o server ./cmd/management
 
 ############################
-# 2. CA Certificates Stage
+# 2. Dependencies Stage
 ############################
-FROM alpine:3.22.1 AS certs
-RUN apk add --no-cache ca-certificates=20250619-r0
+FROM alpine:3.22.1 AS deps
+RUN apk add --no-cache ca-certificates=20250619-r0 && \
+    adduser -D -u 1001 appuser
 
 ############################
 # 3. Runtime Stage (scratch)
@@ -38,9 +39,13 @@ FROM scratch AS prod
 COPY --from=builder /app/server /app/server
 
 # Copy CA certs for TLS verification
-COPY --from=certs /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=deps /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 
-# Create non-root user
+# Copy user information
+COPY --from=deps /etc/passwd /etc/passwd
+COPY --from=deps /etc/group /etc/group
+
+# Switch to non-root user
 USER 1001
 
 # Expose ports
