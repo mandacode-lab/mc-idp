@@ -1,0 +1,29 @@
+{{- if .Values.auth.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "defined.auth.configMapName" . }}
+  labels:
+    {{- include "defined.auth.labels" . | nindent 4 }}
+data:
+  ENV: {{ .Values.auth.env | quote }}
+  SERVER_READ_TIMEOUT: {{ .Values.auth.server.readTimeout | quote }}
+  SERVER_WRITE_TIMEOUT: {{ .Values.auth.server.writeTimeout | quote }}
+  SERVER_READ_HEADER_TIMEOUT: {{ .Values.auth.server.readHeaderTimeout | quote }}
+  SERVER_IDLE_TIMEOUT: {{ .Values.auth.server.idleTimeout | quote }}
+  REDIS_MODE: {{ .Values.redis.mode | quote }}
+  REDIS_DB: {{ .Values.redis.db | quote }}
+  {{- if eq .Values.redis.mode "sentinel" }}
+  REDIS_SENTINEL_MASTER_NAME: {{ .Values.redis.sentinelMasterName | quote }}
+  {{- end }}
+  # OAuth configuration
+  GOOGLE_OAUTH_TOKEN_URL: {{ .Values.oauth.google.tokenURL | quote }}
+  GOOGLE_OAUTH_USER_INFO_URL: {{ .Values.oauth.google.userInfoURL | quote }}
+  GOOGLE_OAUTH_AUTH_URL: {{ .Values.oauth.google.authURL | quote }}
+  KAKAO_OAUTH_TOKEN_URL: {{ .Values.oauth.kakao.tokenURL | quote }}
+  KAKAO_OAUTH_USER_INFO_URL: {{ .Values.oauth.kakao.userInfoURL | quote }}
+  KAKAO_OAUTH_AUTH_URL: {{ .Values.oauth.kakao.authURL | quote }}
+  NAVER_OAUTH_TOKEN_URL: {{ .Values.oauth.naver.tokenURL | quote }}
+  NAVER_OAUTH_USER_INFO_URL: {{ .Values.oauth.naver.userInfoURL | quote }}
+  NAVER_OAUTH_AUTH_URL: {{ .Values.oauth.naver.authURL | quote }}
+{{- end }}

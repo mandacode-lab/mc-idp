@@ -44,5 +44,5 @@ func (p Permission) Validate() bool {
 }
 
 type IAMService interface {
-	HasPermission(ctx context.Context, userID string, permission Permission, basicClientAuth string) (bool, error)
+	HasPermission(ctx context.Context, userID string, permission Permission) (bool, error)
 }

@@ -3,7 +3,7 @@ package oauthmgmt
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/entity"
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -11,34 +11,22 @@ import (
 func (uc *Usecase) CreateOAuthClient(ctx context.Context, req *in.CreateOAuthClientRequest) (*in.OAuthClientResponse, error) {
 	var result *in.OAuthClientResponse
 	err := uc.txManager.WithTx(ctx, func(tx out.Tx) error {
-		// Generate DEK for encrypting OAuth secret
-		dekWrapped, dekNonce, err := uc.kekProvider.GenerateDEK(ctx)
-		if err != nil {
-			return err
-		}
-
-		// Unwrap DEK to encrypt OAuth secret
-		dek, err := uc.kekProvider.UnwrapDEK(ctx, dekWrapped, dekNonce)
-		if err != nil {
-			return err
-		}
-
-		// Encrypt OAuth secret
+		// Encrypt OAuth secret with KEK
+		keyVersion := "default"
 		oauthSecretBytes := []byte(req.OAuthSecret)
-		oauthSecretCt, oauthSecretNonce, err := uc.kekProvider.EncryptWithDEK(ctx, dek, oauthSecretBytes)
+		oauthSecretEncrypted, oauthSecretNonce, err := uc.kekProvider.Encrypt(ctx, oauthSecretBytes, keyVersion)
 		if err != nil {
 			return err
 		}
 
 		// Create new OAuth client entity
-		newClient := oauthclient.DraftOAuthClient(
+		newClient := entity.DraftOAuthClient(
 			req.ClientAppID,
 			req.Provider,
 			req.OAuthClientID,
-			oauthSecretCt,
+			oauthSecretEncrypted,
 			oauthSecretNonce,
-			dekWrapped,
-			dekNonce,
+			keyVersion,
 			req.RedirectURI,
 			req.Scopes,
 		)
@@ -51,9 +39,9 @@ func (uc *Usecase) CreateOAuthClient(ctx context.Context, req *in.CreateOAuthCli
 
 		// Convert to response
 		result = &in.OAuthClientResponse{
-			ID: savedClient.ID(),
+			ID: savedClient.PublicID(),
 			OAuthClient: in.OAuthClient{
-				ClientAppID:   savedClient.ClientAppID(),
+				ClientAppID:   savedClient.SSAMClientID(),
 				Provider:      savedClient.Provider(),
 				OAuthClientID: savedClient.OAuthClientID(),
 				RedirectURI:   savedClient.RedirectURI(),

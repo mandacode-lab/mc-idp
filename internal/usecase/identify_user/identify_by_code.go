@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/mandacode-com/mandacode-idp/internal/port/in"
+	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 	"github.com/mandacode-com/mandacode-idp/pkg/utils"
 	"github.com/mandacode-com/merr"
 )
@@ -15,18 +16,27 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 		return nil, merr.New(merr.ErrBadRequest, ErrMissingStateMsg, nil)
 	}
 
-	if !u.stateService.ValidateState(ctx, req.State) {
+	// Use enhanced state validation with context
+	stateCtx := out.StateContext{
+		ClientAppID: req.ClientAppID,
+		Provider:    req.Provider,
+	}
+	valid, err := u.stateService.ValidateState(ctx, req.State, stateCtx)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
+	}
+	if !valid {
 		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidStateMsg, nil)
 	}
 
 	// Verify client credentials with external service
-	clientResult, err := u.clientAccessSvc.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
+	verifyResult, err := u.clientVerifier.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
 	if err != nil {
 		return nil, merr.New(merr.ErrNotFound, ErrClientNotFoundMsg, err)
 	}
 
-	if !clientResult.Verified {
-		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidClientSecretMsg, nil)
+	if verifyResult == nil {
+		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, nil)
 	}
 
 	// Find OAuth client configuration
@@ -42,12 +52,7 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 	}
 
 	// Decrypt OAuth secret
-	dek, err := u.kekProvider.UnwrapDEK(ctx, oauthClient.DekWrapped(), oauthClient.DekNonce())
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
-	}
-
-	oauthSecret, err := u.kekProvider.DecryptWithDEK(ctx, dek, oauthClient.OAuthSecretCt(), oauthClient.OAuthSecretNonce())
+	oauthSecret, err := u.kekProvider.Decrypt(ctx, oauthClient.OAuthSecretEncrypted(), oauthClient.OAuthSecretNonce(), oauthClient.EncryptionKeyVersion())
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, err)
 	}
@@ -66,7 +71,7 @@ func (u *Usecase) IdentifyByCode(ctx context.Context, req *in.IdentifyByCodeRequ
 	}
 
 	// Find or create user
-	user, userInfo, err := u.findOrCreateUser(ctx, clientResult.ServiceID, req.Provider, oauthUserInfo)
+	user, userInfo, err := u.findOrCreateUser(ctx, verifyResult.ServiceID, req.Provider, oauthUserInfo)
 	if err != nil {
 		return nil, err
 	}

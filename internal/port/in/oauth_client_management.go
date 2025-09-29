@@ -3,13 +3,12 @@ package in
 import (
 	"context"
 
-	oauthclientval "github.com/mandacode-com/mandacode-idp/internal/domain/oauthclient/value"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 type CreateOAuthClientRequest struct {
-	ClientAppID   shared.ClientAppID
-	Provider      shared.Provider
+	ClientAppID   string
+	Provider      vo.Provider
 	OAuthClientID string
 	OAuthSecret   string
 	RedirectURI   string
@@ -17,39 +16,39 @@ type CreateOAuthClientRequest struct {
 }
 
 type UpdateOAuthClientRequest struct {
-	ClientID    oauthclientval.ID
+	ClientID    vo.OAuthClientPublicID
 	OAuthSecret *string
 	RedirectURI *string
 	Scopes      []string
 }
 
 type GetOAuthClientRequest struct {
-	ClientID oauthclientval.ID
+	ClientID vo.OAuthClientPublicID
 }
 
 type GetOAuthClientByAppIDRequest struct {
-	ClientAppID shared.ClientAppID
-	Provider    shared.Provider
+	ClientAppID string
+	Provider    vo.Provider
 }
 
 type DeleteOAuthClientRequest struct {
-	ClientID oauthclientval.ID
+	ClientID vo.OAuthClientPublicID
 }
 
 type RotateDekRequest struct {
-	ClientID oauthclientval.ID
+	ClientID vo.OAuthClientPublicID
 }
 
 type ListOAuthClientRequest struct {
-	ClientAppID *shared.ClientAppID
-	Provider    *shared.Provider
+	ClientAppID *string
+	Provider    *vo.Provider
 	Limit       int
 	Offset      int
 	Order       string
 }
 
 type OAuthClientResponse struct {
-	ID oauthclientval.ID
+	ID vo.OAuthClientPublicID
 	OAuthClient
 }
 
@@ -64,6 +63,5 @@ type OAuthClientManagementUsecase interface {
 	GetOAuthClient(ctx context.Context, req *GetOAuthClientRequest) (*OAuthClientResponse, error)
 	GetOAuthClientByAppID(ctx context.Context, req *GetOAuthClientByAppIDRequest) (*OAuthClientResponse, error)
 	DeleteOAuthClient(ctx context.Context, req *DeleteOAuthClientRequest) error
-	RotateDek(ctx context.Context, req *RotateDekRequest) (*OAuthClientResponse, error)
 	ListOAuthClients(ctx context.Context, req *ListOAuthClientRequest) (*ListOAuthClientResponse, error)
 }

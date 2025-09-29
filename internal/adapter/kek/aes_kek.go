@@ -12,17 +12,18 @@ import (
 )
 
 const (
-	DEKSize   = 32 // 256-bit key for AES-256
 	NonceSize = 12 // 96-bit nonce for AES-GCM
 )
 
 type AESKekProvider struct {
-	kek []byte // Master Key Encryption Key
+	kek map[string][]byte // Key versions -> KEK mapping
 }
 
 func NewAESKekProvider(kek []byte) out.KekProvider {
 	return &AESKekProvider{
-		kek: kek,
+		kek: map[string][]byte{
+			"default": kek,
+		},
 	}
 }
 
@@ -37,32 +38,58 @@ func NewAESKekProviderFromHex(kekHex string) (out.KekProvider, error) {
 	}
 
 	return &AESKekProvider{
-		kek: kek,
+		kek: map[string][]byte{
+			"default": kek,
+		},
 	}, nil
 }
 
-func (p *AESKekProvider) Encrypt(ctx context.Context, plaintext []byte) (ciphertext, nonce []byte, err error) {
-	block, err := aes.NewCipher(p.kek)
+func (p *AESKekProvider) Encrypt(ctx context.Context, plaintext []byte, keyVersion string) (ciphertext, nonce string, err error) {
+	kek, exists := p.kek[keyVersion]
+	if !exists {
+		return "", "", fmt.Errorf("key version %s not found", keyVersion)
+	}
+
+	block, err := aes.NewCipher(kek)
 	if err != nil {
-		return nil, nil, fmt.Errorf("creating cipher: %w", err)
+		return "", "", fmt.Errorf("creating cipher: %w", err)
 	}
 
 	aesGCM, err := cipher.NewGCM(block)
 	if err != nil {
-		return nil, nil, fmt.Errorf("creating GCM: %w", err)
+		return "", "", fmt.Errorf("creating GCM: %w", err)
 	}
 
-	nonce = make([]byte, NonceSize)
-	if _, err := rand.Read(nonce); err != nil {
-		return nil, nil, fmt.Errorf("generating nonce: %w", err)
+	nonceBytes, err := func() ([]byte, error) {
+		bytes := make([]byte, NonceSize)
+		_, err := rand.Read(bytes)
+		return bytes, err
+	}()
+	if err != nil {
+		return "", "", fmt.Errorf("generating nonce: %w", err)
 	}
 
-	ciphertext = aesGCM.Seal(nil, nonce, plaintext, nil)
-	return ciphertext, nonce, nil
+	ciphertextBytes := aesGCM.Seal(nil, nonceBytes, plaintext, nil)
+	return hex.EncodeToString(ciphertextBytes), hex.EncodeToString(nonceBytes), nil
 }
 
-func (p *AESKekProvider) Decrypt(ctx context.Context, ciphertext, nonce []byte) (plaintext []byte, err error) {
-	block, err := aes.NewCipher(p.kek)
+func (p *AESKekProvider) Decrypt(ctx context.Context, ciphertext, nonce, keyVersion string) (plaintext []byte, err error) {
+	kek, exists := p.kek[keyVersion]
+	if !exists {
+		return nil, fmt.Errorf("key version %s not found", keyVersion)
+	}
+
+	ciphertextBytes, err := hex.DecodeString(ciphertext)
+	if err != nil {
+		return nil, fmt.Errorf("decoding ciphertext hex: %w", err)
+	}
+
+	nonceBytes, err := hex.DecodeString(nonce)
+	if err != nil {
+		return nil, fmt.Errorf("decoding nonce hex: %w", err)
+	}
+
+	block, err := aes.NewCipher(kek)
 	if err != nil {
 		return nil, fmt.Errorf("creating cipher: %w", err)
 	}
@@ -72,75 +99,10 @@ func (p *AESKekProvider) Decrypt(ctx context.Context, ciphertext, nonce []byte) 
 		return nil, fmt.Errorf("creating GCM: %w", err)
 	}
 
-	plaintext, err = aesGCM.Open(nil, nonce, ciphertext, nil)
+	plaintext, err = aesGCM.Open(nil, nonceBytes, ciphertextBytes, nil)
 	if err != nil {
 		return nil, fmt.Errorf("decrypting: %w", err)
 	}
 
 	return plaintext, nil
 }
-
-func (p *AESKekProvider) GenerateDEK(ctx context.Context) (wrappedDEK, dekNonce []byte, err error) {
-	// Generate random DEK
-	dek := make([]byte, DEKSize)
-	if _, err := rand.Read(dek); err != nil {
-		return nil, nil, fmt.Errorf("generating DEK: %w", err)
-	}
-
-	// Wrap DEK with KEK
-	wrappedDEK, dekNonce, err = p.Encrypt(ctx, dek)
-	if err != nil {
-		return nil, nil, fmt.Errorf("wrapping DEK: %w", err)
-	}
-
-	return wrappedDEK, dekNonce, nil
-}
-
-func (p *AESKekProvider) UnwrapDEK(ctx context.Context, wrappedDEK, dekNonce []byte) (dek []byte, err error) {
-	dek, err = p.Decrypt(ctx, wrappedDEK, dekNonce)
-	if err != nil {
-		return nil, fmt.Errorf("unwrapping DEK: %w", err)
-	}
-
-	return dek, nil
-}
-
-func (p *AESKekProvider) EncryptWithDEK(ctx context.Context, dek, plaintext []byte) (ciphertext, nonce []byte, err error) {
-	block, err := aes.NewCipher(dek)
-	if err != nil {
-		return nil, nil, fmt.Errorf("creating cipher with DEK: %w", err)
-	}
-
-	aesGCM, err := cipher.NewGCM(block)
-	if err != nil {
-		return nil, nil, fmt.Errorf("creating GCM with DEK: %w", err)
-	}
-
-	nonce = make([]byte, NonceSize)
-	if _, err := rand.Read(nonce); err != nil {
-		return nil, nil, fmt.Errorf("generating nonce: %w", err)
-	}
-
-	ciphertext = aesGCM.Seal(nil, nonce, plaintext, nil)
-	return ciphertext, nonce, nil
-}
-
-func (p *AESKekProvider) DecryptWithDEK(ctx context.Context, dek, ciphertext, nonce []byte) (plaintext []byte, err error) {
-	block, err := aes.NewCipher(dek)
-	if err != nil {
-		return nil, fmt.Errorf("creating cipher with DEK: %w", err)
-	}
-
-	aesGCM, err := cipher.NewGCM(block)
-	if err != nil {
-		return nil, fmt.Errorf("creating GCM with DEK: %w", err)
-	}
-
-	plaintext, err = aesGCM.Open(nil, nonce, ciphertext, nil)
-	if err != nil {
-		return nil, fmt.Errorf("decrypting with DEK: %w", err)
-	}
-
-	return plaintext, nil
-}
-

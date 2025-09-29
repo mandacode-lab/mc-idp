@@ -1,0 +1,1216 @@
+{
+    "schemes": [
+        "http",
+        "https"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "Identity Provider Management API for Mandacode platform",
+        "title": "Mandacode IDP Management API",
+        "contact": {
+            "name": "API Support"
+        },
+        "version": "1.0"
+    },
+    "paths": {
+        "/auth/auth-url": {
+            "get": {
+                "description": "Generate OAuth authorization URL for the specified provider",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Get OAuth authorization URL",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "OAuth provider",
+                        "name": "provider",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Client app ID",
+                        "name": "client_id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Client app secret",
+                        "name": "client_secret",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Authorization URL",
+                        "schema": {
+                            "$ref": "#/definitions/identifyuser.GetAuthURLResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/code": {
+            "post": {
+                "description": "Identify user using OAuth authorization code from provider",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Identify user by OAuth code",
+                "parameters": [
+                    {
+                        "description": "Identity by code request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/identifyuser.IdentifyByCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User identity information",
+                        "schema": {
+                            "$ref": "#/definitions/identifyuser.UserIdentityResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/token": {
+            "get": {
+                "description": "Identify user using OAuth access token from provider",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Identify user by OAuth token",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Bearer token",
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider",
+                        "name": "provider",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Client App ID",
+                        "name": "client_id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Client App Secret",
+                        "name": "client_secret",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User identity information",
+                        "schema": {
+                            "$ref": "#/definitions/identifyuser.UserIdentityResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/oauth-clients": {
+            "get": {
+                "description": "List all OAuth clients with optional filtering by client app, provider, etc.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "oauth-clients"
+                ],
+                "summary": "List OAuth clients",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Client App ID for filtering",
+                        "name": "client_app_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider for filtering (google, facebook, etc.)",
+                        "name": "provider",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit number of results (default: 20)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Offset for pagination (default: 0)",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Order by field (created_at, updated_at) (default: created_at)",
+                        "name": "order",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of OAuth clients",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.ListOAuthClientsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Create a new OAuth client configuration for a provider",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "oauth-clients"
+                ],
+                "summary": "Create a new OAuth client",
+                "parameters": [
+                    {
+                        "description": "OAuth client creation request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.CreateOAuthClientRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created OAuth client",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.CreateOAuthClientResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/oauth-clients/by-app": {
+            "get": {
+                "description": "Get OAuth client information by client app ID and provider",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "oauth-clients"
+                ],
+                "summary": "Get OAuth client by app ID and provider",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Client App ID",
+                        "name": "client_app_id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider",
+                        "name": "provider",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OAuth client information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.GetOAuthClientResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "OAuth client not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/oauth-clients/{id}": {
+            "get": {
+                "description": "Get OAuth client information by client ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "oauth-clients"
+                ],
+                "summary": "Get OAuth client information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "OAuth Client ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OAuth client information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.GetOAuthClientResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "OAuth client not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Update OAuth client's secret, redirect URI, and/or scopes",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "oauth-clients"
+                ],
+                "summary": "Update OAuth client information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "OAuth Client ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "OAuth client update request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.UpdateOAuthClientRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated OAuth client information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.UpdateOAuthClientResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "OAuth client not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Delete an OAuth client by client ID",
+                "tags": [
+                    "oauth-clients"
+                ],
+                "summary": "Delete an OAuth client",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "OAuth Client ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "OAuth client deleted successfully"
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "OAuth client not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users": {
+            "get": {
+                "description": "List all users with optional filtering by service, provider, etc.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "List users",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Service ID for filtering",
+                        "name": "service_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider for filtering (google, facebook, etc.)",
+                        "name": "provider",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider ID for filtering",
+                        "name": "provider_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit number of results (default: 20)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Offset for pagination (default: 0)",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Order by field (created_at, updated_at) (default: created_at)",
+                        "name": "order",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of users",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_user_mgmt.ListUsersResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/users/{id}": {
+            "get": {
+                "description": "Get user information by user ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get user information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_user_mgmt.GetUserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Update user's nickname and/or email",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update user information",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "User update request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_user_mgmt.UpdateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Updated user information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_user_mgmt.UpdateUserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Delete a user by user ID",
+                "tags": [
+                    "users"
+                ],
+                "summary": "Delete a user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "User deleted successfully"
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "identifyuser.GetAuthURLResponse": {
+            "type": "object",
+            "properties": {
+                "auth_url": {
+                    "type": "string",
+                    "example": "https://accounts.google.com/oauth/authorize?..."
+                }
+            }
+        },
+        "identifyuser.IdentifyByCodeRequest": {
+            "type": "object",
+            "required": [
+                "client_app_id",
+                "client_app_secret",
+                "oauth_code",
+                "provider",
+                "state"
+            ],
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "client_app_secret": {
+                    "type": "string",
+                    "example": "secret_xyz789abc123def456"
+                },
+                "oauth_code": {
+                    "type": "string",
+                    "example": "auth_code_from_provider"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "state": {
+                    "type": "string",
+                    "example": "random_state_string"
+                }
+            }
+        },
+        "identifyuser.UserIdentityResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john@example.com"
+                },
+                "nickname": {
+                    "type": "string",
+                    "example": "john_doe"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "raw_data": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "usr_1234567890abcdef"
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.CreateOAuthClientRequest": {
+            "type": "object",
+            "required": [
+                "client_app_id",
+                "oauth_client_id",
+                "oauth_secret",
+                "provider",
+                "redirect_uri",
+                "scopes"
+            ],
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "oauth_client_id": {
+                    "type": "string",
+                    "example": "google_client_id"
+                },
+                "oauth_secret": {
+                    "type": "string",
+                    "example": "google_client_secret"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "redirect_uri": {
+                    "type": "string",
+                    "example": "https://example.com/callback"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "email",
+                        "profile"
+                    ]
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.CreateOAuthClientResponse": {
+            "type": "object",
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "cli_1234567890abcdef"
+                },
+                "oauth_client_id": {
+                    "type": "string",
+                    "example": "google_client_id"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "redirect_uri": {
+                    "type": "string",
+                    "example": "https://example.com/callback"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "email",
+                        "profile"
+                    ]
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.GetOAuthClientResponse": {
+            "type": "object",
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "cli_1234567890abcdef"
+                },
+                "oauth_client_id": {
+                    "type": "string",
+                    "example": "google_client_id"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "redirect_uri": {
+                    "type": "string",
+                    "example": "https://example.com/callback"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "email",
+                        "profile"
+                    ]
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.ListOAuthClientsResponse": {
+            "type": "object",
+            "properties": {
+                "clients": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_adapter_handler_oauth_client_mgmt.OAuthClientResponse"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.OAuthClientResponse": {
+            "type": "object",
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "cli_1234567890abcdef"
+                },
+                "oauth_client_id": {
+                    "type": "string",
+                    "example": "google_client_id"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "redirect_uri": {
+                    "type": "string",
+                    "example": "https://example.com/callback"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "email",
+                        "profile"
+                    ]
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.UpdateOAuthClientRequest": {
+            "type": "object",
+            "properties": {
+                "oauth_secret": {
+                    "type": "string"
+                },
+                "redirect_uri": {
+                    "type": "string"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "internal_adapter_handler_oauth_client_mgmt.UpdateOAuthClientResponse": {
+            "type": "object",
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "cli_1234567890abcdef"
+                },
+                "oauth_client_id": {
+                    "type": "string",
+                    "example": "google_client_id"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "redirect_uri": {
+                    "type": "string",
+                    "example": "https://example.com/callback"
+                },
+                "scopes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "email",
+                        "profile"
+                    ]
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                }
+            }
+        },
+        "internal_adapter_handler_user_mgmt.GetUserResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john@example.com"
+                },
+                "nickname": {
+                    "type": "string",
+                    "example": "john_doe"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "usr_1234567890abcdef"
+                }
+            }
+        },
+        "internal_adapter_handler_user_mgmt.ListUsersResponse": {
+            "type": "object",
+            "properties": {
+                "total": {
+                    "type": "integer"
+                },
+                "users": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_adapter_handler_user_mgmt.SingleUserResponse"
+                    }
+                }
+            }
+        },
+        "internal_adapter_handler_user_mgmt.SingleUserResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john@example.com"
+                },
+                "nickname": {
+                    "type": "string",
+                    "example": "john_doe"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "usr_1234567890abcdef"
+                }
+            }
+        },
+        "internal_adapter_handler_user_mgmt.UpdateUserRequest": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "nickname": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_adapter_handler_user_mgmt.UpdateUserResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john@example.com"
+                },
+                "nickname": {
+                    "type": "string",
+                    "example": "john_doe"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2023-01-01T00:00:00Z"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "usr_1234567890abcdef"
+                }
+            }
+        },
+        "merr.ErrCode": {
+            "type": "string",
+            "enum": [
+                "unknown",
+                "not_found",
+                "invalid_input",
+                "permission_denied",
+                "internal_server_error",
+                "timeout",
+                "conflict",
+                "unauthorized",
+                "bad_request",
+                "service_unavailable",
+                "too_many_requests",
+                "gateway_timeout",
+                "unprocessable_entity",
+                "not_implemented",
+                "method_not_allowed",
+                "forbidden",
+                "precondition_failed",
+                "expectation_failed",
+                "bad_gateway",
+                "length_required",
+                "unsupported_media_type",
+                "range_not_satisfiable",
+                "insufficient_storage",
+                "loop_detected",
+                "not_acceptable",
+                "too_early",
+                "request_header_fields_too_large"
+            ],
+            "x-enum-varnames": [
+                "ErrUnknown",
+                "ErrNotFound",
+                "ErrInvalidInput",
+                "ErrPermissionDenied",
+                "ErrInternalServerError",
+                "ErrTimeout",
+                "ErrConflict",
+                "ErrUnauthorized",
+                "ErrBadRequest",
+                "ErrServiceUnavailable",
+                "ErrTooManyRequests",
+                "ErrGatewayTimeout",
+                "ErrUnprocessableEntity",
+                "ErrNotImplemented",
+                "ErrMethodNotAllowed",
+                "ErrForbidden",
+                "ErrPreconditionFailed",
+                "ErrExpectationFailed",
+                "ErrBadGateway",
+                "ErrLengthRequired",
+                "ErrUnsupportedMediaType",
+                "ErrRangeNotSatisfiable",
+                "ErrInsufficientStorage",
+                "ErrLoopDetected",
+                "ErrNotAcceptable",
+                "ErrTooEarly",
+                "ErrRequestHeaderFieldsTooLarge"
+            ]
+        },
+        "merrmid.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "$ref": "#/definitions/merr.ErrCode"
+                },
+                "error": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

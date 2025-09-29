@@ -262,12 +262,12 @@ func (_q *OAuthClientQuery) Clone() *OAuthClientQuery {
 // Example:
 //
 //	var v []struct {
-//		ClientAppID uuid.UUID `json:"client_app_id,omitempty"`
+//		PublicID uuid.UUID `json:"public_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.OAuthClient.Query().
-//		GroupBy(oauthclient.FieldClientAppID).
+//		GroupBy(oauthclient.FieldPublicID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *OAuthClientQuery) GroupBy(field string, fields ...string) *OAuthClientGroupBy {
@@ -285,11 +285,11 @@ func (_q *OAuthClientQuery) GroupBy(field string, fields ...string) *OAuthClient
 // Example:
 //
 //	var v []struct {
-//		ClientAppID uuid.UUID `json:"client_app_id,omitempty"`
+//		PublicID uuid.UUID `json:"public_id,omitempty"`
 //	}
 //
 //	client.OAuthClient.Query().
-//		Select(oauthclient.FieldClientAppID).
+//		Select(oauthclient.FieldPublicID).
 //		Scan(ctx, &v)
 func (_q *OAuthClientQuery) Select(fields ...string) *OAuthClientSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

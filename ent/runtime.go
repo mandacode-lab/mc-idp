@@ -18,36 +18,36 @@ import (
 func init() {
 	oauthclientFields := schema.OAuthClient{}.Fields()
 	_ = oauthclientFields
+	// oauthclientDescPublicID is the schema descriptor for public_id field.
+	oauthclientDescPublicID := oauthclientFields[1].Descriptor()
+	// oauthclient.DefaultPublicID holds the default value on creation for the public_id field.
+	oauthclient.DefaultPublicID = oauthclientDescPublicID.Default.(func() uuid.UUID)
+	// oauthclientDescSsamClientID is the schema descriptor for ssam_client_id field.
+	oauthclientDescSsamClientID := oauthclientFields[2].Descriptor()
+	// oauthclient.SsamClientIDValidator is a validator for the "ssam_client_id" field. It is called by the builders before save.
+	oauthclient.SsamClientIDValidator = oauthclientDescSsamClientID.Validators[0].(func(string) error)
 	// oauthclientDescOauthClientID is the schema descriptor for oauth_client_id field.
-	oauthclientDescOauthClientID := oauthclientFields[3].Descriptor()
+	oauthclientDescOauthClientID := oauthclientFields[4].Descriptor()
 	// oauthclient.OauthClientIDValidator is a validator for the "oauth_client_id" field. It is called by the builders before save.
 	oauthclient.OauthClientIDValidator = oauthclientDescOauthClientID.Validators[0].(func(string) error)
-	// oauthclientDescOauthSecretCt is the schema descriptor for oauth_secret_ct field.
-	oauthclientDescOauthSecretCt := oauthclientFields[4].Descriptor()
-	// oauthclient.OauthSecretCtValidator is a validator for the "oauth_secret_ct" field. It is called by the builders before save.
-	oauthclient.OauthSecretCtValidator = oauthclientDescOauthSecretCt.Validators[0].(func([]byte) error)
+	// oauthclientDescOauthSecretEncrypted is the schema descriptor for oauth_secret_encrypted field.
+	oauthclientDescOauthSecretEncrypted := oauthclientFields[5].Descriptor()
+	// oauthclient.OauthSecretEncryptedValidator is a validator for the "oauth_secret_encrypted" field. It is called by the builders before save.
+	oauthclient.OauthSecretEncryptedValidator = oauthclientDescOauthSecretEncrypted.Validators[0].(func(string) error)
 	// oauthclientDescOauthSecretNonce is the schema descriptor for oauth_secret_nonce field.
-	oauthclientDescOauthSecretNonce := oauthclientFields[5].Descriptor()
+	oauthclientDescOauthSecretNonce := oauthclientFields[6].Descriptor()
 	// oauthclient.OauthSecretNonceValidator is a validator for the "oauth_secret_nonce" field. It is called by the builders before save.
-	oauthclient.OauthSecretNonceValidator = oauthclientDescOauthSecretNonce.Validators[0].(func([]byte) error)
-	// oauthclientDescDekWrapped is the schema descriptor for dek_wrapped field.
-	oauthclientDescDekWrapped := oauthclientFields[6].Descriptor()
-	// oauthclient.DekWrappedValidator is a validator for the "dek_wrapped" field. It is called by the builders before save.
-	oauthclient.DekWrappedValidator = oauthclientDescDekWrapped.Validators[0].(func([]byte) error)
-	// oauthclientDescDekNonce is the schema descriptor for dek_nonce field.
-	oauthclientDescDekNonce := oauthclientFields[7].Descriptor()
-	// oauthclient.DekNonceValidator is a validator for the "dek_nonce" field. It is called by the builders before save.
-	oauthclient.DekNonceValidator = oauthclientDescDekNonce.Validators[0].(func([]byte) error)
-	// oauthclientDescDekRotatedAt is the schema descriptor for dek_rotated_at field.
-	oauthclientDescDekRotatedAt := oauthclientFields[8].Descriptor()
-	// oauthclient.DefaultDekRotatedAt holds the default value on creation for the dek_rotated_at field.
-	oauthclient.DefaultDekRotatedAt = oauthclientDescDekRotatedAt.Default.(func() time.Time)
+	oauthclient.OauthSecretNonceValidator = oauthclientDescOauthSecretNonce.Validators[0].(func(string) error)
+	// oauthclientDescEncryptionKeyVersion is the schema descriptor for encryption_key_version field.
+	oauthclientDescEncryptionKeyVersion := oauthclientFields[7].Descriptor()
+	// oauthclient.DefaultEncryptionKeyVersion holds the default value on creation for the encryption_key_version field.
+	oauthclient.DefaultEncryptionKeyVersion = oauthclientDescEncryptionKeyVersion.Default.(string)
 	// oauthclientDescCreatedAt is the schema descriptor for created_at field.
-	oauthclientDescCreatedAt := oauthclientFields[11].Descriptor()
+	oauthclientDescCreatedAt := oauthclientFields[10].Descriptor()
 	// oauthclient.DefaultCreatedAt holds the default value on creation for the created_at field.
 	oauthclient.DefaultCreatedAt = oauthclientDescCreatedAt.Default.(func() time.Time)
 	// oauthclientDescUpdatedAt is the schema descriptor for updated_at field.
-	oauthclientDescUpdatedAt := oauthclientFields[12].Descriptor()
+	oauthclientDescUpdatedAt := oauthclientFields[11].Descriptor()
 	// oauthclient.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	oauthclient.DefaultUpdatedAt = oauthclientDescUpdatedAt.Default.(func() time.Time)
 	// oauthclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -58,6 +58,10 @@ func init() {
 	userDescPublicID := userFields[1].Descriptor()
 	// user.DefaultPublicID holds the default value on creation for the public_id field.
 	user.DefaultPublicID = userDescPublicID.Default.(func() uuid.UUID)
+	// userDescServiceID is the schema descriptor for service_id field.
+	userDescServiceID := userFields[2].Descriptor()
+	// user.ServiceIDValidator is a validator for the "service_id" field. It is called by the builders before save.
+	user.ServiceIDValidator = userDescServiceID.Validators[0].(func(string) error)
 	// userDescProviderID is the schema descriptor for provider_id field.
 	userDescProviderID := userFields[3].Descriptor()
 	// user.ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
@@ -74,24 +78,20 @@ func init() {
 	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
 	userinfoFields := schema.UserInfo{}.Fields()
 	_ = userinfoFields
-	// userinfoDescPublicID is the schema descriptor for public_id field.
-	userinfoDescPublicID := userinfoFields[1].Descriptor()
-	// userinfo.DefaultPublicID holds the default value on creation for the public_id field.
-	userinfo.DefaultPublicID = userinfoDescPublicID.Default.(func() uuid.UUID)
 	// userinfoDescNickname is the schema descriptor for nickname field.
-	userinfoDescNickname := userinfoFields[2].Descriptor()
+	userinfoDescNickname := userinfoFields[1].Descriptor()
 	// userinfo.NicknameValidator is a validator for the "nickname" field. It is called by the builders before save.
 	userinfo.NicknameValidator = userinfoDescNickname.Validators[0].(func(string) error)
 	// userinfoDescEmail is the schema descriptor for email field.
-	userinfoDescEmail := userinfoFields[3].Descriptor()
+	userinfoDescEmail := userinfoFields[2].Descriptor()
 	// userinfo.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	userinfo.EmailValidator = userinfoDescEmail.Validators[0].(func(string) error)
 	// userinfoDescCreatedAt is the schema descriptor for created_at field.
-	userinfoDescCreatedAt := userinfoFields[5].Descriptor()
+	userinfoDescCreatedAt := userinfoFields[4].Descriptor()
 	// userinfo.DefaultCreatedAt holds the default value on creation for the created_at field.
 	userinfo.DefaultCreatedAt = userinfoDescCreatedAt.Default.(func() time.Time)
 	// userinfoDescUpdatedAt is the schema descriptor for updated_at field.
-	userinfoDescUpdatedAt := userinfoFields[6].Descriptor()
+	userinfoDescUpdatedAt := userinfoFields[5].Descriptor()
 	// userinfo.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	userinfo.DefaultUpdatedAt = userinfoDescUpdatedAt.Default.(func() time.Time)
 	// userinfo.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

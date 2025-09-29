@@ -11,27 +11,22 @@ func (uc *Usecase) UpdateOAuthClient(ctx context.Context, req *in.UpdateOAuthCli
 	var result *in.OAuthClientResponse
 	err := uc.txManager.WithTx(ctx, func(tx out.Tx) error {
 		// Get existing client
-		client, err := uc.oauthClientQueryRepo.FindByID(ctx, req.ClientID)
+		client, err := uc.oauthClientQueryRepo.FindByPublicID(ctx, req.ClientID)
 		if err != nil {
 			return err
 		}
 
 		// Update OAuth secret if provided
 		if req.OAuthSecret != nil {
-			// Decrypt current DEK
-			dek, err := uc.kekProvider.UnwrapDEK(ctx, client.DekWrapped(), client.DekNonce())
-			if err != nil {
-				return err
-			}
-
-			// Encrypt new OAuth secret
+			// Encrypt new OAuth secret with KEK
+			keyVersion := "default"
 			oauthSecretBytes := []byte(*req.OAuthSecret)
-			oauthSecretCt, oauthSecretNonce, err := uc.kekProvider.EncryptWithDEK(ctx, dek, oauthSecretBytes)
+			oauthSecretEncrypted, oauthSecretNonce, err := uc.kekProvider.Encrypt(ctx, oauthSecretBytes, keyVersion)
 			if err != nil {
 				return err
 			}
 
-			client.UpdateOAuthSecret(oauthSecretCt, oauthSecretNonce)
+			client.UpdateOAuthSecret(oauthSecretEncrypted, oauthSecretNonce, keyVersion)
 		}
 
 		// Update redirect URI if provided
@@ -51,9 +46,9 @@ func (uc *Usecase) UpdateOAuthClient(ctx context.Context, req *in.UpdateOAuthCli
 		}
 
 		result = &in.OAuthClientResponse{
-			ID: client.ID(),
+			ID: client.PublicID(),
 			OAuthClient: in.OAuthClient{
-				ClientAppID:   client.ClientAppID(),
+				ClientAppID:   client.SSAMClientID(),
 				Provider:      client.Provider(),
 				OAuthClientID: client.OAuthClientID(),
 				RedirectURI:   client.RedirectURI(),

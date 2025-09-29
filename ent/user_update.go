@@ -15,7 +15,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // UserUpdate is the builder for updating User entities.
@@ -46,13 +46,13 @@ func (_u *UserUpdate) SetNillablePublicID(v *uuid.UUID) *UserUpdate {
 }
 
 // SetServiceID sets the "service_id" field.
-func (_u *UserUpdate) SetServiceID(v uuid.UUID) *UserUpdate {
+func (_u *UserUpdate) SetServiceID(v string) *UserUpdate {
 	_u.mutation.SetServiceID(v)
 	return _u
 }
 
 // SetNillableServiceID sets the "service_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableServiceID(v *uuid.UUID) *UserUpdate {
+func (_u *UserUpdate) SetNillableServiceID(v *string) *UserUpdate {
 	if v != nil {
 		_u.SetServiceID(*v)
 	}
@@ -74,13 +74,13 @@ func (_u *UserUpdate) SetNillableProviderID(v *string) *UserUpdate {
 }
 
 // SetProvider sets the "provider" field.
-func (_u *UserUpdate) SetProvider(v shared.Provider) *UserUpdate {
+func (_u *UserUpdate) SetProvider(v vo.Provider) *UserUpdate {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableProvider(v *shared.Provider) *UserUpdate {
+func (_u *UserUpdate) SetNillableProvider(v *vo.Provider) *UserUpdate {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
@@ -161,6 +161,11 @@ func (_u *UserUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdate) check() error {
+	if v, ok := _u.mutation.ServiceID(); ok {
+		if err := user.ServiceIDValidator(v); err != nil {
+			return &ValidationError{Name: "service_id", err: fmt.Errorf(`ent: validator failed for field "User.service_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ProviderID(); ok {
 		if err := user.ProviderIDValidator(v); err != nil {
 			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "User.provider_id": %w`, err)}
@@ -190,7 +195,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
 	}
 	if value, ok := _u.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
+		_spec.SetField(user.FieldServiceID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ProviderID(); ok {
 		_spec.SetField(user.FieldProviderID, field.TypeString, value)
@@ -265,13 +270,13 @@ func (_u *UserUpdateOne) SetNillablePublicID(v *uuid.UUID) *UserUpdateOne {
 }
 
 // SetServiceID sets the "service_id" field.
-func (_u *UserUpdateOne) SetServiceID(v uuid.UUID) *UserUpdateOne {
+func (_u *UserUpdateOne) SetServiceID(v string) *UserUpdateOne {
 	_u.mutation.SetServiceID(v)
 	return _u
 }
 
 // SetNillableServiceID sets the "service_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableServiceID(v *uuid.UUID) *UserUpdateOne {
+func (_u *UserUpdateOne) SetNillableServiceID(v *string) *UserUpdateOne {
 	if v != nil {
 		_u.SetServiceID(*v)
 	}
@@ -293,13 +298,13 @@ func (_u *UserUpdateOne) SetNillableProviderID(v *string) *UserUpdateOne {
 }
 
 // SetProvider sets the "provider" field.
-func (_u *UserUpdateOne) SetProvider(v shared.Provider) *UserUpdateOne {
+func (_u *UserUpdateOne) SetProvider(v vo.Provider) *UserUpdateOne {
 	_u.mutation.SetProvider(v)
 	return _u
 }
 
 // SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableProvider(v *shared.Provider) *UserUpdateOne {
+func (_u *UserUpdateOne) SetNillableProvider(v *vo.Provider) *UserUpdateOne {
 	if v != nil {
 		_u.SetProvider(*v)
 	}
@@ -393,6 +398,11 @@ func (_u *UserUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdateOne) check() error {
+	if v, ok := _u.mutation.ServiceID(); ok {
+		if err := user.ServiceIDValidator(v); err != nil {
+			return &ValidationError{Name: "service_id", err: fmt.Errorf(`ent: validator failed for field "User.service_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ProviderID(); ok {
 		if err := user.ProviderIDValidator(v); err != nil {
 			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "User.provider_id": %w`, err)}
@@ -439,7 +449,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
 	}
 	if value, ok := _u.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
+		_spec.SetField(user.FieldServiceID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ProviderID(); ok {
 		_spec.SetField(user.FieldProviderID, field.TypeString, value)

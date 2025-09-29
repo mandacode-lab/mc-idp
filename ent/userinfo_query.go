@@ -299,12 +299,12 @@ func (_q *UserInfoQuery) WithUser(opts ...func(*UserQuery)) *UserInfoQuery {
 // Example:
 //
 //	var v []struct {
-//		PublicID uuid.UUID `json:"public_id,omitempty"`
+//		Nickname string `json:"nickname,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.UserInfo.Query().
-//		GroupBy(userinfo.FieldPublicID).
+//		GroupBy(userinfo.FieldNickname).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *UserInfoQuery) GroupBy(field string, fields ...string) *UserInfoGroupBy {
@@ -322,11 +322,11 @@ func (_q *UserInfoQuery) GroupBy(field string, fields ...string) *UserInfoGroupB
 // Example:
 //
 //	var v []struct {
-//		PublicID uuid.UUID `json:"public_id,omitempty"`
+//		Nickname string `json:"nickname,omitempty"`
 //	}
 //
 //	client.UserInfo.Query().
-//		Select(userinfo.FieldPublicID).
+//		Select(userinfo.FieldNickname).
 //		Scan(ctx, &v)
 func (_q *UserInfoQuery) Select(fields ...string) *UserInfoSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

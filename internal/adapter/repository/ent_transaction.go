@@ -8,15 +8,15 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
-type EntTransactionManager struct {
+type EntTxManager struct {
 	client *ent.Client
 }
 
-func NewEntTransactionManager(client *ent.Client) out.TransactionManager {
-	return &EntTransactionManager{client: client}
+func NewEntTransactionManager(client *ent.Client) out.TxManager {
+	return &EntTxManager{client: client}
 }
 
-func (tm *EntTransactionManager) WithTx(ctx context.Context, fn func(tx out.Tx) error) error {
+func (tm *EntTxManager) WithTx(ctx context.Context, fn func(tx out.Tx) error) error {
 	tx, err := tm.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -24,7 +24,7 @@ func (tm *EntTransactionManager) WithTx(ctx context.Context, fn func(tx out.Tx) 
 
 	defer func() {
 		if r := recover(); r != nil {
-			tx.Rollback()
+			_ = tx.Rollback()
 			panic(r)
 		}
 	}()
@@ -38,7 +38,6 @@ func (tm *EntTransactionManager) WithTx(ctx context.Context, fn func(tx out.Tx) 
 
 	return tx.Commit()
 }
-
 
 func asEntTx(tx out.Tx) (*ent.Tx, error) {
 	entTx, ok := tx.(*ent.Tx)

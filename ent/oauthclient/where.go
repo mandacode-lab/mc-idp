@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // ID filters vertices based on their ID field.
@@ -56,9 +56,14 @@ func IDLTE(id int64) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldLTE(FieldID, id))
 }
 
-// ClientAppID applies equality check predicate on the "client_app_id" field. It's identical to ClientAppIDEQ.
-func ClientAppID(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldClientAppID, v))
+// PublicID applies equality check predicate on the "public_id" field. It's identical to PublicIDEQ.
+func PublicID(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldPublicID, v))
+}
+
+// SsamClientID applies equality check predicate on the "ssam_client_id" field. It's identical to SsamClientIDEQ.
+func SsamClientID(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldSsamClientID, v))
 }
 
 // OauthClientID applies equality check predicate on the "oauth_client_id" field. It's identical to OauthClientIDEQ.
@@ -66,29 +71,19 @@ func OauthClientID(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldEQ(FieldOauthClientID, v))
 }
 
-// OauthSecretCt applies equality check predicate on the "oauth_secret_ct" field. It's identical to OauthSecretCtEQ.
-func OauthSecretCt(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldOauthSecretCt, v))
+// OauthSecretEncrypted applies equality check predicate on the "oauth_secret_encrypted" field. It's identical to OauthSecretEncryptedEQ.
+func OauthSecretEncrypted(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldOauthSecretEncrypted, v))
 }
 
 // OauthSecretNonce applies equality check predicate on the "oauth_secret_nonce" field. It's identical to OauthSecretNonceEQ.
-func OauthSecretNonce(v []byte) predicate.OAuthClient {
+func OauthSecretNonce(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldEQ(FieldOauthSecretNonce, v))
 }
 
-// DekWrapped applies equality check predicate on the "dek_wrapped" field. It's identical to DekWrappedEQ.
-func DekWrapped(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldDekWrapped, v))
-}
-
-// DekNonce applies equality check predicate on the "dek_nonce" field. It's identical to DekNonceEQ.
-func DekNonce(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldDekNonce, v))
-}
-
-// DekRotatedAt applies equality check predicate on the "dek_rotated_at" field. It's identical to DekRotatedAtEQ.
-func DekRotatedAt(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldDekRotatedAt, v))
+// EncryptionKeyVersion applies equality check predicate on the "encryption_key_version" field. It's identical to EncryptionKeyVersionEQ.
+func EncryptionKeyVersion(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldEncryptionKeyVersion, v))
 }
 
 // RedirectURI applies equality check predicate on the "redirect_uri" field. It's identical to RedirectURIEQ.
@@ -106,60 +101,125 @@ func UpdatedAt(v time.Time) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// ClientAppIDEQ applies the EQ predicate on the "client_app_id" field.
-func ClientAppIDEQ(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldClientAppID, v))
+// PublicIDEQ applies the EQ predicate on the "public_id" field.
+func PublicIDEQ(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldPublicID, v))
 }
 
-// ClientAppIDNEQ applies the NEQ predicate on the "client_app_id" field.
-func ClientAppIDNEQ(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNEQ(FieldClientAppID, v))
+// PublicIDNEQ applies the NEQ predicate on the "public_id" field.
+func PublicIDNEQ(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNEQ(FieldPublicID, v))
 }
 
-// ClientAppIDIn applies the In predicate on the "client_app_id" field.
-func ClientAppIDIn(vs ...uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldIn(FieldClientAppID, vs...))
+// PublicIDIn applies the In predicate on the "public_id" field.
+func PublicIDIn(vs ...uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldIn(FieldPublicID, vs...))
 }
 
-// ClientAppIDNotIn applies the NotIn predicate on the "client_app_id" field.
-func ClientAppIDNotIn(vs ...uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNotIn(FieldClientAppID, vs...))
+// PublicIDNotIn applies the NotIn predicate on the "public_id" field.
+func PublicIDNotIn(vs ...uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNotIn(FieldPublicID, vs...))
 }
 
-// ClientAppIDGT applies the GT predicate on the "client_app_id" field.
-func ClientAppIDGT(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGT(FieldClientAppID, v))
+// PublicIDGT applies the GT predicate on the "public_id" field.
+func PublicIDGT(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGT(FieldPublicID, v))
 }
 
-// ClientAppIDGTE applies the GTE predicate on the "client_app_id" field.
-func ClientAppIDGTE(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGTE(FieldClientAppID, v))
+// PublicIDGTE applies the GTE predicate on the "public_id" field.
+func PublicIDGTE(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGTE(FieldPublicID, v))
 }
 
-// ClientAppIDLT applies the LT predicate on the "client_app_id" field.
-func ClientAppIDLT(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLT(FieldClientAppID, v))
+// PublicIDLT applies the LT predicate on the "public_id" field.
+func PublicIDLT(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLT(FieldPublicID, v))
 }
 
-// ClientAppIDLTE applies the LTE predicate on the "client_app_id" field.
-func ClientAppIDLTE(v uuid.UUID) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLTE(FieldClientAppID, v))
+// PublicIDLTE applies the LTE predicate on the "public_id" field.
+func PublicIDLTE(v uuid.UUID) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLTE(FieldPublicID, v))
+}
+
+// SsamClientIDEQ applies the EQ predicate on the "ssam_client_id" field.
+func SsamClientIDEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldSsamClientID, v))
+}
+
+// SsamClientIDNEQ applies the NEQ predicate on the "ssam_client_id" field.
+func SsamClientIDNEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNEQ(FieldSsamClientID, v))
+}
+
+// SsamClientIDIn applies the In predicate on the "ssam_client_id" field.
+func SsamClientIDIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldIn(FieldSsamClientID, vs...))
+}
+
+// SsamClientIDNotIn applies the NotIn predicate on the "ssam_client_id" field.
+func SsamClientIDNotIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNotIn(FieldSsamClientID, vs...))
+}
+
+// SsamClientIDGT applies the GT predicate on the "ssam_client_id" field.
+func SsamClientIDGT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGT(FieldSsamClientID, v))
+}
+
+// SsamClientIDGTE applies the GTE predicate on the "ssam_client_id" field.
+func SsamClientIDGTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGTE(FieldSsamClientID, v))
+}
+
+// SsamClientIDLT applies the LT predicate on the "ssam_client_id" field.
+func SsamClientIDLT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLT(FieldSsamClientID, v))
+}
+
+// SsamClientIDLTE applies the LTE predicate on the "ssam_client_id" field.
+func SsamClientIDLTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLTE(FieldSsamClientID, v))
+}
+
+// SsamClientIDContains applies the Contains predicate on the "ssam_client_id" field.
+func SsamClientIDContains(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContains(FieldSsamClientID, v))
+}
+
+// SsamClientIDHasPrefix applies the HasPrefix predicate on the "ssam_client_id" field.
+func SsamClientIDHasPrefix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasPrefix(FieldSsamClientID, v))
+}
+
+// SsamClientIDHasSuffix applies the HasSuffix predicate on the "ssam_client_id" field.
+func SsamClientIDHasSuffix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasSuffix(FieldSsamClientID, v))
+}
+
+// SsamClientIDEqualFold applies the EqualFold predicate on the "ssam_client_id" field.
+func SsamClientIDEqualFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEqualFold(FieldSsamClientID, v))
+}
+
+// SsamClientIDContainsFold applies the ContainsFold predicate on the "ssam_client_id" field.
+func SsamClientIDContainsFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContainsFold(FieldSsamClientID, v))
 }
 
 // ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v shared.Provider) predicate.OAuthClient {
+func ProviderEQ(v vo.Provider) predicate.OAuthClient {
 	vc := v
 	return predicate.OAuthClient(sql.FieldEQ(FieldProvider, vc))
 }
 
 // ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v shared.Provider) predicate.OAuthClient {
+func ProviderNEQ(v vo.Provider) predicate.OAuthClient {
 	vc := v
 	return predicate.OAuthClient(sql.FieldNEQ(FieldProvider, vc))
 }
 
 // ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...shared.Provider) predicate.OAuthClient {
+func ProviderIn(vs ...vo.Provider) predicate.OAuthClient {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -168,7 +228,7 @@ func ProviderIn(vs ...shared.Provider) predicate.OAuthClient {
 }
 
 // ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...shared.Provider) predicate.OAuthClient {
+func ProviderNotIn(vs ...vo.Provider) predicate.OAuthClient {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -241,204 +301,199 @@ func OauthClientIDContainsFold(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldContainsFold(FieldOauthClientID, v))
 }
 
-// OauthSecretCtEQ applies the EQ predicate on the "oauth_secret_ct" field.
-func OauthSecretCtEQ(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldOauthSecretCt, v))
+// OauthSecretEncryptedEQ applies the EQ predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldOauthSecretEncrypted, v))
 }
 
-// OauthSecretCtNEQ applies the NEQ predicate on the "oauth_secret_ct" field.
-func OauthSecretCtNEQ(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNEQ(FieldOauthSecretCt, v))
+// OauthSecretEncryptedNEQ applies the NEQ predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedNEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNEQ(FieldOauthSecretEncrypted, v))
 }
 
-// OauthSecretCtIn applies the In predicate on the "oauth_secret_ct" field.
-func OauthSecretCtIn(vs ...[]byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldIn(FieldOauthSecretCt, vs...))
+// OauthSecretEncryptedIn applies the In predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldIn(FieldOauthSecretEncrypted, vs...))
 }
 
-// OauthSecretCtNotIn applies the NotIn predicate on the "oauth_secret_ct" field.
-func OauthSecretCtNotIn(vs ...[]byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNotIn(FieldOauthSecretCt, vs...))
+// OauthSecretEncryptedNotIn applies the NotIn predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedNotIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNotIn(FieldOauthSecretEncrypted, vs...))
 }
 
-// OauthSecretCtGT applies the GT predicate on the "oauth_secret_ct" field.
-func OauthSecretCtGT(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGT(FieldOauthSecretCt, v))
+// OauthSecretEncryptedGT applies the GT predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedGT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGT(FieldOauthSecretEncrypted, v))
 }
 
-// OauthSecretCtGTE applies the GTE predicate on the "oauth_secret_ct" field.
-func OauthSecretCtGTE(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGTE(FieldOauthSecretCt, v))
+// OauthSecretEncryptedGTE applies the GTE predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedGTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGTE(FieldOauthSecretEncrypted, v))
 }
 
-// OauthSecretCtLT applies the LT predicate on the "oauth_secret_ct" field.
-func OauthSecretCtLT(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLT(FieldOauthSecretCt, v))
+// OauthSecretEncryptedLT applies the LT predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedLT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLT(FieldOauthSecretEncrypted, v))
 }
 
-// OauthSecretCtLTE applies the LTE predicate on the "oauth_secret_ct" field.
-func OauthSecretCtLTE(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLTE(FieldOauthSecretCt, v))
+// OauthSecretEncryptedLTE applies the LTE predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedLTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLTE(FieldOauthSecretEncrypted, v))
+}
+
+// OauthSecretEncryptedContains applies the Contains predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedContains(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContains(FieldOauthSecretEncrypted, v))
+}
+
+// OauthSecretEncryptedHasPrefix applies the HasPrefix predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedHasPrefix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasPrefix(FieldOauthSecretEncrypted, v))
+}
+
+// OauthSecretEncryptedHasSuffix applies the HasSuffix predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedHasSuffix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasSuffix(FieldOauthSecretEncrypted, v))
+}
+
+// OauthSecretEncryptedEqualFold applies the EqualFold predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedEqualFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEqualFold(FieldOauthSecretEncrypted, v))
+}
+
+// OauthSecretEncryptedContainsFold applies the ContainsFold predicate on the "oauth_secret_encrypted" field.
+func OauthSecretEncryptedContainsFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContainsFold(FieldOauthSecretEncrypted, v))
 }
 
 // OauthSecretNonceEQ applies the EQ predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceEQ(v []byte) predicate.OAuthClient {
+func OauthSecretNonceEQ(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldEQ(FieldOauthSecretNonce, v))
 }
 
 // OauthSecretNonceNEQ applies the NEQ predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceNEQ(v []byte) predicate.OAuthClient {
+func OauthSecretNonceNEQ(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldNEQ(FieldOauthSecretNonce, v))
 }
 
 // OauthSecretNonceIn applies the In predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceIn(vs ...[]byte) predicate.OAuthClient {
+func OauthSecretNonceIn(vs ...string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldIn(FieldOauthSecretNonce, vs...))
 }
 
 // OauthSecretNonceNotIn applies the NotIn predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceNotIn(vs ...[]byte) predicate.OAuthClient {
+func OauthSecretNonceNotIn(vs ...string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldNotIn(FieldOauthSecretNonce, vs...))
 }
 
 // OauthSecretNonceGT applies the GT predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceGT(v []byte) predicate.OAuthClient {
+func OauthSecretNonceGT(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldGT(FieldOauthSecretNonce, v))
 }
 
 // OauthSecretNonceGTE applies the GTE predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceGTE(v []byte) predicate.OAuthClient {
+func OauthSecretNonceGTE(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldGTE(FieldOauthSecretNonce, v))
 }
 
 // OauthSecretNonceLT applies the LT predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceLT(v []byte) predicate.OAuthClient {
+func OauthSecretNonceLT(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldLT(FieldOauthSecretNonce, v))
 }
 
 // OauthSecretNonceLTE applies the LTE predicate on the "oauth_secret_nonce" field.
-func OauthSecretNonceLTE(v []byte) predicate.OAuthClient {
+func OauthSecretNonceLTE(v string) predicate.OAuthClient {
 	return predicate.OAuthClient(sql.FieldLTE(FieldOauthSecretNonce, v))
 }
 
-// DekWrappedEQ applies the EQ predicate on the "dek_wrapped" field.
-func DekWrappedEQ(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldDekWrapped, v))
+// OauthSecretNonceContains applies the Contains predicate on the "oauth_secret_nonce" field.
+func OauthSecretNonceContains(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContains(FieldOauthSecretNonce, v))
 }
 
-// DekWrappedNEQ applies the NEQ predicate on the "dek_wrapped" field.
-func DekWrappedNEQ(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNEQ(FieldDekWrapped, v))
+// OauthSecretNonceHasPrefix applies the HasPrefix predicate on the "oauth_secret_nonce" field.
+func OauthSecretNonceHasPrefix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasPrefix(FieldOauthSecretNonce, v))
 }
 
-// DekWrappedIn applies the In predicate on the "dek_wrapped" field.
-func DekWrappedIn(vs ...[]byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldIn(FieldDekWrapped, vs...))
+// OauthSecretNonceHasSuffix applies the HasSuffix predicate on the "oauth_secret_nonce" field.
+func OauthSecretNonceHasSuffix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasSuffix(FieldOauthSecretNonce, v))
 }
 
-// DekWrappedNotIn applies the NotIn predicate on the "dek_wrapped" field.
-func DekWrappedNotIn(vs ...[]byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNotIn(FieldDekWrapped, vs...))
+// OauthSecretNonceEqualFold applies the EqualFold predicate on the "oauth_secret_nonce" field.
+func OauthSecretNonceEqualFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEqualFold(FieldOauthSecretNonce, v))
 }
 
-// DekWrappedGT applies the GT predicate on the "dek_wrapped" field.
-func DekWrappedGT(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGT(FieldDekWrapped, v))
+// OauthSecretNonceContainsFold applies the ContainsFold predicate on the "oauth_secret_nonce" field.
+func OauthSecretNonceContainsFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContainsFold(FieldOauthSecretNonce, v))
 }
 
-// DekWrappedGTE applies the GTE predicate on the "dek_wrapped" field.
-func DekWrappedGTE(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGTE(FieldDekWrapped, v))
+// EncryptionKeyVersionEQ applies the EQ predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEQ(FieldEncryptionKeyVersion, v))
 }
 
-// DekWrappedLT applies the LT predicate on the "dek_wrapped" field.
-func DekWrappedLT(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLT(FieldDekWrapped, v))
+// EncryptionKeyVersionNEQ applies the NEQ predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionNEQ(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNEQ(FieldEncryptionKeyVersion, v))
 }
 
-// DekWrappedLTE applies the LTE predicate on the "dek_wrapped" field.
-func DekWrappedLTE(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLTE(FieldDekWrapped, v))
+// EncryptionKeyVersionIn applies the In predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldIn(FieldEncryptionKeyVersion, vs...))
 }
 
-// DekNonceEQ applies the EQ predicate on the "dek_nonce" field.
-func DekNonceEQ(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldDekNonce, v))
+// EncryptionKeyVersionNotIn applies the NotIn predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionNotIn(vs ...string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldNotIn(FieldEncryptionKeyVersion, vs...))
 }
 
-// DekNonceNEQ applies the NEQ predicate on the "dek_nonce" field.
-func DekNonceNEQ(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNEQ(FieldDekNonce, v))
+// EncryptionKeyVersionGT applies the GT predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionGT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGT(FieldEncryptionKeyVersion, v))
 }
 
-// DekNonceIn applies the In predicate on the "dek_nonce" field.
-func DekNonceIn(vs ...[]byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldIn(FieldDekNonce, vs...))
+// EncryptionKeyVersionGTE applies the GTE predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionGTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldGTE(FieldEncryptionKeyVersion, v))
 }
 
-// DekNonceNotIn applies the NotIn predicate on the "dek_nonce" field.
-func DekNonceNotIn(vs ...[]byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNotIn(FieldDekNonce, vs...))
+// EncryptionKeyVersionLT applies the LT predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionLT(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLT(FieldEncryptionKeyVersion, v))
 }
 
-// DekNonceGT applies the GT predicate on the "dek_nonce" field.
-func DekNonceGT(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGT(FieldDekNonce, v))
+// EncryptionKeyVersionLTE applies the LTE predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionLTE(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldLTE(FieldEncryptionKeyVersion, v))
 }
 
-// DekNonceGTE applies the GTE predicate on the "dek_nonce" field.
-func DekNonceGTE(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGTE(FieldDekNonce, v))
+// EncryptionKeyVersionContains applies the Contains predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionContains(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContains(FieldEncryptionKeyVersion, v))
 }
 
-// DekNonceLT applies the LT predicate on the "dek_nonce" field.
-func DekNonceLT(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLT(FieldDekNonce, v))
+// EncryptionKeyVersionHasPrefix applies the HasPrefix predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionHasPrefix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasPrefix(FieldEncryptionKeyVersion, v))
 }
 
-// DekNonceLTE applies the LTE predicate on the "dek_nonce" field.
-func DekNonceLTE(v []byte) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLTE(FieldDekNonce, v))
+// EncryptionKeyVersionHasSuffix applies the HasSuffix predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionHasSuffix(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldHasSuffix(FieldEncryptionKeyVersion, v))
 }
 
-// DekRotatedAtEQ applies the EQ predicate on the "dek_rotated_at" field.
-func DekRotatedAtEQ(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldEQ(FieldDekRotatedAt, v))
+// EncryptionKeyVersionEqualFold applies the EqualFold predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionEqualFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldEqualFold(FieldEncryptionKeyVersion, v))
 }
 
-// DekRotatedAtNEQ applies the NEQ predicate on the "dek_rotated_at" field.
-func DekRotatedAtNEQ(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNEQ(FieldDekRotatedAt, v))
-}
-
-// DekRotatedAtIn applies the In predicate on the "dek_rotated_at" field.
-func DekRotatedAtIn(vs ...time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldIn(FieldDekRotatedAt, vs...))
-}
-
-// DekRotatedAtNotIn applies the NotIn predicate on the "dek_rotated_at" field.
-func DekRotatedAtNotIn(vs ...time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldNotIn(FieldDekRotatedAt, vs...))
-}
-
-// DekRotatedAtGT applies the GT predicate on the "dek_rotated_at" field.
-func DekRotatedAtGT(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGT(FieldDekRotatedAt, v))
-}
-
-// DekRotatedAtGTE applies the GTE predicate on the "dek_rotated_at" field.
-func DekRotatedAtGTE(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldGTE(FieldDekRotatedAt, v))
-}
-
-// DekRotatedAtLT applies the LT predicate on the "dek_rotated_at" field.
-func DekRotatedAtLT(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLT(FieldDekRotatedAt, v))
-}
-
-// DekRotatedAtLTE applies the LTE predicate on the "dek_rotated_at" field.
-func DekRotatedAtLTE(v time.Time) predicate.OAuthClient {
-	return predicate.OAuthClient(sql.FieldLTE(FieldDekRotatedAt, v))
+// EncryptionKeyVersionContainsFold applies the ContainsFold predicate on the "encryption_key_version" field.
+func EncryptionKeyVersionContainsFold(v string) predicate.OAuthClient {
+	return predicate.OAuthClient(sql.FieldContainsFold(FieldEncryptionKeyVersion, v))
 }
 
 // RedirectURIEQ applies the EQ predicate on the "redirect_uri" field.

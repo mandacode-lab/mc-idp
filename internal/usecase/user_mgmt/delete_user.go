@@ -10,8 +10,7 @@ import (
 
 func (uc *Usecase) DeleteUser(ctx context.Context, req *in.DeleteUserRequest) error {
 	return uc.txManager.WithTx(ctx, func(tx out.Tx) error {
-		// Get user first
-		user, err := uc.userQueryRepo.FindByID(ctx, req.UserID)
+		user, err := uc.userQueryRepo.FindByPublicID(ctx, req.UserID)
 		if err != nil {
 			return merr.New(merr.ErrNotFound, ErrUserNotFoundMsg, err)
 		}

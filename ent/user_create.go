@@ -13,7 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/shared"
+	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // UserCreate is the builder for creating a User entity.
@@ -38,7 +38,7 @@ func (_c *UserCreate) SetNillablePublicID(v *uuid.UUID) *UserCreate {
 }
 
 // SetServiceID sets the "service_id" field.
-func (_c *UserCreate) SetServiceID(v uuid.UUID) *UserCreate {
+func (_c *UserCreate) SetServiceID(v string) *UserCreate {
 	_c.mutation.SetServiceID(v)
 	return _c
 }
@@ -50,7 +50,7 @@ func (_c *UserCreate) SetProviderID(v string) *UserCreate {
 }
 
 // SetProvider sets the "provider" field.
-func (_c *UserCreate) SetProvider(v shared.Provider) *UserCreate {
+func (_c *UserCreate) SetProvider(v vo.Provider) *UserCreate {
 	_c.mutation.SetProvider(v)
 	return _c
 }
@@ -165,6 +165,11 @@ func (_c *UserCreate) check() error {
 	if _, ok := _c.mutation.ServiceID(); !ok {
 		return &ValidationError{Name: "service_id", err: errors.New(`ent: missing required field "User.service_id"`)}
 	}
+	if v, ok := _c.mutation.ServiceID(); ok {
+		if err := user.ServiceIDValidator(v); err != nil {
+			return &ValidationError{Name: "service_id", err: fmt.Errorf(`ent: validator failed for field "User.service_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.ProviderID(); !ok {
 		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "User.provider_id"`)}
 	}
@@ -224,7 +229,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_node.PublicID = value
 	}
 	if value, ok := _c.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeUUID, value)
+		_spec.SetField(user.FieldServiceID, field.TypeString, value)
 		_node.ServiceID = value
 	}
 	if value, ok := _c.mutation.ProviderID(); ok {
