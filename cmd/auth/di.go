@@ -152,7 +152,7 @@ func (a *Adapter) initServices(config configs.AuthConfig) {
 	a.stringRandGen = random.NewCryptoStringGenerator(32)
 	a.encoder = encoder.NewBase64Encoder()
 	a.kekProvider = kek.NewAESKekProvider([]byte(config.Kek.KEK))
-	a.clientVerifier = clientverifier.NewNoopClientVerifier("svc_dev_default")
+	a.clientVerifier = clientverifier.NewHTTPClientVerifier(config.SSAM.AuthURL)
 	a.stateService = state.NewRedisStateService(a.cacheStore)
 	a.iamService = iam.NewNoOpIAMService()
 }

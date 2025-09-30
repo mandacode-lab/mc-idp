@@ -11,43 +11,29 @@ import (
 )
 
 type HTTPClientVerifier struct {
-	baseURL    string
+	authURL    string
 	httpClient *http.Client
-}
-
-type verifyRequest struct {
-	ClientID     string `json:"client_id"`
-	ClientSecret string `json:"client_secret"`
 }
 
 type verifyResponse struct {
 	ServiceID string `json:"service_id"`
 }
 
-func NewHTTPClientVerifier(baseURL string) out.ClientVerifier {
+func NewHTTPClientVerifier(authURL string) out.ClientVerifier {
 	return &HTTPClientVerifier{
-		baseURL:    baseURL,
+		authURL:    authURL,
 		httpClient: &http.Client{},
 	}
 }
 
 func (v *HTTPClientVerifier) VerifyClient(ctx context.Context, clientID string, clientSecret []byte) (*out.VerifyClientResult, error) {
-	req := verifyRequest{
-		ClientID:     clientID,
-		ClientSecret: string(clientSecret),
-	}
-
-	body, err := json.Marshal(req)
-	if err != nil {
-		return nil, fmt.Errorf("failed to marshal request: %w", err)
-	}
-
-	httpReq, err := http.NewRequestWithContext(ctx, "POST", v.baseURL+"/verify-client", bytes.NewBuffer(body))
+	httpReq, err := http.NewRequestWithContext(ctx, "POST", v.authURL, bytes.NewBuffer(nil))
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
 	httpReq.Header.Set("Content-Type", "application/json")
+	httpReq.SetBasicAuth(clientID, string(clientSecret))
 
 	resp, err := v.httpClient.Do(httpReq)
 	if err != nil {
