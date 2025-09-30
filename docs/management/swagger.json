@@ -388,6 +388,32 @@
                 }
             }
         },
+        "/users/count": {
+            "get": {
+                "description": "Get the number of users in the system",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get user count",
+                "responses": {
+                    "200": {
+                        "description": "Number of users",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_user_mgmt.GetUserResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/users/{id}": {
             "get": {
                 "description": "Get user information by user ID",

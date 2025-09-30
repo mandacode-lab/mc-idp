@@ -21,7 +21,7 @@ func toCountUsersResponse(count int) CountUsersResponse {
 // @Produce json
 // @Success 200 {object} GetUserResponse "Number of users"
 // @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
-// @Router /users/{id} [get]
+// @Router /users/count [get]
 func (h *Handler) CountUsers(c *gin.Context) {
 	ctx := c.Request.Context()
 
