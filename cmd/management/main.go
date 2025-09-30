@@ -6,6 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/gin-contrib/cors"
 	"github.com/joho/godotenv"
 	"github.com/mandacode-com/mandacode-idp/cmd/shared"
 	"github.com/mandacode-com/mandacode-idp/configs"
@@ -56,6 +57,14 @@ func main() {
 
 	// Setup HTTP server
 	engine := shared.SetupGinEngine(config.Env, logger)
+
+	// CORS configuration for localhost:3000
+	corsConfig := cors.DefaultConfig()
+	corsConfig.AllowOrigins = []string{"http://localhost:3000"}
+	corsConfig.AllowCredentials = true
+	corsConfig.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type", "Authorization"}
+	corsConfig.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
+	engine.Use(cors.New(corsConfig))
 
 	// Register routes
 	userMgmtHandler := adapter.ProvideUserMgmtHandler()
