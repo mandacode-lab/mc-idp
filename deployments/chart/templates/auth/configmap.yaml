@@ -26,4 +26,6 @@ data:
   NAVER_OAUTH_TOKEN_URL: {{ .Values.oauth.naver.tokenURL | quote }}
   NAVER_OAUTH_USER_INFO_URL: {{ .Values.oauth.naver.userInfoURL | quote }}
   NAVER_OAUTH_AUTH_URL: {{ .Values.oauth.naver.authURL | quote }}
+
+  SSAM_URL: {{ .Values.ssam.url | quote }}
 {{- end }}
