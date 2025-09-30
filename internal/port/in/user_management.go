@@ -48,4 +48,5 @@ type UserManagementUsecase interface {
 	GetUserByPublicID(ctx context.Context, req *GetUserByPublicIDRequest) (*UserResponse, error)
 	DeleteUser(ctx context.Context, req *DeleteUserRequest) error
 	ListUsers(ctx context.Context, req *ListUserRequest) (*ListUserResponse, error)
+	CountUsers(ctx context.Context) (int, error)
 }
