@@ -2,76 +2,83 @@ package shared
 
 import (
 	"context"
-	"fmt"
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	merrmid "github.com/mandacode-com/merr/middleware"
 	mervermid "github.com/mandacode-com/merver/middleware"
 	"github.com/rs/zerolog"
-	"github.com/rs/zerolog/log"
 )
 
-func SetupGinEngine(env string, logger zerolog.Logger, middlewares ...gin.HandlerFunc) *gin.Engine {
-	if env == "prod" || env == "production" {
-		gin.SetMode(gin.ReleaseMode)
-	}
+type HTTPServer struct {
+	http   *http.Server
+	engine *gin.Engine
+	logger *zerolog.Logger
+}
 
+// Run implements merver.Server.
+func (s *HTTPServer) Run(ctx context.Context) error {
+	s.logger.WithLevel(SystemLevel).Str("addr", s.http.Addr).Msg("Starting HTTP server")
+	if err := s.http.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		s.logger.Error().Err(err).Msg("Failed to start HTTP server")
+		return err
+	}
+	return nil
+}
+
+// Stop implements merver.Server.
+func (s *HTTPServer) Stop(ctx context.Context) error {
+	s.logger.WithLevel(SystemLevel).Msg("Stopping HTTP server")
+	if err := s.http.Shutdown(ctx); err != nil {
+		s.logger.Error().Err(err).Msg("Failed to gracefully shutdown HTTP server")
+		return err
+	}
+	s.logger.WithLevel(SystemLevel).Msg("HTTP server stopped gracefully")
+	return nil
+}
+
+func (s *HTTPServer) GetEngine() *gin.Engine {
+	return s.engine
+}
+
+func SetupServer(
+	cfg *configs.ServerConfig,
+	logger *zerolog.Logger,
+	middlewares ...gin.HandlerFunc,
+) *HTTPServer {
 	engine := gin.New()
 
-	// Add custom middlewares first (like CORS)
-	for _, middleware := range middlewares {
-		engine.Use(middleware)
+	// Apply custom middlewares first
+	for _, mw := range middlewares {
+		engine.Use(mw)
 	}
 
-	// Add default middleware
-	engine.Use(mervermid.GinZeroLogger(&logger))
+	// Middleware stack
+	engine.Use(mervermid.GinZeroLogger(logger))
 	engine.Use(merrmid.GinErrorHandler())
 	engine.Use(gin.Recovery())
 
-	// Health check endpoint
+	// Health endpoints
 	engine.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "healthy"})
+		c.JSON(200, gin.H{"status": "ok"})
 	})
 
 	engine.GET("/favicon.ico", func(c *gin.Context) {
 		c.Status(204)
 	})
 
-	return engine
-}
-
-func StartServer(ctx context.Context, engine *gin.Engine, config configs.ServerConfig) *http.Server {
-	server := &http.Server{
-		Addr:         fmt.Sprintf("%s:%s", config.Host, config.Port),
-		Handler:      engine,
-		ReadTimeout:  config.ReadTimeout,
-		WriteTimeout: config.WriteTimeout,
-		IdleTimeout:  config.IdleTimeout,
+	httpServer := &http.Server{
+		Addr:              cfg.GenerateAddress(),
+		Handler:           engine,
+		ReadTimeout:       cfg.ReadTimeout,
+		WriteTimeout:      cfg.WriteTimeout,
+		IdleTimeout:       cfg.IdleTimeout,
 	}
 
-	go func() {
-		log.Info().Msgf("Server starting on %s", server.Addr)
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatal().Err(err).Msg("Server failed to start")
-		}
-	}()
-
-	return server
-}
-
-func GracefulShutdown(ctx context.Context, server *http.Server, shutdownTimeout time.Duration) {
-	<-ctx.Done()
-	log.Info().Msg("Shutting down server...")
-
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
-	defer cancel()
-
-	if err := server.Shutdown(shutdownCtx); err != nil {
-		log.Fatal().Err(err).Msg("Server forced to shutdown")
+	return &HTTPServer{
+		http:   httpServer,
+		engine: engine,
+		logger: logger,
 	}
-
-	log.Info().Msg("Server shutdown complete")
 }
