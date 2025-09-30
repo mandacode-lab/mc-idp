@@ -107,6 +107,10 @@ oauth:
     userInfoURL: "https://openapi.naver.com/v1/nid/me"
     authURL: "https://nid.naver.com/oauth2.0/authorize"
 
+# SSAM configuration
+ssam:
+  url: "mandacode-ssam-auth.mandacode-ssam.svc.cluster.local:8080"
+
 # Database migration configuration
 migration:
   enabled: true
