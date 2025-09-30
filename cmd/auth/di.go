@@ -146,15 +146,23 @@ func (a *Adapter) initRepositories() {
 	a.txManager = repository.NewEntTransactionManager(a.client)
 }
 
-func (a *Adapter) initServices(config configs.AuthConfig) {
+func (a *Adapter) initServices(config configs.AuthConfig) error {
 	a.hasher = hasher.NewBcryptHasher(12)
 	a.byteRandGen = random.NewCryptoByteGenerator(32)
 	a.stringRandGen = random.NewCryptoStringGenerator(32)
 	a.encoder = encoder.NewBase64Encoder()
 	a.kekProvider = kek.NewAESKekProvider([]byte(config.Kek.KEK))
-	a.clientVerifier = clientverifier.NewHTTPClientVerifier(config.SSAM.AuthURL)
 	a.stateService = state.NewRedisStateService(a.cacheStore)
 	a.iamService = iam.NewNoOpIAMService()
+
+	// Initialize SSAM client verifier
+	verifier, err := clientverifier.NewHTTPClientVerifier(config.SSAM.URL)
+	if err != nil {
+		return fmt.Errorf("failed to init client verifier: %w", err)
+	}
+	a.clientVerifier = verifier
+	
+	return nil
 }
 
 func (a *Adapter) initOAuthProviders(config configs.AuthConfig) {
