@@ -16,8 +16,8 @@ func NewHandler(userMgmt in.UserManagementUsecase) *Handler {
 }
 
 func (h *Handler) RegisterRoutes(rg *gin.RouterGroup) {
+	rg.GET("", h.ListUsers)
 	rg.PUT("/:id", h.UpdateUser)
 	rg.GET("/:id", h.GetUser)
 	rg.DELETE("/:id", h.DeleteUser)
-	rg.GET("/", h.ListUsers)
 }

@@ -16,10 +16,10 @@ func NewHandler(oauthClientMgmt in.OAuthClientManagementUsecase) *Handler {
 }
 
 func (h *Handler) RegisterRoutes(rg *gin.RouterGroup) {
-	rg.POST("/", h.CreateOAuthClient)
+	rg.POST("", h.CreateOAuthClient)
+	rg.GET("", h.ListOAuthClients)
+	rg.GET("/by-app", h.GetOAuthClientByAppID)
 	rg.PUT("/:id", h.UpdateOAuthClient)
 	rg.GET("/:id", h.GetOAuthClient)
 	rg.DELETE("/:id", h.DeleteOAuthClient)
-	rg.GET("/", h.ListOAuthClients)
-	rg.GET("/by-app", h.GetOAuthClientByAppID)
 }
