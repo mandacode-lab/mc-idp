@@ -82,7 +82,9 @@ func NewAdapter(config configs.AuthConfig, logger zerolog.Logger) (*Adapter, err
 	adapter.initRepositories()
 
 	// Initialize services
-	adapter.initServices(config)
+	if err := adapter.initServices(config); err != nil {
+		return nil, fmt.Errorf("failed to init services: %w", err)
+	}
 
 	// Initialize OAuth providers
 	adapter.initOAuthProviders(config)
