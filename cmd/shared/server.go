@@ -31,12 +31,13 @@ func SetupGinEngine(env string, logger zerolog.Logger, middlewares ...gin.Handle
 	engine.Use(merrmid.GinErrorHandler())
 	engine.Use(gin.Recovery())
 
-	// Disable trailing slash redirect to avoid 301 redirects
-	engine.RedirectTrailingSlash = false
-
 	// Health check endpoint
 	engine.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "healthy"})
+	})
+
+	engine.GET("/favicon.ico", func(c *gin.Context) {
+		c.Status(204)
 	})
 
 	return engine
@@ -74,4 +75,3 @@ func GracefulShutdown(ctx context.Context, server *http.Server, shutdownTimeout 
 
 	log.Info().Msg("Server shutdown complete")
 }
-
