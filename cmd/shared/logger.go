@@ -1,26 +1,41 @@
 package shared
 
 import (
-	"io"
 	"os"
-	"strings"
+	"time"
 
 	"github.com/rs/zerolog"
 )
 
-func SetupLogger(env string) zerolog.Logger {
-	logLevel := zerolog.InfoLevel
-	var output io.Writer = os.Stdout
+const SystemLevel zerolog.Level = 9
 
-	switch strings.ToLower(env) {
-	case "dev", "development":
-		logLevel = zerolog.DebugLevel
-		output = zerolog.ConsoleWriter{Out: os.Stdout}
-	case "prod", "production":
-		logLevel = zerolog.InfoLevel
-		output = os.Stdout
+func init() {
+	zerolog.LevelFieldMarshalFunc = func(l zerolog.Level) string {
+		switch l {
+		case SystemLevel:
+			return "system"
+		default:
+			return l.String()
+		}
+	}
+}
+
+func SetupLogger(env string) zerolog.Logger {
+	output := zerolog.ConsoleWriter{
+		Out:        os.Stdout,
+		TimeFormat: time.RFC3339,
 	}
 
-	zerolog.SetGlobalLevel(logLevel)
-	return zerolog.New(output).With().Timestamp().Logger()
+	logger := zerolog.New(output).With().Timestamp().Logger()
+
+	zerolog.SetGlobalLevel(zerolog.InfoLevel)
+	if env == "dev" || env == "development" {
+		zerolog.SetGlobalLevel(zerolog.DebugLevel)
+	}
+
+	return logger
+}
+
+func SystemLog(l zerolog.Logger) *zerolog.Event {
+	return l.WithLevel(SystemLevel)
 }
