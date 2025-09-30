@@ -75,8 +75,14 @@ endif
 # Swagger documentation
 swagger-gen:
 	@echo "Generating Swagger documentation..."
-	@swag init --parseDependency --parseInternal --generalInfo ./cmd/auth/main.go --output ./docs/auth
-	@swag init --parseDependency --parseInternal --generalInfo ./cmd/management/main.go --output ./docs/management
+	@swag init --parseDependency --parseInternal \
+		--generalInfo ./cmd/auth/main.go \
+		--output ./docs/auth \
+		--exclude ./internal/adapter/handler/user_mgmt,./internal/adapter/handler/oauth_client_mgmt
+	@swag init --parseDependency --parseInternal \
+		--generalInfo ./cmd/management/main.go \
+		--output ./docs/management \
+		--exclude ./internal/adapter/handler/identify_user
 
 swagger-clean:
 	@echo "Cleaning Swagger documentation..."
