@@ -14,17 +14,25 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func SetupGinEngine(env string, logger zerolog.Logger) *gin.Engine {
+func SetupGinEngine(env string, logger zerolog.Logger, middlewares ...gin.HandlerFunc) *gin.Engine {
 	if env == "prod" || env == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
 	engine := gin.New()
 
-	// Add middleware
+	// Add custom middlewares first (like CORS)
+	for _, middleware := range middlewares {
+		engine.Use(middleware)
+	}
+
+	// Add default middleware
 	engine.Use(mervermid.GinZeroLogger(&logger))
 	engine.Use(merrmid.GinErrorHandler())
 	engine.Use(gin.Recovery())
+
+	// Disable trailing slash redirect to avoid 301 redirects
+	engine.RedirectTrailingSlash = false
 
 	// Health check endpoint
 	engine.GET("/health", func(c *gin.Context) {
@@ -66,3 +74,4 @@ func GracefulShutdown(ctx context.Context, server *http.Server, shutdownTimeout 
 
 	log.Info().Msg("Server shutdown complete")
 }
+

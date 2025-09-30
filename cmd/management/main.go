@@ -55,16 +55,17 @@ func main() {
 		}
 	}()
 
-	// Setup HTTP server
-	engine := shared.SetupGinEngine(config.Env, logger)
+	// Setup CORS configuration for management API
+	corsConfig := cors.Config{
+		AllowOrigins:     []string{"http://localhost:3000"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Length", "Content-Type", "Authorization", "Accept", "X-Requested-With"},
+		AllowCredentials: true,
+		MaxAge:           12 * 3600, // 12 hours
+	}
 
-	// CORS configuration for localhost:3000
-	corsConfig := cors.DefaultConfig()
-	corsConfig.AllowOrigins = []string{"http://localhost:3000"}
-	corsConfig.AllowCredentials = true
-	corsConfig.AllowHeaders = []string{"Origin", "Content-Length", "Content-Type", "Authorization"}
-	corsConfig.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
-	engine.Use(cors.New(corsConfig))
+	// Setup HTTP server with CORS middleware
+	engine := shared.SetupGinEngine(config.Env, logger, cors.New(corsConfig))
 
 	// Register routes
 	userMgmtHandler := adapter.ProvideUserMgmtHandler()
