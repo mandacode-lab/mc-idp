@@ -10,7 +10,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/ent"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/cache"
-	clientverifier "github.com/mandacode-com/mandacode-idp/internal/adapter/client_verifier"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/encoder"
 	oauthclientmgmthandler "github.com/mandacode-com/mandacode-idp/internal/adapter/handler/oauth_client_mgmt"
 	usermgmthandler "github.com/mandacode-com/mandacode-idp/internal/adapter/handler/user_mgmt"
@@ -52,7 +51,6 @@ type Adapter struct {
 	stringRandGen  out.StrRandGen
 	encoder        out.Encoder
 	kekProvider    out.KekProvider
-	clientVerifier out.ClientVerifier
 	txManager      out.TxManager
 	iamService     out.IAMService
 
@@ -144,7 +142,6 @@ func (a *Adapter) initServices(config configs.ManagementConfig) {
 	a.stringRandGen = random.NewCryptoStringGenerator(32)
 	a.encoder = encoder.NewBase64Encoder()
 	a.kekProvider = kek.NewAESKekProvider([]byte(config.Kek.KEK))
-	a.clientVerifier = clientverifier.NewNoopClientVerifier("svc_dev_default")
 	a.iamService = iam.NewNoOpIAMService()
 }
 
