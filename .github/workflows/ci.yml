@@ -10,6 +10,48 @@ env:
   GO_VERSION: "1.25"
 
 jobs:
+  migration-test:
+    name: Migration Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: migration_test
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        ports: [5432:5432]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Atlas CLI
+        run: curl -sSf https://atlasgo.sh | sh
+
+      - name: Apply baseline schema
+        run: |
+          # Get second-to-last migration from atlas.sum as baseline
+          baseline=$(tail -2 ent/migrate/migrations/atlas.sum | head -1 | awk '{print $1}' | cut -d'_' -f1-2)
+          atlas migrate apply \
+            --url "postgres://postgres:postgres@localhost:5432/migration_test?sslmode=disable" \
+            --dir "file://ent/migrate/migrations" \
+            --baseline "$baseline"
+
+      - name: Seed existing data
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -f ent/migrate/testdata/seed_before_migration.sql
+
+      - name: Apply all migrations
+        run: |
+          atlas migrate apply \
+            --url "postgres://postgres:postgres@localhost:5432/migration_test?sslmode=disable" \
+            --dir "file://ent/migrate/migrations"
+
+      - name: Verify data integrity
+        run: |
+          count=$(PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -t -A -c "SELECT COUNT(*) FROM oauth_clients;")
+          [ "$count" -ge "3" ] && echo "✅ Migration successful - data preserved" || exit 1
+
   test:
     name: Test & Coverage
     runs-on: ubuntu-latest
