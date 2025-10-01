@@ -12,7 +12,7 @@ var (
 	OauthClientsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "public_id", Type: field.TypeUUID, Unique: true},
-		{Name: "ssam_client_id", Type: field.TypeString, Unique: true},
+		{Name: "ssam_client_id", Type: field.TypeString},
 		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
 		{Name: "oauth_client_id", Type: field.TypeString},
 		{Name: "oauth_secret_encrypted", Type: field.TypeString},
@@ -28,6 +28,13 @@ var (
 		Name:       "oauth_clients",
 		Columns:    OauthClientsColumns,
 		PrimaryKey: []*schema.Column{OauthClientsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "oauthclient_ssam_client_id_provider",
+				Unique:  true,
+				Columns: []*schema.Column{OauthClientsColumns[2], OauthClientsColumns[3]},
+			},
+		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
