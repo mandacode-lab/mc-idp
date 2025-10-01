@@ -31,8 +31,8 @@ jobs:
 
       - name: Apply baseline schema
         run: |
-          # Get second-to-last migration from atlas.sum as baseline
-          baseline=$(tail -2 ent/migrate/migrations/atlas.sum | head -1 | awk '{print $1}' | cut -d'_' -f1-2)
+          # Get second-to-last migration from atlas.sum as baseline (without .sql extension)
+          baseline=$(tail -2 ent/migrate/migrations/atlas.sum | head -1 | awk '{print $1}' | sed 's/\.sql$//')
           atlas migrate apply \
             --url "postgres://postgres:postgres@localhost:5432/migration_test?sslmode=disable" \
             --dir "file://ent/migrate/migrations" \
