@@ -6,10 +6,12 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/gin-contrib/cors"
 	"github.com/joho/godotenv"
 	"github.com/mandacode-com/mandacode-idp/cmd/shared"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	_ "github.com/mandacode-com/mandacode-idp/docs/management"
+	"github.com/mandacode-com/merver"
 	"github.com/rs/zerolog/log"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -54,8 +56,18 @@ func main() {
 		}
 	}()
 
-	// Setup HTTP server
-	engine := shared.SetupGinEngine(config.Env, logger)
+	// Setup CORS configuration for management API
+	corsConfig := cors.Config{
+		AllowOrigins:     []string{"http://localhost:3000"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Length", "Content-Type", "Authorization", "Accept", "X-Requested-With"},
+		AllowCredentials: true,
+		MaxAge:           12 * 3600, // 12 hours
+	}
+
+	// Setup HTTP server with CORS middleware
+	server := shared.SetupServer(&config.Server, &logger, cors.New(corsConfig))
+	engine := server.GetEngine()
 
 	// Register routes
 	userMgmtHandler := adapter.ProvideUserMgmtHandler()
@@ -69,14 +81,17 @@ func main() {
 	// Swagger documentation
 	engine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
-	// Start server
-	server := shared.StartServer(ctx, engine, config.Server)
+	// Setup graceful shutdown
+	signalChan := make(chan os.Signal, 1)
+	signal.Notify(signalChan, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		sig := <-signalChan
+		log.WithLevel(shared.SystemLevel).Msgf("received shutdown signal: %s", sig.String())
+		cancel()
+	}()
 
-	// Wait for interrupt signal
-	quit := make(chan os.Signal, 1)
-	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
-	<-quit
-
-	cancel()
-	shared.GracefulShutdown(ctx, server, config.Server.ShutdownTimeout)
+	srvGroup := merver.NewServerGroup(server)
+	if err := srvGroup.Run(ctx); err != nil {
+		logger.Fatal().Str("error", err.Error()).Msg("failed to run server group")
+	}
 }

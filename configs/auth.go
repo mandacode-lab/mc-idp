@@ -7,4 +7,5 @@ type AuthConfig struct {
 	Redis    RedisConfig    `envPrefix:""`
 	Kek      KekConfig      `envPrefix:""`
 	OAuth    OAuthConfigs   `envPrefix:""`
+	SSAM     SSAMConfig     `envPrefix:"SSAM_"`
 }
