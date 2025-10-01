@@ -2,14 +2,62 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 env:
   GO_VERSION: "1.25"
 
 jobs:
+  migration-test:
+    name: Migration Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: migration_test
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+        ports: [5432:5432]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply old migrations (all except latest)
+        run: |
+          # Get all migrations except the latest
+          migrations=$(ls -1 ent/migrate/migrations/*.sql | head -n -1)
+          for migration in $migrations; do
+            echo "Applying $(basename $migration)..."
+            PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -f "$migration"
+          done
+
+      - name: Seed existing data
+        run: |
+          echo "Seeding test data..."
+          PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test \
+            -f ent/migrate/testdata/seed_before_migration.sql
+
+      - name: Apply latest migration
+        run: |
+          latest=$(ls -1 ent/migrate/migrations/*.sql | tail -1)
+          echo "Applying latest migration: $(basename $latest)..."
+          PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -f "$latest"
+
+      - name: Verify data integrity
+        run: |
+          count=$(PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -t -A -c "SELECT COUNT(*) FROM oauth_clients;")
+          echo "Records found: $count"
+          [ "$count" -ge "3" ] && echo "Migration successful - data preserved" || exit 1
+
   test:
     name: Test & Coverage
     runs-on: ubuntu-latest
@@ -106,7 +154,7 @@ jobs:
       - name: Verify Image
         run: |
           # Verify image was built successfully
-          docker inspect mandacode-${{ matrix.service }}:test >/dev/null && echo "✅ ${{ matrix.service }} image built successfully"
+          docker inspect mandacode-${{ matrix.service }}:test >/dev/null && echo "${{ matrix.service }} image built successfully"
 
           # Verify security: running as non-root user
           docker inspect mandacode-${{ matrix.service }}:test --format='{{.Config.User}}' | grep -q "1001" && echo "🔒 Security: Running as non-root user"

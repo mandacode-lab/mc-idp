@@ -33,6 +33,7 @@ type UserRepository interface {
 }
 
 type UserQueryRepository interface {
+	Count(ctx context.Context) (int, error)
 	FindByID(ctx context.Context, id vo.UserID) (*entity.User, error)
 	FindByPublicID(ctx context.Context, publicID vo.UserPublicID) (*entity.User, error)
 	FindByIdentity(ctx context.Context, serviceID string, provider vo.Provider, providerID string) (*entity.User, error)

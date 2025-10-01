@@ -10,3 +10,7 @@ type ServerConfig struct {
 	ShutdownTimeout time.Duration `env:"SERVER_SHUTDOWN_TIMEOUT" envDefault:"5s"`
 	Host            string        `env:"SERVER_HOST" envDefault:"0.0.0.0"`
 }
+
+func (c *ServerConfig) GenerateAddress() string {
+	return c.Host + ":" + c.Port
+}

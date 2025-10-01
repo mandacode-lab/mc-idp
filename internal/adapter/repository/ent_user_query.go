@@ -19,6 +19,11 @@ func NewEntUserQueryRepository(client *ent.Client) out.UserQueryRepository {
 	return &EntUserQueryRepository{client: client}
 }
 
+// Count implements out.UserQueryRepository.
+func (r *EntUserQueryRepository) Count(ctx context.Context) (int, error) {
+	return r.client.User.Query().Count(ctx)
+}
+
 func (r *EntUserQueryRepository) FindByID(ctx context.Context, id vo.UserID) (*entity.User, error) {
 	entUser, err := r.client.User.Get(ctx, id.Value())
 	if err != nil {
