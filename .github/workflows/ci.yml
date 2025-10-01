@@ -26,31 +26,37 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install Atlas CLI
-        run: curl -sSf https://atlasgo.sh | sh
-
-      - name: Apply baseline schema
+      - name: Install PostgreSQL client
         run: |
-          # Get second-to-last migration from atlas.sum as baseline (without .sql extension)
-          baseline=$(tail -2 ent/migrate/migrations/atlas.sum | head -1 | awk '{print $1}' | sed 's/\.sql$//')
-          atlas migrate apply \
-            --url "postgres://postgres:postgres@localhost:5432/migration_test?sslmode=disable" \
-            --dir "file://ent/migrate/migrations" \
-            --baseline "$baseline"
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply old migrations (all except latest)
+        run: |
+          # Get all migrations except the latest
+          migrations=$(ls -1 ent/migrate/migrations/*.sql | head -n -1)
+          for migration in $migrations; do
+            echo "Applying $(basename $migration)..."
+            PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -f "$migration"
+          done
 
       - name: Seed existing data
-        run: PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -f ent/migrate/testdata/seed_before_migration.sql
-
-      - name: Apply all migrations
         run: |
-          atlas migrate apply \
-            --url "postgres://postgres:postgres@localhost:5432/migration_test?sslmode=disable" \
-            --dir "file://ent/migrate/migrations"
+          echo "Seeding test data..."
+          PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test \
+            -f ent/migrate/testdata/seed_before_migration.sql
+
+      - name: Apply latest migration
+        run: |
+          latest=$(ls -1 ent/migrate/migrations/*.sql | tail -1)
+          echo "Applying latest migration: $(basename $latest)..."
+          PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -f "$latest"
 
       - name: Verify data integrity
         run: |
           count=$(PGPASSWORD=postgres psql -h localhost -U postgres -d migration_test -t -A -c "SELECT COUNT(*) FROM oauth_clients;")
-          [ "$count" -ge "3" ] && echo "✅ Migration successful - data preserved" || exit 1
+          echo "Records found: $count"
+          [ "$count" -ge "3" ] && echo "Migration successful - data preserved" || exit 1
 
   test:
     name: Test & Coverage
@@ -148,7 +154,7 @@ jobs:
       - name: Verify Image
         run: |
           # Verify image was built successfully
-          docker inspect mandacode-${{ matrix.service }}:test >/dev/null && echo "✅ ${{ matrix.service }} image built successfully"
+          docker inspect mandacode-${{ matrix.service }}:test >/dev/null && echo "${{ matrix.service }} image built successfully"
 
           # Verify security: running as non-root user
           docker inspect mandacode-${{ matrix.service }}:test --format='{{.Config.User}}' | grep -q "1001" && echo "🔒 Security: Running as non-root user"
