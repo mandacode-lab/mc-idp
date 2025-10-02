@@ -1,0 +1,17 @@
+{{- if .Values.user.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "defined.fullname" . }}-user
+  labels:
+    {{- include "defined.user.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.user.service.type }}
+  ports:
+    - port: {{ .Values.user.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "defined.user.selectorLabels" . | nindent 4 }}
+{{- end }}
