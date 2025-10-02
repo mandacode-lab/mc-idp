@@ -19,7 +19,7 @@ jobs:
       id-token: write
     strategy:
       matrix:
-        app: [auth, management]
+        app: [auth, management, user]
 
     steps:
       - name: Checkout repository
