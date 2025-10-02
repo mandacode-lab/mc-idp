@@ -170,3 +170,26 @@ Migration selector labels
 {{ include "defined.selectorLabels" . }}
 app.kubernetes.io/component: migration
 {{- end }}
+
+{{/*
+User service labels
+*/}}
+{{- define "defined.user.labels" -}}
+{{ include "defined.labels" . }}
+app.kubernetes.io/component: user
+{{- end }}
+
+{{/*
+User selector labels
+*/}}
+{{- define "defined.user.selectorLabels" -}}
+{{ include "defined.selectorLabels" . }}
+app.kubernetes.io/component: user
+{{- end }}
+
+{{/*
+User ConfigMap name
+*/}}
+{{- define "defined.user.configMapName" -}}
+{{- printf "%s-user-config" (include "defined.fullname" .) }}
+{{- end }}
