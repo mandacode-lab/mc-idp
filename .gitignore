@@ -5,6 +5,7 @@
 *.so
 *.dylib
 /auth
+/user
 /management
 
 # Test binary, built with `go test -c`
