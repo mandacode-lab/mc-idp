@@ -1,0 +1,15 @@
+{{- if .Values.user.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "defined.user.configMapName" . }}
+  labels:
+    {{- include "defined.user.labels" . | nindent 4 }}
+data:
+  ENV: {{ .Values.user.env | quote }}
+  SERVER_READ_TIMEOUT: {{ .Values.user.server.readTimeout | quote }}
+  SERVER_WRITE_TIMEOUT: {{ .Values.user.server.writeTimeout | quote }}
+  SERVER_READ_HEADER_TIMEOUT: {{ .Values.user.server.readHeaderTimeout | quote }}
+  SERVER_IDLE_TIMEOUT: {{ .Values.user.server.idleTimeout | quote }}
+  SSAM_URL: {{ .Values.ssam.url | quote }}
+{{- end }}
