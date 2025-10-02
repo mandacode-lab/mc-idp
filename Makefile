@@ -5,7 +5,8 @@
 -include .env.make
 
 .PHONY: swagger-gen swagger-clean help \
-        generate-migrate apply-migrate build-migrate push-migrate check-migrate-name check-migrate-tag
+        generate-migrate apply-migrate build-migrate push-migrate check-migrate-name check-migrate-tag \
+        build-auth build-management build-user build-all
 
 # =============================================================================
 # CONFIGURATION
@@ -69,6 +70,32 @@ ifndef MIGRATE_TAG
 endif
 
 # =============================================================================
+# BUILD COMMANDS
+# =============================================================================
+
+# Build auth service
+build-auth:
+	@echo "Building auth service..."
+	@go build -o auth ./cmd/auth
+	@echo "Auth service built successfully"
+
+# Build management service
+build-management:
+	@echo "Building management service..."
+	@go build -o management ./cmd/management
+	@echo "Management service built successfully"
+
+# Build user service
+build-user:
+	@echo "Building user service..."
+	@go build -o user ./cmd/user
+	@echo "User service built successfully"
+
+# Build all services
+build-all: build-auth build-management build-user
+	@echo "All services built successfully"
+
+# =============================================================================
 # SWAGGER DOCUMENTATION
 # =============================================================================
 
@@ -78,11 +105,15 @@ swagger-gen:
 	@swag init --parseDependency --parseInternal \
 		--generalInfo ./cmd/auth/main.go \
 		--output ./docs/auth \
-		--exclude ./internal/adapter/handler/user_mgmt,./internal/adapter/handler/oauth_client_mgmt
+		--exclude ./internal/adapter/handler/user_mgmt,./internal/adapter/handler/oauth_client_mgmt,./internal/adapter/handler/user_self_mgmt
 	@swag init --parseDependency --parseInternal \
 		--generalInfo ./cmd/management/main.go \
 		--output ./docs/management \
-		--exclude ./internal/adapter/handler/identify_user
+		--exclude ./internal/adapter/handler/identify_user,./internal/adapter/handler/user_self_mgmt
+	@swag init --parseDependency --parseInternal \
+		--generalInfo ./cmd/user/main.go \
+		--output ./docs/user \
+		--exclude ./internal/adapter/handler/identify_user,./internal/adapter/handler/user_mgmt,./internal/adapter/handler/oauth_client_mgmt
 
 swagger-clean:
 	@echo "Cleaning Swagger documentation..."
@@ -97,6 +128,12 @@ swagger-clean:
 help:
 	@echo "MandaCode IDP - Available Commands"
 	@echo "="`printf '%.0s' {1..50}`
+	@echo ""
+	@echo "Build Commands:"
+	@echo "  build-auth        - Build auth service"
+	@echo "  build-management  - Build management service"
+	@echo "  build-user        - Build user service"
+	@echo "  build-all         - Build all services"
 	@echo ""
 	@echo "Database Migration Commands:"
 	@echo "  generate-migrate MIGRATE_NAME=name - Generate new migration"
