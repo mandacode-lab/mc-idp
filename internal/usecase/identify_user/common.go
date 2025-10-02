@@ -49,7 +49,7 @@ func (u *Usecase) findOrCreateUser(
 		newUser = createdUser
 
 		// Create user info
-		draftUserInfo := entity.DraftUserInfo(oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
+		draftUserInfo := entity.DraftUserInfo(createdUser.ID(), oauthUserInfo.Nickname, oauthUserInfo.Email, oauthUserInfo.RawData)
 		createdUserInfo, err := u.userInfoRepo.Create(ctx, tx, draftUserInfo)
 		if err != nil {
 			return err
