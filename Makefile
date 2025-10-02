@@ -120,6 +120,13 @@ swagger-clean:
 	@rm -rf docs/
 	@echo "Swagger docs cleaned!"
 
+.PHONY: deploy
+deploy:
+	helm upgrade --install $(RELEASE_NAME) $(CHART_PATH) \
+		-n $(NAMESPACE) \
+		--create-namespace \
+		-f $(VALUES_FILE)
+
 # =============================================================================
 # HELP & DOCUMENTATION
 # =============================================================================
