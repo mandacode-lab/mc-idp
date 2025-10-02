@@ -51,11 +51,18 @@ type KakaoTokenResponse struct {
 type KakaoUserInfo struct {
 	ID           int64  `json:"id"`
 	ConnectedAt  string `json:"connected_at"`
+	Properties   struct {
+		Nickname        string `json:"nickname"`
+		ProfileImageURL string `json:"profile_image"`
+		ThumbnailURL    string `json:"thumbnail_image"`
+	} `json:"properties"`
 	KakaoAccount struct {
-		Email         string `json:"email"`
-		EmailVerified bool   `json:"is_email_verified"`
-		EmailValid    bool   `json:"is_email_valid"`
-		Profile       struct {
+		Email                  string `json:"email"`
+		EmailVerified          bool   `json:"is_email_verified"`
+		EmailValid             bool   `json:"is_email_valid"`
+		ProfileNicknameNeeds   bool   `json:"profile_nickname_needs_agreement"`
+		ProfileImageNeedsAgree bool   `json:"profile_image_needs_agreement"`
+		Profile                struct {
 			Nickname        string `json:"nickname"`
 			ProfileImageURL string `json:"profile_image_url"`
 			ThumbnailURL    string `json:"thumbnail_image_url"`
@@ -128,10 +135,16 @@ func (k *KakaoOAuth) GetUserInfo(ctx context.Context, accessToken string) (*out.
 		return nil, fmt.Errorf("marshaling raw data: %w", err)
 	}
 
+	// Try properties.nickname first (legacy), then kakao_account.profile.nickname
+	nickname := kakaoUser.Properties.Nickname
+	if nickname == "" {
+		nickname = kakaoUser.KakaoAccount.Profile.Nickname
+	}
+
 	return &out.OAuthUserInfo{
 		ProviderID: fmt.Sprintf("%d", kakaoUser.ID),
 		Email:      kakaoUser.KakaoAccount.Email,
-		Nickname:   kakaoUser.KakaoAccount.Profile.Nickname,
+		Nickname:   nickname,
 		RawData:    rawData,
 	}, nil
 }
