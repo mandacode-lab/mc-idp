@@ -24,11 +24,13 @@ func (r *EntUserInfoRepository) Create(ctx context.Context, tx out.Tx, info *ent
 	}
 
 	created, err := entTx.UserInfo.Create().
+		SetID(info.UserID().Value()).
 		SetNickname(info.Nickname()).
 		SetEmail(info.Email()).
 		SetRawData(info.RawData()).
 		SetCreatedAt(info.CreatedAt()).
 		SetUpdatedAt(info.UpdatedAt()).
+		SetUserID(info.UserID().Value()).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -63,6 +65,7 @@ func (r *EntUserInfoRepository) Delete(ctx context.Context, tx out.Tx, info *ent
 func (r *EntUserInfoRepository) toDomain(entUserInfo *ent.UserInfo) *entity.UserInfo {
 	return entity.NewUserInfo(
 		vo.NewUserInfoID(entUserInfo.ID),
+		vo.NewUserID(entUserInfo.ID),
 		entUserInfo.Nickname,
 		entUserInfo.Email,
 		entUserInfo.RawData,

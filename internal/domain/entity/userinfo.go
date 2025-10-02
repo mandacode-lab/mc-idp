@@ -8,6 +8,7 @@ import (
 
 type UserInfo struct {
 	id        vo.UserInfoID
+	userID    vo.UserID
 	nickname  string
 	email     string
 	rawData   []byte
@@ -17,6 +18,7 @@ type UserInfo struct {
 
 func NewUserInfo(
 	id vo.UserInfoID,
+	userID vo.UserID,
 	nickname string,
 	email string,
 	rawData []byte,
@@ -25,6 +27,7 @@ func NewUserInfo(
 ) *UserInfo {
 	return &UserInfo{
 		id:        id,
+		userID:    userID,
 		nickname:  nickname,
 		email:     email,
 		rawData:   rawData,
@@ -34,15 +37,18 @@ func NewUserInfo(
 }
 
 func DraftUserInfo(
+	userID vo.UserID,
 	nickname string,
 	email string,
 	rawData []byte,
 ) *UserInfo {
 	now := time.Now().UTC()
-	id := vo.NewUserInfoID(0) // ID will be set by the database
+	// UserInfo uses same ID as User for one-to-one relationship
+	id := vo.NewUserInfoID(userID.Value())
 
 	ui := NewUserInfo(
 		id,
+		userID,
 		nickname,
 		email,
 		rawData,
@@ -57,6 +63,10 @@ func DraftUserInfo(
 
 func (ui *UserInfo) ID() vo.UserInfoID {
 	return ui.id
+}
+
+func (ui *UserInfo) UserID() vo.UserID {
+	return ui.userID
 }
 
 func (ui *UserInfo) Nickname() string {
