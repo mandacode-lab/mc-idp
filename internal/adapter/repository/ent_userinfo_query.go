@@ -114,6 +114,7 @@ func (r *EntUserInfoQueryRepository) List(ctx context.Context, filter *out.UserI
 func (r *EntUserInfoQueryRepository) toDomain(entUserInfo *ent.UserInfo) *entity.UserInfo {
 	return entity.NewUserInfo(
 		vo.NewUserInfoID(entUserInfo.ID),
+		vo.NewUserID(entUserInfo.ID),
 		entUserInfo.Nickname,
 		entUserInfo.Email,
 		entUserInfo.RawData,
