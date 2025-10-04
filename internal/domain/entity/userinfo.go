@@ -46,6 +46,17 @@ func DraftUserInfo(
 	// UserInfo uses same ID as User for one-to-one relationship
 	id := vo.NewUserInfoID(userID.Value())
 
+	// Fallback nickname logic: use email prefix if nickname is empty
+	if nickname == "" && email != "" {
+		if atIdx := findChar(email, '@'); atIdx > 0 {
+			nickname = email[:atIdx]
+		}
+	}
+	// If still empty, use default
+	if nickname == "" {
+		nickname = "User"
+	}
+
 	ui := NewUserInfo(
 		id,
 		userID,
@@ -57,6 +68,15 @@ func DraftUserInfo(
 	)
 
 	return ui
+}
+
+func findChar(s string, c rune) int {
+	for i, ch := range s {
+		if ch == c {
+			return i
+		}
+	}
+	return -1
 }
 
 // Getter methods
