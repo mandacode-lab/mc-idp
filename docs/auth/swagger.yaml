@@ -7,10 +7,10 @@ definitions:
     type: object
   internal_adapter_handler_identify_user.IdentifyByCodeRequest:
     properties:
-      client_app_id:
+      client_id:
         example: app_1234567890abcdef
         type: string
-      client_app_secret:
+      client_secret:
         example: secret_xyz789abc123def456
         type: string
       oauth_code:
@@ -23,18 +23,18 @@ definitions:
         example: random_state_string
         type: string
     required:
-    - client_app_id
-    - client_app_secret
+    - client_id
+    - client_secret
     - oauth_code
     - provider
     - state
     type: object
   internal_adapter_handler_identify_user.IdentifyByIDTokenRequest:
     properties:
-      client_app_id:
+      client_id:
         example: app_1234567890abcdef
         type: string
-      client_app_secret:
+      client_secret:
         example: secret_xyz789abc123def456
         type: string
       id_token:
@@ -44,8 +44,8 @@ definitions:
         example: google
         type: string
     required:
-    - client_app_id
-    - client_app_secret
+    - client_id
+    - client_secret
     - id_token
     - provider
     type: object
