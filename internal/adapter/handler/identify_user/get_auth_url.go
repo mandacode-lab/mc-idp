@@ -31,7 +31,7 @@ func toGetAuthURLResponse(result *in.GetAuthURLResult) *GetAuthURLResponse {
 // @Success 200 {object} GetAuthURLResponse "Authorization URL"
 // @Failure 400 {object} merrmid.ErrorResponse "Invalid request"
 // @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
-// @Router /auth/auth-url [get]
+// @Router /auth/url [get]
 func (h *Handler) GetAuthURL(c *gin.Context) {
 	ctx := c.Request.Context()
 

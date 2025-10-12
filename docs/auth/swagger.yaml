@@ -145,43 +145,6 @@ info:
   title: Mandacode IDP Auth API
   version: "1.0"
 paths:
-  /auth/auth-url:
-    get:
-      description: Generate OAuth authorization URL for the specified provider
-      parameters:
-      - description: OAuth provider
-        in: query
-        name: provider
-        required: true
-        type: string
-      - description: Client app ID
-        in: query
-        name: client_id
-        required: true
-        type: string
-      - description: Client app secret
-        in: query
-        name: client_secret
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Authorization URL
-          schema:
-            $ref: '#/definitions/internal_adapter_handler_identify_user.GetAuthURLResponse'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/merrmid.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/merrmid.ErrorResponse'
-      summary: Get OAuth authorization URL
-      tags:
-      - auth
   /auth/code:
     post:
       consumes:
@@ -248,6 +211,43 @@ paths:
           schema:
             $ref: '#/definitions/merrmid.ErrorResponse'
       summary: Identify user by OpenID Connect ID token
+      tags:
+      - auth
+  /auth/url:
+    get:
+      description: Generate OAuth authorization URL for the specified provider
+      parameters:
+      - description: OAuth provider
+        in: query
+        name: provider
+        required: true
+        type: string
+      - description: Client app ID
+        in: query
+        name: client_id
+        required: true
+        type: string
+      - description: Client app secret
+        in: query
+        name: client_secret
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Authorization URL
+          schema:
+            $ref: '#/definitions/internal_adapter_handler_identify_user.GetAuthURLResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Get OAuth authorization URL
       tags:
       - auth
 schemes:
