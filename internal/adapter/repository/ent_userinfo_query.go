@@ -29,7 +29,6 @@ func (r *EntUserInfoQueryRepository) FindByID(ctx context.Context, id vo.UserInf
 	return r.toDomain(entUserInfo), nil
 }
 
-
 func (r *EntUserInfoQueryRepository) FindByUserID(ctx context.Context, userID vo.UserID) (*entity.UserInfo, error) {
 	entUserInfo, err := r.client.UserInfo.Query().
 		Where(entuserinfo.HasUserWith(entuser.ID(userID.Value()))).

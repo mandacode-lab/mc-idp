@@ -7,7 +7,10 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
+	"github.com/lestrrat-go/jwx/v2/jwk"
+	"github.com/lestrrat-go/jwx/v2/jwt"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -17,6 +20,8 @@ type KakaoOAuth struct {
 	tokenURL    string
 	userInfoURL string
 	authURL     string
+	jwksURL     string
+	issuer      string
 }
 
 func NewKakaoOAuth(
@@ -27,6 +32,8 @@ func NewKakaoOAuth(
 		tokenURL:    config.TokenURL,
 		userInfoURL: config.UserInfoURL,
 		authURL:     config.AuthURL,
+		jwksURL:     config.JWKsURL,
+		issuer:      config.Issuer,
 	}
 }
 
@@ -39,6 +46,8 @@ func NewKakaoOAuthWithClient(
 		tokenURL:    config.TokenURL,
 		userInfoURL: config.UserInfoURL,
 		authURL:     config.AuthURL,
+		jwksURL:     config.JWKsURL,
+		issuer:      config.Issuer,
 	}
 }
 
@@ -49,9 +58,9 @@ type KakaoTokenResponse struct {
 }
 
 type KakaoUserInfo struct {
-	ID           int64  `json:"id"`
-	ConnectedAt  string `json:"connected_at"`
-	Properties   struct {
+	ID          int64  `json:"id"`
+	ConnectedAt string `json:"connected_at"`
+	Properties  struct {
 		Nickname        string `json:"nickname"`
 		ProfileImageURL string `json:"profile_image"`
 		ThumbnailURL    string `json:"thumbnail_image"`
@@ -158,4 +167,75 @@ func (k *KakaoOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []s
 	params.Set("state", state)
 
 	return k.authURL + "?" + params.Encode()
+}
+
+func (k *KakaoOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID string) (*out.OAuthUserInfo, error) {
+	// Fetch JWKS (JSON Web Key Set) from Kakao
+	keySet, err := jwk.Fetch(ctx, k.jwksURL, jwk.WithHTTPClient(k.client))
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+	}
+
+	// Parse and verify the ID token
+	token, err := jwt.Parse(
+		[]byte(idToken),
+		jwt.WithKeySet(keySet),
+		jwt.WithValidate(true),
+		jwt.WithIssuer(k.issuer),
+		jwt.WithAudience(clientID),
+		jwt.WithAcceptableSkew(time.Minute),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to verify ID token: %w", err)
+	}
+
+	// Extract claims
+	claims := token.PrivateClaims()
+
+	sub := token.Subject()
+	if sub == "" {
+		return nil, fmt.Errorf("missing 'sub' claim in ID token")
+	}
+
+	email, _ := claims["email"].(string)
+	nickname, _ := claims["nickname"].(string)
+
+	// Kakao might use different claim structure
+	if email == "" {
+		// Try to get from kakao_account
+		if kakaoAccount, ok := claims["kakao_account"].(map[string]interface{}); ok {
+			if e, ok := kakaoAccount["email"].(string); ok {
+				email = e
+			}
+		}
+	}
+
+	if nickname == "" {
+		// Try to get from properties or kakao_account
+		if properties, ok := claims["properties"].(map[string]interface{}); ok {
+			if n, ok := properties["nickname"].(string); ok {
+				nickname = n
+			}
+		}
+		if nickname == "" && email != "" {
+			nickname = email
+		}
+	}
+
+	if email == "" {
+		return nil, fmt.Errorf("missing 'email' claim in ID token")
+	}
+
+	// Marshal all claims as raw data
+	rawData, err := json.Marshal(claims)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal claims: %w", err)
+	}
+
+	return &out.OAuthUserInfo{
+		ProviderID: sub,
+		Email:      email,
+		Nickname:   nickname,
+		RawData:    rawData,
+	}, nil
 }

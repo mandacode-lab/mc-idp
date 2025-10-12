@@ -163,7 +163,7 @@ func (a *Adapter) initServices(config configs.AuthConfig) error {
 		return fmt.Errorf("failed to init client verifier: %w", err)
 	}
 	a.clientVerifier = verifier
-	
+
 	return nil
 }
 

@@ -7,7 +7,10 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
+	"github.com/lestrrat-go/jwx/v2/jwk"
+	"github.com/lestrrat-go/jwx/v2/jwt"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
@@ -17,6 +20,8 @@ type GoogleOAuth struct {
 	tokenURL    string
 	userInfoURL string
 	authURL     string
+	jwksURL     string
+	issuer      string
 }
 
 func NewGoogleOAuth(
@@ -27,6 +32,8 @@ func NewGoogleOAuth(
 		tokenURL:    config.TokenURL,
 		userInfoURL: config.UserInfoURL,
 		authURL:     config.AuthURL,
+		jwksURL:     config.JWKsURL,
+		issuer:      config.Issuer,
 	}
 }
 
@@ -39,6 +46,8 @@ func NewGoogleOAuthWithClient(
 		tokenURL:    config.TokenURL,
 		userInfoURL: config.UserInfoURL,
 		authURL:     config.AuthURL,
+		jwksURL:     config.JWKsURL,
+		issuer:      config.Issuer,
 	}
 }
 
@@ -141,4 +150,57 @@ func (g *GoogleOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []
 	params.Set("state", state)
 
 	return g.authURL + "?" + params.Encode()
+}
+
+func (g *GoogleOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID string) (*out.OAuthUserInfo, error) {
+	// Fetch JWKS (JSON Web Key Set) from Google
+	keySet, err := jwk.Fetch(ctx, g.jwksURL, jwk.WithHTTPClient(g.client))
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+	}
+
+	// Parse and verify the ID token
+	token, err := jwt.Parse(
+		[]byte(idToken),
+		jwt.WithKeySet(keySet),
+		jwt.WithValidate(true),
+		jwt.WithIssuer(g.issuer),
+		jwt.WithAudience(clientID),
+		jwt.WithAcceptableSkew(time.Minute),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to verify ID token: %w", err)
+	}
+
+	// Extract claims
+	claims := token.PrivateClaims()
+
+	sub := token.Subject()
+	if sub == "" {
+		return nil, fmt.Errorf("missing 'sub' claim in ID token")
+	}
+
+	email, _ := claims["email"].(string)
+	if email == "" {
+		return nil, fmt.Errorf("missing 'email' claim in ID token")
+	}
+
+	name, _ := claims["name"].(string)
+	if name == "" {
+		// Fallback to email if name is not provided
+		name = email
+	}
+
+	// Marshal all claims as raw data
+	rawData, err := json.Marshal(claims)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal claims: %w", err)
+	}
+
+	return &out.OAuthUserInfo{
+		ProviderID: sub,
+		Email:      email,
+		Nickname:   name,
+		RawData:    rawData,
+	}, nil
 }
