@@ -19,5 +19,5 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup) {
 	rg.GET("/auth-url", h.GetAuthURL)
 	rg.POST("/code", h.IdentifyByCode)
 	rg.GET("/token", h.IdentifyByToken)
-	rg.POST("/openid", h.IdentifyByIDToken)
+	rg.POST("/id-token", h.IdentifyByIDToken)
 }
