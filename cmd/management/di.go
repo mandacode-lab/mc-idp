@@ -75,7 +75,9 @@ func NewAdapter(config configs.ManagementConfig, logger zerolog.Logger) (*Adapte
 	adapter.initRepositories()
 
 	// Initialize services
-	adapter.initServices(config)
+	if err := adapter.initServices(config); err != nil {
+		return nil, fmt.Errorf("failed to init services: %w", err)
+	}
 
 	return adapter, nil
 }
@@ -136,13 +138,21 @@ func (a *Adapter) initRepositories() {
 	a.txManager = repository.NewEntTransactionManager(a.client)
 }
 
-func (a *Adapter) initServices(config configs.ManagementConfig) {
+func (a *Adapter) initServices(config configs.ManagementConfig) error {
 	a.hasher = hasher.NewBcryptHasher(12)
 	a.byteRandGen = random.NewCryptoByteGenerator(32)
 	a.stringRandGen = random.NewCryptoStringGenerator(32)
 	a.encoder = encoder.NewBase64Encoder()
-	a.kekProvider = kek.NewAESKekProvider([]byte(config.Kek.KEK))
 	a.iamService = iam.NewNoOpIAMService()
+
+	// Initialize KEK provider
+	kekProvider, err := kek.NewAESKekProviderFromHex(config.Kek.KEK)
+	if err != nil {
+		return fmt.Errorf("failed to create KEK provider: %w", err)
+	}
+	a.kekProvider = kekProvider
+
+	return nil
 }
 
 func (a *Adapter) ProvideUserMgmtHandler() *usermgmthandler.Handler {

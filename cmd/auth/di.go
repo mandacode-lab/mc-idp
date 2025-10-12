@@ -155,7 +155,6 @@ func (a *Adapter) initServices(config configs.AuthConfig) error {
 	a.byteRandGen = random.NewCryptoByteGenerator(32)
 	a.stringRandGen = random.NewCryptoStringGenerator(32)
 	a.encoder = encoder.NewBase64Encoder()
-	a.kekProvider = kek.NewAESKekProvider([]byte(config.Kek.KEK))
 	a.stateService = state.NewRedisStateService(a.cacheStore)
 	a.iamService = iam.NewNoOpIAMService()
 
@@ -165,6 +164,13 @@ func (a *Adapter) initServices(config configs.AuthConfig) error {
 		return fmt.Errorf("failed to init client verifier: %w", err)
 	}
 	a.clientVerifier = verifier
+
+	// Initialize KEK provider
+	kekProvider, err := kek.NewAESKekProviderFromHex(config.Kek.KEK)
+	if err != nil {
+		return fmt.Errorf("failed to create KEK provider: %w", err)
+	}
+	a.kekProvider = kekProvider
 
 	return nil
 }
