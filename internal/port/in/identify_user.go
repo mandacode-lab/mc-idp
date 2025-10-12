@@ -19,13 +19,6 @@ type IdentifyByCodeRequest struct {
 	ClientAppSecret []byte
 }
 
-type IdentifyByTokenRequest struct {
-	Provider        vo.Provider
-	Token           string
-	ClientAppID     string
-	ClientAppSecret []byte
-}
-
 type IdentifyByIDTokenRequest struct {
 	Provider        vo.Provider
 	IDToken         string
@@ -45,7 +38,6 @@ type GetAuthURLResult struct {
 
 type IdentifyUserUsecase interface {
 	IdentifyByCode(ctx context.Context, req *IdentifyByCodeRequest) (*UserIdentityResult, error)
-	IdentifyByToken(ctx context.Context, req *IdentifyByTokenRequest) (*UserIdentityResult, error)
 	IdentifyByIDToken(ctx context.Context, req *IdentifyByIDTokenRequest) (*UserIdentityResult, error)
 	GetAuthURL(ctx context.Context, req *GetAuthURLRequest) (*GetAuthURLResult, error)
 }
