@@ -180,16 +180,12 @@ func (g *GoogleOAuth) VerifyIDToken(ctx context.Context, idToken string, clientI
 		return nil, fmt.Errorf("missing 'sub' claim in ID token")
 	}
 
-	email, _ := claims["email"].(string)
-	if email == "" {
-		return nil, fmt.Errorf("missing 'email' claim in ID token")
+	email, ok := claims["email"].(string)
+	if !ok || email == "" {
+		return nil, fmt.Errorf("missing or invalid 'email' claim in ID token")
 	}
 
 	name, _ := claims["name"].(string)
-	if name == "" {
-		// Fallback to email if name is not provided
-		name = email
-	}
 
 	// Marshal all claims as raw data
 	rawData, err := json.Marshal(claims)

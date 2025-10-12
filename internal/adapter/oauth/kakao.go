@@ -197,15 +197,16 @@ func (k *KakaoOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID
 		return nil, fmt.Errorf("missing 'sub' claim in ID token")
 	}
 
-	email, _ := claims["email"].(string)
+	email, emailOk := claims["email"].(string)
 	nickname, _ := claims["nickname"].(string)
 
 	// Kakao might use different claim structure
-	if email == "" {
+	if !emailOk || email == "" {
 		// Try to get from kakao_account
 		if kakaoAccount, ok := claims["kakao_account"].(map[string]interface{}); ok {
-			if e, ok := kakaoAccount["email"].(string); ok {
+			if e, ok := kakaoAccount["email"].(string); ok && e != "" {
 				email = e
+				emailOk = true
 			}
 		}
 	}
@@ -217,13 +218,10 @@ func (k *KakaoOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID
 				nickname = n
 			}
 		}
-		if nickname == "" && email != "" {
-			nickname = email
-		}
 	}
 
-	if email == "" {
-		return nil, fmt.Errorf("missing 'email' claim in ID token")
+	if !emailOk || email == "" {
+		return nil, fmt.Errorf("missing or invalid 'email' claim in ID token")
 	}
 
 	// Marshal all claims as raw data
