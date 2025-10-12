@@ -160,12 +160,6 @@ func (n *NaverOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []s
 }
 
 func (n *NaverOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID string) (*out.OAuthUserInfo, error) {
-	// Note: Naver may not fully support OpenID Connect with JWKS
-	// If jwksURL is empty, return error
-	if n.jwksURL == "" {
-		return nil, fmt.Errorf("Naver does not support OpenID Connect ID token verification")
-	}
-
 	// Fetch JWKS (JSON Web Key Set) from Naver
 	keySet, err := jwk.Fetch(ctx, n.jwksURL, jwk.WithHTTPClient(n.client))
 	if err != nil {
@@ -193,16 +187,12 @@ func (n *NaverOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID
 		return nil, fmt.Errorf("missing 'sub' claim in ID token")
 	}
 
-	email, _ := claims["email"].(string)
+	email, ok := claims["email"].(string)
+	if !ok || email == "" {
+		return nil, fmt.Errorf("missing or invalid 'email' claim in ID token")
+	}
+
 	nickname, _ := claims["nickname"].(string)
-
-	if email == "" {
-		return nil, fmt.Errorf("missing 'email' claim in ID token")
-	}
-
-	if nickname == "" {
-		nickname = email
-	}
 
 	// Marshal all claims as raw data
 	rawData, err := json.Marshal(claims)
