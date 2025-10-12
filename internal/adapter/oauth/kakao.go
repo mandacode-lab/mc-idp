@@ -9,45 +9,46 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lestrrat-go/jwx/v2/jwk"
 	"github.com/lestrrat-go/jwx/v2/jwt"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
 type KakaoOAuth struct {
-	client      *http.Client
-	tokenURL    string
-	userInfoURL string
-	authURL     string
-	jwksURL     string
-	issuer      string
+	client       *http.Client
+	tokenURL     string
+	userInfoURL  string
+	authURL      string
+	issuer       string
+	jwksProvider out.JWKSProvider
 }
 
 func NewKakaoOAuth(
 	config configs.OAuthConfig,
+	jwksProvider out.JWKSProvider,
 ) out.OAuthProvider {
 	return &KakaoOAuth{
-		client:      &http.Client{},
-		tokenURL:    config.TokenURL,
-		userInfoURL: config.UserInfoURL,
-		authURL:     config.AuthURL,
-		jwksURL:     config.JWKsURL,
-		issuer:      config.Issuer,
+		client:       &http.Client{},
+		tokenURL:     config.TokenURL,
+		userInfoURL:  config.UserInfoURL,
+		authURL:      config.AuthURL,
+		issuer:       config.Issuer,
+		jwksProvider: jwksProvider,
 	}
 }
 
 func NewKakaoOAuthWithClient(
 	client *http.Client,
 	config configs.OAuthConfig,
+	jwksProvider out.JWKSProvider,
 ) out.OAuthProvider {
 	return &KakaoOAuth{
-		client:      client,
-		tokenURL:    config.TokenURL,
-		userInfoURL: config.UserInfoURL,
-		authURL:     config.AuthURL,
-		jwksURL:     config.JWKsURL,
-		issuer:      config.Issuer,
+		client:       client,
+		tokenURL:     config.TokenURL,
+		userInfoURL:  config.UserInfoURL,
+		authURL:      config.AuthURL,
+		issuer:       config.Issuer,
+		jwksProvider: jwksProvider,
 	}
 }
 
@@ -170,10 +171,10 @@ func (k *KakaoOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []s
 }
 
 func (k *KakaoOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID string) (*out.OAuthUserInfo, error) {
-	// Fetch JWKS (JSON Web Key Set) from Kakao
-	keySet, err := jwk.Fetch(ctx, k.jwksURL, jwk.WithHTTPClient(k.client))
+	// Get JWKS from provider
+	keySet, err := k.jwksProvider.GetKeySet(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+		return nil, fmt.Errorf("failed to get JWKS: %w", err)
 	}
 
 	// Parse and verify the ID token
