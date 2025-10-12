@@ -9,45 +9,46 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lestrrat-go/jwx/v2/jwk"
 	"github.com/lestrrat-go/jwx/v2/jwt"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
 type GoogleOAuth struct {
-	client      *http.Client
-	tokenURL    string
-	userInfoURL string
-	authURL     string
-	jwksURL     string
-	issuer      string
+	client       *http.Client
+	tokenURL     string
+	userInfoURL  string
+	authURL      string
+	issuer       string
+	jwksProvider out.JWKSProvider
 }
 
 func NewGoogleOAuth(
 	config configs.OAuthConfig,
+	jwksProvider out.JWKSProvider,
 ) out.OAuthProvider {
 	return &GoogleOAuth{
-		client:      &http.Client{},
-		tokenURL:    config.TokenURL,
-		userInfoURL: config.UserInfoURL,
-		authURL:     config.AuthURL,
-		jwksURL:     config.JWKsURL,
-		issuer:      config.Issuer,
+		client:       &http.Client{},
+		tokenURL:     config.TokenURL,
+		userInfoURL:  config.UserInfoURL,
+		authURL:      config.AuthURL,
+		issuer:       config.Issuer,
+		jwksProvider: jwksProvider,
 	}
 }
 
 func NewGoogleOAuthWithClient(
 	client *http.Client,
 	config configs.OAuthConfig,
+	jwksProvider out.JWKSProvider,
 ) out.OAuthProvider {
 	return &GoogleOAuth{
-		client:      client,
-		tokenURL:    config.TokenURL,
-		userInfoURL: config.UserInfoURL,
-		authURL:     config.AuthURL,
-		jwksURL:     config.JWKsURL,
-		issuer:      config.Issuer,
+		client:       client,
+		tokenURL:     config.TokenURL,
+		userInfoURL:  config.UserInfoURL,
+		authURL:      config.AuthURL,
+		issuer:       config.Issuer,
+		jwksProvider: jwksProvider,
 	}
 }
 
@@ -153,10 +154,10 @@ func (g *GoogleOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []
 }
 
 func (g *GoogleOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID string) (*out.OAuthUserInfo, error) {
-	// Fetch JWKS (JSON Web Key Set) from Google
-	keySet, err := jwk.Fetch(ctx, g.jwksURL, jwk.WithHTTPClient(g.client))
+	// Get JWKS from provider
+	keySet, err := g.jwksProvider.GetKeySet(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+		return nil, fmt.Errorf("failed to get JWKS: %w", err)
 	}
 
 	// Parse and verify the ID token
