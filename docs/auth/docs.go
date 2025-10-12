@@ -190,18 +190,18 @@ const docTemplate = `{
         "internal_adapter_handler_identify_user.IdentifyByCodeRequest": {
             "type": "object",
             "required": [
-                "client_app_id",
-                "client_app_secret",
+                "client_id",
+                "client_secret",
                 "oauth_code",
                 "provider",
                 "state"
             ],
             "properties": {
-                "client_app_id": {
+                "client_id": {
                     "type": "string",
                     "example": "app_1234567890abcdef"
                 },
-                "client_app_secret": {
+                "client_secret": {
                     "type": "string",
                     "example": "secret_xyz789abc123def456"
                 },
@@ -222,17 +222,17 @@ const docTemplate = `{
         "internal_adapter_handler_identify_user.IdentifyByIDTokenRequest": {
             "type": "object",
             "required": [
-                "client_app_id",
-                "client_app_secret",
+                "client_id",
+                "client_secret",
                 "id_token",
                 "provider"
             ],
             "properties": {
-                "client_app_id": {
+                "client_id": {
                     "type": "string",
                     "example": "app_1234567890abcdef"
                 },
-                "client_app_secret": {
+                "client_secret": {
                     "type": "string",
                     "example": "secret_xyz789abc123def456"
                 },

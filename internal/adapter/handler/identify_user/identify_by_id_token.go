@@ -11,10 +11,10 @@ import (
 )
 
 type IdentifyByIDTokenRequest struct {
-	Provider        string `json:"provider" binding:"required" example:"google"`
-	IDToken         string `json:"id_token" binding:"required" example:"eyJhbGciOiJSUzI1NiIsImtpZCI6..."`
-	ClientAppID     string `json:"client_app_id" binding:"required" example:"app_1234567890abcdef"`
-	ClientAppSecret string `json:"client_app_secret" binding:"required" example:"secret_xyz789abc123def456"`
+	Provider     string `json:"provider" binding:"required" example:"google"`
+	IDToken      string `json:"id_token" binding:"required" example:"eyJhbGciOiJSUzI1NiIsImtpZCI6..."`
+	ClientID     string `json:"client_id" binding:"required" example:"app_1234567890abcdef"`
+	ClientSecret string `json:"client_secret" binding:"required" example:"secret_xyz789abc123def456"`
 }
 
 // IdentifyByIDToken identifies user by OpenID Connect ID token
@@ -50,8 +50,8 @@ func (h *Handler) IdentifyByIDToken(c *gin.Context) {
 	usecaseReq := &in.IdentifyByIDTokenRequest{
 		Provider:        provider,
 		IDToken:         req.IDToken,
-		ClientAppID:     req.ClientAppID,
-		ClientAppSecret: []byte(req.ClientAppSecret),
+		ClientAppID:     req.ClientID,
+		ClientAppSecret: []byte(req.ClientSecret),
 	}
 
 	result, err := h.identifyUser.IdentifyByIDToken(ctx, usecaseReq)
