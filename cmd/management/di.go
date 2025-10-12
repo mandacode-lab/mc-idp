@@ -46,13 +46,13 @@ type Adapter struct {
 	oauthQueryRepo    out.OAuthClientQueryRepository
 
 	// Services
-	hasher         out.Hasher
-	byteRandGen    out.ByteRandGen
-	stringRandGen  out.StrRandGen
-	encoder        out.Encoder
-	kekProvider    out.KekProvider
-	txManager      out.TxManager
-	iamService     out.IAMService
+	hasher        out.Hasher
+	byteRandGen   out.ByteRandGen
+	stringRandGen out.StrRandGen
+	encoder       out.Encoder
+	kekProvider   out.KekProvider
+	txManager     out.TxManager
+	iamService    out.IAMService
 
 	// Logger
 	logger zerolog.Logger

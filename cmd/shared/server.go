@@ -73,11 +73,11 @@ func SetupServer(
 	})
 
 	httpServer := &http.Server{
-		Addr:              cfg.GenerateAddress(),
-		Handler:           engine,
-		ReadTimeout:       cfg.ReadTimeout,
-		WriteTimeout:      cfg.WriteTimeout,
-		IdleTimeout:       cfg.IdleTimeout,
+		Addr:         cfg.GenerateAddress(),
+		Handler:      engine,
+		ReadTimeout:  cfg.ReadTimeout,
+		WriteTimeout: cfg.WriteTimeout,
+		IdleTimeout:  cfg.IdleTimeout,
 	}
 
 	return &HTTPServer{

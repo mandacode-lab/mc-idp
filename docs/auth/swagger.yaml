@@ -29,6 +29,26 @@ definitions:
     - provider
     - state
     type: object
+  internal_adapter_handler_identify_user.IdentifyByIDTokenRequest:
+    properties:
+      client_app_id:
+        example: app_1234567890abcdef
+        type: string
+      client_app_secret:
+        example: secret_xyz789abc123def456
+        type: string
+      id_token:
+        example: eyJhbGciOiJSUzI1NiIsImtpZCI6...
+        type: string
+      provider:
+        example: google
+        type: string
+    required:
+    - client_app_id
+    - client_app_secret
+    - id_token
+    - provider
+    type: object
   internal_adapter_handler_identify_user.UserIdentityResponse:
     properties:
       created_at:
@@ -194,6 +214,40 @@ paths:
           schema:
             $ref: '#/definitions/merrmid.ErrorResponse'
       summary: Identify user by OAuth code
+      tags:
+      - auth
+  /auth/id-token:
+    post:
+      consumes:
+      - application/json
+      description: Identify user using OpenID Connect ID token (JWT) from provider
+      parameters:
+      - description: Identity by ID token request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_adapter_handler_identify_user.IdentifyByIDTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User identity information
+          schema:
+            $ref: '#/definitions/internal_adapter_handler_identify_user.UserIdentityResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "401":
+          description: Authentication failed
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Identify user by OpenID Connect ID token
       tags:
       - auth
   /auth/token:

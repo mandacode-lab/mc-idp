@@ -124,6 +124,58 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/id-token": {
+            "post": {
+                "description": "Identify user using OpenID Connect ID token (JWT) from provider",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Identify user by OpenID Connect ID token",
+                "parameters": [
+                    {
+                        "description": "Identity by ID token request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_identify_user.IdentifyByIDTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User identity information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_identify_user.UserIdentityResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/token": {
             "get": {
                 "description": "Identify user using OAuth access token from provider",
@@ -232,6 +284,33 @@ const docTemplate = `{
                 "state": {
                     "type": "string",
                     "example": "random_state_string"
+                }
+            }
+        },
+        "internal_adapter_handler_identify_user.IdentifyByIDTokenRequest": {
+            "type": "object",
+            "required": [
+                "client_app_id",
+                "client_app_secret",
+                "id_token",
+                "provider"
+            ],
+            "properties": {
+                "client_app_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "client_app_secret": {
+                    "type": "string",
+                    "example": "secret_xyz789abc123def456"
+                },
+                "id_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
                 }
             }
         },
