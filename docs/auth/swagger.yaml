@@ -7,10 +7,10 @@ definitions:
     type: object
   internal_adapter_handler_identify_user.IdentifyByCodeRequest:
     properties:
-      client_app_id:
+      client_id:
         example: app_1234567890abcdef
         type: string
-      client_app_secret:
+      client_secret:
         example: secret_xyz789abc123def456
         type: string
       oauth_code:
@@ -23,11 +23,31 @@ definitions:
         example: random_state_string
         type: string
     required:
-    - client_app_id
-    - client_app_secret
+    - client_id
+    - client_secret
     - oauth_code
     - provider
     - state
+    type: object
+  internal_adapter_handler_identify_user.IdentifyByIDTokenRequest:
+    properties:
+      client_id:
+        example: app_1234567890abcdef
+        type: string
+      client_secret:
+        example: secret_xyz789abc123def456
+        type: string
+      id_token:
+        example: eyJhbGciOiJSUzI1NiIsImtpZCI6...
+        type: string
+      provider:
+        example: google
+        type: string
+    required:
+    - client_id
+    - client_secret
+    - id_token
+    - provider
     type: object
   internal_adapter_handler_identify_user.UserIdentityResponse:
     properties:
@@ -125,43 +145,6 @@ info:
   title: Mandacode IDP Auth API
   version: "1.0"
 paths:
-  /auth/auth-url:
-    get:
-      description: Generate OAuth authorization URL for the specified provider
-      parameters:
-      - description: OAuth provider
-        in: query
-        name: provider
-        required: true
-        type: string
-      - description: Client app ID
-        in: query
-        name: client_id
-        required: true
-        type: string
-      - description: Client app secret
-        in: query
-        name: client_secret
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Authorization URL
-          schema:
-            $ref: '#/definitions/internal_adapter_handler_identify_user.GetAuthURLResponse'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/merrmid.ErrorResponse'
-        "500":
-          description: Internal server error
-          schema:
-            $ref: '#/definitions/merrmid.ErrorResponse'
-      summary: Get OAuth authorization URL
-      tags:
-      - auth
   /auth/code:
     post:
       consumes:
@@ -196,30 +179,18 @@ paths:
       summary: Identify user by OAuth code
       tags:
       - auth
-  /auth/token:
-    get:
-      description: Identify user using OAuth access token from provider
+  /auth/id-token:
+    post:
+      consumes:
+      - application/json
+      description: Identify user using OpenID Connect ID token (JWT) from provider
       parameters:
-      - description: Bearer token
-        in: header
-        name: Authorization
+      - description: Identity by ID token request
+        in: body
+        name: request
         required: true
-        type: string
-      - description: Provider
-        in: query
-        name: provider
-        required: true
-        type: string
-      - description: Client App ID
-        in: query
-        name: client_id
-        required: true
-        type: string
-      - description: Client App Secret
-        in: query
-        name: client_secret
-        required: true
-        type: string
+        schema:
+          $ref: '#/definitions/internal_adapter_handler_identify_user.IdentifyByIDTokenRequest'
       produces:
       - application/json
       responses:
@@ -239,7 +210,44 @@ paths:
           description: Internal server error
           schema:
             $ref: '#/definitions/merrmid.ErrorResponse'
-      summary: Identify user by OAuth token
+      summary: Identify user by OpenID Connect ID token
+      tags:
+      - auth
+  /auth/url:
+    get:
+      description: Generate OAuth authorization URL for the specified provider
+      parameters:
+      - description: OAuth provider
+        in: query
+        name: provider
+        required: true
+        type: string
+      - description: Client app ID
+        in: query
+        name: client_id
+        required: true
+        type: string
+      - description: Client app secret
+        in: query
+        name: client_secret
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Authorization URL
+          schema:
+            $ref: '#/definitions/internal_adapter_handler_identify_user.GetAuthURLResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Get OAuth authorization URL
       tags:
       - auth
 schemes:

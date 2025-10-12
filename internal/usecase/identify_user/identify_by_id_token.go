@@ -8,7 +8,7 @@ import (
 	"github.com/mandacode-com/merr"
 )
 
-func (u *Usecase) IdentifyByToken(ctx context.Context, req *in.IdentifyByTokenRequest) (*in.UserIdentityResult, error) {
+func (u *Usecase) IdentifyByIDToken(ctx context.Context, req *in.IdentifyByIDTokenRequest) (*in.UserIdentityResult, error) {
 	// Verify client credentials with external service
 	verifyResult, err := u.clientVerifier.VerifyClient(ctx, req.ClientAppID, req.ClientAppSecret)
 	if err != nil {
@@ -18,16 +18,22 @@ func (u *Usecase) IdentifyByToken(ctx context.Context, req *in.IdentifyByTokenRe
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, nil)
 	}
 
+	// Find OAuth client configuration
+	oauthClient, err := u.oauthClientQueryRepo.FindByClientAppIDAndProvider(ctx, req.ClientAppID, req.Provider)
+	if err != nil {
+		return nil, merr.New(merr.ErrNotFound, ErrOAuthClientNotFoundMsg, err)
+	}
+
 	// Get OAuth provider
 	oauthProvider, exists := u.oauthProviders[req.Provider]
 	if !exists {
 		return nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
 	}
 
-	// Get user info from OAuth provider using token
-	oauthUserInfo, err := oauthProvider.GetUserInfo(ctx, req.Token)
+	// Verify ID token and extract user info using OAuth client's client ID
+	oauthUserInfo, err := oauthProvider.VerifyIDToken(ctx, req.IDToken, oauthClient.OAuthClientID())
 	if err != nil {
-		return nil, merr.New(merr.ErrUnauthorized, ErrInvalidTokenMsg, err)
+		return nil, merr.New(merr.ErrUnauthorized, "invalid ID token", err)
 	}
 
 	// Find or create user

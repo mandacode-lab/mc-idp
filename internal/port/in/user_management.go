@@ -7,9 +7,9 @@ import (
 )
 
 type UpdateUserRequest struct {
-	UserID     vo.UserPublicID
-	Nickname   *string
-	Email      *string
+	UserID   vo.UserPublicID
+	Nickname *string
+	Email    *string
 }
 
 type GetUserRequest struct {
