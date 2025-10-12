@@ -19,12 +19,16 @@ type AESKekProvider struct {
 	kek map[string][]byte // Key versions -> KEK mapping
 }
 
-func NewAESKekProvider(kek []byte) out.KekProvider {
+func NewAESKekProvider(kek []byte) (out.KekProvider, error) {
+	if len(kek) != 32 {
+		return nil, fmt.Errorf("KEK must be 32 bytes (256 bits), got %d bytes", len(kek))
+	}
+
 	return &AESKekProvider{
 		kek: map[string][]byte{
 			"default": kek,
 		},
-	}
+	}, nil
 }
 
 func NewAESKekProviderFromHex(kekHex string) (out.KekProvider, error) {

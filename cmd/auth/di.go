@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"net/http"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -15,6 +16,7 @@ import (
 	identifyuserhandler "github.com/mandacode-com/mandacode-idp/internal/adapter/handler/identify_user"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/hasher"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/iam"
+	"github.com/mandacode-com/mandacode-idp/internal/adapter/jwks"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/kek"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/oauth"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/random"
@@ -153,7 +155,6 @@ func (a *Adapter) initServices(config configs.AuthConfig) error {
 	a.byteRandGen = random.NewCryptoByteGenerator(32)
 	a.stringRandGen = random.NewCryptoStringGenerator(32)
 	a.encoder = encoder.NewBase64Encoder()
-	a.kekProvider = kek.NewAESKekProvider([]byte(config.Kek.KEK))
 	a.stateService = state.NewRedisStateService(a.cacheStore)
 	a.iamService = iam.NewNoOpIAMService()
 
@@ -163,22 +164,36 @@ func (a *Adapter) initServices(config configs.AuthConfig) error {
 		return fmt.Errorf("failed to init client verifier: %w", err)
 	}
 	a.clientVerifier = verifier
-	
+
+	// Initialize KEK provider
+	kekProvider, err := kek.NewAESKekProviderFromHex(config.Kek.KEK)
+	if err != nil {
+		return fmt.Errorf("failed to create KEK provider: %w", err)
+	}
+	a.kekProvider = kekProvider
+
 	return nil
 }
 
 func (a *Adapter) initOAuthProviders(config configs.AuthConfig) {
-	factory := oauth.NewProviderFactory(config.OAuth)
 	a.oauthProviders = make(map[vo.Provider]out.OAuthProvider)
 
-	googleProvider, _ := factory.CreateProvider(vo.ProviderGoogle)
+	httpClient := &http.Client{}
+
+	// Initialize Google OAuth with JWKS provider
+	googleJWKS := jwks.NewJWKSProvider(httpClient, config.OAuth.Google.JWKsURL)
+	googleProvider := oauth.NewGoogleOAuth(config.OAuth.Google, googleJWKS)
 	a.oauthProviders[vo.ProviderGoogle] = googleProvider
 
-	naverProvider, _ := factory.CreateProvider(vo.ProviderNaver)
-	a.oauthProviders[vo.ProviderNaver] = naverProvider
-
-	kakaoProvider, _ := factory.CreateProvider(vo.ProviderKakao)
+	// Initialize Kakao OAuth with JWKS provider
+	kakaoJWKS := jwks.NewJWKSProvider(httpClient, config.OAuth.Kakao.JWKsURL)
+	kakaoProvider := oauth.NewKakaoOAuth(config.OAuth.Kakao, kakaoJWKS)
 	a.oauthProviders[vo.ProviderKakao] = kakaoProvider
+
+	// Initialize Naver OAuth with JWKS provider
+	naverJWKS := jwks.NewJWKSProvider(httpClient, config.OAuth.Naver.JWKsURL)
+	naverProvider := oauth.NewNaverOAuth(config.OAuth.Naver, naverJWKS)
+	a.oauthProviders[vo.ProviderNaver] = naverProvider
 }
 
 func (a *Adapter) ProvideIdentifyUserHandler() *identifyuserhandler.Handler {

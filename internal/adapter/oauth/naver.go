@@ -7,38 +7,48 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
+	"github.com/lestrrat-go/jwx/v2/jwt"
 	"github.com/mandacode-com/mandacode-idp/configs"
 	"github.com/mandacode-com/mandacode-idp/internal/port/out"
 )
 
 type NaverOAuth struct {
-	client      *http.Client
-	tokenURL    string
-	userInfoURL string
-	authURL     string
+	client       *http.Client
+	tokenURL     string
+	userInfoURL  string
+	authURL      string
+	issuer       string
+	jwksProvider out.JWKSProvider
 }
 
 func NewNaverOAuth(
 	config configs.OAuthConfig,
+	jwksProvider out.JWKSProvider,
 ) out.OAuthProvider {
 	return &NaverOAuth{
-		client:      &http.Client{},
-		tokenURL:    config.TokenURL,
-		userInfoURL: config.UserInfoURL,
-		authURL:     config.AuthURL,
+		client:       &http.Client{},
+		tokenURL:     config.TokenURL,
+		userInfoURL:  config.UserInfoURL,
+		authURL:      config.AuthURL,
+		issuer:       config.Issuer,
+		jwksProvider: jwksProvider,
 	}
 }
 
 func NewNaverOAuthWithClient(
 	client *http.Client,
 	config configs.OAuthConfig,
+	jwksProvider out.JWKSProvider,
 ) out.OAuthProvider {
 	return &NaverOAuth{
-		client:      client,
-		tokenURL:    config.TokenURL,
-		userInfoURL: config.UserInfoURL,
-		authURL:     config.AuthURL,
+		client:       client,
+		tokenURL:     config.TokenURL,
+		userInfoURL:  config.UserInfoURL,
+		authURL:      config.AuthURL,
+		issuer:       config.Issuer,
+		jwksProvider: jwksProvider,
 	}
 }
 
@@ -150,3 +160,51 @@ func (n *NaverOAuth) GetAuthURL(ctx context.Context, clientID string, scopes []s
 	return n.authURL + "?" + params.Encode()
 }
 
+func (n *NaverOAuth) VerifyIDToken(ctx context.Context, idToken string, clientID string) (*out.OAuthUserInfo, error) {
+	// Get JWKS from provider
+	keySet, err := n.jwksProvider.GetKeySet(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get JWKS: %w", err)
+	}
+
+	// Parse and verify the ID token
+	token, err := jwt.Parse(
+		[]byte(idToken),
+		jwt.WithKeySet(keySet),
+		jwt.WithValidate(true),
+		jwt.WithIssuer(n.issuer),
+		jwt.WithAudience(clientID),
+		jwt.WithAcceptableSkew(time.Minute),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to verify ID token: %w", err)
+	}
+
+	// Extract claims
+	claims := token.PrivateClaims()
+
+	sub := token.Subject()
+	if sub == "" {
+		return nil, fmt.Errorf("missing 'sub' claim in ID token")
+	}
+
+	email, ok := claims["email"].(string)
+	if !ok || email == "" {
+		return nil, fmt.Errorf("missing or invalid 'email' claim in ID token")
+	}
+
+	nickname, _ := claims["nickname"].(string)
+
+	// Marshal all claims as raw data
+	rawData, err := json.Marshal(claims)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal claims: %w", err)
+	}
+
+	return &out.OAuthUserInfo{
+		ProviderID: sub,
+		Email:      email,
+		Nickname:   nickname,
+		RawData:    rawData,
+	}, nil
+}

@@ -17,7 +17,111 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
-        "/auth/auth-url": {
+        "/auth/code": {
+            "post": {
+                "description": "Identify user using OAuth authorization code from provider",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Identify user by OAuth code",
+                "parameters": [
+                    {
+                        "description": "Identity by code request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_identify_user.IdentifyByCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User identity information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_identify_user.UserIdentityResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/id-token": {
+            "post": {
+                "description": "Identify user using OpenID Connect ID token (JWT) from provider",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Identify user by OpenID Connect ID token",
+                "parameters": [
+                    {
+                        "description": "Identity by ID token request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_identify_user.IdentifyByIDTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User identity information",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_handler_identify_user.UserIdentityResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication failed",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/url": {
             "get": {
                 "description": "Generate OAuth authorization URL for the specified provider",
                 "produces": [
@@ -71,126 +175,6 @@ const docTemplate = `{
                     }
                 }
             }
-        },
-        "/auth/code": {
-            "post": {
-                "description": "Identify user using OAuth authorization code from provider",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "auth"
-                ],
-                "summary": "Identify user by OAuth code",
-                "parameters": [
-                    {
-                        "description": "Identity by code request",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/internal_adapter_handler_identify_user.IdentifyByCodeRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "User identity information",
-                        "schema": {
-                            "$ref": "#/definitions/internal_adapter_handler_identify_user.UserIdentityResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/merrmid.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication failed",
-                        "schema": {
-                            "$ref": "#/definitions/merrmid.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/merrmid.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/token": {
-            "get": {
-                "description": "Identify user using OAuth access token from provider",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "auth"
-                ],
-                "summary": "Identify user by OAuth token",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "Bearer token",
-                        "name": "Authorization",
-                        "in": "header",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Provider",
-                        "name": "provider",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Client App ID",
-                        "name": "client_id",
-                        "in": "query",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "Client App Secret",
-                        "name": "client_secret",
-                        "in": "query",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "User identity information",
-                        "schema": {
-                            "$ref": "#/definitions/internal_adapter_handler_identify_user.UserIdentityResponse"
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/merrmid.ErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication failed",
-                        "schema": {
-                            "$ref": "#/definitions/merrmid.ErrorResponse"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
-                            "$ref": "#/definitions/merrmid.ErrorResponse"
-                        }
-                    }
-                }
-            }
         }
     },
     "definitions": {
@@ -206,18 +190,18 @@ const docTemplate = `{
         "internal_adapter_handler_identify_user.IdentifyByCodeRequest": {
             "type": "object",
             "required": [
-                "client_app_id",
-                "client_app_secret",
+                "client_id",
+                "client_secret",
                 "oauth_code",
                 "provider",
                 "state"
             ],
             "properties": {
-                "client_app_id": {
+                "client_id": {
                     "type": "string",
                     "example": "app_1234567890abcdef"
                 },
-                "client_app_secret": {
+                "client_secret": {
                     "type": "string",
                     "example": "secret_xyz789abc123def456"
                 },
@@ -232,6 +216,33 @@ const docTemplate = `{
                 "state": {
                     "type": "string",
                     "example": "random_state_string"
+                }
+            }
+        },
+        "internal_adapter_handler_identify_user.IdentifyByIDTokenRequest": {
+            "type": "object",
+            "required": [
+                "client_id",
+                "client_secret",
+                "id_token",
+                "provider"
+            ],
+            "properties": {
+                "client_id": {
+                    "type": "string",
+                    "example": "app_1234567890abcdef"
+                },
+                "client_secret": {
+                    "type": "string",
+                    "example": "secret_xyz789abc123def456"
+                },
+                "id_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJSUzI1NiIsImtpZCI6..."
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "google"
                 }
             }
         },

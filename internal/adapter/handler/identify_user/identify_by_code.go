@@ -12,11 +12,11 @@ import (
 )
 
 type IdentifyByCodeRequest struct {
-	Provider        string `json:"provider" binding:"required" example:"google"`
-	OAuthCode       string `json:"oauth_code" binding:"required" example:"auth_code_from_provider"`
-	State           string `json:"state" binding:"required" example:"random_state_string"`
-	ClientAppID     string `json:"client_app_id" binding:"required" example:"app_1234567890abcdef"`
-	ClientAppSecret string `json:"client_app_secret" binding:"required" example:"secret_xyz789abc123def456"`
+	Provider     string `json:"provider" binding:"required" example:"google"`
+	OAuthCode    string `json:"oauth_code" binding:"required" example:"auth_code_from_provider"`
+	State        string `json:"state" binding:"required" example:"random_state_string"`
+	ClientID     string `json:"client_id" binding:"required" example:"app_1234567890abcdef"`
+	ClientSecret string `json:"client_secret" binding:"required" example:"secret_xyz789abc123def456"`
 }
 
 type UserIdentityResponse struct {
@@ -72,14 +72,14 @@ func (h *Handler) IdentifyByCode(c *gin.Context) {
 	}
 
 	// Parse client app ID
-	clientAppID := req.ClientAppID
+	clientAppID := req.ClientID
 
 	usecaseReq := &in.IdentifyByCodeRequest{
 		Provider:        provider,
 		OAuthCode:       req.OAuthCode,
 		State:           req.State,
 		ClientAppID:     clientAppID,
-		ClientAppSecret: []byte(req.ClientAppSecret),
+		ClientAppSecret: []byte(req.ClientSecret),
 	}
 
 	result, err := h.identifyUser.IdentifyByCode(ctx, usecaseReq)

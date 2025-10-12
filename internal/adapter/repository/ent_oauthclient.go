@@ -84,4 +84,3 @@ func (r *EntOAuthClientRepository) toDomain(entClient *ent.OAuthClient) *entity.
 		entClient.UpdatedAt,
 	)
 }
-
