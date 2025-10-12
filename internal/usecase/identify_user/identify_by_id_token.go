@@ -18,14 +18,20 @@ func (u *Usecase) IdentifyByIDToken(ctx context.Context, req *in.IdentifyByIDTok
 		return nil, merr.New(merr.ErrInternalServerError, ErrInternalServerMsg, nil)
 	}
 
+	// Find OAuth client configuration
+	oauthClient, err := u.oauthClientQueryRepo.FindByClientAppIDAndProvider(ctx, req.ClientAppID, req.Provider)
+	if err != nil {
+		return nil, merr.New(merr.ErrNotFound, ErrOAuthClientNotFoundMsg, err)
+	}
+
 	// Get OAuth provider
 	oauthProvider, exists := u.oauthProviders[req.Provider]
 	if !exists {
 		return nil, merr.New(merr.ErrBadRequest, ErrInvalidProviderMsg, nil)
 	}
 
-	// Verify ID token and extract user info
-	oauthUserInfo, err := oauthProvider.VerifyIDToken(ctx, req.IDToken, req.ClientAppID)
+	// Verify ID token and extract user info using OAuth client's client ID
+	oauthUserInfo, err := oauthProvider.VerifyIDToken(ctx, req.IDToken, oauthClient.OAuthClientID())
 	if err != nil {
 		return nil, merr.New(merr.ErrUnauthorized, "invalid ID token", err)
 	}
