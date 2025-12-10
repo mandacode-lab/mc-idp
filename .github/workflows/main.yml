@@ -28,7 +28,7 @@ jobs:
     if: github.event_name == 'pull_request'
     uses: mandacode-com/mandacode-workflows/.github/workflows/go_project_pull_request.yml@main
     with:
-      go-version: "1.25.1"
+      go-version: "1.25.5"
       build-path: "./..."
       test-path: "./..."
       test-flags: "-v -race"
