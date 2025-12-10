@@ -1,0 +1,62 @@
+name: Main CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  push:
+    tags:
+      - "v*.*.*"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: write
+  packages: write
+  pull-requests: read
+  security-events: write
+  id-token: write
+  attestations: write
+
+jobs:
+  pull-request-check:
+    name: Pull Request Check
+    if: github.event_name == 'pull_request'
+    uses: mandacode-com/mandacode-workflows/.github/workflows/go_project_pull_request.yml@main
+    with:
+      go-version: "1.25.5"
+      build-path: "./..."
+      test-path: "./..."
+      test-flags: "-v -race"
+      enable-coverage: true
+      coverage-threshold: 0
+      lint-version: "latest"
+      lint-args: "./..."
+      enable-security-scan: true
+      enable-dockerfile-test: true
+      dockerfile-path: "build"
+      dockerfile-pattern: "Dockerfile.*"
+      enable-helm-test: false
+      helm-chart-path: "deployments"
+
+  release:
+    name: Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    uses: mandacode-com/mandacode-workflows/.github/workflows/go_project_release.yml@main
+    with:
+      dockerfile-path: "build"
+      dockerfile-pattern: "Dockerfile.*"
+      build-context: "."
+      registry: "registry.mandacode.com/mandacode-idp"
+      image-prefix: ${{ github.repository }}
+      platforms: "linux/amd64,linux/arm64"
+      enable-helm-release: false
+      helm-chart-path: "deployments"
+      helm-registry-path: ""
+    secrets:
+      registry-username: ${{ secrets.REGISTRY_USERNAME }}
+      registry-password: ${{ secrets.REGISTRY_PASSWORD }}
