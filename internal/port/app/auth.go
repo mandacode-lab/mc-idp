@@ -34,8 +34,9 @@ type RefreshTokenResult struct {
 }
 
 type GetLoginUrlInput struct {
-	ClientId     string
-	ClientSecret string
+	Provider     string
+	ClientId     string // SSAM Client ID
+	ClientSecret string // SSAM Client Secret
 }
 
 type Auth interface {
@@ -43,4 +44,5 @@ type Auth interface {
 	LoginWithCode(input *LoginWithCodeInput) (*LoginWithCodeResult, error)
 	RevokeToken(input *RevokeTokenInput) error
 	RefreshToken(input *RefreshTokenInput) (*RefreshTokenResult, error)
+	GetLoginUrl(input *GetLoginUrlInput) (string, error)
 }
