@@ -1,0 +1,33 @@
+package pool
+
+import "time"
+
+type Pool struct {
+	id          PoolID
+	name        PoolName
+	description PoolDescription
+	createdAt   time.Time
+	updatedAt   time.Time
+}
+
+func NewPool(
+	id PoolID,
+	name PoolName,
+	description PoolDescription,
+	createdAt time.Time,
+	updatedAt time.Time,
+) *Pool {
+	return &Pool{
+		id:          id,
+		name:        name,
+		description: description,
+		createdAt:   createdAt,
+		updatedAt:   updatedAt,
+	}
+}
+
+func (p *Pool) ID() PoolID                   { return p.id }
+func (p *Pool) Name() PoolName               { return p.name }
+func (p *Pool) Description() PoolDescription { return p.description }
+func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
+func (p *Pool) UpdatedAt() time.Time         { return p.updatedAt }
