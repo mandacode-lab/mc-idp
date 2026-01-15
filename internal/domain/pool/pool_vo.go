@@ -25,4 +25,3 @@ type PoolDescription string
 func NewPoolDescription(description string) PoolDescription {
 	return PoolDescription(description)
 }
-
