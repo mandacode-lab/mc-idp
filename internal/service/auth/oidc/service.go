@@ -12,6 +12,7 @@ type service struct {
 	stateManager     state.StateManager
 	userRepo         repo.UserRepository
 	userProviderRepo repo.UserProviderRepository
+	userAttrRepo     repo.UserAttributeRepository
 	oidcRepo         repo.OIDCProviderRepository
 	oidcClient       oidc.OIDCClient
 	attrMappingRepo  repo.ProviderAttributeMappingRepository

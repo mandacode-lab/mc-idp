@@ -3,8 +3,10 @@ package oidc
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	domainoidc "github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/oidc"
 )
@@ -55,33 +57,97 @@ func (s *service) VerifyCode(ctx context.Context, input *VerifyCodeInput) (*Veri
 		return nil, err
 	}
 	if userProvider == nil {
-		// TODO: Create user if not found
+		_, err = s.createUser(ctx, &createUserInput{
+			ProviderID:   tx.ProviderID,
+			ProviderUID:  providerUID,
+			AccessToken:  clientVerifyResult.AccessToken,
+			OIDCProvider: oidcProvider,
+		})
+		if err != nil {
+			return nil, err
+		}
 	}
 
+	// TODO: Issue actual tokens
 	return &VerifyCodeResult{
 		AccessToken:  "mock_access_token",
 		RefreshToken: "mock_refresh_token",
 	}, nil
 }
 
-// TODO: Implement user creation logic
-func (s *service) createUserFromOIDCClaims(ctx context.Context, providerID provider.ProviderID, claims *oidc.IDTokenClaims) (*user.User, error) {
-	// Get attribute mapping for the provider
-	// attrMappings, err := s.attrMappingRepo.FindByProviderID(ctx, providerID)
-	// if err != nil {
-	// 	return nil, err
-	// }
-	//
-	// userIDStr, err := s.randGen.GenerateUUID()
-	// if err != nil {
-	// 	return nil, err
-	// }
-	// userID := user.NewUserID(userIDStr)
-	// now := time.Now()
-	// newUser := user.NewUser(
-	// 	userID,
-	// 	now,
-	// 	now,
-	// )
-	return nil, nil
+type createUserInput struct {
+	ProviderID   provider.ProviderID
+	ProviderUID  user.ProviderUID
+	AccessToken  string
+	OIDCProvider *domainoidc.OIDCProvider
+}
+
+func (s *service) createUser(ctx context.Context, input *createUserInput) (*user.User, error) {
+	// Generate new user ID
+	userIDStr, err := s.randGen.GenerateUUID()
+	if err != nil {
+		return nil, err
+	}
+	userID := user.NewUserID(userIDStr)
+	now := time.Now()
+
+	// Create user
+	newUser := user.NewUser(userID, now, now)
+	if err := s.userRepo.Create(ctx, newUser); err != nil {
+		return nil, err
+	}
+
+	// Link user with provider
+	userProvider := user.NewUserProvider(userID, input.ProviderID, input.ProviderUID, now)
+	if err := s.userProviderRepo.Create(ctx, userProvider); err != nil {
+		return nil, err
+	}
+
+	// Get user info from OIDC provider
+	userInfo, err := s.oidcClient.GetUserInfo(ctx, &oidc.GetUserInfoInput{
+		AccessToken: input.AccessToken,
+		Provider:    input.OIDCProvider,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Get attribute mappings for the provider
+	attrMappings, err := s.attrMappingRepo.FindByProviderID(ctx, input.ProviderID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Map claims to user attributes
+	for _, mapping := range attrMappings {
+		claimValue, ok := userInfo.Claims[mapping.ProviderAttrName()]
+		if !ok {
+			continue
+		}
+
+		// Convert claim value to bytes
+		var valueBytes []byte
+		switch v := claimValue.(type) {
+		case string:
+			valueBytes = []byte(v)
+		case []byte:
+			valueBytes = v
+		default:
+			// Skip non-string/bytes values for now
+			continue
+		}
+
+		userAttr := user.NewUserAttribute(
+			userID,
+			mapping.AttributeID(),
+			user.NewAttributeValue(valueBytes),
+			now,
+			now,
+		)
+		if err := s.userAttrRepo.Create(ctx, userAttr); err != nil {
+			return nil, err
+		}
+	}
+
+	return newUser, nil
 }

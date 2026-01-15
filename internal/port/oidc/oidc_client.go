@@ -26,6 +26,17 @@ type VerifyCodeResult struct {
 	IDTokenClaims *IDTokenClaims
 }
 
+type UserInfo struct {
+	Subject string
+	Claims  map[string]any
+}
+
+type GetUserInfoInput struct {
+	AccessToken string
+	Provider    *oidc.OIDCProvider
+}
+
 type OIDCClient interface {
 	VerifyCode(ctx context.Context, input *VerifyCodeInput) (*VerifyCodeResult, error)
+	GetUserInfo(ctx context.Context, input *GetUserInfoInput) (*UserInfo, error)
 }
