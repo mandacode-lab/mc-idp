@@ -13,7 +13,7 @@ type CreateOIDCProviderInput struct {
 	IssuerURL    string
 	ClientID     string
 	ClientSecret string
-	RedirectURL  string
+	RedirectURI  string
 	Scopes       []string
 }
 
@@ -38,7 +38,7 @@ func (s *service) CreateOIDCProvider(ctx context.Context, input CreateOIDCProvid
 		return nil, errors.New("client secret is required")
 	}
 
-	if input.RedirectURL == "" {
+	if input.RedirectURI == "" {
 		return nil, errors.New("redirect URL is required")
 	}
 
@@ -74,7 +74,7 @@ func (s *service) CreateOIDCProvider(ctx context.Context, input CreateOIDCProvid
 		oidc.NewIssuerURL(input.IssuerURL),
 		oidc.NewClientID(input.ClientID),
 		oidc.NewClientSecret(input.ClientSecret),
-		oidc.NewRedirectURL(input.RedirectURL),
+		oidc.NewRedirectURI(input.RedirectURI),
 		scopes,
 		provider.NewProviderID(input.ProviderID),
 	)

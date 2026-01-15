@@ -13,7 +13,7 @@ type UpdateOIDCProviderInput struct {
 	IssuerURL    *string
 	ClientID     *string
 	ClientSecret *string
-	RedirectURL  *string
+	RedirectURI  *string
 	Scopes       []string
 }
 
@@ -63,11 +63,11 @@ func (s *service) UpdateOIDCProvider(ctx context.Context, input UpdateOIDCProvid
 		clientSecret = oidc.NewClientSecret(*input.ClientSecret)
 	}
 
-	if input.RedirectURL != nil {
-		if *input.RedirectURL == "" {
+	if input.RedirectURI != nil {
+		if *input.RedirectURI == "" {
 			return nil, errors.New("redirect URL cannot be empty")
 		}
-		redirectURL = oidc.NewRedirectURL(*input.RedirectURL)
+		redirectURL = oidc.NewRedirectURI(*input.RedirectURI)
 	}
 
 	if input.Scopes != nil {
