@@ -5,6 +5,7 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/port/state"
 )
 
 type IssueStateInput struct {
@@ -31,12 +32,31 @@ func (s *service) IssueState(ctx context.Context, input *IssueStateInput) (*Issu
 	}
 	// Find provider by name within the pool
 	providerName := provider.NewProviderName(input.ProviderName)
-	provider, err := s.providerRepo.FindByNameAndPoolID(ctx, providerName, pool.ID())
+	targetProvider, err := s.providerRepo.FindByNameAndPoolID(ctx, providerName, pool.ID())
 	if err != nil {
 		return nil, err
 	}
 	// Issue state and save
-	state, err := s.stateManager.Issue(ctx, provider.ID())
+	tx := &state.LoginTransaction{
+		ProviderID: targetProvider.ID(),
+		PoolID:     pool.ID(),
+		ClientID:   client.ClientID(),
+	}
+	switch targetProvider.Provider() {
+	case provider.AuthProviderTypeOIDC:
+		// Add OIDC specific transaction details if needed
+		oidc, err := s.oidcRepo.FindByProviderID(ctx, targetProvider.ID())
+		if err != nil {
+			return nil, err
+		}
+		oidcTx := &state.OIDCLoginTransaction{
+			OIDCClientID: oidc.ClientID(),
+			RedirectURI:  oidc.RedirectURL(),
+		}
+		tx.OIDC = oidcTx
+	}
+
+	state, err := s.stateManager.Issue(ctx, tx)
 	if err != nil {
 		return nil, err
 	}
