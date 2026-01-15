@@ -9,7 +9,7 @@ import (
 type UserAttribute struct {
 	userID      UserID
 	attributeID attr.AttributeID
-	value       []byte
+	value       AttributeValue
 	createdAt   time.Time
 	updatedAt   time.Time
 }
@@ -17,7 +17,7 @@ type UserAttribute struct {
 func NewUserAttribute(
 	userID UserID,
 	attributeID attr.AttributeID,
-	value []byte,
+	value AttributeValue,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *UserAttribute {
@@ -33,6 +33,6 @@ func NewUserAttribute(
 // Getter methods
 func (u *UserAttribute) UserID() UserID                { return u.userID }
 func (u *UserAttribute) AttributeID() attr.AttributeID { return u.attributeID }
-func (u *UserAttribute) Value() []byte                 { return u.value }
+func (u *UserAttribute) Value() AttributeValue         { return u.value }
 func (u *UserAttribute) CreatedAt() time.Time          { return u.createdAt }
 func (u *UserAttribute) UpdatedAt() time.Time          { return u.updatedAt }
