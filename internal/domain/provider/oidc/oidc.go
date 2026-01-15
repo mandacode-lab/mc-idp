@@ -6,7 +6,7 @@ type OIDCProvider struct {
 	issuerURL    IssuerURL
 	clientID     ClientID
 	clientSecret ClientSecret
-	redirectURL  RedirectURL
+	redirectURI  RedirectURI
 	scopes       []Scope
 	// Edges
 	provider provider.ProviderID
@@ -16,7 +16,7 @@ func NewOIDCProvider(
 	issuerURL IssuerURL,
 	clientID ClientID,
 	clientSecret ClientSecret,
-	redirectURL RedirectURL,
+	redirectURI RedirectURI,
 	scopes []Scope,
 	provider provider.ProviderID,
 ) *OIDCProvider {
@@ -24,7 +24,7 @@ func NewOIDCProvider(
 		issuerURL:    issuerURL,
 		clientID:     clientID,
 		clientSecret: clientSecret,
-		redirectURL:  redirectURL,
+		redirectURI:  redirectURI,
 		scopes:       scopes,
 		provider:     provider,
 	}
@@ -34,6 +34,6 @@ func NewOIDCProvider(
 func (o *OIDCProvider) IssuerURL() IssuerURL          { return o.issuerURL }
 func (o *OIDCProvider) ClientID() ClientID            { return o.clientID }
 func (o *OIDCProvider) ClientSecret() ClientSecret    { return o.clientSecret }
-func (o *OIDCProvider) RedirectURL() RedirectURL      { return o.redirectURL }
+func (o *OIDCProvider) RedirectURL() RedirectURI      { return o.redirectURI }
 func (o *OIDCProvider) Scopes() []Scope               { return o.scopes }
 func (o *OIDCProvider) Provider() provider.ProviderID { return o.provider }

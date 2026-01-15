@@ -18,10 +18,10 @@ func NewIssuerURL(url string) IssuerURL {
 	return IssuerURL(url)
 }
 
-type RedirectURL string
+type RedirectURI string
 
-func NewRedirectURL(url string) RedirectURL {
-	return RedirectURL(url)
+func NewRedirectURI(url string) RedirectURI {
+	return RedirectURI(url)
 }
 
 type Scope string
