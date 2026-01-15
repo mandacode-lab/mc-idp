@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
@@ -15,4 +16,5 @@ type ProviderRepository interface {
 	FindByName(ctx context.Context, name provider.ProviderName) (*provider.Provider, error)
 	FindByType(ctx context.Context, providerType provider.AuthProviderType) ([]*provider.Provider, error)
 	FindEnabled(ctx context.Context) ([]*provider.Provider, error)
+	FindByNameAndPoolID(ctx context.Context, name provider.ProviderName, poolID pool.PoolID) (*provider.Provider, error)
 }
