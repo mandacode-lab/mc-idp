@@ -50,23 +50,11 @@ func (s *service) UpdateAttribute(ctx context.Context, input UpdateAttributeInpu
 	}
 
 	if input.DataType != nil {
-		if *input.DataType == "" {
-			return nil, errors.New("attribute data type cannot be empty")
+		dataType, err := attr.NewAttributeDataType(*input.DataType)
+		if err != nil {
+			return nil, err
 		}
-
-		// Validate data type
-		validDataType := false
-		for _, dt := range attr.AttributeDataType("").Values() {
-			if dt == *input.DataType {
-				validDataType = true
-				break
-			}
-		}
-		if !validDataType {
-			return nil, errors.New("invalid attribute data type")
-		}
-
-		attribute.UpdateDataType(attr.AttributeDataType(*input.DataType))
+		attribute.UpdateDataType(dataType)
 	}
 
 	if input.System != nil {

@@ -28,15 +28,9 @@ func (s *service) CreateAttribute(ctx context.Context, input CreateAttributeInpu
 	}
 
 	// Validate data type
-	validDataType := false
-	for _, dt := range attr.AttributeDataType("").Values() {
-		if dt == input.DataType {
-			validDataType = true
-			break
-		}
-	}
-	if !validDataType {
-		return nil, errors.New("invalid attribute data type")
+	dataType, err := attr.NewAttributeDataType(input.DataType)
+	if err != nil {
+		return nil, err
 	}
 
 	// Check if attribute name already exists
@@ -59,7 +53,7 @@ func (s *service) CreateAttribute(ctx context.Context, input CreateAttributeInpu
 	attribute := attr.NewAttribute(
 		attributeID,
 		attr.NewAttributeName(input.Name),
-		attr.AttributeDataType(input.DataType),
+		dataType,
 		input.System,
 		now,
 		now,
