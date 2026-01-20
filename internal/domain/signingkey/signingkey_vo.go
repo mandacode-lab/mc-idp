@@ -103,10 +103,4 @@ func (s KeyStatus) Validate() error {
 	return nil
 }
 
-type PublicKey []byte
-
-var EmptyPublicKey = PublicKey([]byte{})
-
-func (p PublicKey) String() string {
-	return string(p)
-}
+type EncryptedSecret []byte
