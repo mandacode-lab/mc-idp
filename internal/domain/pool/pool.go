@@ -50,13 +50,9 @@ func (p *Pool) ID() PoolID                   { return p.id }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }
 func (p *Pool) Audiences() []domain.Audience { return p.audiences }
-func (p *Pool) Attributes() []PoolAttribute {
-	attrs := make([]PoolAttribute, 0, len(p.attributes))
-	for _, attr := range p.attributes {
-		attrs = append(attrs, attr)
-	}
-	return attrs
+func (p *Pool) Attributes() map[attr.AttributeID]PoolAttribute {
+	return p.attributes
 }
-func (p *Pool) Issuer() Issuer               { return p.issuer }
-func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
-func (p *Pool) UpdatedAt() time.Time         { return p.updatedAt }
+func (p *Pool) Issuer() Issuer       { return p.issuer }
+func (p *Pool) CreatedAt() time.Time { return p.createdAt }
+func (p *Pool) UpdatedAt() time.Time { return p.updatedAt }
