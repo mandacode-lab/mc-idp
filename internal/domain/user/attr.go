@@ -30,9 +30,8 @@ func NewUserAttribute(
 	}
 }
 
-// Getter methods
-func (u *UserAttribute) UserID() UserID                { return u.userID }
-func (u *UserAttribute) AttributeID() attr.AttributeID { return u.attributeID }
-func (u *UserAttribute) Value() AttributeValue         { return u.value }
-func (u *UserAttribute) CreatedAt() time.Time          { return u.createdAt }
-func (u *UserAttribute) UpdatedAt() time.Time          { return u.updatedAt }
+func (ua *UserAttribute) UserID() UserID                { return ua.userID }
+func (ua *UserAttribute) AttributeID() attr.AttributeID { return ua.attributeID }
+func (ua *UserAttribute) Value() AttributeValue         { return ua.value }
+func (ua *UserAttribute) CreatedAt() time.Time          { return ua.createdAt }
+func (ua *UserAttribute) UpdatedAt() time.Time          { return ua.updatedAt }
