@@ -8,6 +8,7 @@ import (
 
 type User struct {
 	id        UserID
+	subject   Subject
 	poolID    pool.PoolID
 	createdAt time.Time
 	updatedAt time.Time
@@ -15,12 +16,14 @@ type User struct {
 
 func NewUser(
 	id UserID,
+	subject Subject,
 	poolID pool.PoolID,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *User {
 	return &User{
 		id:        id,
+		subject:   subject,
 		poolID:    poolID,
 		createdAt: createdAt,
 		updatedAt: updatedAt,
@@ -28,6 +31,7 @@ func NewUser(
 }
 
 func (u *User) ID() UserID           { return u.id }
+func (u *User) Subject() Subject     { return u.subject }
 func (u *User) PoolID() pool.PoolID  { return u.poolID }
 func (u *User) CreatedAt() time.Time { return u.createdAt }
 func (u *User) UpdatedAt() time.Time { return u.updatedAt }
