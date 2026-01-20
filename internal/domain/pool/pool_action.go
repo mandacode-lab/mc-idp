@@ -3,6 +3,7 @@ package pool
 import (
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
@@ -16,42 +17,43 @@ func (p *Pool) UpdateDescription(newDescription PoolDescription) {
 	p.updatedAt = time.Now()
 }
 
+func (p *Pool) UpdateAudiences(newAudiences []domain.Audience) {
+	p.audiences = newAudiences
+	p.updatedAt = time.Now()
+}
+
+func (p *Pool) UpdateIssuer(newIssuer Issuer) {
+	p.issuer = newIssuer
+	p.updatedAt = time.Now()
+}
+
 func (p *Pool) AddAttribute(attributeID attr.AttributeID, required bool, mutable bool) {
 	poolAttr := NewPoolAttribute(attributeID, required, mutable)
-	p.attributes = append(p.attributes, *poolAttr)
+	p.attributes[attributeID] = *poolAttr
 	p.updatedAt = time.Now()
 }
 
 func (p *Pool) RemoveAttribute(attributeID attr.AttributeID) {
-	for i, attr := range p.attributes {
-		if attr.AttributeID() == attributeID {
-			p.attributes = append(p.attributes[:i], p.attributes[i+1:]...)
-			p.updatedAt = time.Now()
-			return
-		}
-	}
+	delete(p.attributes, attributeID)
+	p.updatedAt = time.Now()
 }
 
 func (p *Pool) UpdateAttribute(attributeID attr.AttributeID, required *bool, mutable *bool) {
-	for i := range p.attributes {
-		if p.attributes[i].AttributeID() == attributeID {
-			if required != nil {
-				p.attributes[i].required = *required
-			}
-			if mutable != nil {
-				p.attributes[i].mutable = *mutable
-			}
-			p.updatedAt = time.Now()
-			return
+	if attr, exists := p.attributes[attributeID]; exists {
+		if required != nil {
+			attr.required = *required
 		}
+		if mutable != nil {
+			attr.mutable = *mutable
+		}
+		p.attributes[attributeID] = attr
+		p.updatedAt = time.Now()
 	}
 }
 
 func (p *Pool) GetAttribute(attributeID attr.AttributeID) *PoolAttribute {
-	for i := range p.attributes {
-		if p.attributes[i].AttributeID() == attributeID {
-			return &p.attributes[i]
-		}
+	if attr, exists := p.attributes[attributeID]; exists {
+		return &attr
 	}
 	return nil
 }
