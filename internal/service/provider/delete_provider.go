@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type DeleteProviderInput struct {
-	ProviderID string
-}
-
-type DeleteProviderResult struct {
-	Success bool
-}
-
-func (s *service) DeleteProvider(ctx context.Context, input DeleteProviderInput) (*DeleteProviderResult, error) {
+func (s *Service) DeleteProvider(ctx context.Context, input service.DeleteProviderCmd) (*service.DeleteProviderResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -39,7 +32,7 @@ func (s *service) DeleteProvider(ctx context.Context, input DeleteProviderInput)
 		return nil, err
 	}
 
-	return &DeleteProviderResult{
+	return &service.DeleteProviderResult{
 		Success: true,
 	}, nil
 }

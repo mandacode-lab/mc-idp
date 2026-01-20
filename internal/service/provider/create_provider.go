@@ -6,19 +6,10 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type CreateProviderInput struct {
-	Name         string
-	ProviderType string
-	Enabled      bool
-}
-
-type CreateProviderResult struct {
-	ProviderID string
-}
-
-func (s *service) CreateProvider(ctx context.Context, input CreateProviderInput) (*CreateProviderResult, error) {
+func (s *Service) CreateProvider(ctx context.Context, input service.CreateProviderCmd) (*service.CreateProviderResult, error) {
 	if input.Name == "" {
 		return nil, errors.New("provider name is required")
 	}
@@ -62,7 +53,7 @@ func (s *service) CreateProvider(ctx context.Context, input CreateProviderInput)
 		return nil, err
 	}
 
-	return &CreateProviderResult{
+	return &service.CreateProviderResult{
 		ProviderID: providerID.String(),
 	}, nil
 }

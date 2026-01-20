@@ -6,18 +6,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type RemoveAttributeMappingInput struct {
-	ProviderID  string
-	AttributeID string
-}
-
-type RemoveAttributeMappingResult struct {
-	Success bool
-}
-
-func (s *service) RemoveAttributeMapping(ctx context.Context, input RemoveAttributeMappingInput) (*RemoveAttributeMappingResult, error) {
+func (s *Service) RemoveAttributeMapping(ctx context.Context, input service.RemoveAttributeMappingCmd) (*service.RemoveAttributeMappingResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -39,7 +31,7 @@ func (s *service) RemoveAttributeMapping(ctx context.Context, input RemoveAttrib
 		return nil, err
 	}
 
-	return &RemoveAttributeMappingResult{
+	return &service.RemoveAttributeMappingResult{
 		Success: true,
 	}, nil
 }

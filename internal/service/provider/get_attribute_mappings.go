@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type GetAttributeMappingsInput struct {
-	ProviderID string
-}
-
-type GetAttributeMappingsResult struct {
-	AttributeMappings []*provider.ProviderAttributeMapping
-}
-
-func (s *service) GetAttributeMappings(ctx context.Context, input GetAttributeMappingsInput) (*GetAttributeMappingsResult, error) {
+func (s *Service) GetAttributeMappings(ctx context.Context, input service.GetAttributeMappingsCmd) (*service.GetAttributeMappingsResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -34,7 +27,7 @@ func (s *service) GetAttributeMappings(ctx context.Context, input GetAttributeMa
 		return nil, err
 	}
 
-	return &GetAttributeMappingsResult{
+	return &service.GetAttributeMappingsResult{
 		AttributeMappings: mappings,
 	}, nil
 }

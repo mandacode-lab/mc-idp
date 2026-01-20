@@ -6,19 +6,10 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type CreateAttributeInput struct {
-	Name     string
-	DataType string
-	System   bool
-}
-
-type CreateAttributeResult struct {
-	AttributeID string
-}
-
-func (s *service) CreateAttribute(ctx context.Context, input CreateAttributeInput) (*CreateAttributeResult, error) {
+func (s *Service) CreateAttribute(ctx context.Context, input service.CreateAttributeCmd) (*service.CreateAttributeResult, error) {
 	if input.Name == "" {
 		return nil, errors.New("attribute name is required")
 	}
@@ -63,7 +54,7 @@ func (s *service) CreateAttribute(ctx context.Context, input CreateAttributeInpu
 		return nil, err
 	}
 
-	return &CreateAttributeResult{
+	return &service.CreateAttributeResult{
 		AttributeID: string(attributeID),
 	}, nil
 }

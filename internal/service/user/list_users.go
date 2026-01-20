@@ -3,22 +3,16 @@ package user
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type ListUsersInput struct{}
-
-type ListUsersResult struct {
-	Users []*user.User
-}
-
-func (s *service) ListUsers(ctx context.Context, input ListUsersInput) (*ListUsersResult, error) {
+func (s *Service) ListUsers(ctx context.Context, input service.ListUsersCmd) (*service.ListUsersResult, error) {
 	users, err := s.userRepo.List(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return &ListUsersResult{
+	return &service.ListUsersResult{
 		Users: users,
 	}, nil
 }

@@ -3,9 +3,10 @@ package attr
 import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type service struct {
+type Service struct {
 	attrRepo repo.AttributeRepository
 	randGen  rand.Generator
 }
@@ -13,8 +14,8 @@ type service struct {
 func NewService(
 	attrRepo repo.AttributeRepository,
 	randGen rand.Generator,
-) UseCase {
-	return &service{
+) service.AttributeService {
+	return &Service{
 		attrRepo: attrRepo,
 		randGen:  randGen,
 	}

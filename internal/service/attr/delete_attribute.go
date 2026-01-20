@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type DeleteAttributeInput struct {
-	AttributeID string
-}
-
-type DeleteAttributeResult struct {
-	Success bool
-}
-
-func (s *service) DeleteAttribute(ctx context.Context, input DeleteAttributeInput) (*DeleteAttributeResult, error) {
+func (s *Service) DeleteAttribute(ctx context.Context, input service.DeleteAttributeCmd) (*service.DeleteAttributeResult, error) {
 	if input.AttributeID == "" {
 		return nil, errors.New("attribute ID is required")
 	}
@@ -33,7 +26,7 @@ func (s *service) DeleteAttribute(ctx context.Context, input DeleteAttributeInpu
 		return nil, err
 	}
 
-	return &DeleteAttributeResult{
+	return &service.DeleteAttributeResult{
 		Success: true,
 	}, nil
 }

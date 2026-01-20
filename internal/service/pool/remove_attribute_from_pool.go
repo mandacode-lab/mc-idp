@@ -6,18 +6,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type RemoveAttributeFromPoolInput struct {
-	PoolID      string
-	AttributeID string
-}
-
-type RemoveAttributeFromPoolResult struct {
-	Success bool
-}
-
-func (s *service) RemoveAttributeFromPool(ctx context.Context, input RemoveAttributeFromPoolInput) (*RemoveAttributeFromPoolResult, error) {
+func (s *Service) RemoveAttributeFromPool(ctx context.Context, input service.RemoveAttributeFromPoolCmd) (*service.RemoveAttributeFromPoolResult, error) {
 	if input.PoolID == "" {
 		return nil, errors.New("pool ID is required")
 	}
@@ -39,7 +31,7 @@ func (s *service) RemoveAttributeFromPool(ctx context.Context, input RemoveAttri
 		return nil, err
 	}
 
-	return &RemoveAttributeFromPoolResult{
+	return &service.RemoveAttributeFromPoolResult{
 		Success: true,
 	}, nil
 }

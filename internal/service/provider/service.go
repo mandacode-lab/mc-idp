@@ -3,9 +3,10 @@ package provider
 import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type service struct {
+type Service struct {
 	providerRepo     repo.ProviderRepository
 	providerAttrRepo repo.ProviderAttributeMappingRepository
 	attrRepo         repo.AttributeRepository
@@ -17,8 +18,8 @@ func NewService(
 	providerAttrRepo repo.ProviderAttributeMappingRepository,
 	attrRepo repo.AttributeRepository,
 	randGen rand.Generator,
-) UseCase {
-	return &service{
+) service.ProviderService {
+	return &Service{
 		providerRepo:     providerRepo,
 		providerAttrRepo: providerAttrRepo,
 		attrRepo:         attrRepo,

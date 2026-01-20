@@ -6,18 +6,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type RemoveUserAttributeInput struct {
-	UserID      string
-	AttributeID string
-}
-
-type RemoveUserAttributeResult struct {
-	Success bool
-}
-
-func (s *service) RemoveUserAttribute(ctx context.Context, input RemoveUserAttributeInput) (*RemoveUserAttributeResult, error) {
+func (s *Service) RemoveUserAttribute(ctx context.Context, input service.RemoveUserAttributeCmd) (*service.RemoveUserAttributeResult, error) {
 	if input.UserID == "" {
 		return nil, errors.New("user ID is required")
 	}
@@ -39,7 +31,7 @@ func (s *service) RemoveUserAttribute(ctx context.Context, input RemoveUserAttri
 		return nil, err
 	}
 
-	return &RemoveUserAttributeResult{
+	return &service.RemoveUserAttributeResult{
 		Success: true,
 	}, nil
 }

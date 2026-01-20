@@ -3,22 +3,16 @@ package provider
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type ListProvidersInput struct{}
-
-type ListProvidersResult struct {
-	Providers []*provider.Provider
-}
-
-func (s *service) ListProviders(ctx context.Context, input ListProvidersInput) (*ListProvidersResult, error) {
+func (s *Service) ListProviders(ctx context.Context, input service.ListProvidersCmd) (*service.ListProvidersResult, error) {
 	providers, err := s.providerRepo.List(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return &ListProvidersResult{
+	return &service.ListProvidersResult{
 		Providers: providers,
 	}, nil
 }

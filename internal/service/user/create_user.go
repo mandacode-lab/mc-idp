@@ -5,15 +5,10 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type CreateUserInput struct{}
-
-type CreateUserResult struct {
-	UserID string
-}
-
-func (s *service) CreateUser(ctx context.Context, input CreateUserInput) (*CreateUserResult, error) {
+func (s *Service) CreateUser(ctx context.Context, input service.CreateUserCmd) (*service.CreateUserResult, error) {
 	now := time.Now()
 
 	id, err := s.randGen.GenerateUUID()
@@ -32,7 +27,7 @@ func (s *service) CreateUser(ctx context.Context, input CreateUserInput) (*Creat
 		return nil, err
 	}
 
-	return &CreateUserResult{
+	return &service.CreateUserResult{
 		UserID: userID.String(),
 	}, nil
 }

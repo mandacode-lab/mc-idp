@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type DeleteUserInput struct {
-	UserID string
-}
-
-type DeleteUserResult struct {
-	Success bool
-}
-
-func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) (*DeleteUserResult, error) {
+func (s *Service) DeleteUser(ctx context.Context, input service.DeleteUserCmd) (*service.DeleteUserResult, error) {
 	if input.UserID == "" {
 		return nil, errors.New("user ID is required")
 	}
@@ -39,7 +32,7 @@ func (s *service) DeleteUser(ctx context.Context, input DeleteUserInput) (*Delet
 		return nil, err
 	}
 
-	return &DeleteUserResult{
+	return &service.DeleteUserResult{
 		Success: true,
 	}, nil
 }

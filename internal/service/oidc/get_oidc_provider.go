@@ -5,18 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type GetOIDCProviderInput struct {
-	ProviderID string
-}
-
-type GetOIDCProviderResult struct {
-	OIDCProvider *oidc.OIDCProvider
-}
-
-func (s *service) GetOIDCProvider(ctx context.Context, input GetOIDCProviderInput) (*GetOIDCProviderResult, error) {
+func (s *Service) GetOIDCProvider(ctx context.Context, input service.GetOIDCProviderCmd) (*service.GetOIDCProviderResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -30,7 +22,7 @@ func (s *service) GetOIDCProvider(ctx context.Context, input GetOIDCProviderInpu
 		return nil, errors.New("OIDC provider not found")
 	}
 
-	return &GetOIDCProviderResult{
+	return &service.GetOIDCProviderResult{
 		OIDCProvider: oidcProvider,
 	}, nil
 }

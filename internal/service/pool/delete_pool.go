@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type DeletePoolInput struct {
-	PoolID string
-}
-
-type DeletePoolResult struct {
-	Success bool
-}
-
-func (s *service) DeletePool(ctx context.Context, input DeletePoolInput) (*DeletePoolResult, error) {
+func (s *Service) DeletePool(ctx context.Context, input service.DeletePoolCmd) (*service.DeletePoolResult, error) {
 	if input.PoolID == "" {
 		return nil, errors.New("pool ID is required")
 	}
@@ -39,7 +32,7 @@ func (s *service) DeletePool(ctx context.Context, input DeletePoolInput) (*Delet
 		return nil, err
 	}
 
-	return &DeletePoolResult{
+	return &service.DeletePoolResult{
 		Success: true,
 	}, nil
 }

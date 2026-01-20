@@ -3,22 +3,16 @@ package pool
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type ListPoolsInput struct{}
-
-type ListPoolsResult struct {
-	Pools []*pool.Pool
-}
-
-func (s *service) ListPools(ctx context.Context, input ListPoolsInput) (*ListPoolsResult, error) {
+func (s *Service) ListPools(ctx context.Context, input service.ListPoolsCmd) (*service.ListPoolsResult, error) {
 	pools, err := s.poolRepo.List(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return &ListPoolsResult{
+	return &service.ListPoolsResult{
 		Pools: pools,
 	}, nil
 }
