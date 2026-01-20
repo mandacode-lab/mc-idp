@@ -7,15 +7,7 @@ import (
 
 type AttributeID string
 
-func NewAttributeID(id string) AttributeID {
-	return AttributeID(id)
-}
-
 type AttributeName string
-
-func NewAttributeName(name string) AttributeName {
-	return AttributeName(name)
-}
 
 type AttributeDataType string
 
@@ -24,14 +16,6 @@ const (
 	AttributeDataTypeNumber  AttributeDataType = "NUMBER"
 	AttributeDataTypeBoolean AttributeDataType = "BOOLEAN"
 )
-
-func NewAttributeDataType(dataType string) (AttributeDataType, error) {
-	a := AttributeDataType(dataType)
-	if err := a.Validate(); err != nil {
-		return "", err
-	}
-	return a, nil
-}
 
 func (a AttributeDataType) Values() []string {
 	return []string{

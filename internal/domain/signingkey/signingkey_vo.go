@@ -8,10 +8,6 @@ import (
 // KeyID is the JWT "kid" (Key ID) claim identifier
 type KeyID string
 
-func NewKeyID(kid string) KeyID {
-	return KeyID(kid)
-}
-
 func (k KeyID) String() string {
 	return string(k)
 }
@@ -33,14 +29,6 @@ const (
 	AlgorithmHS384 KeyAlgorithm = "HS384"
 	AlgorithmHS512 KeyAlgorithm = "HS512"
 )
-
-func NewKeyAlgorithm(alg string) (KeyAlgorithm, error) {
-	a := KeyAlgorithm(alg)
-	if err := a.Validate(); err != nil {
-		return "", err
-	}
-	return a, nil
-}
 
 func (a KeyAlgorithm) String() string {
 	return string(a)
@@ -96,14 +84,6 @@ const (
 	KeyStatusRevoked KeyStatus = "REVOKED" // No longer valid
 )
 
-func NewKeyStatus(status string) (KeyStatus, error) {
-	s := KeyStatus(status)
-	if err := s.Validate(); err != nil {
-		return "", err
-	}
-	return s, nil
-}
-
 func (s KeyStatus) String() string {
 	return string(s)
 }
@@ -126,10 +106,6 @@ func (s KeyStatus) Validate() error {
 type PublicKey []byte
 
 var EmptyPublicKey = PublicKey([]byte{})
-
-func NewPublicKey(pem []byte) PublicKey {
-	return PublicKey(pem)
-}
 
 func (p PublicKey) String() string {
 	return string(p)
