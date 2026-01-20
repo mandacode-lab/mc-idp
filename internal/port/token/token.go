@@ -1,6 +1,7 @@
 package token
 
 import (
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
@@ -8,7 +9,7 @@ import (
 
 type AccessTokenClaims struct {
 	Subject  user.Subject
-	Audience []string
+	Audience []domain.Audience
 	ClientID client.ClientID
 	PoolID   pool.PoolID
 	Roles    []string

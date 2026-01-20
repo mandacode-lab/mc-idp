@@ -1,12 +1,16 @@
 package pool
 
-import "time"
+import (
+	"time"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
+)
 
 type Pool struct {
 	id          PoolID
 	name        PoolName
 	description PoolDescription
-	audiences   []string
+	audiences   []domain.Audience
 	attributes  []PoolAttribute
 	issuer      Issuer
 	createdAt   time.Time
@@ -17,7 +21,7 @@ func NewPool(
 	id PoolID,
 	name PoolName,
 	description PoolDescription,
-	audiences []string,
+	audiences []domain.Audience,
 	attributes []PoolAttribute,
 	issuer Issuer,
 	createdAt time.Time,
@@ -37,7 +41,7 @@ func NewPool(
 func (p *Pool) ID() PoolID                   { return p.id }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }
-func (p *Pool) Audiences() []string          { return p.audiences }
+func (p *Pool) Audiences() []domain.Audience { return p.audiences }
 func (p *Pool) Attributes() []PoolAttribute  { return p.attributes }
 func (p *Pool) Issuer() Issuer               { return p.issuer }
 func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
