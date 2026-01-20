@@ -12,7 +12,7 @@ type AccessTokenClaims struct {
 	Audience []domain.Audience
 	ClientID client.ClientID
 	PoolID   pool.PoolID
-	Roles    []string
+	Roles    []user.Role
 }
 
 type AccessTokenService interface {
