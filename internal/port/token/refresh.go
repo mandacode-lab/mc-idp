@@ -3,9 +3,11 @@ package token
 import (
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
@@ -29,6 +31,6 @@ type IssueRefreshTokenInput struct {
 }
 
 type RefreshTokenService interface {
-	Issue(input IssueRefreshTokenInput) (string, error)
-	Verify(poolID pool.PoolID, token string) (*RefreshTokenSession, error)
+	Issue(poolID pool.PoolID, secret *domain.SecureBytes, algorithm signingkey.KeyAlgorithm, input IssueRefreshTokenInput) (string, error)
+	Verify(poolID pool.PoolID, secret *domain.SecureBytes, algorithm signingkey.KeyAlgorithm, token string) (*RefreshTokenSession, error)
 }
