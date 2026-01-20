@@ -10,21 +10,13 @@ import (
 )
 
 func (s *Service) CreateProvider(ctx context.Context, input service.CreateProviderCmd) (*service.CreateProviderResult, error) {
-	if input.Name == "" {
-		return nil, errors.New("provider name is required")
-	}
-
-	if input.ProviderType == "" {
-		return nil, errors.New("provider type is required")
-	}
-
 	// Validate provider type
-	if input.ProviderType != string(provider.AuthProviderTypeOIDC) {
+	if input.ProviderType != provider.AuthProviderTypeOIDC {
 		return nil, errors.New("invalid provider type")
 	}
 
 	// Check if provider name already exists
-	existing, err := s.providerRepo.FindByName(ctx, provider.NewProviderName(input.Name))
+	existing, err := s.providerRepo.FindByName(ctx, input.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -42,8 +34,8 @@ func (s *Service) CreateProvider(ctx context.Context, input service.CreateProvid
 
 	p := provider.NewProvider(
 		providerID,
-		provider.NewProviderName(input.Name),
-		provider.AuthProviderType(input.ProviderType),
+		input.Name,
+		input.ProviderType,
 		input.Enabled,
 		now,
 		now,
@@ -54,6 +46,6 @@ func (s *Service) CreateProvider(ctx context.Context, input service.CreateProvid
 	}
 
 	return &service.CreateProviderResult{
-		ProviderID: providerID.String(),
+		ProviderID: providerID,
 	}, nil
 }

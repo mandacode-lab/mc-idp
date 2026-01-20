@@ -10,10 +10,6 @@ import (
 )
 
 func (s *Service) CreateOIDCProvider(ctx context.Context, input service.CreateOIDCProviderCmd) (*service.CreateOIDCProviderResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
 	if input.IssuerURL == "" {
 		return nil, errors.New("issuer URL is required")
 	}
@@ -31,7 +27,7 @@ func (s *Service) CreateOIDCProvider(ctx context.Context, input service.CreateOI
 	}
 
 	// Verify provider exists
-	p, err := s.providerRepo.FindByID(ctx, provider.NewProviderID(input.ProviderID))
+	p, err := s.providerRepo.FindByID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +41,7 @@ func (s *Service) CreateOIDCProvider(ctx context.Context, input service.CreateOI
 	}
 
 	// Check if OIDC provider already exists for this provider
-	existing, err := s.oidcProviderRepo.FindByProviderID(ctx, provider.NewProviderID(input.ProviderID))
+	existing, err := s.oidcProviderRepo.FindByProviderID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +60,7 @@ func (s *Service) CreateOIDCProvider(ctx context.Context, input service.CreateOI
 		oidc.NewClientSecret(input.ClientSecret),
 		oidc.NewRedirectURI(input.RedirectURI),
 		scopes,
-		provider.NewProviderID(input.ProviderID),
+		input.ProviderID,
 	)
 
 	if err := s.oidcProviderRepo.Create(ctx, oidcProvider); err != nil {

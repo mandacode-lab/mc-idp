@@ -10,22 +10,8 @@ import (
 )
 
 func (s *Service) CreateAttribute(ctx context.Context, input service.CreateAttributeCmd) (*service.CreateAttributeResult, error) {
-	if input.Name == "" {
-		return nil, errors.New("attribute name is required")
-	}
-
-	if input.DataType == "" {
-		return nil, errors.New("attribute data type is required")
-	}
-
-	// Validate data type
-	dataType, err := attr.NewAttributeDataType(input.DataType)
-	if err != nil {
-		return nil, err
-	}
-
 	// Check if attribute name already exists
-	existing, err := s.attrRepo.FindByName(ctx, attr.NewAttributeName(input.Name))
+	existing, err := s.attrRepo.FindByName(ctx, input.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -43,8 +29,8 @@ func (s *Service) CreateAttribute(ctx context.Context, input service.CreateAttri
 
 	attribute := attr.NewAttribute(
 		attributeID,
-		attr.NewAttributeName(input.Name),
-		dataType,
+		input.Name,
+		input.DataType,
 		input.System,
 		now,
 		now,
@@ -55,6 +41,6 @@ func (s *Service) CreateAttribute(ctx context.Context, input service.CreateAttri
 	}
 
 	return &service.CreateAttributeResult{
-		AttributeID: string(attributeID),
+		AttributeID: attributeID,
 	}, nil
 }

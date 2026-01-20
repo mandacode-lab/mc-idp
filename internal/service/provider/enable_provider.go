@@ -10,11 +10,7 @@ import (
 )
 
 func (s *Service) EnableProvider(ctx context.Context, input service.EnableProviderCmd) (*service.EnableProviderResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
-	p, err := s.providerRepo.FindByID(ctx, provider.NewProviderID(input.ProviderID))
+	p, err := s.providerRepo.FindByID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}

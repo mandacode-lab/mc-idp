@@ -4,21 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) UpdatePoolAttribute(ctx context.Context, input service.UpdatePoolAttributeCmd) (*service.UpdatePoolAttributeResult, error) {
-	if input.PoolID == "" {
-		return nil, errors.New("pool ID is required")
-	}
-
-	if input.AttributeID == "" {
-		return nil, errors.New("attribute ID is required")
-	}
-
-	poolAttr, err := s.poolAttrRepo.FindByPoolIDAndAttributeID(ctx, pool.NewPoolID(input.PoolID), attr.NewAttributeID(input.AttributeID))
+	poolAttr, err := s.poolAttrRepo.FindByPoolIDAndAttributeID(ctx, input.PoolID, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
@@ -39,8 +30,8 @@ func (s *Service) UpdatePoolAttribute(ctx context.Context, input service.UpdateP
 	}
 
 	updatedPoolAttr := pool.NewPoolAttribute(
-		pool.NewPoolID(input.PoolID),
-		attr.NewAttributeID(input.AttributeID),
+		input.PoolID,
+		input.AttributeID,
 		required,
 		mutable,
 	)

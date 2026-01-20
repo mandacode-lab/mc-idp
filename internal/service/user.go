@@ -3,17 +3,18 @@ package service
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
 type CreateUserCmd struct{}
 
 type CreateUserResult struct {
-	UserID string
+	UserID user.UserID
 }
 
 type GetUserCmd struct {
-	UserID string
+	UserID user.UserID
 }
 
 type GetUserResult struct {
@@ -21,7 +22,7 @@ type GetUserResult struct {
 }
 
 type UpdateUserCmd struct {
-	UserID string
+	UserID user.UserID
 	// User entity has no mutable fields besides timestamps
 	// This is a placeholder for future fields
 }
@@ -31,7 +32,7 @@ type UpdateUserResult struct {
 }
 
 type DeleteUserCmd struct {
-	UserID string
+	UserID user.UserID
 }
 
 type DeleteUserResult struct {
@@ -45,9 +46,9 @@ type ListUsersResult struct {
 }
 
 type SetUserAttributeCmd struct {
-	UserID      string
-	AttributeID string
-	Value       []byte
+	UserID      user.UserID
+	AttributeID attr.AttributeID
+	Value       user.AttributeValue
 }
 
 type SetUserAttributeResult struct {
@@ -55,7 +56,7 @@ type SetUserAttributeResult struct {
 }
 
 type GetUserAttributesCmd struct {
-	UserID string
+	UserID user.UserID
 }
 
 type GetUserAttributesResult struct {
@@ -63,8 +64,8 @@ type GetUserAttributesResult struct {
 }
 
 type RemoveUserAttributeCmd struct {
-	UserID      string
-	AttributeID string
+	UserID      user.UserID
+	AttributeID attr.AttributeID
 }
 
 type RemoveUserAttributeResult struct {

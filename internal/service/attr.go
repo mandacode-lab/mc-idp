@@ -7,17 +7,17 @@ import (
 )
 
 type CreateAttributeCmd struct {
-	Name     string
-	DataType string
+	Name     attr.AttributeName
+	DataType attr.AttributeDataType
 	System   bool
 }
 
 type CreateAttributeResult struct {
-	AttributeID string
+	AttributeID attr.AttributeID
 }
 
 type GetAttributeCmd struct {
-	AttributeID string
+	AttributeID attr.AttributeID
 }
 
 type GetAttributeResult struct {
@@ -25,9 +25,9 @@ type GetAttributeResult struct {
 }
 
 type UpdateAttributeCmd struct {
-	AttributeID string
-	Name        *string
-	DataType    *string
+	AttributeID attr.AttributeID
+	Name        *attr.AttributeName
+	DataType    *attr.AttributeDataType
 	System      *bool
 }
 
@@ -36,7 +36,7 @@ type UpdateAttributeResult struct {
 }
 
 type DeleteAttributeCmd struct {
-	AttributeID string
+	AttributeID attr.AttributeID
 }
 
 type DeleteAttributeResult struct {

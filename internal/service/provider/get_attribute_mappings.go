@@ -4,17 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) GetAttributeMappings(ctx context.Context, input service.GetAttributeMappingsCmd) (*service.GetAttributeMappingsResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
 	// Verify provider exists
-	p, err := s.providerRepo.FindByID(ctx, provider.NewProviderID(input.ProviderID))
+	p, err := s.providerRepo.FindByID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}
@@ -22,7 +17,7 @@ func (s *Service) GetAttributeMappings(ctx context.Context, input service.GetAtt
 		return nil, errors.New("provider not found")
 	}
 
-	mappings, err := s.providerAttrRepo.FindByProviderID(ctx, provider.NewProviderID(input.ProviderID))
+	mappings, err := s.providerAttrRepo.FindByProviderID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}

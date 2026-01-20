@@ -5,22 +5,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) SetUserAttribute(ctx context.Context, input service.SetUserAttributeCmd) (*service.SetUserAttributeResult, error) {
-	if input.UserID == "" {
-		return nil, errors.New("user ID is required")
-	}
-
-	if input.AttributeID == "" {
-		return nil, errors.New("attribute ID is required")
-	}
-
 	// Verify user exists
-	u, err := s.userRepo.FindByID(ctx, user.NewUserID(input.UserID))
+	u, err := s.userRepo.FindByID(ctx, input.UserID)
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +20,7 @@ func (s *Service) SetUserAttribute(ctx context.Context, input service.SetUserAtt
 	}
 
 	// Verify attribute exists
-	attribute, err := s.attrRepo.FindByID(ctx, attr.NewAttributeID(input.AttributeID))
+	attribute, err := s.attrRepo.FindByID(ctx, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
@@ -40,15 +31,15 @@ func (s *Service) SetUserAttribute(ctx context.Context, input service.SetUserAtt
 	now := time.Now()
 
 	// Check if user attribute already exists
-	existing, err := s.userAttrRepo.FindByUserIDAndAttributeID(ctx, user.NewUserID(input.UserID), attr.NewAttributeID(input.AttributeID))
+	existing, err := s.userAttrRepo.FindByUserIDAndAttributeID(ctx, input.UserID, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
 	if existing != nil {
 		// Update existing
 		updatedUserAttr := user.NewUserAttribute(
-			user.NewUserID(input.UserID),
-			attr.NewAttributeID(input.AttributeID),
+			input.UserID,
+			input.AttributeID,
 			input.Value,
 			existing.CreatedAt(),
 			now,
@@ -60,8 +51,8 @@ func (s *Service) SetUserAttribute(ctx context.Context, input service.SetUserAtt
 	} else {
 		// Create new
 		userAttr := user.NewUserAttribute(
-			user.NewUserID(input.UserID),
-			attr.NewAttributeID(input.AttributeID),
+			input.UserID,
+			input.AttributeID,
 			input.Value,
 			now,
 			now,

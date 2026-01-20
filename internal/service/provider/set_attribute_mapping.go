@@ -4,26 +4,17 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	providerdomain "github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) SetAttributeMapping(ctx context.Context, input service.SetAttributeMappingCmd) (*service.SetAttributeMappingResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
-	if input.AttributeID == "" {
-		return nil, errors.New("attribute ID is required")
-	}
-
 	if input.ProviderAttrName == "" {
 		return nil, errors.New("provider attribute name is required")
 	}
 
 	// Verify provider exists
-	p, err := s.providerRepo.FindByID(ctx, provider.NewProviderID(input.ProviderID))
+	p, err := s.providerRepo.FindByID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +23,7 @@ func (s *Service) SetAttributeMapping(ctx context.Context, input service.SetAttr
 	}
 
 	// Verify attribute exists
-	attribute, err := s.attrRepo.FindByID(ctx, attr.NewAttributeID(input.AttributeID))
+	attribute, err := s.attrRepo.FindByID(ctx, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
@@ -41,15 +32,15 @@ func (s *Service) SetAttributeMapping(ctx context.Context, input service.SetAttr
 	}
 
 	// Check if mapping already exists
-	existing, err := s.providerAttrRepo.FindByProviderIDAndAttributeID(ctx, provider.NewProviderID(input.ProviderID), attr.NewAttributeID(input.AttributeID))
+	existing, err := s.providerAttrRepo.FindByProviderIDAndAttributeID(ctx, input.ProviderID, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
 	if existing != nil {
 		// Update existing
-		updatedMapping := provider.NewProviderAttributeMapping(
-			provider.NewProviderID(input.ProviderID),
-			attr.NewAttributeID(input.AttributeID),
+		updatedMapping := providerdomain.NewProviderAttributeMapping(
+			input.ProviderID,
+			input.AttributeID,
 			input.ProviderAttrName,
 		)
 
@@ -58,9 +49,9 @@ func (s *Service) SetAttributeMapping(ctx context.Context, input service.SetAttr
 		}
 	} else {
 		// Create new
-		mapping := provider.NewProviderAttributeMapping(
-			provider.NewProviderID(input.ProviderID),
-			attr.NewAttributeID(input.AttributeID),
+		mapping := providerdomain.NewProviderAttributeMapping(
+			input.ProviderID,
+			input.AttributeID,
 			input.ProviderAttrName,
 		)
 

@@ -2,11 +2,14 @@ package service
 
 import (
 	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 type IssueStateCmd struct {
-	ClientID     string
-	ProviderName string
+	ClientID     client.ClientID
+	ProviderName provider.ProviderName
 }
 
 type IssueStateResult struct {

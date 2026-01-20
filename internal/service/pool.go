@@ -3,20 +3,21 @@ package service
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
 type CreatePoolCmd struct {
-	Name        string
-	Description string
+	Name        pool.PoolName
+	Description pool.PoolDescription
 }
 
 type CreatePoolResult struct {
-	PoolID string
+	PoolID pool.PoolID
 }
 
 type GetPoolCmd struct {
-	PoolID string
+	PoolID pool.PoolID
 }
 
 type GetPoolResult struct {
@@ -24,9 +25,9 @@ type GetPoolResult struct {
 }
 
 type UpdatePoolCmd struct {
-	PoolID      string
-	Name        *string
-	Description *string
+	PoolID      pool.PoolID
+	Name        *pool.PoolName
+	Description *pool.PoolDescription
 }
 
 type UpdatePoolResult struct {
@@ -34,7 +35,7 @@ type UpdatePoolResult struct {
 }
 
 type DeletePoolCmd struct {
-	PoolID string
+	PoolID pool.PoolID
 }
 
 type DeletePoolResult struct {
@@ -48,8 +49,8 @@ type ListPoolsResult struct {
 }
 
 type AddAttributeToPoolCmd struct {
-	PoolID      string
-	AttributeID string
+	PoolID      pool.PoolID
+	AttributeID attr.AttributeID
 	Required    bool
 	Mutable     bool
 }
@@ -59,8 +60,8 @@ type AddAttributeToPoolResult struct {
 }
 
 type RemoveAttributeFromPoolCmd struct {
-	PoolID      string
-	AttributeID string
+	PoolID      pool.PoolID
+	AttributeID attr.AttributeID
 }
 
 type RemoveAttributeFromPoolResult struct {
@@ -68,8 +69,8 @@ type RemoveAttributeFromPoolResult struct {
 }
 
 type UpdatePoolAttributeCmd struct {
-	PoolID      string
-	AttributeID string
+	PoolID      pool.PoolID
+	AttributeID attr.AttributeID
 	Required    *bool
 	Mutable     *bool
 }
@@ -79,7 +80,7 @@ type UpdatePoolAttributeResult struct {
 }
 
 type GetPoolAttributesCmd struct {
-	PoolID string
+	PoolID pool.PoolID
 }
 
 type GetPoolAttributesResult struct {
