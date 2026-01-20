@@ -12,9 +12,15 @@ type RawSigningKey struct {
 	PrivateKeyPEM []byte
 }
 
+type SigningKeyRepositoryListFilter struct {
+	PoolID *pool.PoolID
+	Active *bool
+	KeyID  *signingkey.KeyID
+}
+
 type SigningKeyRepository interface {
 	Find(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error)
-	FindByPoolID(ctx context.Context, poolID pool.PoolID) ([]*signingkey.SigningKey, error)
+	FindByPoolID(ctx context.Context, poolID pool.PoolID, opts ListOptions, filter *SigningKeyRepositoryListFilter) ([]*signingkey.SigningKey, error)
 	FindActiveByPoolID(ctx context.Context, poolID pool.PoolID) (*signingkey.SigningKey, error)
 	Update(ctx context.Context, key signingkey.SigningKey) error
 	UpdateWithTx(ctx context.Context, tx Tx, key signingkey.SigningKey) error

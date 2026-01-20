@@ -4,12 +4,13 @@ import (
 	"context"
 
 	"github.com/go-mandacode/merr"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 // ListAttributes implements [service.AttributeService].
 func (s *Service) ListAttributes(ctx context.Context, input service.ListAttributesCmd) (*service.ListAttributesResult, error) {
-	attributes, err := s.attrRepo.List(ctx)
+	attributes, err := s.attrRepo.List(ctx, repo.ListOptions{}, nil)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to list attributes", err)
 	}
