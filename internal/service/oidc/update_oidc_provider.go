@@ -4,17 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) UpdateOIDCProvider(ctx context.Context, input service.UpdateOIDCProviderCmd) (*service.UpdateOIDCProviderResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
-	oidcProvider, err := s.oidcProviderRepo.FindByProviderID(ctx, provider.NewProviderID(input.ProviderID))
+	oidcProvider, err := s.oidcProviderRepo.FindByProviderID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +66,7 @@ func (s *Service) UpdateOIDCProvider(ctx context.Context, input service.UpdateOI
 		clientSecret,
 		redirectURL,
 		scopes,
-		provider.NewProviderID(input.ProviderID),
+		input.ProviderID,
 	)
 
 	if err := s.oidcProviderRepo.Update(ctx, updatedOIDCProvider); err != nil {

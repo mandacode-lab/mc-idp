@@ -4,16 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) DeletePool(ctx context.Context, input service.DeletePoolCmd) (*service.DeletePoolResult, error) {
-	if input.PoolID == "" {
-		return nil, errors.New("pool ID is required")
-	}
-
-	p, err := s.poolRepo.FindByID(ctx, pool.NewPoolID(input.PoolID))
+	p, err := s.poolRepo.FindByID(ctx, input.PoolID)
 	if err != nil {
 		return nil, err
 	}
@@ -23,12 +18,11 @@ func (s *Service) DeletePool(ctx context.Context, input service.DeletePoolCmd) (
 	}
 
 	// Delete all pool attributes first
-	poolID := pool.NewPoolID(input.PoolID)
-	if err := s.poolAttrRepo.DeleteByPoolID(ctx, poolID); err != nil {
+	if err := s.poolAttrRepo.DeleteByPoolID(ctx, input.PoolID); err != nil {
 		return nil, err
 	}
 
-	if err := s.poolRepo.Delete(ctx, poolID); err != nil {
+	if err := s.poolRepo.Delete(ctx, input.PoolID); err != nil {
 		return nil, err
 	}
 

@@ -4,22 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) RemoveAttributeMapping(ctx context.Context, input service.RemoveAttributeMappingCmd) (*service.RemoveAttributeMappingResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
-	if input.AttributeID == "" {
-		return nil, errors.New("attribute ID is required")
-	}
-
 	// Verify mapping exists
-	mapping, err := s.providerAttrRepo.FindByProviderIDAndAttributeID(ctx, provider.NewProviderID(input.ProviderID), attr.NewAttributeID(input.AttributeID))
+	mapping, err := s.providerAttrRepo.FindByProviderIDAndAttributeID(ctx, input.ProviderID, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +17,7 @@ func (s *Service) RemoveAttributeMapping(ctx context.Context, input service.Remo
 		return nil, errors.New("provider attribute mapping not found")
 	}
 
-	if err := s.providerAttrRepo.Delete(ctx, provider.NewProviderID(input.ProviderID), attr.NewAttributeID(input.AttributeID)); err != nil {
+	if err := s.providerAttrRepo.Delete(ctx, input.ProviderID, input.AttributeID); err != nil {
 		return nil, err
 	}
 

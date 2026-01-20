@@ -4,22 +4,13 @@ import (
 	"context"
 	"errors"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 func (s *Service) AddAttributeToPool(ctx context.Context, input service.AddAttributeToPoolCmd) (*service.AddAttributeToPoolResult, error) {
-	if input.PoolID == "" {
-		return nil, errors.New("pool ID is required")
-	}
-
-	if input.AttributeID == "" {
-		return nil, errors.New("attribute ID is required")
-	}
-
 	// Verify pool exists
-	p, err := s.poolRepo.FindByID(ctx, pool.NewPoolID(input.PoolID))
+	p, err := s.poolRepo.FindByID(ctx, input.PoolID)
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +19,7 @@ func (s *Service) AddAttributeToPool(ctx context.Context, input service.AddAttri
 	}
 
 	// Verify attribute exists
-	attribute, err := s.attrRepo.FindByID(ctx, attr.NewAttributeID(input.AttributeID))
+	attribute, err := s.attrRepo.FindByID(ctx, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +28,7 @@ func (s *Service) AddAttributeToPool(ctx context.Context, input service.AddAttri
 	}
 
 	// Check if attribute is already added to pool
-	existing, err := s.poolAttrRepo.FindByPoolIDAndAttributeID(ctx, pool.NewPoolID(input.PoolID), attr.NewAttributeID(input.AttributeID))
+	existing, err := s.poolAttrRepo.FindByPoolIDAndAttributeID(ctx, input.PoolID, input.AttributeID)
 	if err != nil {
 		return nil, err
 	}
@@ -46,8 +37,8 @@ func (s *Service) AddAttributeToPool(ctx context.Context, input service.AddAttri
 	}
 
 	poolAttr := pool.NewPoolAttribute(
-		pool.NewPoolID(input.PoolID),
-		attr.NewAttributeID(input.AttributeID),
+		input.PoolID,
+		input.AttributeID,
 		input.Required,
 		input.Mutable,
 	)

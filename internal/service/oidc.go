@@ -3,11 +3,12 @@ package service
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
 )
 
 type CreateOIDCProviderCmd struct {
-	ProviderID   string
+	ProviderID   provider.ProviderID
 	IssuerURL    string
 	ClientID     string
 	ClientSecret string
@@ -16,11 +17,11 @@ type CreateOIDCProviderCmd struct {
 }
 
 type CreateOIDCProviderResult struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type GetOIDCProviderCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type GetOIDCProviderResult struct {
@@ -28,7 +29,7 @@ type GetOIDCProviderResult struct {
 }
 
 type UpdateOIDCProviderCmd struct {
-	ProviderID   string
+	ProviderID   provider.ProviderID
 	IssuerURL    *string
 	ClientID     *string
 	ClientSecret *string
@@ -41,7 +42,7 @@ type UpdateOIDCProviderResult struct {
 }
 
 type DeleteOIDCProviderCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type DeleteOIDCProviderResult struct {

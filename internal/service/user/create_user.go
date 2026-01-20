@@ -28,6 +28,6 @@ func (s *Service) CreateUser(ctx context.Context, input service.CreateUserCmd) (
 	}
 
 	return &service.CreateUserResult{
-		UserID: userID.String(),
+		UserID: userID,
 	}, nil
 }

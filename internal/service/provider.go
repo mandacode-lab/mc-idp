@@ -3,21 +3,22 @@ package service
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 type CreateProviderCmd struct {
-	Name         string
-	ProviderType string
+	Name         provider.ProviderName
+	ProviderType provider.AuthProviderType
 	Enabled      bool
 }
 
 type CreateProviderResult struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type GetProviderCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type GetProviderResult struct {
@@ -25,9 +26,9 @@ type GetProviderResult struct {
 }
 
 type UpdateProviderCmd struct {
-	ProviderID   string
-	Name         *string
-	ProviderType *string
+	ProviderID   provider.ProviderID
+	Name         *provider.ProviderName
+	ProviderType *provider.AuthProviderType
 	Enabled      *bool
 }
 
@@ -36,7 +37,7 @@ type UpdateProviderResult struct {
 }
 
 type DeleteProviderCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type DeleteProviderResult struct {
@@ -50,7 +51,7 @@ type ListProvidersResult struct {
 }
 
 type EnableProviderCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type EnableProviderResult struct {
@@ -58,7 +59,7 @@ type EnableProviderResult struct {
 }
 
 type DisableProviderCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type DisableProviderResult struct {
@@ -66,8 +67,8 @@ type DisableProviderResult struct {
 }
 
 type SetAttributeMappingCmd struct {
-	ProviderID       string
-	AttributeID      string
+	ProviderID       provider.ProviderID
+	AttributeID      attr.AttributeID
 	ProviderAttrName string
 }
 
@@ -76,7 +77,7 @@ type SetAttributeMappingResult struct {
 }
 
 type GetAttributeMappingsCmd struct {
-	ProviderID string
+	ProviderID provider.ProviderID
 }
 
 type GetAttributeMappingsResult struct {
@@ -84,8 +85,8 @@ type GetAttributeMappingsResult struct {
 }
 
 type RemoveAttributeMappingCmd struct {
-	ProviderID  string
-	AttributeID string
+	ProviderID  provider.ProviderID
+	AttributeID attr.AttributeID
 }
 
 type RemoveAttributeMappingResult struct {

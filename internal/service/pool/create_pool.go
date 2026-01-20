@@ -10,12 +10,8 @@ import (
 )
 
 func (s *Service) CreatePool(ctx context.Context, input service.CreatePoolCmd) (*service.CreatePoolResult, error) {
-	if input.Name == "" {
-		return nil, errors.New("pool name is required")
-	}
-
 	// Check if pool name already exists
-	existing, err := s.poolRepo.FindByName(ctx, pool.NewPoolName(input.Name))
+	existing, err := s.poolRepo.FindByName(ctx, input.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -33,8 +29,8 @@ func (s *Service) CreatePool(ctx context.Context, input service.CreatePoolCmd) (
 
 	p := pool.NewPool(
 		poolID,
-		pool.NewPoolName(input.Name),
-		pool.NewPoolDescription(input.Description),
+		input.Name,
+		input.Description,
 		now,
 		now,
 	)
@@ -44,6 +40,6 @@ func (s *Service) CreatePool(ctx context.Context, input service.CreatePoolCmd) (
 	}
 
 	return &service.CreatePoolResult{
-		PoolID: poolID.String(),
+		PoolID: poolID,
 	}, nil
 }

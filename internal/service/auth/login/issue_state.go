@@ -3,7 +3,6 @@ package login
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/state"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
@@ -11,20 +10,18 @@ import (
 
 func (s *Service) IssueState(ctx context.Context, input service.IssueStateCmd) (*service.IssueStateResult, error) {
 	// Find the client by ClientID
-	clientID := client.NewClientID(input.ClientID)
-	client, err := s.clientRepo.FindByClientID(ctx, clientID)
+	cl, err := s.clientRepo.FindByClientID(ctx, input.ClientID)
 	if err != nil {
 		return nil, err
 	}
 	// Find user pool
-	poolID := client.PoolID()
+	poolID := cl.PoolID()
 	pool, err := s.poolRepo.FindByID(ctx, poolID)
 	if err != nil {
 		return nil, err
 	}
 	// Find provider by name within the pool
-	providerName := provider.NewProviderName(input.ProviderName)
-	targetProvider, err := s.providerRepo.FindByNameAndPoolID(ctx, providerName, pool.ID())
+	targetProvider, err := s.providerRepo.FindByNameAndPoolID(ctx, input.ProviderName, pool.ID())
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +29,7 @@ func (s *Service) IssueState(ctx context.Context, input service.IssueStateCmd) (
 	tx := &state.LoginTransaction{
 		ProviderID: targetProvider.ID(),
 		PoolID:     pool.ID(),
-		ClientID:   client.ClientID(),
+		ClientID:   cl.ClientID(),
 	}
 	switch targetProvider.Provider() {
 	case provider.AuthProviderTypeOIDC:
@@ -48,12 +45,12 @@ func (s *Service) IssueState(ctx context.Context, input service.IssueStateCmd) (
 		tx.OIDC = oidcTx
 	}
 
-	state, err := s.stateManager.Issue(ctx, tx)
+	stateStr, err := s.stateManager.Issue(ctx, tx)
 	if err != nil {
 		return nil, err
 	}
 
 	return &service.IssueStateResult{
-		State: state,
+		State: stateStr,
 	}, nil
 }

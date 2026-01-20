@@ -10,11 +10,7 @@ import (
 )
 
 func (s *Service) UpdateProvider(ctx context.Context, input service.UpdateProviderCmd) (*service.UpdateProviderResult, error) {
-	if input.ProviderID == "" {
-		return nil, errors.New("provider ID is required")
-	}
-
-	p, err := s.providerRepo.FindByID(ctx, provider.NewProviderID(input.ProviderID))
+	p, err := s.providerRepo.FindByID(ctx, input.ProviderID)
 	if err != nil {
 		return nil, err
 	}
@@ -29,12 +25,8 @@ func (s *Service) UpdateProvider(ctx context.Context, input service.UpdateProvid
 	enabled := p.Enabled()
 
 	if input.Name != nil {
-		if *input.Name == "" {
-			return nil, errors.New("provider name cannot be empty")
-		}
-
 		// Check if new name already exists
-		existing, err := s.providerRepo.FindByName(ctx, provider.NewProviderName(*input.Name))
+		existing, err := s.providerRepo.FindByName(ctx, *input.Name)
 		if err != nil {
 			return nil, err
 		}
@@ -42,19 +34,15 @@ func (s *Service) UpdateProvider(ctx context.Context, input service.UpdateProvid
 			return nil, errors.New("provider name already exists")
 		}
 
-		name = provider.NewProviderName(*input.Name)
+		name = *input.Name
 	}
 
 	if input.ProviderType != nil {
-		if *input.ProviderType == "" {
-			return nil, errors.New("provider type cannot be empty")
-		}
-
-		if *input.ProviderType != string(provider.AuthProviderTypeOIDC) {
+		if *input.ProviderType != provider.AuthProviderTypeOIDC {
 			return nil, errors.New("invalid provider type")
 		}
 
-		providerType = provider.AuthProviderType(*input.ProviderType)
+		providerType = *input.ProviderType
 	}
 
 	if input.Enabled != nil {
@@ -62,7 +50,7 @@ func (s *Service) UpdateProvider(ctx context.Context, input service.UpdateProvid
 	}
 
 	updatedProvider := provider.NewProvider(
-		provider.NewProviderID(input.ProviderID),
+		input.ProviderID,
 		name,
 		providerType,
 		enabled,
