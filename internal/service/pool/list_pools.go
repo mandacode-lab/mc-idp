@@ -10,7 +10,12 @@ import (
 
 // ListPools implements [service.PoolService].
 func (s *Service) ListPools(ctx context.Context, input service.ListPoolsCmd) (*service.ListPoolsResult, error) {
-	pools, err := s.poolRepo.List(ctx, repo.ListOptions{}, nil)
+	pools, err := s.poolRepo.List(ctx, repo.ListOptions{
+		Limit:  input.Limit,
+		Offset: input.Offset,
+	}, &repo.PoolRepositoryListFilter{
+		NameContains: input.NameContains,
+	})
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to list pools", err)
 	}

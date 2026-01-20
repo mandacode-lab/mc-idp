@@ -32,7 +32,13 @@ type DeleteProviderResult struct {
 	Success bool
 }
 
-type ListProvidersCmd struct{}
+type ListProvidersCmd struct {
+	ProviderType *provider.AuthProviderType
+	NameContains *string
+	Enabled      *bool
+	Limit        int
+	Offset       int
+}
 
 type ListProvidersResult struct {
 	Providers []*provider.Provider

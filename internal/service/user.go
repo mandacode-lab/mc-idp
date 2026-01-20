@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
@@ -23,7 +24,12 @@ type DeleteUserResult struct {
 	Success bool
 }
 
-type ListUsersCmd struct{}
+type ListUsersCmd struct {
+	SubjectContains *string
+	PoolID          *pool.PoolID
+	Limit           int
+	Offset          int
+}
 
 type ListUsersResult struct {
 	Users []*user.User

@@ -43,13 +43,23 @@ type DeleteAttributeResult struct {
 	Success bool
 }
 
-type ListAttributesCmd struct{}
+type ListAttributesCmd struct {
+	NameContains *string
+	DataType     *attr.AttributeDataType
+	Limit        int
+	Offset       int
+}
 
 type ListAttributesResult struct {
 	Attributes []*attr.Attribute
 }
 
-type ListSystemAttributesCmd struct{}
+type ListSystemAttributesCmd struct {
+	NameContains *string
+	DataType     *attr.AttributeDataType
+	Limit        int
+	Offset       int
+}
 
 type ListSystemAttributesResult struct {
 	Attributes []*attr.Attribute
