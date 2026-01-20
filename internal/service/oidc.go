@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
 )
 
 type CreateOIDCProviderCmd struct {
@@ -25,7 +24,10 @@ type GetOIDCProviderCmd struct {
 }
 
 type GetOIDCProviderResult struct {
-	OIDCProvider *oidc.OIDCProvider
+	IssuerURL   string
+	ClientID    string
+	RedirectURI string
+	Scopes      []string
 }
 
 type UpdateOIDCProviderCmd struct {
@@ -37,21 +39,13 @@ type UpdateOIDCProviderCmd struct {
 	Scopes       []string
 }
 
-type UpdateOIDCProviderResult struct {
-	OIDCProvider *oidc.OIDCProvider
-}
-
 type DeleteOIDCProviderCmd struct {
 	ProviderID provider.ProviderID
-}
-
-type DeleteOIDCProviderResult struct {
-	Success bool
 }
 
 type OIDCProviderService interface {
 	CreateOIDCProvider(ctx context.Context, input CreateOIDCProviderCmd) (*CreateOIDCProviderResult, error)
 	GetOIDCProvider(ctx context.Context, input GetOIDCProviderCmd) (*GetOIDCProviderResult, error)
-	UpdateOIDCProvider(ctx context.Context, input UpdateOIDCProviderCmd) (*UpdateOIDCProviderResult, error)
-	DeleteOIDCProvider(ctx context.Context, input DeleteOIDCProviderCmd) (*DeleteOIDCProviderResult, error)
+	UpdateOIDCProvider(ctx context.Context, input UpdateOIDCProviderCmd) error
+	DeleteOIDCProvider(ctx context.Context, input DeleteOIDCProviderCmd) error
 }
