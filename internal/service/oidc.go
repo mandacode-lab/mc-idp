@@ -7,11 +7,12 @@ import (
 )
 
 type CreateOIDCProviderCmd struct {
-	IssuerURL    string
-	ClientID     string
-	ClientSecret string
-	RedirectURI  string
-	Scopes       []string
+	Name         provider.ProviderName
+	IssuerURL    provider.IssuerURL
+	ClientID     provider.ClientID
+	ClientSecret provider.EncryptedClientSecret
+	RedirectURI  provider.RedirectURI
+	Scopes       []provider.Scope
 }
 
 type CreateOIDCProviderResult struct {
@@ -23,19 +24,19 @@ type GetOIDCProviderCmd struct {
 }
 
 type GetOIDCProviderResult struct {
-	IssuerURL   string
-	ClientID    string
-	RedirectURI string
-	Scopes      []string
+	IssuerURL   provider.IssuerURL
+	ClientID    provider.ClientID
+	RedirectURI provider.RedirectURI
+	Scopes      []provider.Scope
 }
 
 type UpdateOIDCProviderCmd struct {
 	ProviderID   provider.ProviderID
-	IssuerURL    *string
-	ClientID     *string
-	ClientSecret *string
-	RedirectURI  *string
-	Scopes       []string
+	IssuerURL    *provider.IssuerURL
+	ClientID     *provider.ClientID
+	ClientSecret *provider.EncryptedClientSecret
+	RedirectURI  *provider.RedirectURI
+	Scopes       []provider.Scope
 }
 
 type DeleteOIDCProviderCmd struct {
