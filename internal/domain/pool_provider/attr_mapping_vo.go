@@ -1,4 +1,4 @@
-package provider
+package poolprovider
 
 type ProviderAttributeName string
 

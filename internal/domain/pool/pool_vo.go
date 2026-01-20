@@ -25,3 +25,13 @@ type PoolDescription string
 func NewPoolDescription(description string) PoolDescription {
 	return PoolDescription(description)
 }
+
+type Issuer string
+
+func NewIssuer(issuer string) Issuer {
+	return Issuer(issuer)
+}
+
+func (i Issuer) String() string {
+	return string(i)
+}

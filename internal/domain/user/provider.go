@@ -26,3 +26,8 @@ func NewUserProvider(
 		createdAt:   createdAt,
 	}
 }
+
+func (up *UserProvider) UserID() UserID                  { return up.userID }
+func (up *UserProvider) ProviderID() provider.ProviderID { return up.providerID }
+func (up *UserProvider) ProviderUID() ProviderUID        { return up.providerUID }
+func (up *UserProvider) CreatedAt() time.Time            { return up.createdAt }
