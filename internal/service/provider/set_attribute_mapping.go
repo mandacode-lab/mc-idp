@@ -6,19 +6,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type SetAttributeMappingInput struct {
-	ProviderID       string
-	AttributeID      string
-	ProviderAttrName string
-}
-
-type SetAttributeMappingResult struct {
-	Success bool
-}
-
-func (s *service) SetAttributeMapping(ctx context.Context, input SetAttributeMappingInput) (*SetAttributeMappingResult, error) {
+func (s *Service) SetAttributeMapping(ctx context.Context, input service.SetAttributeMappingCmd) (*service.SetAttributeMappingResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -78,7 +69,7 @@ func (s *service) SetAttributeMapping(ctx context.Context, input SetAttributeMap
 		}
 	}
 
-	return &SetAttributeMappingResult{
+	return &service.SetAttributeMappingResult{
 		Success: true,
 	}, nil
 }

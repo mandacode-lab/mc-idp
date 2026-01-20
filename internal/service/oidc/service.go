@@ -2,9 +2,10 @@ package oidc
 
 import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type service struct {
+type Service struct {
 	oidcProviderRepo repo.OIDCProviderRepository
 	providerRepo     repo.ProviderRepository
 }
@@ -12,8 +13,8 @@ type service struct {
 func NewService(
 	oidcProviderRepo repo.OIDCProviderRepository,
 	providerRepo repo.ProviderRepository,
-) UseCase {
-	return &service{
+) service.OIDCProviderService {
+	return &Service{
 		oidcProviderRepo: oidcProviderRepo,
 		providerRepo:     providerRepo,
 	}

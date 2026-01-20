@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type GetAttributeInput struct {
-	AttributeID string
-}
-
-type GetAttributeResult struct {
-	Attribute *attr.Attribute
-}
-
-func (s *service) GetAttribute(ctx context.Context, input GetAttributeInput) (*GetAttributeResult, error) {
+func (s *Service) GetAttribute(ctx context.Context, input service.GetAttributeCmd) (*service.GetAttributeResult, error) {
 	if input.AttributeID == "" {
 		return nil, errors.New("attribute ID is required")
 	}
@@ -29,7 +22,7 @@ func (s *service) GetAttribute(ctx context.Context, input GetAttributeInput) (*G
 		return nil, errors.New("attribute not found")
 	}
 
-	return &GetAttributeResult{
+	return &service.GetAttributeResult{
 		Attribute: attribute,
 	}, nil
 }

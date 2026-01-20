@@ -5,19 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type UpdateUserInput struct {
-	UserID string
-	// User entity has no mutable fields besides timestamps
-	// This is a placeholder for future fields
-}
-
-type UpdateUserResult struct {
-	User *user.User
-}
-
-func (s *service) UpdateUser(ctx context.Context, input UpdateUserInput) (*UpdateUserResult, error) {
+func (s *Service) UpdateUser(ctx context.Context, input service.UpdateUserCmd) (*service.UpdateUserResult, error) {
 	if input.UserID == "" {
 		return nil, errors.New("user ID is required")
 	}
@@ -38,7 +29,7 @@ func (s *service) UpdateUser(ctx context.Context, input UpdateUserInput) (*Updat
 		return nil, err
 	}
 
-	return &UpdateUserResult{
+	return &service.UpdateUserResult{
 		User: u,
 	}, nil
 }

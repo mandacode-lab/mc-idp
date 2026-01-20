@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type GetPoolAttributesInput struct {
-	PoolID string
-}
-
-type GetPoolAttributesResult struct {
-	PoolAttributes []*pool.PoolAttribute
-}
-
-func (s *service) GetPoolAttributes(ctx context.Context, input GetPoolAttributesInput) (*GetPoolAttributesResult, error) {
+func (s *Service) GetPoolAttributes(ctx context.Context, input service.GetPoolAttributesCmd) (*service.GetPoolAttributesResult, error) {
 	if input.PoolID == "" {
 		return nil, errors.New("pool ID is required")
 	}
@@ -34,7 +27,7 @@ func (s *service) GetPoolAttributes(ctx context.Context, input GetPoolAttributes
 		return nil, err
 	}
 
-	return &GetPoolAttributesResult{
+	return &service.GetPoolAttributesResult{
 		PoolAttributes: poolAttrs,
 	}, nil
 }

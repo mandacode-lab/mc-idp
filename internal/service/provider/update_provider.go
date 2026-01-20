@@ -6,20 +6,10 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type UpdateProviderInput struct {
-	ProviderID   string
-	Name         *string
-	ProviderType *string
-	Enabled      *bool
-}
-
-type UpdateProviderResult struct {
-	Provider *provider.Provider
-}
-
-func (s *service) UpdateProvider(ctx context.Context, input UpdateProviderInput) (*UpdateProviderResult, error) {
+func (s *Service) UpdateProvider(ctx context.Context, input service.UpdateProviderCmd) (*service.UpdateProviderResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -84,7 +74,7 @@ func (s *service) UpdateProvider(ctx context.Context, input UpdateProviderInput)
 		return nil, err
 	}
 
-	return &UpdateProviderResult{
+	return &service.UpdateProviderResult{
 		Provider: updatedProvider,
 	}, nil
 }

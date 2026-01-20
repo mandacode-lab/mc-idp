@@ -6,22 +6,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type UpdateOIDCProviderInput struct {
-	ProviderID   string
-	IssuerURL    *string
-	ClientID     *string
-	ClientSecret *string
-	RedirectURI  *string
-	Scopes       []string
-}
-
-type UpdateOIDCProviderResult struct {
-	OIDCProvider *oidc.OIDCProvider
-}
-
-func (s *service) UpdateOIDCProvider(ctx context.Context, input UpdateOIDCProviderInput) (*UpdateOIDCProviderResult, error) {
+func (s *Service) UpdateOIDCProvider(ctx context.Context, input service.UpdateOIDCProviderCmd) (*service.UpdateOIDCProviderResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -90,7 +78,7 @@ func (s *service) UpdateOIDCProvider(ctx context.Context, input UpdateOIDCProvid
 		return nil, err
 	}
 
-	return &UpdateOIDCProviderResult{
+	return &service.UpdateOIDCProviderResult{
 		OIDCProvider: updatedOIDCProvider,
 	}, nil
 }

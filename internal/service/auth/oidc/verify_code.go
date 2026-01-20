@@ -9,19 +9,10 @@ import (
 	domainoidc "github.com/mandacode-com/mandacode-idp/internal/domain/provider/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/oidc"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type VerifyCodeInput struct {
-	State string
-	Code  string
-}
-
-type VerifyCodeResult struct {
-	AccessToken  string
-	RefreshToken string
-}
-
-func (s *service) VerifyCode(ctx context.Context, input *VerifyCodeInput) (*VerifyCodeResult, error) {
+func (s *Service) VerifyCode(ctx context.Context, input service.VerifyCodeCmd) (*service.VerifyCodeResult, error) {
 	// Get login transaction from state
 	tx, err := s.stateManager.Consume(ctx, input.State)
 	if err != nil {
@@ -69,7 +60,7 @@ func (s *service) VerifyCode(ctx context.Context, input *VerifyCodeInput) (*Veri
 	}
 
 	// TODO: Issue actual tokens
-	return &VerifyCodeResult{
+	return &service.VerifyCodeResult{
 		AccessToken:  "mock_access_token",
 		RefreshToken: "mock_refresh_token",
 	}, nil
@@ -82,7 +73,7 @@ type createUserInput struct {
 	OIDCProvider *domainoidc.OIDCProvider
 }
 
-func (s *service) createUser(ctx context.Context, input *createUserInput) (*user.User, error) {
+func (s *Service) createUser(ctx context.Context, input *createUserInput) (*user.User, error) {
 	// Generate new user ID
 	userIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {

@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type GetProviderInput struct {
-	ProviderID string
-}
-
-type GetProviderResult struct {
-	Provider *provider.Provider
-}
-
-func (s *service) GetProvider(ctx context.Context, input GetProviderInput) (*GetProviderResult, error) {
+func (s *Service) GetProvider(ctx context.Context, input service.GetProviderCmd) (*service.GetProviderResult, error) {
 	if input.ProviderID == "" {
 		return nil, errors.New("provider ID is required")
 	}
@@ -29,7 +22,7 @@ func (s *service) GetProvider(ctx context.Context, input GetProviderInput) (*Get
 		return nil, errors.New("provider not found")
 	}
 
-	return &GetProviderResult{
+	return &service.GetProviderResult{
 		Provider: p,
 	}, nil
 }

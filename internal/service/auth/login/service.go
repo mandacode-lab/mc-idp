@@ -4,9 +4,10 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 	"github.com/mandacode-com/mandacode-idp/internal/port/state"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type service struct {
+type Service struct {
 	// Add service dependencies here
 	randGen      rand.Generator
 	poolRepo     repo.PoolRepository
@@ -23,8 +24,8 @@ func NewService(
 	providerRepo repo.ProviderRepository,
 	oidcRepo repo.OIDCProviderRepository,
 	stateManager state.StateManager,
-) UseCase{
-	return &service{
+) service.LoginService {
+	return &Service{
 		randGen:      randGen,
 		poolRepo:     poolRepo,
 		clientRepo:   clientRepo,

@@ -5,17 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type GetUserInput struct {
-	UserID string
-}
-
-type GetUserResult struct {
-	User *user.User
-}
-
-func (s *service) GetUser(ctx context.Context, input GetUserInput) (*GetUserResult, error) {
+func (s *Service) GetUser(ctx context.Context, input service.GetUserCmd) (*service.GetUserResult, error) {
 	if input.UserID == "" {
 		return nil, errors.New("user ID is required")
 	}
@@ -29,7 +22,7 @@ func (s *service) GetUser(ctx context.Context, input GetUserInput) (*GetUserResu
 		return nil, errors.New("user not found")
 	}
 
-	return &GetUserResult{
+	return &service.GetUserResult{
 		User: u,
 	}, nil
 }

@@ -6,18 +6,10 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type CreatePoolInput struct {
-	Name        string
-	Description string
-}
-
-type CreatePoolResult struct {
-	PoolID string
-}
-
-func (s *service) CreatePool(ctx context.Context, input CreatePoolInput) (*CreatePoolResult, error) {
+func (s *Service) CreatePool(ctx context.Context, input service.CreatePoolCmd) (*service.CreatePoolResult, error) {
 	if input.Name == "" {
 		return nil, errors.New("pool name is required")
 	}
@@ -51,7 +43,7 @@ func (s *service) CreatePool(ctx context.Context, input CreatePoolInput) (*Creat
 		return nil, err
 	}
 
-	return &CreatePoolResult{
+	return &service.CreatePoolResult{
 		PoolID: poolID.String(),
 	}, nil
 }

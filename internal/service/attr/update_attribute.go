@@ -5,20 +5,10 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type UpdateAttributeInput struct {
-	AttributeID string
-	Name        *string
-	DataType    *string
-	System      *bool
-}
-
-type UpdateAttributeResult struct {
-	Attribute *attr.Attribute
-}
-
-func (s *service) UpdateAttribute(ctx context.Context, input UpdateAttributeInput) (*UpdateAttributeResult, error) {
+func (s *Service) UpdateAttribute(ctx context.Context, input service.UpdateAttributeCmd) (*service.UpdateAttributeResult, error) {
 	if input.AttributeID == "" {
 		return nil, errors.New("attribute ID is required")
 	}
@@ -65,7 +55,7 @@ func (s *service) UpdateAttribute(ctx context.Context, input UpdateAttributeInpu
 		return nil, err
 	}
 
-	return &UpdateAttributeResult{
+	return &service.UpdateAttributeResult{
 		Attribute: attribute,
 	}, nil
 }

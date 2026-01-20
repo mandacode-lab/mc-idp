@@ -7,19 +7,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type SetUserAttributeInput struct {
-	UserID      string
-	AttributeID string
-	Value       []byte
-}
-
-type SetUserAttributeResult struct {
-	Success bool
-}
-
-func (s *service) SetUserAttribute(ctx context.Context, input SetUserAttributeInput) (*SetUserAttributeResult, error) {
+func (s *Service) SetUserAttribute(ctx context.Context, input service.SetUserAttributeCmd) (*service.SetUserAttributeResult, error) {
 	if input.UserID == "" {
 		return nil, errors.New("user ID is required")
 	}
@@ -81,7 +72,7 @@ func (s *service) SetUserAttribute(ctx context.Context, input SetUserAttributeIn
 		}
 	}
 
-	return &SetUserAttributeResult{
+	return &service.SetUserAttributeResult{
 		Success: true,
 	}, nil
 }

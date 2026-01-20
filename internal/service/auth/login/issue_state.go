@@ -6,18 +6,10 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/state"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type IssueStateInput struct {
-	ClientID     string
-	ProviderName string
-}
-
-type IssueStateResult struct {
-	State string
-}
-
-func (s *service) IssueState(ctx context.Context, input *IssueStateInput) (*IssueStateResult, error) {
+func (s *Service) IssueState(ctx context.Context, input service.IssueStateCmd) (*service.IssueStateResult, error) {
 	// Find the client by ClientID
 	clientID := client.NewClientID(input.ClientID)
 	client, err := s.clientRepo.FindByClientID(ctx, clientID)
@@ -61,7 +53,7 @@ func (s *service) IssueState(ctx context.Context, input *IssueStateInput) (*Issu
 		return nil, err
 	}
 
-	return &IssueStateResult{
+	return &service.IssueStateResult{
 		State: state,
 	}, nil
 }

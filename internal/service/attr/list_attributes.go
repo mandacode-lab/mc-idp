@@ -3,22 +3,16 @@ package attr
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type ListAttributesInput struct{}
-
-type ListAttributesResult struct {
-	Attributes []*attr.Attribute
-}
-
-func (s *service) ListAttributes(ctx context.Context, input ListAttributesInput) (*ListAttributesResult, error) {
+func (s *Service) ListAttributes(ctx context.Context, input service.ListAttributesCmd) (*service.ListAttributesResult, error) {
 	attributes, err := s.attrRepo.List(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return &ListAttributesResult{
+	return &service.ListAttributesResult{
 		Attributes: attributes,
 	}, nil
 }

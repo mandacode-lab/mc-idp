@@ -6,20 +6,10 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
-type AddAttributeToPoolInput struct {
-	PoolID      string
-	AttributeID string
-	Required    bool
-	Mutable     bool
-}
-
-type AddAttributeToPoolResult struct {
-	Success bool
-}
-
-func (s *service) AddAttributeToPool(ctx context.Context, input AddAttributeToPoolInput) (*AddAttributeToPoolResult, error) {
+func (s *Service) AddAttributeToPool(ctx context.Context, input service.AddAttributeToPoolCmd) (*service.AddAttributeToPoolResult, error) {
 	if input.PoolID == "" {
 		return nil, errors.New("pool ID is required")
 	}
@@ -66,7 +56,7 @@ func (s *service) AddAttributeToPool(ctx context.Context, input AddAttributeToPo
 		return nil, err
 	}
 
-	return &AddAttributeToPoolResult{
+	return &service.AddAttributeToPoolResult{
 		Success: true,
 	}, nil
 }
