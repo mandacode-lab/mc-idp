@@ -17,4 +17,5 @@ type ProviderRepository interface {
 	FindByType(ctx context.Context, providerType provider.AuthProviderType) ([]*provider.Provider, error)
 	FindEnabled(ctx context.Context) ([]*provider.Provider, error)
 	FindByNameAndPoolID(ctx context.Context, name provider.ProviderName, poolID pool.PoolID) (*provider.Provider, error)
+	FindByTypeAndPoolID(ctx context.Context, providerType provider.AuthProviderType, poolID pool.PoolID) ([]*provider.Provider, error)
 }

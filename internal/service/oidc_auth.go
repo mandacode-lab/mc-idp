@@ -1,11 +1,15 @@
 package service
 
 import (
+	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 type InitOIDCAuthCmd struct {
+	ClientID     client.ClientID
 	PoolID       pool.PoolID
 	ProviderName provider.ProviderName
 	CodeVerifier string
@@ -13,24 +17,22 @@ type InitOIDCAuthCmd struct {
 }
 
 type InitOIDCAuthResult struct {
-	State               string
-	Nonce               string
-	CodeChallengeMethod string
+	State string
+	Nonce string
 }
 
 type CompleteOIDCAuthCmd struct {
-	State string
-	Code  string
+	ClientID client.ClientID
+	State    string
+	Code     string
 }
 
 type CompleteOIDCAuthResult struct {
 	AccessToken  string
 	RefreshToken string
-	ExpiresIn    int64
-	TokenType    string
 }
 
 type OIDCAuthService interface {
-	InitializeAuth(cmd InitOIDCAuthCmd) (*InitOIDCAuthResult, error)
-	CompleteAuth(cmd CompleteOIDCAuthCmd) (*CompleteOIDCAuthResult, error)
+	InitializeAuth(ctx context.Context, cmd InitOIDCAuthCmd) (*InitOIDCAuthResult, error)
+	CompleteAuth(ctx context.Context, cmd CompleteOIDCAuthCmd) (*CompleteOIDCAuthResult, error)
 }

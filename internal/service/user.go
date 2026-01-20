@@ -15,16 +15,6 @@ type GetUserResult struct {
 	User *user.User
 }
 
-type UpdateUserCmd struct {
-	UserID user.UserID
-	// User entity has no mutable fields besides timestamps
-	// This is a placeholder for future fields
-}
-
-type UpdateUserResult struct {
-	User *user.User
-}
-
 type DeleteUserCmd struct {
 	UserID user.UserID
 }
@@ -68,7 +58,6 @@ type RemoveUserAttributeResult struct {
 
 type UserService interface {
 	GetUser(ctx context.Context, input GetUserCmd) (*GetUserResult, error)
-	UpdateUser(ctx context.Context, input UpdateUserCmd) (*UpdateUserResult, error)
 	DeleteUser(ctx context.Context, input DeleteUserCmd) (*DeleteUserResult, error)
 	ListUsers(ctx context.Context, input ListUsersCmd) (*ListUsersResult, error)
 	SetUserAttribute(ctx context.Context, input SetUserAttributeCmd) (*SetUserAttributeResult, error)

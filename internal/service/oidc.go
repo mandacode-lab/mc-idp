@@ -7,7 +7,6 @@ import (
 )
 
 type CreateOIDCProviderCmd struct {
-	ProviderID   provider.ProviderID
 	IssuerURL    string
 	ClientID     string
 	ClientSecret string
