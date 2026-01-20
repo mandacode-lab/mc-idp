@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
@@ -28,6 +29,8 @@ type UpdatePoolCmd struct {
 	PoolID      pool.PoolID
 	Name        *pool.PoolName
 	Description *pool.PoolDescription
+	Audiences   *[]domain.Audience
+	Issuer      *pool.Issuer
 }
 
 type UpdatePoolResult struct {
@@ -55,17 +58,9 @@ type AddAttributeToPoolCmd struct {
 	Mutable     bool
 }
 
-type AddAttributeToPoolResult struct {
-	Success bool
-}
-
 type RemoveAttributeFromPoolCmd struct {
 	PoolID      pool.PoolID
 	AttributeID attr.AttributeID
-}
-
-type RemoveAttributeFromPoolResult struct {
-	Success bool
 }
 
 type UpdatePoolAttributeCmd struct {
@@ -73,10 +68,6 @@ type UpdatePoolAttributeCmd struct {
 	AttributeID attr.AttributeID
 	Required    *bool
 	Mutable     *bool
-}
-
-type UpdatePoolAttributeResult struct {
-	PoolAttribute *pool.PoolAttribute
 }
 
 type GetPoolAttributesCmd struct {
@@ -93,8 +84,8 @@ type PoolService interface {
 	UpdatePool(ctx context.Context, input UpdatePoolCmd) (*UpdatePoolResult, error)
 	DeletePool(ctx context.Context, input DeletePoolCmd) (*DeletePoolResult, error)
 	ListPools(ctx context.Context, input ListPoolsCmd) (*ListPoolsResult, error)
-	AddAttributeToPool(ctx context.Context, input AddAttributeToPoolCmd) (*AddAttributeToPoolResult, error)
-	RemoveAttributeFromPool(ctx context.Context, input RemoveAttributeFromPoolCmd) (*RemoveAttributeFromPoolResult, error)
-	UpdatePoolAttribute(ctx context.Context, input UpdatePoolAttributeCmd) (*UpdatePoolAttributeResult, error)
+	AddAttributeToPool(ctx context.Context, input AddAttributeToPoolCmd) error
+	RemoveAttributeFromPool(ctx context.Context, input RemoveAttributeFromPoolCmd) error
+	UpdatePoolAttribute(ctx context.Context, input UpdatePoolAttributeCmd) error
 	GetPoolAttributes(ctx context.Context, input GetPoolAttributesCmd) (*GetPoolAttributesResult, error)
 }
