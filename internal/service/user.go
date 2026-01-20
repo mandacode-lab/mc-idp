@@ -35,16 +35,12 @@ type SetUserAttributeCmd struct {
 	Value       user.AttributeValue
 }
 
-type SetUserAttributeResult struct {
-	Success bool
-}
-
 type GetUserAttributesCmd struct {
 	UserID user.UserID
 }
 
 type GetUserAttributesResult struct {
-	UserAttributes []*user.UserAttribute
+	UserAttributes map[attr.AttributeID]user.UserAttribute
 }
 
 type RemoveUserAttributeCmd struct {
@@ -52,15 +48,11 @@ type RemoveUserAttributeCmd struct {
 	AttributeID attr.AttributeID
 }
 
-type RemoveUserAttributeResult struct {
-	Success bool
-}
-
 type UserService interface {
 	GetUser(ctx context.Context, input GetUserCmd) (*GetUserResult, error)
 	DeleteUser(ctx context.Context, input DeleteUserCmd) (*DeleteUserResult, error)
 	ListUsers(ctx context.Context, input ListUsersCmd) (*ListUsersResult, error)
-	SetUserAttribute(ctx context.Context, input SetUserAttributeCmd) (*SetUserAttributeResult, error)
+	SetUserAttribute(ctx context.Context, input SetUserAttributeCmd) error
 	GetUserAttributes(ctx context.Context, input GetUserAttributesCmd) (*GetUserAttributesResult, error)
-	RemoveUserAttribute(ctx context.Context, input RemoveUserAttributeCmd) (*RemoveUserAttributeResult, error)
+	RemoveUserAttribute(ctx context.Context, input RemoveUserAttributeCmd) error
 }
