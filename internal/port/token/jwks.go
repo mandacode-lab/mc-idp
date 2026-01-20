@@ -3,7 +3,9 @@ package token
 import (
 	"context"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 )
 
 type JWK struct {
@@ -26,5 +28,16 @@ type JWK struct {
 }
 
 type JWKService interface {
-	JWKS(ctx context.Context, poolID pool.PoolID) ([]JWK, error)
+	// BuildJWK creates a JWK from the secret and algorithm.
+	// The secret is assumed to be in PEM format for RSA/EC keys.
+	// For asymmetric algorithms (RSA, EC), extracts the public key and returns a JWK.
+	// For symmetric algorithms (HMAC), returns error as public keys cannot be exposed.
+	BuildJWK(keyID string, secret *domain.SecureBytes, algorithm signingkey.KeyAlgorithm) (*JWK, error)
+}
+
+// JWKSStore manages JWK storage and retrieval with caching support.
+type JWKSStore interface {
+	Store(ctx context.Context, poolID pool.PoolID, keyID signingkey.KeyID, jwk *JWK) error
+	Find(ctx context.Context, poolID pool.PoolID, keyID *signingkey.KeyID) ([]JWK, error)
+	Delete(ctx context.Context, poolID pool.PoolID, keyID *signingkey.KeyID) error
 }
