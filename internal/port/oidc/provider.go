@@ -1,6 +1,10 @@
 package oidc
 
-import "context"
+import (
+	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
+)
 
 type ExchangeCodeInput struct {
 	Code         string
@@ -9,6 +13,7 @@ type ExchangeCodeInput struct {
 }
 
 type ExchangeCodeResult struct {
+	Subject      userprovider.ProviderUID
 	AccessToken  string
 	RefreshToken *string
 	IDToken      string
