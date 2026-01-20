@@ -7,7 +7,6 @@ import (
 )
 
 type UserAttribute struct {
-	userID      UserID
 	attributeID attr.AttributeID
 	value       AttributeValue
 	createdAt   time.Time
@@ -15,14 +14,12 @@ type UserAttribute struct {
 }
 
 func NewUserAttribute(
-	userID UserID,
 	attributeID attr.AttributeID,
 	value AttributeValue,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *UserAttribute {
 	return &UserAttribute{
-		userID:      userID,
 		attributeID: attributeID,
 		value:       value,
 		createdAt:   createdAt,
@@ -30,7 +27,6 @@ func NewUserAttribute(
 	}
 }
 
-func (ua *UserAttribute) UserID() UserID                { return ua.userID }
 func (ua *UserAttribute) AttributeID() attr.AttributeID { return ua.attributeID }
 func (ua *UserAttribute) Value() AttributeValue         { return ua.value }
 func (ua *UserAttribute) CreatedAt() time.Time          { return ua.createdAt }
