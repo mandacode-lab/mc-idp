@@ -6,6 +6,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
+var _ service.UserService = (*Service)(nil)
+
 type Service struct {
 	userRepo     repo.UserRepository
 	userAttrRepo repo.UserAttributeRepository

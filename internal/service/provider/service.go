@@ -6,6 +6,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
+var _ service.ProviderService = (*Service)(nil)
+
 type Service struct {
 	providerRepo     repo.ProviderRepository
 	providerAttrRepo repo.ProviderAttributeMappingRepository

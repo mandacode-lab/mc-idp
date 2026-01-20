@@ -6,6 +6,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
+var _ service.AttributeService = (*Service)(nil)
+
 type Service struct {
 	attrRepo repo.AttributeRepository
 	randGen  rand.Generator
