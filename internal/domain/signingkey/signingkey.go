@@ -13,7 +13,7 @@ type SigningKey struct {
 	poolID    pool.PoolID
 	algorithm KeyAlgorithm
 	status    KeyStatus
-	publicKey PublicKey
+	secret    EncryptedSecret
 	rotatedAt *time.Time // When this key was rotated (nil if active)
 	expiresAt *time.Time // When grace period ends (nil if active or no expiry)
 	createdAt time.Time
@@ -25,7 +25,7 @@ func NewSigningKey(
 	poolID pool.PoolID,
 	algorithm KeyAlgorithm,
 	status KeyStatus,
-	publicKey PublicKey,
+	secret EncryptedSecret,
 	rotatedAt *time.Time,
 	expiresAt *time.Time,
 	createdAt time.Time,
@@ -36,7 +36,7 @@ func NewSigningKey(
 		poolID:    poolID,
 		algorithm: algorithm,
 		status:    status,
-		publicKey: publicKey,
+		secret:    secret,
 		rotatedAt: rotatedAt,
 		expiresAt: expiresAt,
 		createdAt: createdAt,
@@ -49,7 +49,7 @@ func (s *SigningKey) ID() KeyID               { return s.id }
 func (s *SigningKey) PoolID() pool.PoolID     { return s.poolID }
 func (s *SigningKey) Algorithm() KeyAlgorithm { return s.algorithm }
 func (s *SigningKey) Status() KeyStatus       { return s.status }
-func (s *SigningKey) PublicKey() PublicKey    { return s.publicKey }
+func (s *SigningKey) Secret() EncryptedSecret { return s.secret }
 func (s *SigningKey) RotatedAt() *time.Time   { return s.rotatedAt }
 func (s *SigningKey) ExpiresAt() *time.Time   { return s.expiresAt }
 func (s *SigningKey) CreatedAt() time.Time    { return s.createdAt }
