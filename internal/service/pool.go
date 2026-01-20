@@ -45,7 +45,11 @@ type DeletePoolResult struct {
 	Success bool
 }
 
-type ListPoolsCmd struct{}
+type ListPoolsCmd struct {
+	NameContains *string
+	Limit        int
+	Offset       int
+}
 
 type ListPoolsResult struct {
 	Pools []*pool.Pool
