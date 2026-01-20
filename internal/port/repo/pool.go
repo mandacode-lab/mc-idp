@@ -8,9 +8,12 @@ import (
 
 type PoolRepository interface {
 	Create(ctx context.Context, p *pool.Pool) error
+	CreateWithTx(ctx context.Context, tx Tx, p *pool.Pool) error
 	FindByID(ctx context.Context, id pool.PoolID) (*pool.Pool, error)
 	Update(ctx context.Context, p *pool.Pool) error
+	UpdateWithTx(ctx context.Context, tx Tx, p *pool.Pool) error
 	Delete(ctx context.Context, id pool.PoolID) error
+	DeleteWithTx(ctx context.Context, tx Tx, id pool.PoolID) error
 	List(ctx context.Context) ([]*pool.Pool, error)
 	FindByName(ctx context.Context, name pool.PoolName) (*pool.Pool, error)
 }
