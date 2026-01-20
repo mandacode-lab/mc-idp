@@ -7,12 +7,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
-type CreateUserCmd struct{}
-
-type CreateUserResult struct {
-	UserID user.UserID
-}
-
 type GetUserCmd struct {
 	UserID user.UserID
 }
@@ -73,7 +67,6 @@ type RemoveUserAttributeResult struct {
 }
 
 type UserService interface {
-	CreateUser(ctx context.Context, input CreateUserCmd) (*CreateUserResult, error)
 	GetUser(ctx context.Context, input GetUserCmd) (*GetUserResult, error)
 	UpdateUser(ctx context.Context, input UpdateUserCmd) (*UpdateUserResult, error)
 	DeleteUser(ctx context.Context, input DeleteUserCmd) (*DeleteUserResult, error)
