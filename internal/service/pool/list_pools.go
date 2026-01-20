@@ -4,12 +4,13 @@ import (
 	"context"
 
 	"github.com/go-mandacode/merr"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
 // ListPools implements [service.PoolService].
 func (s *Service) ListPools(ctx context.Context, input service.ListPoolsCmd) (*service.ListPoolsResult, error) {
-	pools, err := s.poolRepo.List(ctx)
+	pools, err := s.poolRepo.List(ctx, repo.ListOptions{}, nil)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to list pools", err)
 	}

@@ -3,9 +3,14 @@ package repo
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
+
+type ProviderRepositoryListFilter struct {
+	ProviderType *provider.AuthProviderType
+	NameContains *string
+	Enabled      *bool
+}
 
 type ProviderRepository interface {
 	Create(ctx context.Context, p *provider.Provider) error
@@ -15,10 +20,5 @@ type ProviderRepository interface {
 	UpdateWithTx(ctx context.Context, tx Tx, p *provider.Provider) error
 	Delete(ctx context.Context, id provider.ProviderID) error
 	DeleteWithTx(ctx context.Context, tx Tx, id provider.ProviderID) error
-	List(ctx context.Context) ([]*provider.Provider, error)
-	FindByName(ctx context.Context, name provider.ProviderName) (*provider.Provider, error)
-	FindByType(ctx context.Context, providerType provider.AuthProviderType) ([]*provider.Provider, error)
-	FindEnabled(ctx context.Context) ([]*provider.Provider, error)
-	FindByNameAndPoolID(ctx context.Context, name provider.ProviderName, poolID pool.PoolID) (*provider.Provider, error)
-	FindByTypeAndPoolID(ctx context.Context, providerType provider.AuthProviderType, poolID pool.PoolID) ([]*provider.Provider, error)
+	List(ctx context.Context, opts ListOptions, filter *ProviderRepositoryListFilter) ([]*provider.Provider, error)
 }
