@@ -7,6 +7,7 @@ type Pool struct {
 	name        PoolName
 	description PoolDescription
 	audiences   []string
+	attributes  []PoolAttribute
 	issuer      Issuer
 	createdAt   time.Time
 	updatedAt   time.Time
@@ -17,6 +18,7 @@ func NewPool(
 	name PoolName,
 	description PoolDescription,
 	audiences []string,
+	attributes []PoolAttribute,
 	issuer Issuer,
 	createdAt time.Time,
 	updatedAt time.Time,
@@ -36,6 +38,7 @@ func (p *Pool) ID() PoolID                   { return p.id }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }
 func (p *Pool) Audiences() []string          { return p.audiences }
+func (p *Pool) Attributes() []PoolAttribute  { return p.attributes }
 func (p *Pool) Issuer() Issuer               { return p.issuer }
 func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
 func (p *Pool) UpdatedAt() time.Time         { return p.updatedAt }
