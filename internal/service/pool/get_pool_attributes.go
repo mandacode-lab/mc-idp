@@ -21,10 +21,11 @@ func (s *Service) GetPoolAttributes(ctx context.Context, input service.GetPoolAt
 
 	attributes := p.Attributes()
 
-	// Convert slice of values to slice of pointers
-	poolAttributes := make([]*pool.PoolAttribute, len(attributes))
-	for i := range attributes {
-		poolAttributes[i] = &attributes[i]
+	// Convert map to slice of pointers
+	poolAttributes := make([]*pool.PoolAttribute, 0, len(attributes))
+	for _, attr := range attributes {
+		attrCopy := attr
+		poolAttributes = append(poolAttributes, &attrCopy)
 	}
 
 	return &service.GetPoolAttributesResult{
