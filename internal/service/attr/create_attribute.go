@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
@@ -21,7 +22,7 @@ func (s *Service) CreateAttribute(ctx context.Context, input service.CreateAttri
 	)
 
 	if err := s.attrRepo.Create(ctx, attribute); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create attribute", err)
 	}
 
 	return &service.CreateAttributeResult{

@@ -3,6 +3,7 @@ package attr
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/service"
 )
 
@@ -10,7 +11,11 @@ import (
 func (s *Service) UpdateAttribute(ctx context.Context, input service.UpdateAttributeCmd) (*service.UpdateAttributeResult, error) {
 	attribute, err := s.attrRepo.FindByID(ctx, input.AttributeID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find attribute", err)
+	}
+
+	if attribute == nil {
+		return nil, merr.New(merr.ErrNotFound, "attribute not found", nil)
 	}
 
 	if input.Name != nil {
@@ -26,7 +31,7 @@ func (s *Service) UpdateAttribute(ctx context.Context, input service.UpdateAttri
 	}
 
 	if err := s.attrRepo.Update(ctx, attribute); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to update attribute", err)
 	}
 
 	return &service.UpdateAttributeResult{
