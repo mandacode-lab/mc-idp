@@ -13,6 +13,7 @@ import (
 type CreatePoolCmd struct {
 	Name        pool.PoolName
 	Description pool.PoolDescription
+	Issuer      pool.Issuer
 }
 
 type CreatePoolResult struct {
@@ -52,7 +53,7 @@ func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*Cr
 		cmd.Description,
 		[]domain.Audience{},    // audiences
 		[]pool.PoolAttribute{}, // attributes
-		pool.Issuer(""),        // issuer
+		cmd.Issuer,
 		now,
 		now,
 	)
