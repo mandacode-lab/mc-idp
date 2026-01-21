@@ -43,8 +43,20 @@ func (s *updateProviderService) Execute(ctx context.Context, cmd UpdateProviderC
 		return nil, err
 	}
 
-	// TODO: Implement update logic when domain provides update methods
-	// For now, we return the existing provider
+	// Update name if provided
+	if cmd.Name != nil {
+		p.UpdateName(*cmd.Name)
+	}
+
+	// Update enabled if provided
+	if cmd.Enabled != nil {
+		p.UpdateEnabled(*cmd.Enabled)
+	}
+
+	// Persist changes
+	if err := s.providerRepo.Update(ctx, p); err != nil {
+		return nil, err
+	}
 
 	return &UpdateProviderResult{
 		Provider: NewProviderFromDomain(p),
