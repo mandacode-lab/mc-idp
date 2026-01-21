@@ -2,29 +2,17 @@ package client
 
 import (
 	"context"
-	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
-
-type ClientView struct {
-	PoolID    pool.PoolID
-	Name      client.ClientName
-	ClientID  client.ClientID
-	Audiences []domain.Audience
-	CreatedAt time.Time
-	UpdatedAt time.Time
-}
 
 type GetClientCmd struct {
 	ClientID client.ClientID
 }
 
 type GetClientResult struct {
-	ClientView
+	Client ClientView
 }
 
 type GetClientService interface {
@@ -54,13 +42,6 @@ func (s *getClientService) Execute(ctx context.Context, cmd GetClientCmd) (*GetC
 	}
 
 	return &GetClientResult{
-		ClientView: ClientView{
-			PoolID:    c.PoolID(),
-			Name:      c.Name(),
-			ClientID:  c.ClientID(),
-			Audiences: c.Audiences(),
-			CreatedAt: c.CreatedAt(),
-			UpdatedAt: c.UpdatedAt(),
-		},
+		Client: NewClientFromDomain(c),
 	}, nil
 }
