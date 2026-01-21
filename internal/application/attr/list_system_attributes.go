@@ -15,7 +15,7 @@ type ListSystemAttributesCmd struct {
 }
 
 type ListSystemAttributesResult struct {
-	Attributes []*attr.Attribute
+	Attributes []AttributeView
 }
 
 type ListSystemAttributesService interface {
@@ -49,6 +49,6 @@ func (s *listSystemAttributesService) Execute(ctx context.Context, cmd ListSyste
 	}
 
 	return &ListSystemAttributesResult{
-		Attributes: attributes,
+		Attributes: NewAttributeSliceFromDomain(attributes),
 	}, nil
 }

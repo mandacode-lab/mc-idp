@@ -17,7 +17,7 @@ type ListSigningKeysCmd struct {
 }
 
 type ListSigningKeysResult struct {
-	Keys []*signingkey.SigningKey
+	Keys []SigningKeyView
 }
 
 type ListSigningKeysService interface {
@@ -61,6 +61,6 @@ func (s *listSigningKeysService) Execute(ctx context.Context, cmd ListSigningKey
 	}
 
 	return &ListSigningKeysResult{
-		Keys: keys,
+		Keys: NewSigningKeySliceFromDomain(keys),
 	}, nil
 }

@@ -12,7 +12,7 @@ type GetProviderCmd struct {
 }
 
 type GetProviderResult struct {
-	Provider *provider.Provider
+	Provider ProviderView
 }
 
 type GetProviderService interface {
@@ -42,6 +42,6 @@ func (s *getProviderService) Execute(ctx context.Context, cmd GetProviderCmd) (*
 	}
 
 	return &GetProviderResult{
-		Provider: p,
+		Provider: NewProviderFromDomain(p),
 	}, nil
 }

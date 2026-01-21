@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
@@ -13,7 +12,7 @@ type GetActiveSigningKeyCmd struct {
 }
 
 type GetActiveSigningKeyResult struct {
-	Key *signingkey.SigningKey
+	Key SigningKeyView
 }
 
 type GetActiveSigningKeyService interface {
@@ -38,7 +37,11 @@ func (s *getActiveSigningKeyService) Execute(ctx context.Context, cmd GetActiveS
 		return nil, err
 	}
 
+	if key == nil {
+		return &GetActiveSigningKeyResult{}, nil
+	}
+
 	return &GetActiveSigningKeyResult{
-		Key: key,
+		Key: NewSigningKeyFromDomain(key),
 	}, nil
 }

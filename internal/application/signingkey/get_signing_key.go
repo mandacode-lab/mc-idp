@@ -12,7 +12,7 @@ type GetSigningKeyCmd struct {
 }
 
 type GetSigningKeyResult struct {
-	Key *signingkey.SigningKey
+	Key SigningKeyView
 }
 
 type GetSigningKeyService interface {
@@ -37,7 +37,11 @@ func (s *getSigningKeyService) Execute(ctx context.Context, cmd GetSigningKeyCmd
 		return nil, err
 	}
 
+	if key == nil {
+		return &GetSigningKeyResult{}, nil
+	}
+
 	return &GetSigningKeyResult{
-		Key: key,
+		Key: NewSigningKeyFromDomain(key),
 	}, nil
 }
