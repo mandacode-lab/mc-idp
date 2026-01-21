@@ -11,12 +11,8 @@ type DeleteAttributeCmd struct {
 	AttributeID attr.AttributeID
 }
 
-type DeleteAttributeResult struct {
-	Success bool
-}
-
 type DeleteAttributeService interface {
-	Execute(ctx context.Context, cmd DeleteAttributeCmd) (*DeleteAttributeResult, error)
+	Execute(ctx context.Context, cmd DeleteAttributeCmd) error
 }
 
 type deleteAttributeService struct {
@@ -31,12 +27,10 @@ func NewDeleteAttributeService(attrRepo repo.AttributeRepository) DeleteAttribut
 
 var _ DeleteAttributeService = (*deleteAttributeService)(nil)
 
-func (s *deleteAttributeService) Execute(ctx context.Context, cmd DeleteAttributeCmd) (*DeleteAttributeResult, error) {
+func (s *deleteAttributeService) Execute(ctx context.Context, cmd DeleteAttributeCmd) error {
 	if err := s.attrRepo.Delete(ctx, cmd.AttributeID); err != nil {
-		return nil, err
+		return err
 	}
 
-	return &DeleteAttributeResult{
-		Success: true,
-	}, nil
+	return nil
 }

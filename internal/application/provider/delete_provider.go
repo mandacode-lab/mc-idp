@@ -11,12 +11,8 @@ type DeleteProviderCmd struct {
 	ProviderID provider.ProviderID
 }
 
-type DeleteProviderResult struct {
-	Success bool
-}
-
 type DeleteProviderService interface {
-	Execute(ctx context.Context, cmd DeleteProviderCmd) (*DeleteProviderResult, error)
+	Execute(ctx context.Context, cmd DeleteProviderCmd) error
 }
 
 type deleteProviderService struct {
@@ -31,12 +27,10 @@ func NewDeleteProviderService(providerRepo repo.ProviderRepository) DeleteProvid
 
 var _ DeleteProviderService = (*deleteProviderService)(nil)
 
-func (s *deleteProviderService) Execute(ctx context.Context, cmd DeleteProviderCmd) (*DeleteProviderResult, error) {
+func (s *deleteProviderService) Execute(ctx context.Context, cmd DeleteProviderCmd) error {
 	if err := s.providerRepo.Delete(ctx, cmd.ProviderID); err != nil {
-		return nil, err
+		return err
 	}
 
-	return &DeleteProviderResult{
-		Success: true,
-	}, nil
+	return nil
 }

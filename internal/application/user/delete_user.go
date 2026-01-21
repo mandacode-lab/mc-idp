@@ -11,12 +11,8 @@ type DeleteUserCmd struct {
 	UserID user.UserID
 }
 
-type DeleteUserResult struct {
-	Success bool
-}
-
 type DeleteUserService interface {
-	Execute(ctx context.Context, cmd DeleteUserCmd) (*DeleteUserResult, error)
+	Execute(ctx context.Context, cmd DeleteUserCmd) error
 }
 
 type deleteUserService struct {
@@ -31,12 +27,10 @@ func NewDeleteUserService(userRepo repo.UserRepository) DeleteUserService {
 	}
 }
 
-func (s *deleteUserService) Execute(ctx context.Context, cmd DeleteUserCmd) (*DeleteUserResult, error) {
+func (s *deleteUserService) Execute(ctx context.Context, cmd DeleteUserCmd) error {
 	if err := s.userRepo.Delete(ctx, cmd.UserID); err != nil {
-		return nil, err
+		return err
 	}
 
-	return &DeleteUserResult{
-		Success: true,
-	}, nil
+	return nil
 }
