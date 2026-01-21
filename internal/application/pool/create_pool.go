@@ -1,0 +1,67 @@
+package pool
+
+import (
+	"context"
+	"time"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+)
+
+type CreatePoolCmd struct {
+	Name        pool.PoolName
+	Description pool.PoolDescription
+}
+
+type CreatePoolResult struct {
+	PoolID pool.PoolID
+}
+
+type CreatePoolService interface {
+	Execute(ctx context.Context, cmd CreatePoolCmd) (*CreatePoolResult, error)
+}
+
+type createPoolService struct {
+	poolRepo repo.PoolRepository
+	randGen  rand.Generator
+}
+
+func NewCreatePoolService(poolRepo repo.PoolRepository, randGen rand.Generator) CreatePoolService {
+	return &createPoolService{
+		poolRepo: poolRepo,
+		randGen:  randGen,
+	}
+}
+
+var _ CreatePoolService = (*createPoolService)(nil)
+
+func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*CreatePoolResult, error) {
+	poolIDStr, err := s.randGen.GenerateUUID()
+	if err != nil {
+		return nil, err
+	}
+
+	now := time.Now()
+	poolID := pool.PoolID(poolIDStr)
+
+	newPool := pool.NewPool(
+		poolID,
+		cmd.Name,
+		cmd.Description,
+		[]domain.Audience{},    // audiences
+		[]pool.PoolAttribute{}, // attributes
+		pool.Issuer(""),        // issuer
+		now,
+		now,
+	)
+
+	if err := s.poolRepo.Create(ctx, newPool); err != nil {
+		return nil, err
+	}
+
+	return &CreatePoolResult{
+		PoolID: poolID,
+	}, nil
+}

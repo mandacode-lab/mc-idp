@@ -1,0 +1,47 @@
+package pool
+
+import (
+	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+)
+
+type GetPoolCmd struct {
+	PoolID pool.PoolID
+}
+
+type GetPoolResult struct {
+	Pool *pool.Pool
+}
+
+type GetPoolService interface {
+	Execute(ctx context.Context, cmd GetPoolCmd) (*GetPoolResult, error)
+}
+
+type getPoolService struct {
+	poolRepo repo.PoolRepository
+}
+
+func NewGetPoolService(poolRepo repo.PoolRepository) GetPoolService {
+	return &getPoolService{
+		poolRepo: poolRepo,
+	}
+}
+
+var _ GetPoolService = (*getPoolService)(nil)
+
+func (s *getPoolService) Execute(ctx context.Context, cmd GetPoolCmd) (*GetPoolResult, error) {
+	p, err := s.poolRepo.FindByID(ctx, cmd.PoolID)
+	if err != nil {
+		return nil, err
+	}
+
+	if p == nil {
+		return nil, err
+	}
+
+	return &GetPoolResult{
+		Pool: p,
+	}, nil
+}
