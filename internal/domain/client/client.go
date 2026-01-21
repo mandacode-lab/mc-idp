@@ -9,7 +9,7 @@ import (
 type Client struct {
 	id        InternalID
 	clientID  ClientID
-	secret    ClientSecret
+	secret    EncryptedSecret
 	name      ClientName
 	createdAt time.Time
 	updatedAt time.Time
@@ -20,7 +20,7 @@ type Client struct {
 func NewClient(
 	id InternalID,
 	clientID ClientID,
-	secret ClientSecret,
+	secret EncryptedSecret,
 	name ClientName,
 	createdAt time.Time,
 	updatedAt time.Time,
@@ -34,10 +34,10 @@ func NewClient(
 	}
 }
 
-func (c *Client) ID() InternalID       { return c.id }
-func (c *Client) ClientID() ClientID   { return c.clientID }
-func (c *Client) Secret() ClientSecret { return c.secret }
-func (c *Client) Name() ClientName     { return c.name }
-func (c *Client) CreatedAt() time.Time { return c.createdAt }
-func (c *Client) UpdatedAt() time.Time { return c.updatedAt }
-func (c *Client) PoolID() pool.PoolID  { return c.poolID }
+func (c *Client) ID() InternalID          { return c.id }
+func (c *Client) ClientID() ClientID      { return c.clientID }
+func (c *Client) Secret() EncryptedSecret { return c.secret }
+func (c *Client) Name() ClientName        { return c.name }
+func (c *Client) CreatedAt() time.Time    { return c.createdAt }
+func (c *Client) UpdatedAt() time.Time    { return c.updatedAt }
+func (c *Client) PoolID() pool.PoolID     { return c.poolID }

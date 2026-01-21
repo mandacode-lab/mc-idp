@@ -6,4 +6,4 @@ type ClientID string
 
 type ClientName string
 
-type ClientSecret string
+type EncryptedSecret string
