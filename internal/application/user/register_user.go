@@ -17,7 +17,7 @@ type RegisterUserCmd struct {
 }
 
 type RegisterUserResult struct {
-	UserID user.UserID
+	User UserView
 }
 
 type RegisterUserService interface {
@@ -63,6 +63,6 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 	}
 
 	return &RegisterUserResult{
-		UserID: userID,
+		User: NewUserFromDomain(newUser),
 	}, nil
 }

@@ -15,7 +15,7 @@ type CreateAttributeCmd struct {
 }
 
 type CreateAttributeResult struct {
-	AttributeID attr.AttributeID
+	Attribute AttributeView
 }
 
 type CreateAttributeService interface {
@@ -50,6 +50,6 @@ func (s *createAttributeService) Execute(ctx context.Context, cmd CreateAttribut
 	}
 
 	return &CreateAttributeResult{
-		AttributeID: attribute.ID(),
+		Attribute: NewAttributeFromDomain(attribute),
 	}, nil
 }

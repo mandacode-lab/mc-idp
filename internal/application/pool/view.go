@@ -6,6 +6,12 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
+type PoolAttributeView struct {
+	AttributeID string
+	Required    bool
+	Mutable     bool
+}
+
 type PoolView struct {
 	ID          string
 	Name        string

@@ -12,7 +12,7 @@ type GetPoolAttributesCmd struct {
 }
 
 type GetPoolAttributesResult struct {
-	PoolAttributes []*pool.PoolAttribute
+	PoolAttributes []PoolAttributeView
 }
 
 type GetPoolAttributesService interface {
@@ -43,11 +43,14 @@ func (s *getPoolAttributesService) Execute(ctx context.Context, cmd GetPoolAttri
 
 	attributes := p.Attributes()
 
-	// Convert map to slice of pointers
-	poolAttributes := make([]*pool.PoolAttribute, 0, len(attributes))
+	// Convert map to slice of views
+	poolAttributes := make([]PoolAttributeView, 0, len(attributes))
 	for _, attr := range attributes {
-		attrCopy := attr
-		poolAttributes = append(poolAttributes, &attrCopy)
+		poolAttributes = append(poolAttributes, PoolAttributeView{
+			AttributeID: string(attr.AttributeID()),
+			Required:    attr.Required(),
+			Mutable:     attr.Mutable(),
+		})
 	}
 
 	return &GetPoolAttributesResult{
