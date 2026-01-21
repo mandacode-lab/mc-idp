@@ -1,0 +1,43 @@
+package signingkey
+
+import (
+	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+)
+
+type GetSigningKeyCmd struct {
+	KeyID signingkey.KeyID
+}
+
+type GetSigningKeyResult struct {
+	Key *signingkey.SigningKey
+}
+
+type GetSigningKeyService interface {
+	Execute(ctx context.Context, cmd GetSigningKeyCmd) (*GetSigningKeyResult, error)
+}
+
+type getSigningKeyService struct {
+	signingKeyRepo repo.SigningKeyRepository
+}
+
+func NewGetSigningKeyService(signingKeyRepo repo.SigningKeyRepository) GetSigningKeyService {
+	return &getSigningKeyService{
+		signingKeyRepo: signingKeyRepo,
+	}
+}
+
+var _ GetSigningKeyService = (*getSigningKeyService)(nil)
+
+func (s *getSigningKeyService) Execute(ctx context.Context, cmd GetSigningKeyCmd) (*GetSigningKeyResult, error) {
+	key, err := s.signingKeyRepo.Find(ctx, cmd.KeyID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &GetSigningKeyResult{
+		Key: key,
+	}, nil
+}

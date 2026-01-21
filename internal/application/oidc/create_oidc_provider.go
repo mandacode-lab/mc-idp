@@ -1,0 +1,78 @@
+package oidc
+
+import (
+	"context"
+	"time"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+)
+
+type CreateOIDCProviderCmd struct {
+	Name         provider.ProviderName
+	IssuerURL    provider.IssuerURL
+	ClientID     provider.ClientID
+	ClientSecret provider.EncryptedClientSecret
+	RedirectURI  provider.RedirectURI
+	Scopes       []provider.Scope
+}
+
+type CreateOIDCProviderResult struct {
+	ProviderID provider.ProviderID
+}
+
+type CreateOIDCProviderService interface {
+	Execute(ctx context.Context, cmd CreateOIDCProviderCmd) (*CreateOIDCProviderResult, error)
+}
+
+type createOIDCProviderService struct {
+	providerRepo repo.ProviderRepository
+	randGen      rand.Generator
+}
+
+func NewCreateOIDCProviderService(providerRepo repo.ProviderRepository, randGen rand.Generator) CreateOIDCProviderService {
+	return &createOIDCProviderService{
+		providerRepo: providerRepo,
+		randGen:      randGen,
+	}
+}
+
+var _ CreateOIDCProviderService = (*createOIDCProviderService)(nil)
+
+func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCProviderCmd) (*CreateOIDCProviderResult, error) {
+	providerIDStr, err := s.randGen.GenerateUUID()
+	if err != nil {
+		return nil, err
+	}
+
+	now := time.Now()
+	providerID := provider.ProviderID(providerIDStr)
+
+	oidcProvider := provider.NewOIDCProvider(
+		cmd.IssuerURL,
+		cmd.ClientID,
+		cmd.ClientSecret,
+		cmd.RedirectURI,
+		cmd.Scopes,
+		providerID,
+	)
+
+	newProvider := provider.NewProvider(
+		providerID,
+		cmd.Name,
+		provider.AuthProviderTypeOIDC,
+		true, // Enabled by default
+		oidcProvider,
+		now,
+		now,
+	)
+
+	if err := s.providerRepo.Create(ctx, newProvider); err != nil {
+		return nil, err
+	}
+
+	return &CreateOIDCProviderResult{
+		ProviderID: providerID,
+	}, nil
+}

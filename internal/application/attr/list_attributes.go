@@ -1,0 +1,52 @@
+package attr
+
+import (
+	"context"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+)
+
+type ListAttributesCmd struct {
+	NameContains *string
+	DataType     *attr.AttributeDataType
+	Limit        int
+	Offset       int
+}
+
+type ListAttributesResult struct {
+	Attributes []*attr.Attribute
+}
+
+type ListAttributesService interface {
+	Execute(ctx context.Context, cmd ListAttributesCmd) (*ListAttributesResult, error)
+}
+
+type listAttributesService struct {
+	attrRepo repo.AttributeRepository
+}
+
+func NewListAttributesService(attrRepo repo.AttributeRepository) ListAttributesService {
+	return &listAttributesService{
+		attrRepo: attrRepo,
+	}
+}
+
+var _ ListAttributesService = (*listAttributesService)(nil)
+
+func (s *listAttributesService) Execute(ctx context.Context, cmd ListAttributesCmd) (*ListAttributesResult, error) {
+	attributes, err := s.attrRepo.List(ctx, repo.ListOptions{
+		Limit:  cmd.Limit,
+		Offset: cmd.Offset,
+	}, &repo.AttributeRepositoryListFilter{
+		NameContains: cmd.NameContains,
+		DataType:     cmd.DataType,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ListAttributesResult{
+		Attributes: attributes,
+	}, nil
+}
