@@ -47,20 +47,8 @@ func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*
 		return nil, err
 	}
 
-	clientViews := make([]ClientView, len(clients))
-	for i, c := range clients {
-		clientViews[i] = ClientView{
-			PoolID:    c.PoolID(),
-			Name:      c.Name(),
-			ClientID:  c.ClientID(),
-			Audiences: c.Audiences(),
-			CreatedAt: c.CreatedAt(),
-			UpdatedAt: c.UpdatedAt(),
-		}
-	}
-
 	return &ListClientsResult{
-		Clients: clientViews,
-		Total:   len(clientViews),
+		Clients: NewClientSliceFromDomain(clients),
+		Total:   len(clients),
 	}, nil
 }
