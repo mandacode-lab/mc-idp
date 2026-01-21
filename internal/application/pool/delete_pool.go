@@ -11,12 +11,8 @@ type DeletePoolCmd struct {
 	PoolID pool.PoolID
 }
 
-type DeletePoolResult struct {
-	Success bool
-}
-
 type DeletePoolService interface {
-	Execute(ctx context.Context, cmd DeletePoolCmd) (*DeletePoolResult, error)
+	Execute(ctx context.Context, cmd DeletePoolCmd) error
 }
 
 type deletePoolService struct {
@@ -31,12 +27,10 @@ func NewDeletePoolService(poolRepo repo.PoolRepository) DeletePoolService {
 
 var _ DeletePoolService = (*deletePoolService)(nil)
 
-func (s *deletePoolService) Execute(ctx context.Context, cmd DeletePoolCmd) (*DeletePoolResult, error) {
+func (s *deletePoolService) Execute(ctx context.Context, cmd DeletePoolCmd) error {
 	if err := s.poolRepo.Delete(ctx, cmd.PoolID); err != nil {
-		return nil, err
+		return err
 	}
 
-	return &DeletePoolResult{
-		Success: true,
-	}, nil
+	return nil
 }

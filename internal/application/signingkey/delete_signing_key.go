@@ -11,12 +11,8 @@ type DeleteSigningKeyCmd struct {
 	KeyID signingkey.KeyID
 }
 
-type DeleteSigningKeyResult struct {
-	Success bool
-}
-
 type DeleteSigningKeyService interface {
-	Execute(ctx context.Context, cmd DeleteSigningKeyCmd) (*DeleteSigningKeyResult, error)
+	Execute(ctx context.Context, cmd DeleteSigningKeyCmd) error
 }
 
 type deleteSigningKeyService struct {
@@ -31,12 +27,10 @@ func NewDeleteSigningKeyService(signingKeyRepo repo.SigningKeyRepository) Delete
 
 var _ DeleteSigningKeyService = (*deleteSigningKeyService)(nil)
 
-func (s *deleteSigningKeyService) Execute(ctx context.Context, cmd DeleteSigningKeyCmd) (*DeleteSigningKeyResult, error) {
+func (s *deleteSigningKeyService) Execute(ctx context.Context, cmd DeleteSigningKeyCmd) error {
 	if err := s.signingKeyRepo.Delete(ctx, cmd.KeyID); err != nil {
-		return nil, err
+		return err
 	}
 
-	return &DeleteSigningKeyResult{
-		Success: true,
-	}, nil
+	return nil
 }
