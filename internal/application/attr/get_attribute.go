@@ -12,7 +12,7 @@ type GetAttributeCmd struct {
 }
 
 type GetAttributeResult struct {
-	Attribute *attr.Attribute
+	Attribute AttributeView
 }
 
 type GetAttributeService interface {
@@ -42,6 +42,6 @@ func (s *getAttributeService) Execute(ctx context.Context, cmd GetAttributeCmd) 
 	}
 
 	return &GetAttributeResult{
-		Attribute: attribute,
+		Attribute: NewAttributeFromDomain(attribute),
 	}, nil
 }

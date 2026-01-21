@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
@@ -16,7 +15,7 @@ type ListUsersCmd struct {
 }
 
 type ListUsersResult struct {
-	Users []*user.User
+	Users []UserView
 }
 
 type ListUsersService interface {
@@ -48,6 +47,6 @@ func (s *listUsersService) Execute(ctx context.Context, cmd ListUsersCmd) (*List
 	}
 
 	return &ListUsersResult{
-		Users: users,
+		Users: NewUserSliceFromDomain(users),
 	}, nil
 }

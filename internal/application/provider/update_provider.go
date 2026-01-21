@@ -14,7 +14,7 @@ type UpdateProviderCmd struct {
 }
 
 type UpdateProviderResult struct {
-	Provider *provider.Provider
+	Provider ProviderView
 }
 
 type UpdateProviderService interface {
@@ -47,6 +47,6 @@ func (s *updateProviderService) Execute(ctx context.Context, cmd UpdateProviderC
 	// For now, we return the existing provider
 
 	return &UpdateProviderResult{
-		Provider: p,
+		Provider: NewProviderFromDomain(p),
 	}, nil
 }

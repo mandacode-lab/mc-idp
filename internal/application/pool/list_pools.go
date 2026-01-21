@@ -3,7 +3,6 @@ package pool
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
@@ -14,7 +13,7 @@ type ListPoolsCmd struct {
 }
 
 type ListPoolsResult struct {
-	Pools []*pool.Pool
+	Pools []PoolView
 }
 
 type ListPoolsService interface {
@@ -45,6 +44,6 @@ func (s *listPoolsService) Execute(ctx context.Context, cmd ListPoolsCmd) (*List
 	}
 
 	return &ListPoolsResult{
-		Pools: pools,
+		Pools: NewPoolSliceFromDomain(pools),
 	}, nil
 }

@@ -16,7 +16,7 @@ type ListProvidersCmd struct {
 }
 
 type ListProvidersResult struct {
-	Providers []*provider.Provider
+	Providers []ProviderView
 }
 
 type ListProvidersService interface {
@@ -49,6 +49,6 @@ func (s *listProvidersService) Execute(ctx context.Context, cmd ListProvidersCmd
 	}
 
 	return &ListProvidersResult{
-		Providers: providers,
+		Providers: NewProviderSliceFromDomain(providers),
 	}, nil
 }

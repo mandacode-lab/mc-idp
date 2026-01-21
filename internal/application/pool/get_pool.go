@@ -12,7 +12,7 @@ type GetPoolCmd struct {
 }
 
 type GetPoolResult struct {
-	Pool *pool.Pool
+	Pool PoolView
 }
 
 type GetPoolService interface {
@@ -42,6 +42,6 @@ func (s *getPoolService) Execute(ctx context.Context, cmd GetPoolCmd) (*GetPoolR
 	}
 
 	return &GetPoolResult{
-		Pool: p,
+		Pool: NewPoolFromDomain(p),
 	}, nil
 }

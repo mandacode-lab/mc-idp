@@ -52,7 +52,7 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 		userID,
 		cmd.Subject,
 		cmd.PoolID,
-		[]user.Role{},                       // empty roles
+		[]user.Role{}, // empty roles
 		map[attr.AttributeID]user.UserAttribute{}, // empty attributes
 		now,
 		now,

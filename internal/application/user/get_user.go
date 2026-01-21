@@ -11,8 +11,12 @@ type GetUserCmd struct {
 	UserID user.UserID
 }
 
+type GetUserResult struct {
+	User UserView
+}
+
 type GetUserService interface {
-	Execute(ctx context.Context, cmd GetUserCmd) (*user.User, error)
+	Execute(ctx context.Context, cmd GetUserCmd) (*GetUserResult, error)
 }
 
 type getUserService struct {
@@ -27,6 +31,17 @@ func NewGetUserService(userRepo repo.UserRepository) GetUserService {
 	}
 }
 
-func (s *getUserService) Execute(ctx context.Context, cmd GetUserCmd) (*user.User, error) {
-	return s.userRepo.FindByID(ctx, cmd.UserID)
+func (s *getUserService) Execute(ctx context.Context, cmd GetUserCmd) (*GetUserResult, error) {
+	u, err := s.userRepo.FindByID(ctx, cmd.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	if u == nil {
+		return nil, err
+	}
+
+	return &GetUserResult{
+		User: NewUserFromDomain(u),
+	}, nil
 }
