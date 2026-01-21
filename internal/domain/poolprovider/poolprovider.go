@@ -1,6 +1,9 @@
 package poolprovider
 
 import (
+	"time"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
@@ -9,7 +12,9 @@ type PoolProvider struct {
 	poolID     pool.PoolID
 	providerID provider.ProviderID
 	enabled    bool
-	mappings   []*AttributeMapping
+	mappings   map[attr.AttributeID]*AttributeMapping
+	createdAt  time.Time
+	updatedAt  time.Time
 }
 
 func NewPoolProvider(
@@ -17,16 +22,32 @@ func NewPoolProvider(
 	providerID provider.ProviderID,
 	enabled bool,
 	mappings []*AttributeMapping,
+	createdAt time.Time,
+	updatedAt time.Time,
 ) *PoolProvider {
+	// Convert slice to map
+	mappingMap := make(map[attr.AttributeID]*AttributeMapping)
+	for _, mapping := range mappings {
+		mappingMap[mapping.AttributeID()] = mapping
+	}
+
 	return &PoolProvider{
 		poolID:     poolID,
 		providerID: providerID,
 		enabled:    enabled,
-		mappings:   mappings,
+		mappings:   mappingMap,
+		createdAt:  createdAt,
+		updatedAt:  updatedAt,
 	}
 }
 
-func (pp *PoolProvider) PoolID() pool.PoolID             { return pp.poolID }
-func (pp *PoolProvider) ProviderID() provider.ProviderID { return pp.providerID }
-func (pp *PoolProvider) Enabled() bool                   { return pp.enabled }
-func (pp *PoolProvider) Mappings() []*AttributeMapping   { return pp.mappings }
+func (pp *PoolProvider) PoolID() pool.PoolID { return pp.poolID }
+func (pp *PoolProvider) ProviderID() provider.ProviderID {
+	return pp.providerID
+}
+func (pp *PoolProvider) Enabled() bool { return pp.enabled }
+func (pp *PoolProvider) Mappings() map[attr.AttributeID]*AttributeMapping {
+	return pp.mappings
+}
+func (pp *PoolProvider) CreatedAt() time.Time { return pp.createdAt }
+func (pp *PoolProvider) UpdatedAt() time.Time { return pp.updatedAt }
