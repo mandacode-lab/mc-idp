@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
@@ -79,7 +79,7 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 		userID,
 		subject,
 		cmd.PoolID,
-		[]user.Role{}, // empty roles
+		[]user.Role{},  // empty roles
 		cmd.Attributes, // attributes from command
 		now,
 		now,
