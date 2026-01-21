@@ -5,15 +5,19 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
 type RegisterUserCmd struct {
-	Subject user.Subject
-	PoolID  pool.PoolID
+	PoolID      pool.PoolID
+	ProviderID  provider.ProviderID
+	ProviderUID userprovider.ProviderUID
+	Attributes  map[attr.AttributeID]user.UserAttribute
 }
 
 type RegisterUserResult struct {
@@ -25,14 +29,23 @@ type RegisterUserService interface {
 }
 
 type registerUserService struct {
-	userRepo repo.UserRepository
-	randGen  rand.Generator
+	userRepo         repo.UserRepository
+	userProviderRepo repo.UserProviderRepository
+	txManager        repo.TxManager
+	randGen          rand.Generator
 }
 
-func NewRegisterUserService(userRepo repo.UserRepository, randGen rand.Generator) RegisterUserService {
+func NewRegisterUserService(
+	userRepo repo.UserRepository,
+	userProviderRepo repo.UserProviderRepository,
+	txManager repo.TxManager,
+	randGen rand.Generator,
+) RegisterUserService {
 	return &registerUserService{
-		userRepo: userRepo,
-		randGen:  randGen,
+		userRepo:         userRepo,
+		userProviderRepo: userProviderRepo,
+		txManager:        txManager,
+		randGen:          randGen,
 	}
 }
 
@@ -46,23 +59,63 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 	}
 	userID := user.UserID(userIDStr)
 
-	// Create new user with empty roles and attributes
+	// Generate Subject (auto-generated)
+	subjectStr, err := s.randGen.GenerateUUID()
+	if err != nil {
+		return nil, err
+	}
+	subject := user.Subject(subjectStr)
+
+	// Generate UserProviderID
+	userProviderIDStr, err := s.randGen.GenerateUUID()
+	if err != nil {
+		return nil, err
+	}
+	userProviderID := userprovider.UserProviderID(userProviderIDStr)
+
+	// Create new user with attributes from cmd
 	now := time.Now()
 	newUser := user.NewUser(
 		userID,
-		cmd.Subject,
+		subject,
 		cmd.PoolID,
 		[]user.Role{}, // empty roles
-		map[attr.AttributeID]user.UserAttribute{}, // empty attributes
+		cmd.Attributes, // attributes from command
 		now,
 		now,
 	)
 
-	if err := s.userRepo.Create(ctx, newUser); err != nil {
+	// Create UserProvider linking user to provider
+	newUserProvider := userprovider.NewUserProvider(
+		userProviderID,
+		userID,
+		cmd.ProviderID,
+		cmd.ProviderUID,
+		now,
+	)
+
+	// Execute in transaction
+	var createdUser *user.User
+	err = s.txManager.WithTx(ctx, func(tx repo.Tx) error {
+		// Create user
+		if err := s.userRepo.CreateWithTx(ctx, tx, newUser); err != nil {
+			return err
+		}
+
+		// Create user provider
+		if err := s.userProviderRepo.CreateWithTx(ctx, tx, newUserProvider); err != nil {
+			return err
+		}
+
+		createdUser = newUser
+		return nil
+	})
+
+	if err != nil {
 		return nil, err
 	}
 
 	return &RegisterUserResult{
-		User: NewUserFromDomain(newUser),
+		User: NewUserFromDomain(createdUser),
 	}, nil
 }
