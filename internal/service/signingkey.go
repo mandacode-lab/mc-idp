@@ -43,11 +43,11 @@ type DeleteSigningKeyResult struct {
 }
 
 type ListSigningKeysCmd struct {
-	PoolID  *pool.PoolID
-	Active  *bool
-	KeyID   *signingkey.KeyID
-	Limit   int
-	Offset  int
+	PoolID *pool.PoolID
+	Active *bool
+	KeyID  *signingkey.KeyID
+	Limit  int
+	Offset int
 }
 
 type ListSigningKeysResult struct {
