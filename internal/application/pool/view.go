@@ -22,6 +22,22 @@ type PoolView struct {
 	UpdatedAt   time.Time
 }
 
+func NewPoolAttributeFromDomain(pa *pool.PoolAttribute) PoolAttributeView {
+	return PoolAttributeView{
+		AttributeID: string(pa.AttributeID()),
+		Required:    pa.Required(),
+		Mutable:     pa.Mutable(),
+	}
+}
+
+func NewPoolAttributeSliceFromDomain(attrs []*pool.PoolAttribute) []PoolAttributeView {
+	views := make([]PoolAttributeView, len(attrs))
+	for i, attr := range attrs {
+		views[i] = NewPoolAttributeFromDomain(attr)
+	}
+	return views
+}
+
 func NewPoolFromDomain(p *pool.Pool) PoolView {
 	audiences := make([]string, len(p.Audiences()))
 	for i, a := range p.Audiences() {
