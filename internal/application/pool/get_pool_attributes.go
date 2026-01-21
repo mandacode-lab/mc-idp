@@ -43,17 +43,13 @@ func (s *getPoolAttributesService) Execute(ctx context.Context, cmd GetPoolAttri
 
 	attributes := p.Attributes()
 
-	// Convert map to slice of views
-	poolAttributes := make([]PoolAttributeView, 0, len(attributes))
+	attrsSlice := make([]*pool.PoolAttribute, 0, len(attributes))
 	for _, attr := range attributes {
-		poolAttributes = append(poolAttributes, PoolAttributeView{
-			AttributeID: string(attr.AttributeID()),
-			Required:    attr.Required(),
-			Mutable:     attr.Mutable(),
-		})
+		attrCopy := attr
+		attrsSlice = append(attrsSlice, &attrCopy)
 	}
 
 	return &GetPoolAttributesResult{
-		PoolAttributes: poolAttributes,
+		PoolAttributes: NewPoolAttributeSliceFromDomain(attrsSlice),
 	}, nil
 }
