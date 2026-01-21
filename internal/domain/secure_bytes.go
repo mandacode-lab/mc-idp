@@ -18,8 +18,11 @@ type SecureBytes struct {
 
 // NewSecureBytes creates a new SecureBytes instance.
 func NewSecureBytes(data []byte) *SecureBytes {
+	copiedData := make([]byte, len(data))
+	copy(copiedData, data)
+
 	return &SecureBytes{
-		data: data,
+		data: copiedData,
 	}
 }
 
@@ -53,4 +56,32 @@ func (s *SecureBytes) Len() int {
 		return -1
 	}
 	return len(s.data)
+}
+
+// Compare securely compares the SecureBytes with another byte slice.
+func (s *SecureBytes) Compare(other []byte) (bool, error) {
+	// // Ensure other is always cleared, even if lengths don't match or an error occurs
+	tmp := make([]byte, len(other))
+	copy(tmp, other)
+	defer func() {
+		for i := range tmp {
+			tmp[i] = 0
+		}
+	}()
+
+	data, err := s.Bytes()
+	if err != nil {
+		return false, err
+	}
+
+	if len(data) != len(tmp) {
+		return false, nil
+	}
+
+	var result byte
+	for i := range data {
+		result |= data[i] ^ tmp[i]
+	}
+
+	return result == 0, nil
 }
