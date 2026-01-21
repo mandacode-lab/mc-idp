@@ -16,7 +16,7 @@ type CreatePoolCmd struct {
 }
 
 type CreatePoolResult struct {
-	PoolID pool.PoolID
+	Pool PoolView
 }
 
 type CreatePoolService interface {
@@ -62,6 +62,6 @@ func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*Cr
 	}
 
 	return &CreatePoolResult{
-		PoolID: poolID,
+		Pool: NewPoolFromDomain(newPool),
 	}, nil
 }

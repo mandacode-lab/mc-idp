@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	providerapp "github.com/mandacode-com/mandacode-idp/internal/application/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -19,7 +20,7 @@ type CreateOIDCProviderCmd struct {
 }
 
 type CreateOIDCProviderResult struct {
-	ProviderID provider.ProviderID
+	Provider providerapp.ProviderView
 }
 
 type CreateOIDCProviderService interface {
@@ -73,6 +74,6 @@ func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCP
 	}
 
 	return &CreateOIDCProviderResult{
-		ProviderID: providerID,
+		Provider: providerapp.NewProviderFromDomain(newProvider),
 	}, nil
 }

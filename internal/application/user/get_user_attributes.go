@@ -3,7 +3,6 @@ package user
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -13,7 +12,7 @@ type GetUserAttributesCmd struct {
 }
 
 type GetUserAttributesResult struct {
-	UserAttributes map[attr.AttributeID]user.UserAttribute
+	UserAttributes map[string]UserAttributeView
 }
 
 type GetUserAttributesService interface {
@@ -42,7 +41,17 @@ func (s *getUserAttributesService) Execute(ctx context.Context, cmd GetUserAttri
 		return nil, err
 	}
 
+	attrs := make(map[string]UserAttributeView)
+	for k, v := range u.GetAttributes() {
+		attrs[string(k)] = UserAttributeView{
+			AttributeID: string(v.AttributeID()),
+			Value:       []byte(v.Value()),
+			CreatedAt:   v.CreatedAt(),
+			UpdatedAt:   v.UpdatedAt(),
+		}
+	}
+
 	return &GetUserAttributesResult{
-		UserAttributes: u.GetAttributes(),
+		UserAttributes: attrs,
 	}, nil
 }
