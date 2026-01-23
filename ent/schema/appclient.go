@@ -19,6 +19,7 @@ func (AppClient) Fields() []ent.Field {
 		field.String("id"),
 		field.String("client_id").
 			NotEmpty().
+			Immutable().
 			Unique(),
 		field.String("encrypted_secret").
 			Sensitive().

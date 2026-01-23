@@ -33,20 +33,6 @@ func (_u *PoolUpdate) Where(ps ...predicate.Pool) *PoolUpdate {
 	return _u
 }
 
-// SetPoolID sets the "pool_id" field.
-func (_u *PoolUpdate) SetPoolID(v string) *PoolUpdate {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *PoolUpdate) SetNillablePoolID(v *string) *PoolUpdate {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *PoolUpdate) SetName(v string) *PoolUpdate {
 	_u.mutation.SetName(v)
@@ -344,11 +330,6 @@ func (_u *PoolUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PoolUpdate) check() error {
-	if v, ok := _u.mutation.PoolID(); ok {
-		if err := pool.PoolIDValidator(v); err != nil {
-			return &ValidationError{Name: "pool_id", err: fmt.Errorf(`ent: validator failed for field "Pool.pool_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := pool.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Pool.name": %w`, err)}
@@ -368,9 +349,6 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.PoolID(); ok {
-		_spec.SetField(pool.FieldPoolID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(pool.FieldName, field.TypeString, value)
@@ -636,20 +614,6 @@ type PoolUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *PoolMutation
-}
-
-// SetPoolID sets the "pool_id" field.
-func (_u *PoolUpdateOne) SetPoolID(v string) *PoolUpdateOne {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *PoolUpdateOne) SetNillablePoolID(v *string) *PoolUpdateOne {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
-	return _u
 }
 
 // SetName sets the "name" field.
@@ -962,11 +926,6 @@ func (_u *PoolUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PoolUpdateOne) check() error {
-	if v, ok := _u.mutation.PoolID(); ok {
-		if err := pool.PoolIDValidator(v); err != nil {
-			return &ValidationError{Name: "pool_id", err: fmt.Errorf(`ent: validator failed for field "Pool.pool_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := pool.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Pool.name": %w`, err)}
@@ -1003,9 +962,6 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.PoolID(); ok {
-		_spec.SetField(pool.FieldPoolID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(pool.FieldName, field.TypeString, value)

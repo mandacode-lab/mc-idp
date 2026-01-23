@@ -32,20 +32,6 @@ func (_u *ProviderUpdate) Where(ps ...predicate.Provider) *ProviderUpdate {
 	return _u
 }
 
-// SetProviderID sets the "provider_id" field.
-func (_u *ProviderUpdate) SetProviderID(v string) *ProviderUpdate {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *ProviderUpdate) SetNillableProviderID(v *string) *ProviderUpdate {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *ProviderUpdate) SetName(v string) *ProviderUpdate {
 	_u.mutation.SetName(v)
@@ -248,11 +234,6 @@ func (_u *ProviderUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ProviderUpdate) check() error {
-	if v, ok := _u.mutation.ProviderID(); ok {
-		if err := entprovider.ProviderIDValidator(v); err != nil {
-			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "Provider.provider_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := entprovider.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Provider.name": %w`, err)}
@@ -277,9 +258,6 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.ProviderID(); ok {
-		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(entprovider.FieldName, field.TypeString, value)
@@ -433,20 +411,6 @@ type ProviderUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ProviderMutation
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *ProviderUpdateOne) SetProviderID(v string) *ProviderUpdateOne {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *ProviderUpdateOne) SetNillableProviderID(v *string) *ProviderUpdateOne {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
-	return _u
 }
 
 // SetName sets the "name" field.
@@ -664,11 +628,6 @@ func (_u *ProviderUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ProviderUpdateOne) check() error {
-	if v, ok := _u.mutation.ProviderID(); ok {
-		if err := entprovider.ProviderIDValidator(v); err != nil {
-			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "Provider.provider_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := entprovider.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Provider.name": %w`, err)}
@@ -710,9 +669,6 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.ProviderID(); ok {
-		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(entprovider.FieldName, field.TypeString, value)

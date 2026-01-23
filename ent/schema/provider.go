@@ -20,6 +20,7 @@ func (Provider) Fields() []ent.Field {
 		field.String("id"),
 		field.String("provider_id").
 			NotEmpty().
+			Immutable().
 			Unique(),
 		field.String("name").
 			NotEmpty(),

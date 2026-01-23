@@ -32,20 +32,6 @@ func (_u *UserUpdate) Where(ps ...predicate.User) *UserUpdate {
 	return _u
 }
 
-// SetSubject sets the "subject" field.
-func (_u *UserUpdate) SetSubject(v string) *UserUpdate {
-	_u.mutation.SetSubject(v)
-	return _u
-}
-
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableSubject(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
-	return _u
-}
-
 // SetPoolID sets the "pool_id" field.
 func (_u *UserUpdate) SetPoolID(v string) *UserUpdate {
 	_u.mutation.SetPoolID(v)
@@ -218,11 +204,6 @@ func (_u *UserUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdate) check() error {
-	if v, ok := _u.mutation.Subject(); ok {
-		if err := user.SubjectValidator(v); err != nil {
-			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "User.subject": %w`, err)}
-		}
-	}
 	if _u.mutation.PoolCleared() && len(_u.mutation.PoolIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "User.pool"`)
 	}
@@ -240,9 +221,6 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.Subject(); ok {
-		_spec.SetField(user.FieldSubject, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Roles(); ok {
 		_spec.SetField(user.FieldRoles, field.TypeJSON, value)
@@ -395,20 +373,6 @@ type UserUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *UserMutation
-}
-
-// SetSubject sets the "subject" field.
-func (_u *UserUpdateOne) SetSubject(v string) *UserUpdateOne {
-	_u.mutation.SetSubject(v)
-	return _u
-}
-
-// SetNillableSubject sets the "subject" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableSubject(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetSubject(*v)
-	}
-	return _u
 }
 
 // SetPoolID sets the "pool_id" field.
@@ -596,11 +560,6 @@ func (_u *UserUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdateOne) check() error {
-	if v, ok := _u.mutation.Subject(); ok {
-		if err := user.SubjectValidator(v); err != nil {
-			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "User.subject": %w`, err)}
-		}
-	}
 	if _u.mutation.PoolCleared() && len(_u.mutation.PoolIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "User.pool"`)
 	}
@@ -635,9 +594,6 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.Subject(); ok {
-		_spec.SetField(user.FieldSubject, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Roles(); ok {
 		_spec.SetField(user.FieldRoles, field.TypeJSON, value)

@@ -20,6 +20,7 @@ func (SigningKey) Fields() []ent.Field {
 		field.String("id"),
 		field.String("key_id").
 			NotEmpty().
+			Immutable().
 			Unique(),
 		field.Enum("algorithm").
 			GoType(signingkey.KeyAlgorithm("")),

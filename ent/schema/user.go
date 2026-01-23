@@ -19,6 +19,7 @@ func (User) Fields() []ent.Field {
 		field.String("id"),
 		field.String("subject").
 			NotEmpty().
+			Immutable().
 			Unique(),
 		field.String("pool_id"),
 		field.Strings("roles"),

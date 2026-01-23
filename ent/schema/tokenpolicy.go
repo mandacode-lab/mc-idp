@@ -20,6 +20,7 @@ func (TokenPolicy) Fields() []ent.Field {
 		field.String("id"),
 		field.String("policy_id").
 			NotEmpty().
+			Immutable().
 			Unique(),
 		field.String("name"),
 		field.String("pool_id"),
