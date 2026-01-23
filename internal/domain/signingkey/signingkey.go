@@ -2,18 +2,16 @@ package signingkey
 
 import (
 	"time"
-
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
 // SigningKey represents a JWT signing key with metadata stored in DB.
 // Actual key material is stored in AWS Secrets Manager.
 type SigningKey struct {
-	id        KeyID
-	poolID    pool.PoolID
+	kid       KeyID
 	algorithm KeyAlgorithm
 	status    KeyStatus
 	secret    EncryptedSecret
+	public    *PublicKey
 	rotatedAt *time.Time // When this key was rotated (nil if active)
 	expiresAt *time.Time // When grace period ends (nil if active or no expiry)
 	createdAt time.Time
@@ -21,22 +19,22 @@ type SigningKey struct {
 }
 
 func NewSigningKey(
-	id KeyID,
-	poolID pool.PoolID,
+	kid KeyID,
 	algorithm KeyAlgorithm,
 	status KeyStatus,
 	secret EncryptedSecret,
+	public *PublicKey,
 	rotatedAt *time.Time,
 	expiresAt *time.Time,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *SigningKey {
 	return &SigningKey{
-		id:        id,
-		poolID:    poolID,
+		kid:       kid,
 		algorithm: algorithm,
 		status:    status,
 		secret:    secret,
+		public:    public,
 		rotatedAt: rotatedAt,
 		expiresAt: expiresAt,
 		createdAt: createdAt,
@@ -45,11 +43,11 @@ func NewSigningKey(
 }
 
 // Getters
-func (s *SigningKey) ID() KeyID               { return s.id }
-func (s *SigningKey) PoolID() pool.PoolID     { return s.poolID }
+func (s *SigningKey) KID() KeyID              { return s.kid }
 func (s *SigningKey) Algorithm() KeyAlgorithm { return s.algorithm }
 func (s *SigningKey) Status() KeyStatus       { return s.status }
 func (s *SigningKey) Secret() EncryptedSecret { return s.secret }
+func (s *SigningKey) Public() *PublicKey      { return s.public }
 func (s *SigningKey) RotatedAt() *time.Time   { return s.rotatedAt }
 func (s *SigningKey) ExpiresAt() *time.Time   { return s.expiresAt }
 func (s *SigningKey) CreatedAt() time.Time    { return s.createdAt }
