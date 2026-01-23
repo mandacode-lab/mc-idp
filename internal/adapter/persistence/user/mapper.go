@@ -18,11 +18,11 @@ func toDomain(e *ent.User) *user.User {
 		roles[i] = user.Role(r)
 	}
 
-	attributes := make(map[attr.AttributeID]user.UserAttribute)
+	attributes := make(map[attr.AttributeInternalID]user.UserAttribute)
 	if e.Edges.Attributes != nil {
 		for _, a := range e.Edges.Attributes {
-			attributes[attr.AttributeID(a.AttributeID)] = user.NewUserAttribute(
-				attr.AttributeID(a.AttributeID),
+			attributes[attr.AttributeInternalID(a.AttributeID)] = user.NewUserAttribute(
+				attr.AttributeInternalID(a.AttributeID),
 				user.AttributeValue(a.Value),
 				a.CreatedAt,
 				a.UpdatedAt,
@@ -31,9 +31,9 @@ func toDomain(e *ent.User) *user.User {
 	}
 
 	return user.NewUser(
-		user.UserID(e.ID),
+		user.UserInternalID(e.ID),
 		user.Subject(e.Subject),
-		pool.PoolID(e.PoolID),
+		pool.PoolInternalID(e.PoolID),
 		roles,
 		attributes,
 		e.CreatedAt,

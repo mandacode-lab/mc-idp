@@ -27,8 +27,8 @@ func toDomain(e *ent.PoolProvider) *poolprovider.PoolProvider {
 	}
 
 	return poolprovider.NewPoolProvider(
-		pool.PoolID(e.PoolID),
-		provider.ProviderID(e.ProviderID),
+		pool.PoolInternalID(e.PoolID),
+		provider.ProviderInternalID(e.ProviderID),
 		e.Enabled,
 		mappings,
 		e.CreatedAt,
@@ -57,7 +57,8 @@ func toAttributeView(e *ent.PoolProvider) *repo.PoolProviderAttributeView {
 			if m.Edges.Attribute != nil {
 				a := m.Edges.Attribute
 				attrMappings[attr.AttributeID(m.AttributeID)] = attr.NewAttribute(
-					attr.AttributeID(a.ID),
+					attr.AttributeInternalID(a.ID),
+					attr.AttributeID(a.AttributeID),
 					attr.AttributeName(a.Name),
 					a.DataType,
 					a.System,
@@ -69,8 +70,8 @@ func toAttributeView(e *ent.PoolProvider) *repo.PoolProviderAttributeView {
 	}
 
 	return &repo.PoolProviderAttributeView{
-		PoolID:            pool.PoolID(e.PoolID),
-		ProviderID:        provider.ProviderID(e.ProviderID),
+		PoolID:            pool.PoolInternalID(e.PoolID),
+		ProviderID:        provider.ProviderInternalID(e.ProviderID),
 		Enabled:           e.Enabled,
 		AttributeMappings: attrMappings,
 	}

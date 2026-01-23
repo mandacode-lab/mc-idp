@@ -22,8 +22,8 @@ func (r *Repository) Create(ctx context.Context, c *client.Client) error {
 	return err
 }
 
-// CreateWithTx creates a new client within a transaction.
-func (r *Repository) CreateWithTx(ctx context.Context, tx repo.Tx, c *client.Client) error {
+// CreateTx creates a new client within a transaction.
+func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, c *client.Client) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Create(ctx, c)

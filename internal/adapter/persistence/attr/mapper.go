@@ -12,7 +12,8 @@ func toDomain(e *ent.Attribute) *attr.Attribute {
 	}
 
 	return attr.NewAttribute(
-		attr.AttributeID(e.ID),
+		attr.AttributeInternalID(e.ID),
+		attr.AttributeID(e.AttributeID),
 		attr.AttributeName(e.Name),
 		e.DataType,
 		e.System,

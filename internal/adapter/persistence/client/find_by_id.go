@@ -9,7 +9,7 @@ import (
 )
 
 // FindByID finds a client by internal ID.
-func (r *Repository) FindByID(ctx context.Context, id client.InternalID) (*client.Client, error) {
+func (r *Repository) FindByID(ctx context.Context, id client.ClientInternalID) (*client.Client, error) {
 	e, err := r.client.AppClient.Query().
 		Where(entclient.ID(id.String())).
 		Only(ctx)

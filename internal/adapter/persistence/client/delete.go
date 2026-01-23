@@ -17,8 +17,8 @@ func (r *Repository) Delete(ctx context.Context, clientID client.ClientID) error
 	return err
 }
 
-// DeleteWithTx deletes a client by client ID within a transaction.
-func (r *Repository) DeleteWithTx(ctx context.Context, tx repo.Tx, clientID client.ClientID) error {
+// DeleteTx deletes a client by client ID within a transaction.
+func (r *Repository) DeleteTx(ctx context.Context, tx repo.Tx, clientID client.ClientID) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Delete(ctx, clientID)

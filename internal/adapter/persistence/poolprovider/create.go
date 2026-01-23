@@ -37,8 +37,8 @@ func (r *Repository) Create(ctx context.Context, pp *poolprovider.PoolProvider) 
 	return nil
 }
 
-// CreateWithTx creates a new pool provider within a transaction.
-func (r *Repository) CreateWithTx(ctx context.Context, tx repo.Tx, pp *poolprovider.PoolProvider) error {
+// CreateTx creates a new pool provider within a transaction.
+func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, pp *poolprovider.PoolProvider) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Create(ctx, pp)

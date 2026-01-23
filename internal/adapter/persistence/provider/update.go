@@ -11,7 +11,7 @@ import (
 
 // Update updates an existing provider.
 func (r *Repository) Update(ctx context.Context, p *provider.Provider) error {
-	_, err := r.client.Provider.UpdateOneID(p.ID().String()).
+	_, err := r.client.Provider.UpdateOneID(p.InternalID().String()).
 		SetName(p.Name().String()).
 		SetProvider(p.Provider()).
 		SetEnabled(p.Enabled()).
@@ -24,7 +24,7 @@ func (r *Repository) Update(ctx context.Context, p *provider.Provider) error {
 	if p.OIDC() != nil {
 		oidc := p.OIDC()
 		_, err = r.client.OIDCProvider.Update().
-			Where(entoidc.ProviderID(p.ID().String())).
+			Where(entoidc.ProviderID(p.InternalID().String())).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
 			SetEncryptedClientSecret(oidc.ClientSecret().String()).
@@ -39,14 +39,14 @@ func (r *Repository) Update(ctx context.Context, p *provider.Provider) error {
 	return nil
 }
 
-// UpdateWithTx updates an existing provider within a transaction.
-func (r *Repository) UpdateWithTx(ctx context.Context, tx repo.Tx, p *provider.Provider) error {
+// UpdateTx updates an existing provider within a transaction.
+func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, p *provider.Provider) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Update(ctx, p)
 	}
 
-	_, err := entTx.Provider.UpdateOneID(p.ID().String()).
+	_, err := entTx.Provider.UpdateOneID(p.InternalID().String()).
 		SetName(p.Name().String()).
 		SetProvider(p.Provider()).
 		SetEnabled(p.Enabled()).
@@ -59,7 +59,7 @@ func (r *Repository) UpdateWithTx(ctx context.Context, tx repo.Tx, p *provider.P
 	if p.OIDC() != nil {
 		oidc := p.OIDC()
 		_, err = entTx.OIDCProvider.Update().
-			Where(entoidc.ProviderID(p.ID().String())).
+			Where(entoidc.ProviderID(p.InternalID().String())).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
 			SetEncryptedClientSecret(oidc.ClientSecret().String()).

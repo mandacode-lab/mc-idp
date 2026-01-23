@@ -30,7 +30,8 @@ func toDomain(e *ent.Provider) *provider.Provider {
 	}
 
 	return provider.NewProvider(
-		provider.ProviderID(e.ID),
+		provider.ProviderInternalID(e.ID),
+		provider.ProviderID(e.ProviderID),
 		provider.ProviderName(e.Name),
 		e.Provider,
 		e.Enabled,

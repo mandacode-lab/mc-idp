@@ -11,7 +11,7 @@ import (
 // Create creates a new attribute.
 func (r *Repository) Create(ctx context.Context, a *attr.Attribute) error {
 	_, err := r.client.Attribute.Create().
-		SetID(a.ID().String()).
+		SetID(a.InternalID().String()).
 		SetName(a.Name().String()).
 		SetDataType(a.DataType()).
 		SetSystem(a.System()).
@@ -20,15 +20,15 @@ func (r *Repository) Create(ctx context.Context, a *attr.Attribute) error {
 	return err
 }
 
-// CreateWithTx creates a new attribute within a transaction.
-func (r *Repository) CreateWithTx(ctx context.Context, tx repo.Tx, a *attr.Attribute) error {
+// CreateTx creates a new attribute within a transaction.
+func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, a *attr.Attribute) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Create(ctx, a)
 	}
 
 	_, err := entTx.Attribute.Create().
-		SetID(a.ID().String()).
+		SetID(a.InternalID().String()).
 		SetName(a.Name().String()).
 		SetDataType(a.DataType()).
 		SetSystem(a.System()).

@@ -11,11 +11,14 @@ import (
 // Create creates a new signing key.
 func (r *Repository) Create(ctx context.Context, key *signingkey.SigningKey) error {
 	create := r.client.SigningKey.Create().
-		SetID(key.ID().String()).
-		SetPoolID(key.PoolID().String()).
+		SetID(key.KID().String()).
 		SetAlgorithm(key.Algorithm()).
 		SetStatus(key.Status()).
 		SetEncryptedSecret(key.Secret().Bytes())
+
+	if key.Public() != nil {
+		create = create.SetPublicKey(key.Public().Bytes())
+	}
 
 	if key.RotatedAt() != nil {
 		create = create.SetRotatedAt(*key.RotatedAt())
@@ -28,19 +31,22 @@ func (r *Repository) Create(ctx context.Context, key *signingkey.SigningKey) err
 	return err
 }
 
-// CreateWithTx creates a new signing key within a transaction.
-func (r *Repository) CreateWithTx(ctx context.Context, tx repo.Tx, key *signingkey.SigningKey) error {
+// CreateTx creates a new signing key within a transaction.
+func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, key *signingkey.SigningKey) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Create(ctx, key)
 	}
 
 	create := entTx.SigningKey.Create().
-		SetID(key.ID().String()).
-		SetPoolID(key.PoolID().String()).
+		SetID(key.KID().String()).
 		SetAlgorithm(key.Algorithm()).
 		SetStatus(key.Status()).
 		SetEncryptedSecret(key.Secret().Bytes())
+
+	if key.Public() != nil {
+		create = create.SetPublicKey(key.Public().Bytes())
+	}
 
 	if key.RotatedAt() != nil {
 		create = create.SetRotatedAt(*key.RotatedAt())
