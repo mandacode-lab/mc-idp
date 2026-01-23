@@ -10,8 +10,8 @@ import (
 )
 
 type RemoveUserAttributeCmd struct {
-	UserID      user.UserID
-	AttributeID attr.AttributeID
+	UserID      user.UserInternalID
+	AttributeID attr.AttributeInternalID
 }
 
 type RemoveUserAttributeService interface {

@@ -9,7 +9,7 @@ import (
 )
 
 type GetUserCmd struct {
-	UserID user.UserID
+	UserID user.UserInternalID
 }
 
 type GetUserResult struct {

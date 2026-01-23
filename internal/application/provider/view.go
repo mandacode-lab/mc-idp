@@ -17,7 +17,7 @@ type ProviderView struct {
 
 func NewProviderFromDomain(p *provider.Provider) ProviderView {
 	return ProviderView{
-		ID:        string(p.ID()),
+		ID:        string(p.ProviderID()),
 		Name:      string(p.Name()),
 		Type:      string(p.Provider()),
 		Enabled:   p.Enabled(),

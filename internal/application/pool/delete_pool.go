@@ -29,7 +29,16 @@ func NewDeletePoolService(poolRepo repo.PoolRepository) DeletePoolService {
 var _ DeletePoolService = (*deletePoolService)(nil)
 
 func (s *deletePoolService) Execute(ctx context.Context, cmd DeletePoolCmd) error {
-	if err := s.poolRepo.Delete(ctx, cmd.PoolID); err != nil {
+	// Find pool by public ID to get internal ID
+	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
+	if err != nil {
+		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+	}
+	if p == nil {
+		return merr.New(merr.ErrNotFound, "pool not found", nil)
+	}
+
+	if err := s.poolRepo.Delete(ctx, p.InternalID()); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to delete pool", err)
 	}
 

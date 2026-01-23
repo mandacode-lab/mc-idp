@@ -40,7 +40,7 @@ func NewUserFromDomain(u *user.User) UserView {
 	}
 
 	return UserView{
-		ID:         string(u.ID()),
+		ID:         string(u.InternalID()),
 		Subject:    string(u.Subject()),
 		PoolID:     string(u.PoolID()),
 		Roles:      roles,

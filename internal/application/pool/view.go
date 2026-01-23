@@ -39,7 +39,7 @@ func NewPoolAttributeSliceFromDomain(attrs []*pool.PoolAttribute) []PoolAttribut
 
 func NewPoolFromDomain(p *pool.Pool) PoolView {
 	return PoolView{
-		ID:          string(p.ID()),
+		ID:          string(p.PoolID()),
 		Name:        string(p.Name()),
 		Description: string(p.Description()),
 		Issuer:      string(p.Issuer()),

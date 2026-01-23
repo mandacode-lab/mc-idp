@@ -10,8 +10,8 @@ import (
 )
 
 type SetUserAttributeCmd struct {
-	UserID      user.UserID
-	AttributeID attr.AttributeID
+	UserID      user.UserInternalID
+	AttributeID attr.AttributeInternalID
 	Value       user.AttributeValue
 }
 

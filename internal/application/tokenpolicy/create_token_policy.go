@@ -29,24 +29,37 @@ type CreateTokenPolicyService interface {
 
 type createTokenPolicyService struct {
 	tokenPolicyRepo repo.TokenPolicyRepository
+	poolRepo        repo.PoolRepository
 }
 
-func NewCreateTokenPolicyService(tokenPolicyRepo repo.TokenPolicyRepository) CreateTokenPolicyService {
+func NewCreateTokenPolicyService(tokenPolicyRepo repo.TokenPolicyRepository, poolRepo repo.PoolRepository) CreateTokenPolicyService {
 	return &createTokenPolicyService{
 		tokenPolicyRepo: tokenPolicyRepo,
+		poolRepo:        poolRepo,
 	}
 }
 
 var _ CreateTokenPolicyService = (*createTokenPolicyService)(nil)
 
 func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenPolicyCmd) (*CreateTokenPolicyResult, error) {
+	// Find pool by public ID to get internal ID
+	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
+	if err != nil {
+		return nil, merr.New(merr.ErrNotFound, "pool not found", err)
+	}
+	if poolEntity == nil {
+		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+	}
+
 	now := time.Now()
 
-	id := tokenpolicy.TokenPolicyID(ulid.Make().String())
+	internalID := tokenpolicy.TokenPolicyInternalID(ulid.Make().String())
+	policyID := tokenpolicy.TokenPolicyID(ulid.Make().String())
 
 	policy := tokenpolicy.NewTokenPolicy(
-		id,
-		cmd.PoolID,
+		internalID,
+		policyID,
+		poolEntity.InternalID(),
 		cmd.Name,
 		cmd.TokenType,
 		cmd.Audiences,
@@ -60,6 +73,6 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	}
 
 	return &CreateTokenPolicyResult{
-		PolicyID: id,
+		PolicyID: policyID,
 	}, nil
 }

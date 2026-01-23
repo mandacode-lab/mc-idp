@@ -9,7 +9,7 @@ import (
 )
 
 type DeleteUserCmd struct {
-	UserID user.UserID
+	UserID user.UserInternalID
 }
 
 type DeleteUserService interface {

@@ -35,7 +35,7 @@ func NewUpdateProviderService(providerRepo repo.ProviderRepository) UpdateProvid
 var _ UpdateProviderService = (*updateProviderService)(nil)
 
 func (s *updateProviderService) Execute(ctx context.Context, cmd UpdateProviderCmd) (*UpdateProviderResult, error) {
-	p, err := s.providerRepo.FindByID(ctx, cmd.ProviderID)
+	p, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
 	}
