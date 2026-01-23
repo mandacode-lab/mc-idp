@@ -7,7 +7,8 @@ import (
 )
 
 type Pool struct {
-	id          PoolID
+	id          InternalPoolID
+	poolID      PoolID
 	name        PoolName
 	description PoolDescription
 	attributes  map[attr.AttributeID]PoolAttribute
@@ -17,7 +18,8 @@ type Pool struct {
 }
 
 func NewPool(
-	id PoolID,
+	internalID InternalPoolID,
+	poolID PoolID,
 	name PoolName,
 	description PoolDescription,
 	attributes []PoolAttribute,
@@ -32,7 +34,8 @@ func NewPool(
 	}
 
 	return &Pool{
-		id:          id,
+		id:          internalID,
+		poolID:      poolID,
 		name:        name,
 		description: description,
 		attributes:  attrMap,
@@ -42,7 +45,8 @@ func NewPool(
 	}
 }
 
-func (p *Pool) ID() PoolID                   { return p.id }
+func (p *Pool) InternalID() InternalPoolID   { return p.id }
+func (p *Pool) PoolID() PoolID               { return p.poolID }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }
 func (p *Pool) Attributes() map[attr.AttributeID]PoolAttribute {

@@ -1,5 +1,11 @@
 package user
 
+type InternalUserID string
+
+func (i InternalUserID) String() string {
+	return string(i)
+}
+
 type Subject string
 
 func (s Subject) String() string {

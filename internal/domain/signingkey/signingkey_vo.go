@@ -5,6 +5,12 @@ import (
 	"slices"
 )
 
+type InternalSigningKeyID string
+
+func (i InternalSigningKeyID) String() string {
+	return string(i)
+}
+
 type KeyID string
 
 func (k KeyID) String() string {

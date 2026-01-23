@@ -5,6 +5,12 @@ import (
 	"slices"
 )
 
+type InternalAttributeID string
+
+func (i InternalAttributeID) String() string {
+	return string(i)
+}
+
 type AttributeID string
 
 func (a AttributeID) String() string {

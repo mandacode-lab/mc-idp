@@ -7,6 +7,7 @@ import (
 // SigningKey represents a JWT signing key with metadata stored in DB.
 // Actual key material is stored in AWS Secrets Manager.
 type SigningKey struct {
+	id        InternalSigningKeyID
 	kid       KeyID
 	algorithm KeyAlgorithm
 	status    KeyStatus
@@ -19,6 +20,7 @@ type SigningKey struct {
 }
 
 func NewSigningKey(
+	internalID InternalSigningKeyID,
 	kid KeyID,
 	algorithm KeyAlgorithm,
 	status KeyStatus,
@@ -30,6 +32,7 @@ func NewSigningKey(
 	updatedAt time.Time,
 ) *SigningKey {
 	return &SigningKey{
+		id:        internalID,
 		kid:       kid,
 		algorithm: algorithm,
 		status:    status,
@@ -43,12 +46,13 @@ func NewSigningKey(
 }
 
 // Getters
-func (s *SigningKey) KID() KeyID              { return s.kid }
-func (s *SigningKey) Algorithm() KeyAlgorithm { return s.algorithm }
-func (s *SigningKey) Status() KeyStatus       { return s.status }
-func (s *SigningKey) Secret() EncryptedSecret { return s.secret }
-func (s *SigningKey) Public() *PublicKey      { return s.public }
-func (s *SigningKey) RotatedAt() *time.Time   { return s.rotatedAt }
-func (s *SigningKey) ExpiresAt() *time.Time   { return s.expiresAt }
-func (s *SigningKey) CreatedAt() time.Time    { return s.createdAt }
-func (s *SigningKey) UpdatedAt() time.Time    { return s.updatedAt }
+func (s *SigningKey) InternalID() InternalSigningKeyID { return s.id }
+func (s *SigningKey) KID() KeyID                       { return s.kid }
+func (s *SigningKey) Algorithm() KeyAlgorithm          { return s.algorithm }
+func (s *SigningKey) Status() KeyStatus                { return s.status }
+func (s *SigningKey) Secret() EncryptedSecret          { return s.secret }
+func (s *SigningKey) Public() *PublicKey               { return s.public }
+func (s *SigningKey) RotatedAt() *time.Time            { return s.rotatedAt }
+func (s *SigningKey) ExpiresAt() *time.Time            { return s.expiresAt }
+func (s *SigningKey) CreatedAt() time.Time             { return s.createdAt }
+func (s *SigningKey) UpdatedAt() time.Time             { return s.updatedAt }

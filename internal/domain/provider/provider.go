@@ -5,17 +5,19 @@ import (
 )
 
 type Provider struct {
-	id        ProviderID
-	name      ProviderName
-	provider  AuthProviderType
-	enabled   bool
-	oidc      *OIDCProvider
-	createdAt time.Time
-	updatedAt time.Time
+	id          InternalProviderID
+	providerID  ProviderID
+	name        ProviderName
+	provider    AuthProviderType
+	enabled     bool
+	oidc        *OIDCProvider
+	createdAt   time.Time
+	updatedAt   time.Time
 }
 
 func NewProvider(
-	id ProviderID,
+	internalID InternalProviderID,
+	providerID ProviderID,
 	name ProviderName,
 	provider AuthProviderType,
 	enabled bool,
@@ -24,17 +26,19 @@ func NewProvider(
 	updatedAt time.Time,
 ) *Provider {
 	return &Provider{
-		id:        id,
-		name:      name,
-		provider:  provider,
-		enabled:   enabled,
-		oidc:      oidc,
-		createdAt: createdAt,
-		updatedAt: updatedAt,
+		id:         internalID,
+		providerID: providerID,
+		name:       name,
+		provider:   provider,
+		enabled:    enabled,
+		oidc:       oidc,
+		createdAt:  createdAt,
+		updatedAt:  updatedAt,
 	}
 }
 
-func (p *Provider) ID() ProviderID             { return p.id }
+func (p *Provider) InternalID() InternalProviderID { return p.id }
+func (p *Provider) ProviderID() ProviderID           { return p.providerID }
 func (p *Provider) Name() ProviderName         { return p.name }
 func (p *Provider) Provider() AuthProviderType { return p.provider }
 func (p *Provider) Enabled() bool              { return p.enabled }
