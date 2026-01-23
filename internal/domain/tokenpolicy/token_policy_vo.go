@@ -1,8 +1,8 @@
 package tokenpolicy
 
-type InternalTokenPolicyID string
+type TokenPolicyInternalID string
 
-func (i InternalTokenPolicyID) String() string {
+func (i TokenPolicyInternalID) String() string {
 	return string(i)
 }
 

@@ -5,9 +5,9 @@ import (
 	"slices"
 )
 
-type InternalSigningKeyID string
+type SigningKeyInternalID string
 
-func (i InternalSigningKeyID) String() string {
+func (i SigningKeyInternalID) String() string {
 	return string(i)
 }
 

@@ -9,8 +9,8 @@ import (
 )
 
 type PoolProvider struct {
-	poolID     pool.PoolID
-	providerID provider.ProviderID
+	poolID     pool.PoolInternalID
+	providerID provider.ProviderInternalID
 	enabled    bool
 	mappings   map[attr.AttributeID]*AttributeMapping
 	createdAt  time.Time
@@ -18,8 +18,8 @@ type PoolProvider struct {
 }
 
 func NewPoolProvider(
-	poolID pool.PoolID,
-	providerID provider.ProviderID,
+	poolID pool.PoolInternalID,
+	providerID provider.ProviderInternalID,
 	enabled bool,
 	mappings []*AttributeMapping,
 	createdAt time.Time,
@@ -41,8 +41,8 @@ func NewPoolProvider(
 	}
 }
 
-func (pp *PoolProvider) PoolID() pool.PoolID { return pp.poolID }
-func (pp *PoolProvider) ProviderID() provider.ProviderID {
+func (pp *PoolProvider) PoolID() pool.PoolInternalID { return pp.poolID }
+func (pp *PoolProvider) ProviderID() provider.ProviderInternalID {
 	return pp.providerID
 }
 func (pp *PoolProvider) Enabled() bool { return pp.enabled }

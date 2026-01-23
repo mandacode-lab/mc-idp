@@ -7,7 +7,7 @@ import (
 // SigningKey represents a JWT signing key with metadata stored in DB.
 // Actual key material is stored in AWS Secrets Manager.
 type SigningKey struct {
-	id        InternalSigningKeyID
+	id        SigningKeyInternalID
 	kid       KeyID
 	algorithm KeyAlgorithm
 	status    KeyStatus
@@ -20,7 +20,7 @@ type SigningKey struct {
 }
 
 func NewSigningKey(
-	internalID InternalSigningKeyID,
+	internalID SigningKeyInternalID,
 	kid KeyID,
 	algorithm KeyAlgorithm,
 	status KeyStatus,
@@ -46,7 +46,7 @@ func NewSigningKey(
 }
 
 // Getters
-func (s *SigningKey) InternalID() InternalSigningKeyID { return s.id }
+func (s *SigningKey) InternalID() SigningKeyInternalID { return s.id }
 func (s *SigningKey) KID() KeyID                       { return s.kid }
 func (s *SigningKey) Algorithm() KeyAlgorithm          { return s.algorithm }
 func (s *SigningKey) Status() KeyStatus                { return s.status }

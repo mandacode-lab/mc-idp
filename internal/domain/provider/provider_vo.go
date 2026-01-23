@@ -1,8 +1,8 @@
 package provider
 
-type InternalProviderID string
+type ProviderInternalID string
 
-func (i InternalProviderID) String() string {
+func (i ProviderInternalID) String() string {
 	return string(i)
 }
 

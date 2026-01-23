@@ -29,5 +29,3 @@ func (p *TokenPolicy) SetCurrentKeyID(keyID signingkey.KeyID) {
 	p.currentKeyID = keyID
 	p.updatedAt = time.Now()
 }
-
-
