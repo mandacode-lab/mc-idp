@@ -8,30 +8,30 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
 
-// PoolClientDelete is the builder for deleting a PoolClient entity.
-type PoolClientDelete struct {
+// AppClientDelete is the builder for deleting a AppClient entity.
+type AppClientDelete struct {
 	config
 	hooks    []Hook
-	mutation *PoolClientMutation
+	mutation *AppClientMutation
 }
 
-// Where appends a list predicates to the PoolClientDelete builder.
-func (_d *PoolClientDelete) Where(ps ...predicate.PoolClient) *PoolClientDelete {
+// Where appends a list predicates to the AppClientDelete builder.
+func (_d *AppClientDelete) Where(ps ...predicate.AppClient) *AppClientDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *PoolClientDelete) Exec(ctx context.Context) (int, error) {
+func (_d *AppClientDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *PoolClientDelete) ExecX(ctx context.Context) int {
+func (_d *AppClientDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *PoolClientDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *PoolClientDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(poolclient.Table, sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString))
+func (_d *AppClientDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *PoolClientDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// PoolClientDeleteOne is the builder for deleting a single PoolClient entity.
-type PoolClientDeleteOne struct {
-	_d *PoolClientDelete
+// AppClientDeleteOne is the builder for deleting a single AppClient entity.
+type AppClientDeleteOne struct {
+	_d *AppClientDelete
 }
 
-// Where appends a list predicates to the PoolClientDelete builder.
-func (_d *PoolClientDeleteOne) Where(ps ...predicate.PoolClient) *PoolClientDeleteOne {
+// Where appends a list predicates to the AppClientDelete builder.
+func (_d *AppClientDeleteOne) Where(ps ...predicate.AppClient) *AppClientDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *PoolClientDeleteOne) Exec(ctx context.Context) error {
+func (_d *AppClientDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{poolclient.Label}
+		return &NotFoundError{appclient.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *PoolClientDeleteOne) ExecX(ctx context.Context) {
+func (_d *AppClientDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

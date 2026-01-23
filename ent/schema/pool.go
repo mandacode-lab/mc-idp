@@ -35,7 +35,7 @@ func (Pool) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("attributes", PoolAttribute.Type),
 		edge.To("providers", PoolProvider.Type),
-		edge.To("clients", PoolClient.Type),
+		edge.To("clients", AppClient.Type),
 		edge.To("users", User.Type),
 		edge.To("signing_keys", SigningKey.Type),
 	}

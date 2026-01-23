@@ -12,32 +12,32 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
 
-// PoolClientUpdate is the builder for updating PoolClient entities.
-type PoolClientUpdate struct {
+// AppClientUpdate is the builder for updating AppClient entities.
+type AppClientUpdate struct {
 	config
 	hooks    []Hook
-	mutation *PoolClientMutation
+	mutation *AppClientMutation
 }
 
-// Where appends a list predicates to the PoolClientUpdate builder.
-func (_u *PoolClientUpdate) Where(ps ...predicate.PoolClient) *PoolClientUpdate {
+// Where appends a list predicates to the AppClientUpdate builder.
+func (_u *AppClientUpdate) Where(ps ...predicate.AppClient) *AppClientUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // SetClientID sets the "client_id" field.
-func (_u *PoolClientUpdate) SetClientID(v string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetClientID(v string) *AppClientUpdate {
 	_u.mutation.SetClientID(v)
 	return _u
 }
 
 // SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *PoolClientUpdate) SetNillableClientID(v *string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetNillableClientID(v *string) *AppClientUpdate {
 	if v != nil {
 		_u.SetClientID(*v)
 	}
@@ -45,13 +45,13 @@ func (_u *PoolClientUpdate) SetNillableClientID(v *string) *PoolClientUpdate {
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (_u *PoolClientUpdate) SetEncryptedSecret(v string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetEncryptedSecret(v string) *AppClientUpdate {
 	_u.mutation.SetEncryptedSecret(v)
 	return _u
 }
 
 // SetNillableEncryptedSecret sets the "encrypted_secret" field if the given value is not nil.
-func (_u *PoolClientUpdate) SetNillableEncryptedSecret(v *string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetNillableEncryptedSecret(v *string) *AppClientUpdate {
 	if v != nil {
 		_u.SetEncryptedSecret(*v)
 	}
@@ -59,13 +59,13 @@ func (_u *PoolClientUpdate) SetNillableEncryptedSecret(v *string) *PoolClientUpd
 }
 
 // SetName sets the "name" field.
-func (_u *PoolClientUpdate) SetName(v string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetName(v string) *AppClientUpdate {
 	_u.mutation.SetName(v)
 	return _u
 }
 
 // SetNillableName sets the "name" field if the given value is not nil.
-func (_u *PoolClientUpdate) SetNillableName(v *string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetNillableName(v *string) *AppClientUpdate {
 	if v != nil {
 		_u.SetName(*v)
 	}
@@ -73,25 +73,25 @@ func (_u *PoolClientUpdate) SetNillableName(v *string) *PoolClientUpdate {
 }
 
 // SetAudiences sets the "audiences" field.
-func (_u *PoolClientUpdate) SetAudiences(v []string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetAudiences(v []string) *AppClientUpdate {
 	_u.mutation.SetAudiences(v)
 	return _u
 }
 
 // AppendAudiences appends value to the "audiences" field.
-func (_u *PoolClientUpdate) AppendAudiences(v []string) *PoolClientUpdate {
+func (_u *AppClientUpdate) AppendAudiences(v []string) *AppClientUpdate {
 	_u.mutation.AppendAudiences(v)
 	return _u
 }
 
 // SetPoolID sets the "pool_id" field.
-func (_u *PoolClientUpdate) SetPoolID(v string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetPoolID(v string) *AppClientUpdate {
 	_u.mutation.SetPoolID(v)
 	return _u
 }
 
 // SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *PoolClientUpdate) SetNillablePoolID(v *string) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetNillablePoolID(v *string) *AppClientUpdate {
 	if v != nil {
 		_u.SetPoolID(*v)
 	}
@@ -99,13 +99,13 @@ func (_u *PoolClientUpdate) SetNillablePoolID(v *string) *PoolClientUpdate {
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_u *PoolClientUpdate) SetCreatedAt(v time.Time) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetCreatedAt(v time.Time) *AppClientUpdate {
 	_u.mutation.SetCreatedAt(v)
 	return _u
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *PoolClientUpdate) SetNillableCreatedAt(v *time.Time) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetNillableCreatedAt(v *time.Time) *AppClientUpdate {
 	if v != nil {
 		_u.SetCreatedAt(*v)
 	}
@@ -113,35 +113,35 @@ func (_u *PoolClientUpdate) SetNillableCreatedAt(v *time.Time) *PoolClientUpdate
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_u *PoolClientUpdate) SetUpdatedAt(v time.Time) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetUpdatedAt(v time.Time) *AppClientUpdate {
 	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
 // SetPool sets the "pool" edge to the Pool entity.
-func (_u *PoolClientUpdate) SetPool(v *Pool) *PoolClientUpdate {
+func (_u *AppClientUpdate) SetPool(v *Pool) *AppClientUpdate {
 	return _u.SetPoolID(v.ID)
 }
 
-// Mutation returns the PoolClientMutation object of the builder.
-func (_u *PoolClientUpdate) Mutation() *PoolClientMutation {
+// Mutation returns the AppClientMutation object of the builder.
+func (_u *AppClientUpdate) Mutation() *AppClientMutation {
 	return _u.mutation
 }
 
 // ClearPool clears the "pool" edge to the Pool entity.
-func (_u *PoolClientUpdate) ClearPool() *PoolClientUpdate {
+func (_u *AppClientUpdate) ClearPool() *AppClientUpdate {
 	_u.mutation.ClearPool()
 	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *PoolClientUpdate) Save(ctx context.Context) (int, error) {
+func (_u *AppClientUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *PoolClientUpdate) SaveX(ctx context.Context) int {
+func (_u *AppClientUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -150,49 +150,49 @@ func (_u *PoolClientUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *PoolClientUpdate) Exec(ctx context.Context) error {
+func (_u *AppClientUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *PoolClientUpdate) ExecX(ctx context.Context) {
+func (_u *AppClientUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *PoolClientUpdate) defaults() {
+func (_u *AppClientUpdate) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := poolclient.UpdateDefaultUpdatedAt()
+		v := appclient.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *PoolClientUpdate) check() error {
+func (_u *AppClientUpdate) check() error {
 	if v, ok := _u.mutation.ClientID(); ok {
-		if err := poolclient.ClientIDValidator(v); err != nil {
-			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "PoolClient.client_id": %w`, err)}
+		if err := appclient.ClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "AppClient.client_id": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Name(); ok {
-		if err := poolclient.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "PoolClient.name": %w`, err)}
+		if err := appclient.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "AppClient.name": %w`, err)}
 		}
 	}
 	if _u.mutation.PoolCleared() && len(_u.mutation.PoolIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "PoolClient.pool"`)
+		return errors.New(`ent: clearing a required unique edge "AppClient.pool"`)
 	}
 	return nil
 }
 
-func (_u *PoolClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(poolclient.Table, poolclient.Columns, sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -201,34 +201,34 @@ func (_u *PoolClientUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if value, ok := _u.mutation.ClientID(); ok {
-		_spec.SetField(poolclient.FieldClientID, field.TypeString, value)
+		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
-		_spec.SetField(poolclient.FieldEncryptedSecret, field.TypeString, value)
+		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(poolclient.FieldName, field.TypeString, value)
+		_spec.SetField(appclient.FieldName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Audiences(); ok {
-		_spec.SetField(poolclient.FieldAudiences, field.TypeJSON, value)
+		_spec.SetField(appclient.FieldAudiences, field.TypeJSON, value)
 	}
 	if value, ok := _u.mutation.AppendedAudiences(); ok {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, poolclient.FieldAudiences, value)
+			sqljson.Append(u, appclient.FieldAudiences, value)
 		})
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(poolclient.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(appclient.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(poolclient.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(appclient.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.PoolCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolclient.PoolTable,
-			Columns: []string{poolclient.PoolColumn},
+			Table:   appclient.PoolTable,
+			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
@@ -240,8 +240,8 @@ func (_u *PoolClientUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolclient.PoolTable,
-			Columns: []string{poolclient.PoolColumn},
+			Table:   appclient.PoolTable,
+			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
@@ -254,7 +254,7 @@ func (_u *PoolClientUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{poolclient.Label}
+			err = &NotFoundError{appclient.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -264,22 +264,22 @@ func (_u *PoolClientUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	return _node, nil
 }
 
-// PoolClientUpdateOne is the builder for updating a single PoolClient entity.
-type PoolClientUpdateOne struct {
+// AppClientUpdateOne is the builder for updating a single AppClient entity.
+type AppClientUpdateOne struct {
 	config
 	fields   []string
 	hooks    []Hook
-	mutation *PoolClientMutation
+	mutation *AppClientMutation
 }
 
 // SetClientID sets the "client_id" field.
-func (_u *PoolClientUpdateOne) SetClientID(v string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetClientID(v string) *AppClientUpdateOne {
 	_u.mutation.SetClientID(v)
 	return _u
 }
 
 // SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *PoolClientUpdateOne) SetNillableClientID(v *string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetNillableClientID(v *string) *AppClientUpdateOne {
 	if v != nil {
 		_u.SetClientID(*v)
 	}
@@ -287,13 +287,13 @@ func (_u *PoolClientUpdateOne) SetNillableClientID(v *string) *PoolClientUpdateO
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (_u *PoolClientUpdateOne) SetEncryptedSecret(v string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetEncryptedSecret(v string) *AppClientUpdateOne {
 	_u.mutation.SetEncryptedSecret(v)
 	return _u
 }
 
 // SetNillableEncryptedSecret sets the "encrypted_secret" field if the given value is not nil.
-func (_u *PoolClientUpdateOne) SetNillableEncryptedSecret(v *string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetNillableEncryptedSecret(v *string) *AppClientUpdateOne {
 	if v != nil {
 		_u.SetEncryptedSecret(*v)
 	}
@@ -301,13 +301,13 @@ func (_u *PoolClientUpdateOne) SetNillableEncryptedSecret(v *string) *PoolClient
 }
 
 // SetName sets the "name" field.
-func (_u *PoolClientUpdateOne) SetName(v string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetName(v string) *AppClientUpdateOne {
 	_u.mutation.SetName(v)
 	return _u
 }
 
 // SetNillableName sets the "name" field if the given value is not nil.
-func (_u *PoolClientUpdateOne) SetNillableName(v *string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetNillableName(v *string) *AppClientUpdateOne {
 	if v != nil {
 		_u.SetName(*v)
 	}
@@ -315,25 +315,25 @@ func (_u *PoolClientUpdateOne) SetNillableName(v *string) *PoolClientUpdateOne {
 }
 
 // SetAudiences sets the "audiences" field.
-func (_u *PoolClientUpdateOne) SetAudiences(v []string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetAudiences(v []string) *AppClientUpdateOne {
 	_u.mutation.SetAudiences(v)
 	return _u
 }
 
 // AppendAudiences appends value to the "audiences" field.
-func (_u *PoolClientUpdateOne) AppendAudiences(v []string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) AppendAudiences(v []string) *AppClientUpdateOne {
 	_u.mutation.AppendAudiences(v)
 	return _u
 }
 
 // SetPoolID sets the "pool_id" field.
-func (_u *PoolClientUpdateOne) SetPoolID(v string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetPoolID(v string) *AppClientUpdateOne {
 	_u.mutation.SetPoolID(v)
 	return _u
 }
 
 // SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *PoolClientUpdateOne) SetNillablePoolID(v *string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetNillablePoolID(v *string) *AppClientUpdateOne {
 	if v != nil {
 		_u.SetPoolID(*v)
 	}
@@ -341,13 +341,13 @@ func (_u *PoolClientUpdateOne) SetNillablePoolID(v *string) *PoolClientUpdateOne
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_u *PoolClientUpdateOne) SetCreatedAt(v time.Time) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetCreatedAt(v time.Time) *AppClientUpdateOne {
 	_u.mutation.SetCreatedAt(v)
 	return _u
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *PoolClientUpdateOne) SetNillableCreatedAt(v *time.Time) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetNillableCreatedAt(v *time.Time) *AppClientUpdateOne {
 	if v != nil {
 		_u.SetCreatedAt(*v)
 	}
@@ -355,48 +355,48 @@ func (_u *PoolClientUpdateOne) SetNillableCreatedAt(v *time.Time) *PoolClientUpd
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_u *PoolClientUpdateOne) SetUpdatedAt(v time.Time) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetUpdatedAt(v time.Time) *AppClientUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
 // SetPool sets the "pool" edge to the Pool entity.
-func (_u *PoolClientUpdateOne) SetPool(v *Pool) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) SetPool(v *Pool) *AppClientUpdateOne {
 	return _u.SetPoolID(v.ID)
 }
 
-// Mutation returns the PoolClientMutation object of the builder.
-func (_u *PoolClientUpdateOne) Mutation() *PoolClientMutation {
+// Mutation returns the AppClientMutation object of the builder.
+func (_u *AppClientUpdateOne) Mutation() *AppClientMutation {
 	return _u.mutation
 }
 
 // ClearPool clears the "pool" edge to the Pool entity.
-func (_u *PoolClientUpdateOne) ClearPool() *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) ClearPool() *AppClientUpdateOne {
 	_u.mutation.ClearPool()
 	return _u
 }
 
-// Where appends a list predicates to the PoolClientUpdate builder.
-func (_u *PoolClientUpdateOne) Where(ps ...predicate.PoolClient) *PoolClientUpdateOne {
+// Where appends a list predicates to the AppClientUpdate builder.
+func (_u *AppClientUpdateOne) Where(ps ...predicate.AppClient) *AppClientUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *PoolClientUpdateOne) Select(field string, fields ...string) *PoolClientUpdateOne {
+func (_u *AppClientUpdateOne) Select(field string, fields ...string) *AppClientUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated PoolClient entity.
-func (_u *PoolClientUpdateOne) Save(ctx context.Context) (*PoolClient, error) {
+// Save executes the query and returns the updated AppClient entity.
+func (_u *AppClientUpdateOne) Save(ctx context.Context) (*AppClient, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *PoolClientUpdateOne) SaveX(ctx context.Context) *PoolClient {
+func (_u *AppClientUpdateOne) SaveX(ctx context.Context) *AppClient {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -405,62 +405,62 @@ func (_u *PoolClientUpdateOne) SaveX(ctx context.Context) *PoolClient {
 }
 
 // Exec executes the query on the entity.
-func (_u *PoolClientUpdateOne) Exec(ctx context.Context) error {
+func (_u *AppClientUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *PoolClientUpdateOne) ExecX(ctx context.Context) {
+func (_u *AppClientUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *PoolClientUpdateOne) defaults() {
+func (_u *AppClientUpdateOne) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := poolclient.UpdateDefaultUpdatedAt()
+		v := appclient.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *PoolClientUpdateOne) check() error {
+func (_u *AppClientUpdateOne) check() error {
 	if v, ok := _u.mutation.ClientID(); ok {
-		if err := poolclient.ClientIDValidator(v); err != nil {
-			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "PoolClient.client_id": %w`, err)}
+		if err := appclient.ClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "AppClient.client_id": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Name(); ok {
-		if err := poolclient.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "PoolClient.name": %w`, err)}
+		if err := appclient.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "AppClient.name": %w`, err)}
 		}
 	}
 	if _u.mutation.PoolCleared() && len(_u.mutation.PoolIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "PoolClient.pool"`)
+		return errors.New(`ent: clearing a required unique edge "AppClient.pool"`)
 	}
 	return nil
 }
 
-func (_u *PoolClientUpdateOne) sqlSave(ctx context.Context) (_node *PoolClient, err error) {
+func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(poolclient.Table, poolclient.Columns, sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "PoolClient.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "AppClient.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, poolclient.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, appclient.FieldID)
 		for _, f := range fields {
-			if !poolclient.ValidColumn(f) {
+			if !appclient.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != poolclient.FieldID {
+			if f != appclient.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -473,34 +473,34 @@ func (_u *PoolClientUpdateOne) sqlSave(ctx context.Context) (_node *PoolClient, 
 		}
 	}
 	if value, ok := _u.mutation.ClientID(); ok {
-		_spec.SetField(poolclient.FieldClientID, field.TypeString, value)
+		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
-		_spec.SetField(poolclient.FieldEncryptedSecret, field.TypeString, value)
+		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(poolclient.FieldName, field.TypeString, value)
+		_spec.SetField(appclient.FieldName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Audiences(); ok {
-		_spec.SetField(poolclient.FieldAudiences, field.TypeJSON, value)
+		_spec.SetField(appclient.FieldAudiences, field.TypeJSON, value)
 	}
 	if value, ok := _u.mutation.AppendedAudiences(); ok {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, poolclient.FieldAudiences, value)
+			sqljson.Append(u, appclient.FieldAudiences, value)
 		})
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(poolclient.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(appclient.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(poolclient.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(appclient.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.PoolCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolclient.PoolTable,
-			Columns: []string{poolclient.PoolColumn},
+			Table:   appclient.PoolTable,
+			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
@@ -512,8 +512,8 @@ func (_u *PoolClientUpdateOne) sqlSave(ctx context.Context) (_node *PoolClient, 
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolclient.PoolTable,
-			Columns: []string{poolclient.PoolColumn},
+			Table:   appclient.PoolTable,
+			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
@@ -524,12 +524,12 @@ func (_u *PoolClientUpdateOne) sqlSave(ctx context.Context) (_node *PoolClient, 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	_node = &PoolClient{config: _u.config}
+	_node = &AppClient{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{poolclient.Label}
+			err = &NotFoundError{appclient.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

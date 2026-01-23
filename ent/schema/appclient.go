@@ -8,13 +8,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// PoolClient holds the schema definition for the PoolClient entity.
-type PoolClient struct {
+// AppClient holds the schema definition for the AppClient entity.
+type AppClient struct {
 	ent.Schema
 }
 
-// Fields of the PoolClient.
-func (PoolClient) Fields() []ent.Field {
+// Fields of the AppClient.
+func (AppClient) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
 		field.String("client_id").
@@ -35,8 +35,8 @@ func (PoolClient) Fields() []ent.Field {
 	}
 }
 
-// Edges of the PoolClient.
-func (PoolClient) Edges() []ent.Edge {
+// Edges of the AppClient.
+func (AppClient) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("pool", Pool.Type).
 			Ref("clients").

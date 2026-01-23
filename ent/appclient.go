@@ -10,12 +10,12 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 )
 
-// PoolClient is the model entity for the PoolClient schema.
-type PoolClient struct {
+// AppClient is the model entity for the AppClient schema.
+type AppClient struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
@@ -34,13 +34,13 @@ type PoolClient struct {
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the PoolClientQuery when eager-loading is set.
-	Edges        PoolClientEdges `json:"edges"`
+	// The values are being populated by the AppClientQuery when eager-loading is set.
+	Edges        AppClientEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// PoolClientEdges holds the relations/edges for other nodes in the graph.
-type PoolClientEdges struct {
+// AppClientEdges holds the relations/edges for other nodes in the graph.
+type AppClientEdges struct {
 	// Pool holds the value of the pool edge.
 	Pool *Pool `json:"pool,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -50,7 +50,7 @@ type PoolClientEdges struct {
 
 // PoolOrErr returns the Pool value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e PoolClientEdges) PoolOrErr() (*Pool, error) {
+func (e AppClientEdges) PoolOrErr() (*Pool, error) {
 	if e.Pool != nil {
 		return e.Pool, nil
 	} else if e.loadedTypes[0] {
@@ -60,15 +60,15 @@ func (e PoolClientEdges) PoolOrErr() (*Pool, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*PoolClient) scanValues(columns []string) ([]any, error) {
+func (*AppClient) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case poolclient.FieldAudiences:
+		case appclient.FieldAudiences:
 			values[i] = new([]byte)
-		case poolclient.FieldID, poolclient.FieldClientID, poolclient.FieldEncryptedSecret, poolclient.FieldName, poolclient.FieldPoolID:
+		case appclient.FieldID, appclient.FieldClientID, appclient.FieldEncryptedSecret, appclient.FieldName, appclient.FieldPoolID:
 			values[i] = new(sql.NullString)
-		case poolclient.FieldCreatedAt, poolclient.FieldUpdatedAt:
+		case appclient.FieldCreatedAt, appclient.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -78,38 +78,38 @@ func (*PoolClient) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the PoolClient fields.
-func (_m *PoolClient) assignValues(columns []string, values []any) error {
+// to the AppClient fields.
+func (_m *AppClient) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case poolclient.FieldID:
+		case appclient.FieldID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value.Valid {
 				_m.ID = value.String
 			}
-		case poolclient.FieldClientID:
+		case appclient.FieldClientID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field client_id", values[i])
 			} else if value.Valid {
 				_m.ClientID = value.String
 			}
-		case poolclient.FieldEncryptedSecret:
+		case appclient.FieldEncryptedSecret:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field encrypted_secret", values[i])
 			} else if value.Valid {
 				_m.EncryptedSecret = value.String
 			}
-		case poolclient.FieldName:
+		case appclient.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case poolclient.FieldAudiences:
+		case appclient.FieldAudiences:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field audiences", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -117,19 +117,19 @@ func (_m *PoolClient) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field audiences: %w", err)
 				}
 			}
-		case poolclient.FieldPoolID:
+		case appclient.FieldPoolID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
 			} else if value.Valid {
 				_m.PoolID = value.String
 			}
-		case poolclient.FieldCreatedAt:
+		case appclient.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case poolclient.FieldUpdatedAt:
+		case appclient.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
@@ -142,39 +142,39 @@ func (_m *PoolClient) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the PoolClient.
+// Value returns the ent.Value that was dynamically selected and assigned to the AppClient.
 // This includes values selected through modifiers, order, etc.
-func (_m *PoolClient) Value(name string) (ent.Value, error) {
+func (_m *AppClient) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryPool queries the "pool" edge of the PoolClient entity.
-func (_m *PoolClient) QueryPool() *PoolQuery {
-	return NewPoolClientClient(_m.config).QueryPool(_m)
+// QueryPool queries the "pool" edge of the AppClient entity.
+func (_m *AppClient) QueryPool() *PoolQuery {
+	return NewAppClientClient(_m.config).QueryPool(_m)
 }
 
-// Update returns a builder for updating this PoolClient.
-// Note that you need to call PoolClient.Unwrap() before calling this method if this PoolClient
+// Update returns a builder for updating this AppClient.
+// Note that you need to call AppClient.Unwrap() before calling this method if this AppClient
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *PoolClient) Update() *PoolClientUpdateOne {
-	return NewPoolClientClient(_m.config).UpdateOne(_m)
+func (_m *AppClient) Update() *AppClientUpdateOne {
+	return NewAppClientClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the PoolClient entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the AppClient entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *PoolClient) Unwrap() *PoolClient {
+func (_m *AppClient) Unwrap() *AppClient {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: PoolClient is not a transactional entity")
+		panic("ent: AppClient is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *PoolClient) String() string {
+func (_m *AppClient) String() string {
 	var builder strings.Builder
-	builder.WriteString("PoolClient(")
+	builder.WriteString("AppClient(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("client_id=")
 	builder.WriteString(_m.ClientID)
@@ -199,5 +199,5 @@ func (_m *PoolClient) String() string {
 	return builder.String()
 }
 
-// PoolClients is a parsable slice of PoolClient.
-type PoolClients []*PoolClient
+// AppClients is a parsable slice of AppClient.
+type AppClients []*AppClient

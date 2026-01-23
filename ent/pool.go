@@ -41,7 +41,7 @@ type PoolEdges struct {
 	// Providers holds the value of the providers edge.
 	Providers []*PoolProvider `json:"providers,omitempty"`
 	// Clients holds the value of the clients edge.
-	Clients []*PoolClient `json:"clients,omitempty"`
+	Clients []*AppClient `json:"clients,omitempty"`
 	// Users holds the value of the users edge.
 	Users []*User `json:"users,omitempty"`
 	// SigningKeys holds the value of the signing_keys edge.
@@ -71,7 +71,7 @@ func (e PoolEdges) ProvidersOrErr() ([]*PoolProvider, error) {
 
 // ClientsOrErr returns the Clients value or an error if the edge
 // was not loaded in eager-loading.
-func (e PoolEdges) ClientsOrErr() ([]*PoolClient, error) {
+func (e PoolEdges) ClientsOrErr() ([]*AppClient, error) {
 	if e.loadedTypes[2] {
 		return e.Clients, nil
 	}
@@ -184,7 +184,7 @@ func (_m *Pool) QueryProviders() *PoolProviderQuery {
 }
 
 // QueryClients queries the "clients" edge of the Pool entity.
-func (_m *Pool) QueryClients() *PoolClientQuery {
+func (_m *Pool) QueryClients() *AppClientQuery {
 	return NewPoolClient(_m.config).QueryClients(_m)
 }
 

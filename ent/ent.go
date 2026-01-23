@@ -12,11 +12,11 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/attribute"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 
@@ -86,11 +86,11 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
+			appclient.Table:               appclient.ValidColumn,
 			attribute.Table:               attribute.ValidColumn,
 			oidcprovider.Table:            oidcprovider.ValidColumn,
 			pool.Table:                    pool.ValidColumn,
 			poolattribute.Table:           poolattribute.ValidColumn,
-			poolclient.Table:              poolclient.ValidColumn,
 			poolprovider.Table:            poolprovider.ValidColumn,
 			poolproviderattrmapping.Table: poolproviderattrmapping.ValidColumn,
 			entprovider.Table:             entprovider.ValidColumn,
