@@ -13,14 +13,16 @@ type AttributeDataType string
 
 const (
 	AttributeDataTypeString  AttributeDataType = "STRING"
-	AttributeDataTypeNumber  AttributeDataType = "NUMBER"
+	AttributeDataTypeInt     AttributeDataType = "INT"
+	AttributeDataTypeFloat   AttributeDataType = "FLOAT"
 	AttributeDataTypeBoolean AttributeDataType = "BOOLEAN"
 )
 
 func (a AttributeDataType) Values() []string {
 	return []string{
 		string(AttributeDataTypeString),
-		string(AttributeDataTypeNumber),
+		string(AttributeDataTypeInt),
+		string(AttributeDataTypeFloat),
 		string(AttributeDataTypeBoolean),
 	}
 }
