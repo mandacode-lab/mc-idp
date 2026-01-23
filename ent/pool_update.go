@@ -80,6 +80,26 @@ func (_u *PoolUpdate) AppendAudiences(v []string) *PoolUpdate {
 	return _u
 }
 
+// SetIssuer sets the "issuer" field.
+func (_u *PoolUpdate) SetIssuer(v string) *PoolUpdate {
+	_u.mutation.SetIssuer(v)
+	return _u
+}
+
+// SetNillableIssuer sets the "issuer" field if the given value is not nil.
+func (_u *PoolUpdate) SetNillableIssuer(v *string) *PoolUpdate {
+	if v != nil {
+		_u.SetIssuer(*v)
+	}
+	return _u
+}
+
+// ClearIssuer clears the value of the "issuer" field.
+func (_u *PoolUpdate) ClearIssuer() *PoolUpdate {
+	_u.mutation.ClearIssuer()
+	return _u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_u *PoolUpdate) SetCreatedAt(v time.Time) *PoolUpdate {
 	_u.mutation.SetCreatedAt(v)
@@ -359,6 +379,12 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
 			sqljson.Append(u, pool.FieldAudiences, value)
 		})
+	}
+	if value, ok := _u.mutation.Issuer(); ok {
+		_spec.SetField(pool.FieldIssuer, field.TypeString, value)
+	}
+	if _u.mutation.IssuerCleared() {
+		_spec.ClearField(pool.FieldIssuer, field.TypeString)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(pool.FieldCreatedAt, field.TypeTime, value)
@@ -654,6 +680,26 @@ func (_u *PoolUpdateOne) SetAudiences(v []string) *PoolUpdateOne {
 // AppendAudiences appends value to the "audiences" field.
 func (_u *PoolUpdateOne) AppendAudiences(v []string) *PoolUpdateOne {
 	_u.mutation.AppendAudiences(v)
+	return _u
+}
+
+// SetIssuer sets the "issuer" field.
+func (_u *PoolUpdateOne) SetIssuer(v string) *PoolUpdateOne {
+	_u.mutation.SetIssuer(v)
+	return _u
+}
+
+// SetNillableIssuer sets the "issuer" field if the given value is not nil.
+func (_u *PoolUpdateOne) SetNillableIssuer(v *string) *PoolUpdateOne {
+	if v != nil {
+		_u.SetIssuer(*v)
+	}
+	return _u
+}
+
+// ClearIssuer clears the value of the "issuer" field.
+func (_u *PoolUpdateOne) ClearIssuer() *PoolUpdateOne {
+	_u.mutation.ClearIssuer()
 	return _u
 }
 
@@ -966,6 +1012,12 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
 			sqljson.Append(u, pool.FieldAudiences, value)
 		})
+	}
+	if value, ok := _u.mutation.Issuer(); ok {
+		_spec.SetField(pool.FieldIssuer, field.TypeString, value)
+	}
+	if _u.mutation.IssuerCleared() {
+		_spec.ClearField(pool.FieldIssuer, field.TypeString)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(pool.FieldCreatedAt, field.TypeTime, value)

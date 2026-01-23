@@ -22,6 +22,8 @@ func (Pool) Fields() []ent.Field {
 		field.String("description").
 			Optional(),
 		field.Strings("audiences"),
+		field.String("issuer").
+			Optional(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").

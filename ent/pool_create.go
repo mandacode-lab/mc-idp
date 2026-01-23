@@ -51,6 +51,20 @@ func (_c *PoolCreate) SetAudiences(v []string) *PoolCreate {
 	return _c
 }
 
+// SetIssuer sets the "issuer" field.
+func (_c *PoolCreate) SetIssuer(v string) *PoolCreate {
+	_c.mutation.SetIssuer(v)
+	return _c
+}
+
+// SetNillableIssuer sets the "issuer" field if the given value is not nil.
+func (_c *PoolCreate) SetNillableIssuer(v *string) *PoolCreate {
+	if v != nil {
+		_c.SetIssuer(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *PoolCreate) SetCreatedAt(v time.Time) *PoolCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -270,6 +284,10 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Audiences(); ok {
 		_spec.SetField(pool.FieldAudiences, field.TypeJSON, value)
 		_node.Audiences = value
+	}
+	if value, ok := _c.mutation.Issuer(); ok {
+		_spec.SetField(pool.FieldIssuer, field.TypeString, value)
+		_node.Issuer = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(pool.FieldCreatedAt, field.TypeTime, value)
