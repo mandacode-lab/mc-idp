@@ -25,6 +25,7 @@ func NewClient(
 	secret EncryptedSecret,
 	name ClientName,
 	audiences []domain.Audience,
+	poolID pool.PoolID,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *Client {
@@ -34,6 +35,7 @@ func NewClient(
 		secret:    secret,
 		name:      name,
 		audiences: audiences,
+		poolID:    poolID,
 		createdAt: createdAt,
 		updatedAt: updatedAt,
 	}
