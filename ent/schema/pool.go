@@ -17,6 +17,9 @@ type Pool struct {
 func (Pool) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
+		field.String("pool_id").
+			NotEmpty().
+			Unique(),
 		field.String("name").
 			NotEmpty(),
 		field.String("description").

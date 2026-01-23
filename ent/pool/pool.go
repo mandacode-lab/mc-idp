@@ -14,6 +14,8 @@ const (
 	Label = "pool"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldPoolID holds the string denoting the pool_id field in the database.
+	FieldPoolID = "pool_id"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
 	// FieldDescription holds the string denoting the description field in the database.
@@ -76,6 +78,7 @@ const (
 // Columns holds all SQL columns for pool fields.
 var Columns = []string{
 	FieldID,
+	FieldPoolID,
 	FieldName,
 	FieldDescription,
 	FieldIssuer,
@@ -94,6 +97,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// PoolIDValidator is a validator for the "pool_id" field. It is called by the builders before save.
+	PoolIDValidator func(string) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -110,6 +115,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByPoolID orders the results by the pool_id field.
+func ByPoolID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPoolID, opts...).ToFunc()
 }
 
 // ByName orders the results by the name field.

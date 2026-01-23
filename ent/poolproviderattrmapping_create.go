@@ -118,7 +118,7 @@ func (_c *PoolProviderAttrMappingCreate) sqlSave(ctx context.Context) (*PoolProv
 		return nil, err
 	}
 	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -127,7 +127,7 @@ func (_c *PoolProviderAttrMappingCreate) sqlSave(ctx context.Context) (*PoolProv
 func (_c *PoolProviderAttrMappingCreate) createSpec() (*PoolProviderAttrMapping, *sqlgraph.CreateSpec) {
 	var (
 		_node = &PoolProviderAttrMapping{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(poolproviderattrmapping.Table, sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(poolproviderattrmapping.Table, sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64))
 	)
 	if value, ok := _c.mutation.ProviderAttrName(); ok {
 		_spec.SetField(poolproviderattrmapping.FieldProviderAttrName, field.TypeString, value)
@@ -216,7 +216,7 @@ func (_c *PoolProviderAttrMappingCreateBulk) Save(ctx context.Context) ([]*PoolP
 				mutation.id = &nodes[i].ID
 				if specs[i].ID.Value != nil {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
+					nodes[i].ID = int64(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

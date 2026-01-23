@@ -47,20 +47,24 @@ func init() {
 	appclient.UpdateDefaultUpdatedAt = appclientDescUpdatedAt.UpdateDefault.(func() time.Time)
 	attributeFields := schema.Attribute{}.Fields()
 	_ = attributeFields
+	// attributeDescAttributeID is the schema descriptor for attribute_id field.
+	attributeDescAttributeID := attributeFields[1].Descriptor()
+	// attribute.AttributeIDValidator is a validator for the "attribute_id" field. It is called by the builders before save.
+	attribute.AttributeIDValidator = attributeDescAttributeID.Validators[0].(func(string) error)
 	// attributeDescName is the schema descriptor for name field.
-	attributeDescName := attributeFields[1].Descriptor()
+	attributeDescName := attributeFields[2].Descriptor()
 	// attribute.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	attribute.NameValidator = attributeDescName.Validators[0].(func(string) error)
 	// attributeDescSystem is the schema descriptor for system field.
-	attributeDescSystem := attributeFields[3].Descriptor()
+	attributeDescSystem := attributeFields[4].Descriptor()
 	// attribute.DefaultSystem holds the default value on creation for the system field.
 	attribute.DefaultSystem = attributeDescSystem.Default.(bool)
 	// attributeDescCreatedAt is the schema descriptor for created_at field.
-	attributeDescCreatedAt := attributeFields[4].Descriptor()
+	attributeDescCreatedAt := attributeFields[5].Descriptor()
 	// attribute.DefaultCreatedAt holds the default value on creation for the created_at field.
 	attribute.DefaultCreatedAt = attributeDescCreatedAt.Default.(func() time.Time)
 	// attributeDescUpdatedAt is the schema descriptor for updated_at field.
-	attributeDescUpdatedAt := attributeFields[5].Descriptor()
+	attributeDescUpdatedAt := attributeFields[6].Descriptor()
 	// attribute.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	attribute.DefaultUpdatedAt = attributeDescUpdatedAt.Default.(func() time.Time)
 	// attribute.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -81,16 +85,20 @@ func init() {
 	oidcprovider.RedirectURIValidator = oidcproviderDescRedirectURI.Validators[0].(func(string) error)
 	poolFields := schema.Pool{}.Fields()
 	_ = poolFields
+	// poolDescPoolID is the schema descriptor for pool_id field.
+	poolDescPoolID := poolFields[1].Descriptor()
+	// pool.PoolIDValidator is a validator for the "pool_id" field. It is called by the builders before save.
+	pool.PoolIDValidator = poolDescPoolID.Validators[0].(func(string) error)
 	// poolDescName is the schema descriptor for name field.
-	poolDescName := poolFields[1].Descriptor()
+	poolDescName := poolFields[2].Descriptor()
 	// pool.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	pool.NameValidator = poolDescName.Validators[0].(func(string) error)
 	// poolDescCreatedAt is the schema descriptor for created_at field.
-	poolDescCreatedAt := poolFields[4].Descriptor()
+	poolDescCreatedAt := poolFields[5].Descriptor()
 	// pool.DefaultCreatedAt holds the default value on creation for the created_at field.
 	pool.DefaultCreatedAt = poolDescCreatedAt.Default.(func() time.Time)
 	// poolDescUpdatedAt is the schema descriptor for updated_at field.
-	poolDescUpdatedAt := poolFields[5].Descriptor()
+	poolDescUpdatedAt := poolFields[6].Descriptor()
 	// pool.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	pool.DefaultUpdatedAt = poolDescUpdatedAt.Default.(func() time.Time)
 	// pool.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -129,44 +137,56 @@ func init() {
 	poolproviderattrmapping.ProviderAttrNameValidator = poolproviderattrmappingDescProviderAttrName.Validators[0].(func(string) error)
 	entproviderFields := schema.Provider{}.Fields()
 	_ = entproviderFields
+	// entproviderDescProviderID is the schema descriptor for provider_id field.
+	entproviderDescProviderID := entproviderFields[1].Descriptor()
+	// entprovider.ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
+	entprovider.ProviderIDValidator = entproviderDescProviderID.Validators[0].(func(string) error)
 	// entproviderDescName is the schema descriptor for name field.
-	entproviderDescName := entproviderFields[1].Descriptor()
+	entproviderDescName := entproviderFields[2].Descriptor()
 	// entprovider.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	entprovider.NameValidator = entproviderDescName.Validators[0].(func(string) error)
 	// entproviderDescEnabled is the schema descriptor for enabled field.
-	entproviderDescEnabled := entproviderFields[3].Descriptor()
+	entproviderDescEnabled := entproviderFields[4].Descriptor()
 	// entprovider.DefaultEnabled holds the default value on creation for the enabled field.
 	entprovider.DefaultEnabled = entproviderDescEnabled.Default.(bool)
 	// entproviderDescCreatedAt is the schema descriptor for created_at field.
-	entproviderDescCreatedAt := entproviderFields[4].Descriptor()
+	entproviderDescCreatedAt := entproviderFields[5].Descriptor()
 	// entprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entprovider.DefaultCreatedAt = entproviderDescCreatedAt.Default.(func() time.Time)
 	// entproviderDescUpdatedAt is the schema descriptor for updated_at field.
-	entproviderDescUpdatedAt := entproviderFields[5].Descriptor()
+	entproviderDescUpdatedAt := entproviderFields[6].Descriptor()
 	// entprovider.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	entprovider.DefaultUpdatedAt = entproviderDescUpdatedAt.Default.(func() time.Time)
 	// entprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	entprovider.UpdateDefaultUpdatedAt = entproviderDescUpdatedAt.UpdateDefault.(func() time.Time)
 	entsigningkeyFields := schema.SigningKey{}.Fields()
 	_ = entsigningkeyFields
+	// entsigningkeyDescKeyID is the schema descriptor for key_id field.
+	entsigningkeyDescKeyID := entsigningkeyFields[1].Descriptor()
+	// entsigningkey.KeyIDValidator is a validator for the "key_id" field. It is called by the builders before save.
+	entsigningkey.KeyIDValidator = entsigningkeyDescKeyID.Validators[0].(func(string) error)
 	// entsigningkeyDescCreatedAt is the schema descriptor for created_at field.
-	entsigningkeyDescCreatedAt := entsigningkeyFields[7].Descriptor()
+	entsigningkeyDescCreatedAt := entsigningkeyFields[8].Descriptor()
 	// entsigningkey.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entsigningkey.DefaultCreatedAt = entsigningkeyDescCreatedAt.Default.(func() time.Time)
 	// entsigningkeyDescUpdatedAt is the schema descriptor for updated_at field.
-	entsigningkeyDescUpdatedAt := entsigningkeyFields[8].Descriptor()
+	entsigningkeyDescUpdatedAt := entsigningkeyFields[9].Descriptor()
 	// entsigningkey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	entsigningkey.DefaultUpdatedAt = entsigningkeyDescUpdatedAt.Default.(func() time.Time)
 	// entsigningkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	entsigningkey.UpdateDefaultUpdatedAt = entsigningkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	enttokenpolicyFields := schema.TokenPolicy{}.Fields()
 	_ = enttokenpolicyFields
+	// enttokenpolicyDescPolicyID is the schema descriptor for policy_id field.
+	enttokenpolicyDescPolicyID := enttokenpolicyFields[1].Descriptor()
+	// enttokenpolicy.PolicyIDValidator is a validator for the "policy_id" field. It is called by the builders before save.
+	enttokenpolicy.PolicyIDValidator = enttokenpolicyDescPolicyID.Validators[0].(func(string) error)
 	// enttokenpolicyDescCreatedAt is the schema descriptor for created_at field.
-	enttokenpolicyDescCreatedAt := enttokenpolicyFields[6].Descriptor()
+	enttokenpolicyDescCreatedAt := enttokenpolicyFields[8].Descriptor()
 	// enttokenpolicy.DefaultCreatedAt holds the default value on creation for the created_at field.
 	enttokenpolicy.DefaultCreatedAt = enttokenpolicyDescCreatedAt.Default.(func() time.Time)
 	// enttokenpolicyDescUpdatedAt is the schema descriptor for updated_at field.
-	enttokenpolicyDescUpdatedAt := enttokenpolicyFields[7].Descriptor()
+	enttokenpolicyDescUpdatedAt := enttokenpolicyFields[9].Descriptor()
 	// enttokenpolicy.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	enttokenpolicy.DefaultUpdatedAt = enttokenpolicyDescUpdatedAt.Default.(func() time.Time)
 	// enttokenpolicy.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -202,11 +222,11 @@ func init() {
 	userproviderFields := schema.UserProvider{}.Fields()
 	_ = userproviderFields
 	// userproviderDescProviderUID is the schema descriptor for provider_uid field.
-	userproviderDescProviderUID := userproviderFields[3].Descriptor()
+	userproviderDescProviderUID := userproviderFields[2].Descriptor()
 	// userprovider.ProviderUIDValidator is a validator for the "provider_uid" field. It is called by the builders before save.
 	userprovider.ProviderUIDValidator = userproviderDescProviderUID.Validators[0].(func(string) error)
 	// userproviderDescCreatedAt is the schema descriptor for created_at field.
-	userproviderDescCreatedAt := userproviderFields[4].Descriptor()
+	userproviderDescCreatedAt := userproviderFields[3].Descriptor()
 	// userprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
 	userprovider.DefaultCreatedAt = userproviderDescCreatedAt.Default.(func() time.Time)
 }

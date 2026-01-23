@@ -18,6 +18,8 @@ type SigningKey struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
+	// KeyID holds the value of the "key_id" field.
+	KeyID string `json:"key_id,omitempty"`
 	// Algorithm holds the value of the "algorithm" field.
 	Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
 	// Status holds the value of the "status" field.
@@ -65,7 +67,7 @@ func (*SigningKey) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entsigningkey.FieldEncryptedSecret, entsigningkey.FieldPublicKey:
 			values[i] = new([]byte)
-		case entsigningkey.FieldID, entsigningkey.FieldAlgorithm, entsigningkey.FieldStatus:
+		case entsigningkey.FieldID, entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm, entsigningkey.FieldStatus:
 			values[i] = new(sql.NullString)
 		case entsigningkey.FieldRotatedAt, entsigningkey.FieldExpiresAt, entsigningkey.FieldCreatedAt, entsigningkey.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -89,6 +91,12 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value.Valid {
 				_m.ID = value.String
+			}
+		case entsigningkey.FieldKeyID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field key_id", values[i])
+			} else if value.Valid {
+				_m.KeyID = value.String
 			}
 		case entsigningkey.FieldAlgorithm:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -181,6 +189,9 @@ func (_m *SigningKey) String() string {
 	var builder strings.Builder
 	builder.WriteString("SigningKey(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("key_id=")
+	builder.WriteString(_m.KeyID)
+	builder.WriteString(", ")
 	builder.WriteString("algorithm=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Algorithm))
 	builder.WriteString(", ")

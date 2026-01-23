@@ -17,7 +17,7 @@ import (
 type PoolProviderAttrMapping struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int `json:"id,omitempty"`
+	ID int64 `json:"id,omitempty"`
 	// PoolProviderID holds the value of the "pool_provider_id" field.
 	PoolProviderID string `json:"pool_provider_id,omitempty"`
 	// AttributeID holds the value of the "attribute_id" field.
@@ -92,7 +92,7 @@ func (_m *PoolProviderAttrMapping) assignValues(columns []string, values []any) 
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int(value.Int64)
+			_m.ID = int64(value.Int64)
 		case poolproviderattrmapping.FieldPoolProviderID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_provider_id", values[i])

@@ -17,6 +17,8 @@ type Pool struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
+	// PoolID holds the value of the "pool_id" field.
+	PoolID string `json:"pool_id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// Description holds the value of the "description" field.
@@ -100,7 +102,7 @@ func (*Pool) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case pool.FieldID, pool.FieldName, pool.FieldDescription, pool.FieldIssuer:
+		case pool.FieldID, pool.FieldPoolID, pool.FieldName, pool.FieldDescription, pool.FieldIssuer:
 			values[i] = new(sql.NullString)
 		case pool.FieldCreatedAt, pool.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -124,6 +126,12 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value.Valid {
 				_m.ID = value.String
+			}
+		case pool.FieldPoolID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
+			} else if value.Valid {
+				_m.PoolID = value.String
 			}
 		case pool.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -216,6 +224,9 @@ func (_m *Pool) String() string {
 	var builder strings.Builder
 	builder.WriteString("Pool(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("pool_id=")
+	builder.WriteString(_m.PoolID)
+	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")

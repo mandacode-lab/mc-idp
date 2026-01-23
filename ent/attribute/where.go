@@ -66,6 +66,11 @@ func IDContainsFold(id string) predicate.Attribute {
 	return predicate.Attribute(sql.FieldContainsFold(FieldID, id))
 }
 
+// AttributeID applies equality check predicate on the "attribute_id" field. It's identical to AttributeIDEQ.
+func AttributeID(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldEQ(FieldAttributeID, v))
+}
+
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.Attribute {
 	return predicate.Attribute(sql.FieldEQ(FieldName, v))
@@ -84,6 +89,71 @@ func CreatedAt(v time.Time) predicate.Attribute {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.Attribute {
 	return predicate.Attribute(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// AttributeIDEQ applies the EQ predicate on the "attribute_id" field.
+func AttributeIDEQ(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldEQ(FieldAttributeID, v))
+}
+
+// AttributeIDNEQ applies the NEQ predicate on the "attribute_id" field.
+func AttributeIDNEQ(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldNEQ(FieldAttributeID, v))
+}
+
+// AttributeIDIn applies the In predicate on the "attribute_id" field.
+func AttributeIDIn(vs ...string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldIn(FieldAttributeID, vs...))
+}
+
+// AttributeIDNotIn applies the NotIn predicate on the "attribute_id" field.
+func AttributeIDNotIn(vs ...string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldNotIn(FieldAttributeID, vs...))
+}
+
+// AttributeIDGT applies the GT predicate on the "attribute_id" field.
+func AttributeIDGT(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldGT(FieldAttributeID, v))
+}
+
+// AttributeIDGTE applies the GTE predicate on the "attribute_id" field.
+func AttributeIDGTE(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldGTE(FieldAttributeID, v))
+}
+
+// AttributeIDLT applies the LT predicate on the "attribute_id" field.
+func AttributeIDLT(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldLT(FieldAttributeID, v))
+}
+
+// AttributeIDLTE applies the LTE predicate on the "attribute_id" field.
+func AttributeIDLTE(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldLTE(FieldAttributeID, v))
+}
+
+// AttributeIDContains applies the Contains predicate on the "attribute_id" field.
+func AttributeIDContains(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldContains(FieldAttributeID, v))
+}
+
+// AttributeIDHasPrefix applies the HasPrefix predicate on the "attribute_id" field.
+func AttributeIDHasPrefix(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldHasPrefix(FieldAttributeID, v))
+}
+
+// AttributeIDHasSuffix applies the HasSuffix predicate on the "attribute_id" field.
+func AttributeIDHasSuffix(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldHasSuffix(FieldAttributeID, v))
+}
+
+// AttributeIDEqualFold applies the EqualFold predicate on the "attribute_id" field.
+func AttributeIDEqualFold(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldEqualFold(FieldAttributeID, v))
+}
+
+// AttributeIDContainsFold applies the ContainsFold predicate on the "attribute_id" field.
+func AttributeIDContainsFold(v string) predicate.Attribute {
+	return predicate.Attribute(sql.FieldContainsFold(FieldAttributeID, v))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.

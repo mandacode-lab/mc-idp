@@ -16,6 +16,10 @@ const (
 	Label = "token_policy"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldPolicyID holds the string denoting the policy_id field in the database.
+	FieldPolicyID = "policy_id"
+	// FieldName holds the string denoting the name field in the database.
+	FieldName = "name"
 	// FieldPoolID holds the string denoting the pool_id field in the database.
 	FieldPoolID = "pool_id"
 	// FieldTokenType holds the string denoting the token_type field in the database.
@@ -55,6 +59,8 @@ const (
 // Columns holds all SQL columns for tokenpolicy fields.
 var Columns = []string{
 	FieldID,
+	FieldPolicyID,
+	FieldName,
 	FieldPoolID,
 	FieldTokenType,
 	FieldAudiences,
@@ -75,6 +81,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// PolicyIDValidator is a validator for the "policy_id" field. It is called by the builders before save.
+	PolicyIDValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -99,6 +107,16 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByPolicyID orders the results by the policy_id field.
+func ByPolicyID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPolicyID, opts...).ToFunc()
+}
+
+// ByName orders the results by the name field.
+func ByName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
 // ByPoolID orders the results by the pool_id field.

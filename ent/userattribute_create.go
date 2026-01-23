@@ -161,7 +161,7 @@ func (_c *UserAttributeCreate) sqlSave(ctx context.Context) (*UserAttribute, err
 		return nil, err
 	}
 	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -170,7 +170,7 @@ func (_c *UserAttributeCreate) sqlSave(ctx context.Context) (*UserAttribute, err
 func (_c *UserAttributeCreate) createSpec() (*UserAttribute, *sqlgraph.CreateSpec) {
 	var (
 		_node = &UserAttribute{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(userattribute.Table, sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(userattribute.Table, sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64))
 	)
 	if value, ok := _c.mutation.Value(); ok {
 		_spec.SetField(userattribute.FieldValue, field.TypeString, value)
@@ -268,7 +268,7 @@ func (_c *UserAttributeCreateBulk) Save(ctx context.Context) ([]*UserAttribute, 
 				mutation.id = &nodes[i].ID
 				if specs[i].ID.Value != nil {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
+					nodes[i].ID = int64(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

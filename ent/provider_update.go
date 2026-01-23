@@ -32,6 +32,20 @@ func (_u *ProviderUpdate) Where(ps ...predicate.Provider) *ProviderUpdate {
 	return _u
 }
 
+// SetProviderID sets the "provider_id" field.
+func (_u *ProviderUpdate) SetProviderID(v string) *ProviderUpdate {
+	_u.mutation.SetProviderID(v)
+	return _u
+}
+
+// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
+func (_u *ProviderUpdate) SetNillableProviderID(v *string) *ProviderUpdate {
+	if v != nil {
+		_u.SetProviderID(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *ProviderUpdate) SetName(v string) *ProviderUpdate {
 	_u.mutation.SetName(v)
@@ -110,13 +124,13 @@ func (_u *ProviderUpdate) AddPoolProviders(v ...*PoolProvider) *ProviderUpdate {
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by ID.
-func (_u *ProviderUpdate) SetOidcID(id int) *ProviderUpdate {
+func (_u *ProviderUpdate) SetOidcID(id int64) *ProviderUpdate {
 	_u.mutation.SetOidcID(id)
 	return _u
 }
 
 // SetNillableOidcID sets the "oidc" edge to the OIDCProvider entity by ID if the given value is not nil.
-func (_u *ProviderUpdate) SetNillableOidcID(id *int) *ProviderUpdate {
+func (_u *ProviderUpdate) SetNillableOidcID(id *int64) *ProviderUpdate {
 	if id != nil {
 		_u = _u.SetOidcID(*id)
 	}
@@ -129,14 +143,14 @@ func (_u *ProviderUpdate) SetOidc(v *OIDCProvider) *ProviderUpdate {
 }
 
 // AddUserProviderIDs adds the "user_providers" edge to the UserProvider entity by IDs.
-func (_u *ProviderUpdate) AddUserProviderIDs(ids ...string) *ProviderUpdate {
+func (_u *ProviderUpdate) AddUserProviderIDs(ids ...int64) *ProviderUpdate {
 	_u.mutation.AddUserProviderIDs(ids...)
 	return _u
 }
 
 // AddUserProviders adds the "user_providers" edges to the UserProvider entity.
 func (_u *ProviderUpdate) AddUserProviders(v ...*UserProvider) *ProviderUpdate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -182,14 +196,14 @@ func (_u *ProviderUpdate) ClearUserProviders() *ProviderUpdate {
 }
 
 // RemoveUserProviderIDs removes the "user_providers" edge to UserProvider entities by IDs.
-func (_u *ProviderUpdate) RemoveUserProviderIDs(ids ...string) *ProviderUpdate {
+func (_u *ProviderUpdate) RemoveUserProviderIDs(ids ...int64) *ProviderUpdate {
 	_u.mutation.RemoveUserProviderIDs(ids...)
 	return _u
 }
 
 // RemoveUserProviders removes "user_providers" edges to UserProvider entities.
 func (_u *ProviderUpdate) RemoveUserProviders(v ...*UserProvider) *ProviderUpdate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -234,6 +248,11 @@ func (_u *ProviderUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ProviderUpdate) check() error {
+	if v, ok := _u.mutation.ProviderID(); ok {
+		if err := entprovider.ProviderIDValidator(v); err != nil {
+			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "Provider.provider_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := entprovider.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Provider.name": %w`, err)}
@@ -258,6 +277,9 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.ProviderID(); ok {
+		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(entprovider.FieldName, field.TypeString, value)
@@ -327,7 +349,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -340,7 +362,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -356,7 +378,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -369,7 +391,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -385,7 +407,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -411,6 +433,20 @@ type ProviderUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ProviderMutation
+}
+
+// SetProviderID sets the "provider_id" field.
+func (_u *ProviderUpdateOne) SetProviderID(v string) *ProviderUpdateOne {
+	_u.mutation.SetProviderID(v)
+	return _u
+}
+
+// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
+func (_u *ProviderUpdateOne) SetNillableProviderID(v *string) *ProviderUpdateOne {
+	if v != nil {
+		_u.SetProviderID(*v)
+	}
+	return _u
 }
 
 // SetName sets the "name" field.
@@ -491,13 +527,13 @@ func (_u *ProviderUpdateOne) AddPoolProviders(v ...*PoolProvider) *ProviderUpdat
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by ID.
-func (_u *ProviderUpdateOne) SetOidcID(id int) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) SetOidcID(id int64) *ProviderUpdateOne {
 	_u.mutation.SetOidcID(id)
 	return _u
 }
 
 // SetNillableOidcID sets the "oidc" edge to the OIDCProvider entity by ID if the given value is not nil.
-func (_u *ProviderUpdateOne) SetNillableOidcID(id *int) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) SetNillableOidcID(id *int64) *ProviderUpdateOne {
 	if id != nil {
 		_u = _u.SetOidcID(*id)
 	}
@@ -510,14 +546,14 @@ func (_u *ProviderUpdateOne) SetOidc(v *OIDCProvider) *ProviderUpdateOne {
 }
 
 // AddUserProviderIDs adds the "user_providers" edge to the UserProvider entity by IDs.
-func (_u *ProviderUpdateOne) AddUserProviderIDs(ids ...string) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) AddUserProviderIDs(ids ...int64) *ProviderUpdateOne {
 	_u.mutation.AddUserProviderIDs(ids...)
 	return _u
 }
 
 // AddUserProviders adds the "user_providers" edges to the UserProvider entity.
 func (_u *ProviderUpdateOne) AddUserProviders(v ...*UserProvider) *ProviderUpdateOne {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -563,14 +599,14 @@ func (_u *ProviderUpdateOne) ClearUserProviders() *ProviderUpdateOne {
 }
 
 // RemoveUserProviderIDs removes the "user_providers" edge to UserProvider entities by IDs.
-func (_u *ProviderUpdateOne) RemoveUserProviderIDs(ids ...string) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) RemoveUserProviderIDs(ids ...int64) *ProviderUpdateOne {
 	_u.mutation.RemoveUserProviderIDs(ids...)
 	return _u
 }
 
 // RemoveUserProviders removes "user_providers" edges to UserProvider entities.
 func (_u *ProviderUpdateOne) RemoveUserProviders(v ...*UserProvider) *ProviderUpdateOne {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -628,6 +664,11 @@ func (_u *ProviderUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ProviderUpdateOne) check() error {
+	if v, ok := _u.mutation.ProviderID(); ok {
+		if err := entprovider.ProviderIDValidator(v); err != nil {
+			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "Provider.provider_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := entprovider.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Provider.name": %w`, err)}
@@ -669,6 +710,9 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.ProviderID(); ok {
+		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(entprovider.FieldName, field.TypeString, value)
@@ -738,7 +782,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -751,7 +795,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -767,7 +811,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -780,7 +824,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -796,7 +840,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

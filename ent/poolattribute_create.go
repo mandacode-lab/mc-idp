@@ -151,7 +151,7 @@ func (_c *PoolAttributeCreate) sqlSave(ctx context.Context) (*PoolAttribute, err
 		return nil, err
 	}
 	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -160,7 +160,7 @@ func (_c *PoolAttributeCreate) sqlSave(ctx context.Context) (*PoolAttribute, err
 func (_c *PoolAttributeCreate) createSpec() (*PoolAttribute, *sqlgraph.CreateSpec) {
 	var (
 		_node = &PoolAttribute{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(poolattribute.Table, sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(poolattribute.Table, sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64))
 	)
 	if value, ok := _c.mutation.Required(); ok {
 		_spec.SetField(poolattribute.FieldRequired, field.TypeBool, value)
@@ -254,7 +254,7 @@ func (_c *PoolAttributeCreateBulk) Save(ctx context.Context) ([]*PoolAttribute, 
 				mutation.id = &nodes[i].ID
 				if specs[i].ID.Value != nil {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
+					nodes[i].ID = int64(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

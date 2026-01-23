@@ -32,6 +32,34 @@ func (_u *TokenPolicyUpdate) Where(ps ...predicate.TokenPolicy) *TokenPolicyUpda
 	return _u
 }
 
+// SetPolicyID sets the "policy_id" field.
+func (_u *TokenPolicyUpdate) SetPolicyID(v string) *TokenPolicyUpdate {
+	_u.mutation.SetPolicyID(v)
+	return _u
+}
+
+// SetNillablePolicyID sets the "policy_id" field if the given value is not nil.
+func (_u *TokenPolicyUpdate) SetNillablePolicyID(v *string) *TokenPolicyUpdate {
+	if v != nil {
+		_u.SetPolicyID(*v)
+	}
+	return _u
+}
+
+// SetName sets the "name" field.
+func (_u *TokenPolicyUpdate) SetName(v string) *TokenPolicyUpdate {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *TokenPolicyUpdate) SetNillableName(v *string) *TokenPolicyUpdate {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
+}
+
 // SetPoolID sets the "pool_id" field.
 func (_u *TokenPolicyUpdate) SetPoolID(v string) *TokenPolicyUpdate {
 	_u.mutation.SetPoolID(v)
@@ -212,6 +240,11 @@ func (_u *TokenPolicyUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TokenPolicyUpdate) check() error {
+	if v, ok := _u.mutation.PolicyID(); ok {
+		if err := enttokenpolicy.PolicyIDValidator(v); err != nil {
+			return &ValidationError{Name: "policy_id", err: fmt.Errorf(`ent: validator failed for field "TokenPolicy.policy_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.TokenType(); ok {
 		if err := enttokenpolicy.TokenTypeValidator(v); err != nil {
 			return &ValidationError{Name: "token_type", err: fmt.Errorf(`ent: validator failed for field "TokenPolicy.token_type": %w`, err)}
@@ -234,6 +267,12 @@ func (_u *TokenPolicyUpdate) sqlSave(ctx context.Context) (_node int, err error)
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.PolicyID(); ok {
+		_spec.SetField(enttokenpolicy.FieldPolicyID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(enttokenpolicy.FieldName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.TokenType(); ok {
 		_spec.SetField(enttokenpolicy.FieldTokenType, field.TypeEnum, value)
@@ -334,6 +373,34 @@ type TokenPolicyUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *TokenPolicyMutation
+}
+
+// SetPolicyID sets the "policy_id" field.
+func (_u *TokenPolicyUpdateOne) SetPolicyID(v string) *TokenPolicyUpdateOne {
+	_u.mutation.SetPolicyID(v)
+	return _u
+}
+
+// SetNillablePolicyID sets the "policy_id" field if the given value is not nil.
+func (_u *TokenPolicyUpdateOne) SetNillablePolicyID(v *string) *TokenPolicyUpdateOne {
+	if v != nil {
+		_u.SetPolicyID(*v)
+	}
+	return _u
+}
+
+// SetName sets the "name" field.
+func (_u *TokenPolicyUpdateOne) SetName(v string) *TokenPolicyUpdateOne {
+	_u.mutation.SetName(v)
+	return _u
+}
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (_u *TokenPolicyUpdateOne) SetNillableName(v *string) *TokenPolicyUpdateOne {
+	if v != nil {
+		_u.SetName(*v)
+	}
+	return _u
 }
 
 // SetPoolID sets the "pool_id" field.
@@ -529,6 +596,11 @@ func (_u *TokenPolicyUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TokenPolicyUpdateOne) check() error {
+	if v, ok := _u.mutation.PolicyID(); ok {
+		if err := enttokenpolicy.PolicyIDValidator(v); err != nil {
+			return &ValidationError{Name: "policy_id", err: fmt.Errorf(`ent: validator failed for field "TokenPolicy.policy_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.TokenType(); ok {
 		if err := enttokenpolicy.TokenTypeValidator(v); err != nil {
 			return &ValidationError{Name: "token_type", err: fmt.Errorf(`ent: validator failed for field "TokenPolicy.token_type": %w`, err)}
@@ -568,6 +640,12 @@ func (_u *TokenPolicyUpdateOne) sqlSave(ctx context.Context) (_node *TokenPolicy
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.PolicyID(); ok {
+		_spec.SetField(enttokenpolicy.FieldPolicyID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Name(); ok {
+		_spec.SetField(enttokenpolicy.FieldName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.TokenType(); ok {
 		_spec.SetField(enttokenpolicy.FieldTokenType, field.TypeEnum, value)

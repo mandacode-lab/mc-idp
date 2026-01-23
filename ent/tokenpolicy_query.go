@@ -334,12 +334,12 @@ func (_q *TokenPolicyQuery) WithCurrentSigningKey(opts ...func(*SigningKeyQuery)
 // Example:
 //
 //	var v []struct {
-//		PoolID string `json:"pool_id,omitempty"`
+//		PolicyID string `json:"policy_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.TokenPolicy.Query().
-//		GroupBy(enttokenpolicy.FieldPoolID).
+//		GroupBy(enttokenpolicy.FieldPolicyID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *TokenPolicyQuery) GroupBy(field string, fields ...string) *TokenPolicyGroupBy {
@@ -357,11 +357,11 @@ func (_q *TokenPolicyQuery) GroupBy(field string, fields ...string) *TokenPolicy
 // Example:
 //
 //	var v []struct {
-//		PoolID string `json:"pool_id,omitempty"`
+//		PolicyID string `json:"policy_id,omitempty"`
 //	}
 //
 //	client.TokenPolicy.Query().
-//		Select(enttokenpolicy.FieldPoolID).
+//		Select(enttokenpolicy.FieldPolicyID).
 //		Scan(ctx, &v)
 func (_q *TokenPolicyQuery) Select(fields ...string) *TokenPolicySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

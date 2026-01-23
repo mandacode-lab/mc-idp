@@ -443,12 +443,12 @@ func (_q *PoolQuery) WithTokenPolicies(opts ...func(*TokenPolicyQuery)) *PoolQue
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		PoolID string `json:"pool_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Pool.Query().
-//		GroupBy(pool.FieldName).
+//		GroupBy(pool.FieldPoolID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PoolQuery) GroupBy(field string, fields ...string) *PoolGroupBy {
@@ -466,11 +466,11 @@ func (_q *PoolQuery) GroupBy(field string, fields ...string) *PoolGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		PoolID string `json:"pool_id,omitempty"`
 //	}
 //
 //	client.Pool.Query().
-//		Select(pool.FieldName).
+//		Select(pool.FieldPoolID).
 //		Scan(ctx, &v)
 func (_q *PoolQuery) Select(fields ...string) *PoolSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

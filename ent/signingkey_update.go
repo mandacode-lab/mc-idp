@@ -30,6 +30,20 @@ func (_u *SigningKeyUpdate) Where(ps ...predicate.SigningKey) *SigningKeyUpdate 
 	return _u
 }
 
+// SetKeyID sets the "key_id" field.
+func (_u *SigningKeyUpdate) SetKeyID(v string) *SigningKeyUpdate {
+	_u.mutation.SetKeyID(v)
+	return _u
+}
+
+// SetNillableKeyID sets the "key_id" field if the given value is not nil.
+func (_u *SigningKeyUpdate) SetNillableKeyID(v *string) *SigningKeyUpdate {
+	if v != nil {
+		_u.SetKeyID(*v)
+	}
+	return _u
+}
+
 // SetAlgorithm sets the "algorithm" field.
 func (_u *SigningKeyUpdate) SetAlgorithm(v signingkey.KeyAlgorithm) *SigningKeyUpdate {
 	_u.mutation.SetAlgorithm(v)
@@ -215,6 +229,11 @@ func (_u *SigningKeyUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SigningKeyUpdate) check() error {
+	if v, ok := _u.mutation.KeyID(); ok {
+		if err := entsigningkey.KeyIDValidator(v); err != nil {
+			return &ValidationError{Name: "key_id", err: fmt.Errorf(`ent: validator failed for field "SigningKey.key_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Algorithm(); ok {
 		if err := entsigningkey.AlgorithmValidator(v); err != nil {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
@@ -239,6 +258,9 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.KeyID(); ok {
+		_spec.SetField(entsigningkey.FieldKeyID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Algorithm(); ok {
 		_spec.SetField(entsigningkey.FieldAlgorithm, field.TypeEnum, value)
@@ -336,6 +358,20 @@ type SigningKeyUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *SigningKeyMutation
+}
+
+// SetKeyID sets the "key_id" field.
+func (_u *SigningKeyUpdateOne) SetKeyID(v string) *SigningKeyUpdateOne {
+	_u.mutation.SetKeyID(v)
+	return _u
+}
+
+// SetNillableKeyID sets the "key_id" field if the given value is not nil.
+func (_u *SigningKeyUpdateOne) SetNillableKeyID(v *string) *SigningKeyUpdateOne {
+	if v != nil {
+		_u.SetKeyID(*v)
+	}
+	return _u
 }
 
 // SetAlgorithm sets the "algorithm" field.
@@ -536,6 +572,11 @@ func (_u *SigningKeyUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SigningKeyUpdateOne) check() error {
+	if v, ok := _u.mutation.KeyID(); ok {
+		if err := entsigningkey.KeyIDValidator(v); err != nil {
+			return &ValidationError{Name: "key_id", err: fmt.Errorf(`ent: validator failed for field "SigningKey.key_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Algorithm(); ok {
 		if err := entsigningkey.AlgorithmValidator(v); err != nil {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
@@ -577,6 +618,9 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.KeyID(); ok {
+		_spec.SetField(entsigningkey.FieldKeyID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Algorithm(); ok {
 		_spec.SetField(entsigningkey.FieldAlgorithm, field.TypeEnum, value)

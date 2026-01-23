@@ -54,12 +54,6 @@ func (_c *UserProviderCreate) SetNillableCreatedAt(v *time.Time) *UserProviderCr
 	return _c
 }
 
-// SetID sets the "id" field.
-func (_c *UserProviderCreate) SetID(v string) *UserProviderCreate {
-	_c.mutation.SetID(v)
-	return _c
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_c *UserProviderCreate) SetUser(v *User) *UserProviderCreate {
 	return _c.SetUserID(v.ID)
@@ -150,13 +144,8 @@ func (_c *UserProviderCreate) sqlSave(ctx context.Context) (*UserProvider, error
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(string); ok {
-			_node.ID = id
-		} else {
-			return nil, fmt.Errorf("unexpected UserProvider.ID type: %T", _spec.ID.Value)
-		}
-	}
+	id := _spec.ID.Value.(int64)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -165,12 +154,8 @@ func (_c *UserProviderCreate) sqlSave(ctx context.Context) (*UserProvider, error
 func (_c *UserProviderCreate) createSpec() (*UserProvider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &UserProvider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(userprovider.Table, sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString))
+		_spec = sqlgraph.NewCreateSpec(userprovider.Table, sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64))
 	)
-	if id, ok := _c.mutation.ID(); ok {
-		_node.ID = id
-		_spec.ID.Value = id
-	}
 	if value, ok := _c.mutation.ProviderUID(); ok {
 		_spec.SetField(userprovider.FieldProviderUID, field.TypeString, value)
 		_node.ProviderUID = value
@@ -261,6 +246,10 @@ func (_c *UserProviderCreateBulk) Save(ctx context.Context) ([]*UserProvider, er
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
+				}
 				mutation.done = true
 				return nodes[i], nil
 			})
