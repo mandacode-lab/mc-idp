@@ -3,7 +3,6 @@ package pool
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
@@ -14,11 +13,6 @@ func (p *Pool) UpdateName(newName PoolName) {
 
 func (p *Pool) UpdateDescription(newDescription PoolDescription) {
 	p.description = newDescription
-	p.updatedAt = time.Now()
-}
-
-func (p *Pool) UpdateAudiences(newAudiences []domain.Audience) {
-	p.audiences = newAudiences
 	p.updatedAt = time.Now()
 }
 

@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/go-mandacode/merr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -52,7 +51,6 @@ func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*Cr
 		poolID,
 		cmd.Name,
 		cmd.Description,
-		[]domain.Audience{},    // audiences
 		[]pool.PoolAttribute{}, // attributes
 		cmd.Issuer,
 		now,
