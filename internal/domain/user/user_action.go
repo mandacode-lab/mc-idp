@@ -9,7 +9,7 @@ import (
 func (u *User) SetAttribute(attributeID attr.AttributeID, value AttributeValue) {
 	now := time.Now()
 	attr := NewUserAttribute(attributeID, value, now, now)
-	u.attributes[attributeID] = *attr
+	u.attributes[attributeID] = attr
 	u.updatedAt = now
 }
 

@@ -6,6 +6,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
+type AttributeValue []byte
+
 type UserAttribute struct {
 	attributeID attr.AttributeID
 	value       AttributeValue
@@ -18,8 +20,8 @@ func NewUserAttribute(
 	value AttributeValue,
 	createdAt time.Time,
 	updatedAt time.Time,
-) *UserAttribute {
-	return &UserAttribute{
+) UserAttribute {
+	return UserAttribute{
 		attributeID: attributeID,
 		value:       value,
 		createdAt:   createdAt,
@@ -27,7 +29,7 @@ func NewUserAttribute(
 	}
 }
 
-func (ua *UserAttribute) AttributeID() attr.AttributeID { return ua.attributeID }
-func (ua *UserAttribute) Value() AttributeValue         { return ua.value }
-func (ua *UserAttribute) CreatedAt() time.Time          { return ua.createdAt }
-func (ua *UserAttribute) UpdatedAt() time.Time          { return ua.updatedAt }
+func (ua UserAttribute) AttributeID() attr.AttributeID { return ua.attributeID }
+func (ua UserAttribute) Value() AttributeValue         { return ua.value }
+func (ua UserAttribute) CreatedAt() time.Time          { return ua.createdAt }
+func (ua UserAttribute) UpdatedAt() time.Time          { return ua.updatedAt }
