@@ -14,3 +14,9 @@ const (
 	// AuthProviderTypeUserpass AuthProviderType = "USERPASS"
 	AuthProviderTypeOIDC AuthProviderType = "OIDC"
 )
+
+func (apt AuthProviderType) Values() []string {
+	return []string{
+		string(AuthProviderTypeOIDC),
+	}
+}
