@@ -1,5 +1,11 @@
 package provider
 
+type InternalProviderID string
+
+func (i InternalProviderID) String() string {
+	return string(i)
+}
+
 type ProviderID string
 
 func (p ProviderID) String() string {

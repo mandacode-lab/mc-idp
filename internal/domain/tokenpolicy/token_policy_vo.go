@@ -1,5 +1,11 @@
 package tokenpolicy
 
+type InternalTokenPolicyID string
+
+func (i InternalTokenPolicyID) String() string {
+	return string(i)
+}
+
 type TokenPolicyID string
 
 func (tp TokenPolicyID) String() string {

@@ -1,5 +1,11 @@
 package pool
 
+type InternalPoolID string
+
+func (i InternalPoolID) String() string {
+	return string(i)
+}
+
 type PoolID string
 
 func (p PoolID) String() string {

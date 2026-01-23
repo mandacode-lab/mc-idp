@@ -8,7 +8,6 @@ import (
 )
 
 type UserProvider struct {
-	id          UserProviderID
 	userID      user.UserID
 	providerID  provider.ProviderID
 	providerUID ProviderUID
@@ -16,14 +15,12 @@ type UserProvider struct {
 }
 
 func NewUserProvider(
-	id UserProviderID,
 	userID user.UserID,
 	providerID provider.ProviderID,
 	providerUID ProviderUID,
 	createdAt time.Time,
 ) *UserProvider {
 	return &UserProvider{
-		id:          id,
 		userID:      userID,
 		providerID:  providerID,
 		providerUID: providerUID,
@@ -31,7 +28,6 @@ func NewUserProvider(
 	}
 }
 
-func (up *UserProvider) ID() UserProviderID              { return up.id }
 func (up *UserProvider) UserID() user.UserID             { return up.userID }
 func (up *UserProvider) ProviderID() provider.ProviderID { return up.providerID }
 func (up *UserProvider) ProviderUID() ProviderUID        { return up.providerUID }
