@@ -16,17 +16,23 @@ import (
 type UserRegistrationComponent struct {
 	userRepo         repo.UserRepository
 	userProviderRepo repo.UserProviderRepository
+	poolRepo         repo.PoolRepository
+	providerRepo     repo.ProviderRepository
 	randGen          rand.Generator
 }
 
 func NewUserRegistrationComponent(
 	userRepo repo.UserRepository,
 	userProviderRepo repo.UserProviderRepository,
+	poolRepo repo.PoolRepository,
+	providerRepo repo.ProviderRepository,
 	randGen rand.Generator,
 ) *UserRegistrationComponent {
 	return &UserRegistrationComponent{
 		userRepo:         userRepo,
 		userProviderRepo: userProviderRepo,
+		poolRepo:         poolRepo,
+		providerRepo:     providerRepo,
 		randGen:          randGen,
 	}
 }
@@ -37,14 +43,31 @@ func (c *UserRegistrationComponent) Register(
 	poolID pool.PoolID,
 	providerID provider.ProviderID,
 	providerUID userprovider.ProviderUID,
-	attrs map[attr.AttributeID]user.UserAttribute,
+	attrs map[attr.AttributeInternalID]user.UserAttribute,
 ) (*user.User, error) {
+	// Find pool and provider by public IDs to get internal IDs
+	poolEntity, err := c.poolRepo.FindByPoolID(ctx, poolID)
+	if err != nil {
+		return nil, err
+	}
+	if poolEntity == nil {
+		return nil, err
+	}
+
+	providerEntity, err := c.providerRepo.FindByProviderID(ctx, providerID)
+	if err != nil {
+		return nil, err
+	}
+	if providerEntity == nil {
+		return nil, err
+	}
+
 	// Generate UserID
 	userIDStr, err := c.randGen.GenerateUUID()
 	if err != nil {
 		return nil, err
 	}
-	userID := user.UserID(userIDStr)
+	userID := user.UserInternalID(userIDStr)
 
 	// Generate Subject
 	subjectStr, err := c.randGen.GenerateUUID()
@@ -53,19 +76,12 @@ func (c *UserRegistrationComponent) Register(
 	}
 	subject := user.Subject(subjectStr)
 
-	// Generate User Provider ID
-	userProviderIDStr, err := c.randGen.GenerateUUID()
-	if err != nil {
-		return nil, err
-	}
-	userProviderID := userprovider.UserProviderID(userProviderIDStr)
-
 	// Create User
 	now := time.Now()
 	newUser := user.NewUser(
 		userID,
 		subject,
-		poolID,
+		poolEntity.InternalID(),
 		[]user.Role{}, // empty roles
 		attrs,         // attributes from command
 		now,
@@ -74,19 +90,18 @@ func (c *UserRegistrationComponent) Register(
 
 	// Create UserProvider
 	newUserProvider := userprovider.NewUserProvider(
-		userProviderID,
 		userID,
-		providerID,
+		providerEntity.InternalID(),
 		providerUID,
 		now,
 	)
 
 	// Save User
-	if err := c.userRepo.CreateWithTx(ctx, tx, newUser); err != nil {
+	if err := c.userRepo.CreateTx(ctx, tx, newUser); err != nil {
 		return nil, err
 	}
 	// Save UserProvider
-	if err := c.userProviderRepo.CreateWithTx(ctx, tx, newUserProvider); err != nil {
+	if err := c.userProviderRepo.CreateTx(ctx, tx, newUserProvider); err != nil {
 		return nil, err
 	}
 
