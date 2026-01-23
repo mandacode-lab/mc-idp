@@ -85,6 +85,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 		client.EncryptedSecret(encryptedSecret),
 		cmd.Name,
 		cmd.Audiences,
+		cmd.PoolID,
 		now,
 		now,
 	)
