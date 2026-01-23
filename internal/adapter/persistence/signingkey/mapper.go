@@ -2,7 +2,6 @@ package signingkey
 
 import (
 	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 )
 
@@ -13,11 +12,12 @@ func toDomain(e *ent.SigningKey) *signingkey.SigningKey {
 	}
 
 	return signingkey.NewSigningKey(
-		signingkey.KeyID(e.ID),
-		pool.PoolID(e.PoolID),
+		signingkey.SigningKeyInternalID(e.ID),
+		signingkey.KeyID(e.KeyID),
 		e.Algorithm,
 		e.Status,
 		signingkey.EncryptedSecret(e.EncryptedSecret),
+		nil, // public key - not currently stored
 		e.RotatedAt,
 		e.ExpiresAt,
 		e.CreatedAt,

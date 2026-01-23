@@ -13,8 +13,8 @@ func (r *Repository) Delete(ctx context.Context, id attr.AttributeID) error {
 	return r.client.Attribute.DeleteOneID(id.String()).Exec(ctx)
 }
 
-// DeleteWithTx deletes an attribute by ID within a transaction.
-func (r *Repository) DeleteWithTx(ctx context.Context, tx repo.Tx, id attr.AttributeID) error {
+// DeleteTx deletes an attribute by ID within a transaction.
+func (r *Repository) DeleteTx(ctx context.Context, tx repo.Tx, id attr.AttributeID) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Delete(ctx, id)

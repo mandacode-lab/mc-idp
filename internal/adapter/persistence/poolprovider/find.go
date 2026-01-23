@@ -12,7 +12,7 @@ import (
 )
 
 // FindByPoolAndProvider finds a pool provider by pool ID and provider ID.
-func (r *Repository) FindByPoolAndProvider(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*poolprovider.PoolProvider, error) {
+func (r *Repository) FindByPoolAndProvider(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) (*poolprovider.PoolProvider, error) {
 	e, err := r.client.PoolProvider.Query().
 		Where(
 			entpp.PoolID(string(poolID)),
@@ -32,7 +32,7 @@ func (r *Repository) FindByPoolAndProvider(ctx context.Context, poolID pool.Pool
 }
 
 // FindByPoolAndProviderWithAttr finds a pool provider with attribute definitions.
-func (r *Repository) FindByPoolAndProviderWithAttr(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*repo.PoolProviderAttributeView, error) {
+func (r *Repository) FindByPoolAndProviderWithAttr(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) (*repo.PoolProviderAttributeView, error) {
 	e, err := r.client.PoolProvider.Query().
 		Where(
 			entpp.PoolID(string(poolID)),
@@ -54,7 +54,7 @@ func (r *Repository) FindByPoolAndProviderWithAttr(ctx context.Context, poolID p
 }
 
 // FindByPoolID finds pool providers by pool ID with pagination and filtering.
-func (r *Repository) FindByPoolID(ctx context.Context, poolID pool.PoolID, opts repo.ListOptions, filter *repo.PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error) {
+func (r *Repository) FindByPoolID(ctx context.Context, poolID pool.PoolInternalID, opts repo.ListOptions, filter *repo.PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error) {
 	query := r.client.PoolProvider.Query().
 		Where(entpp.PoolID(string(poolID))).
 		WithAttributeMappings()

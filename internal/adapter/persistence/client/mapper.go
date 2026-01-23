@@ -19,12 +19,12 @@ func toDomain(e *ent.AppClient) *client.Client {
 	}
 
 	return client.NewClient(
-		client.InternalID(e.ID),
+		client.ClientInternalID(e.ID),
 		client.ClientID(e.ClientID),
 		client.EncryptedSecret(e.EncryptedSecret),
 		client.ClientName(e.Name),
 		audiences,
-		pool.PoolID(e.PoolID),
+		pool.PoolInternalID(e.PoolID),
 		e.CreatedAt,
 		e.UpdatedAt,
 	)

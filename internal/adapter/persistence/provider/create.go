@@ -11,7 +11,8 @@ import (
 // Create creates a new provider.
 func (r *Repository) Create(ctx context.Context, p *provider.Provider) error {
 	_, err := r.client.Provider.Create().
-		SetID(p.ID().String()).
+		SetID(p.InternalID().String()).
+		SetProviderID(p.ProviderID().String()).
 		SetName(p.Name().String()).
 		SetProvider(p.Provider()).
 		SetEnabled(p.Enabled()).
@@ -24,7 +25,7 @@ func (r *Repository) Create(ctx context.Context, p *provider.Provider) error {
 	if p.OIDC() != nil {
 		oidc := p.OIDC()
 		_, err = r.client.OIDCProvider.Create().
-			SetProviderID(p.ID().String()).
+			SetProviderID(p.InternalID().String()).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
 			SetEncryptedClientSecret(oidc.ClientSecret().String()).
@@ -39,15 +40,16 @@ func (r *Repository) Create(ctx context.Context, p *provider.Provider) error {
 	return nil
 }
 
-// CreateWithTx creates a new provider within a transaction.
-func (r *Repository) CreateWithTx(ctx context.Context, tx repo.Tx, p *provider.Provider) error {
+// CreateTx creates a new provider within a transaction.
+func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, p *provider.Provider) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Create(ctx, p)
 	}
 
 	_, err := entTx.Provider.Create().
-		SetID(p.ID().String()).
+		SetID(p.InternalID().String()).
+		SetProviderID(p.ProviderID().String()).
 		SetName(p.Name().String()).
 		SetProvider(p.Provider()).
 		SetEnabled(p.Enabled()).
@@ -60,7 +62,7 @@ func (r *Repository) CreateWithTx(ctx context.Context, tx repo.Tx, p *provider.P
 	if p.OIDC() != nil {
 		oidc := p.OIDC()
 		_, err = entTx.OIDCProvider.Create().
-			SetProviderID(p.ID().String()).
+			SetProviderID(p.InternalID().String()).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
 			SetEncryptedClientSecret(oidc.ClientSecret().String()).

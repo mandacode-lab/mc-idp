@@ -10,7 +10,7 @@ import (
 
 // Update updates an existing attribute.
 func (r *Repository) Update(ctx context.Context, a *attr.Attribute) error {
-	_, err := r.client.Attribute.UpdateOneID(a.ID().String()).
+	_, err := r.client.Attribute.UpdateOneID(a.InternalID().String()).
 		SetName(a.Name().String()).
 		SetDataType(a.DataType()).
 		SetSystem(a.System()).
@@ -19,14 +19,14 @@ func (r *Repository) Update(ctx context.Context, a *attr.Attribute) error {
 	return err
 }
 
-// UpdateWithTx updates an existing attribute within a transaction.
-func (r *Repository) UpdateWithTx(ctx context.Context, tx repo.Tx, a *attr.Attribute) error {
+// UpdateTx updates an existing attribute within a transaction.
+func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, a *attr.Attribute) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Update(ctx, a)
 	}
 
-	_, err := entTx.Attribute.UpdateOneID(a.ID().String()).
+	_, err := entTx.Attribute.UpdateOneID(a.InternalID().String()).
 		SetName(a.Name().String()).
 		SetDataType(a.DataType()).
 		SetSystem(a.System()).

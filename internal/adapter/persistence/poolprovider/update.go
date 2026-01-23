@@ -54,8 +54,8 @@ func (r *Repository) Update(ctx context.Context, pp *poolprovider.PoolProvider) 
 	return nil
 }
 
-// UpdateWithTx updates an existing pool provider within a transaction.
-func (r *Repository) UpdateWithTx(ctx context.Context, tx repo.Tx, pp *poolprovider.PoolProvider) error {
+// UpdateTx updates an existing pool provider within a transaction.
+func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, pp *poolprovider.PoolProvider) error {
 	entTx := enttx.ExtractEntTx(tx)
 	if entTx == nil {
 		return r.Update(ctx, pp)
