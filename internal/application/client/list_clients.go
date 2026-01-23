@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -44,7 +45,7 @@ func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*
 		NameContains: cmd.NameContains,
 	})
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to list clients", err)
 	}
 
 	return &ListClientsResult{

@@ -3,6 +3,7 @@ package pool
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -39,11 +40,11 @@ var _ UpdatePoolService = (*updatePoolService)(nil)
 func (s *updatePoolService) Execute(ctx context.Context, cmd UpdatePoolCmd) (*UpdatePoolResult, error) {
 	p, err := s.poolRepo.FindByID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 	}
 
 	if p == nil {
-		return nil, err
+		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
 	}
 
 	if cmd.Name != nil {
@@ -63,7 +64,7 @@ func (s *updatePoolService) Execute(ctx context.Context, cmd UpdatePoolCmd) (*Up
 	}
 
 	if err := s.poolRepo.Update(ctx, p); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to update pool", err)
 	}
 
 	return &UpdatePoolResult{

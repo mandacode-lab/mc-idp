@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	providerapp "github.com/mandacode-com/mandacode-idp/internal/application/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
@@ -44,7 +45,7 @@ var _ CreateOIDCProviderService = (*createOIDCProviderService)(nil)
 func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCProviderCmd) (*CreateOIDCProviderResult, error) {
 	providerIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate provider ID", err)
 	}
 
 	now := time.Now()
@@ -70,7 +71,7 @@ func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCP
 	)
 
 	if err := s.providerRepo.Create(ctx, newProvider); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create provider", err)
 	}
 
 	return &CreateOIDCProviderResult{

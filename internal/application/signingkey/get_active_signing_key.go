@@ -3,6 +3,7 @@ package signingkey
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -34,7 +35,7 @@ var _ GetActiveSigningKeyService = (*getActiveSigningKeyService)(nil)
 func (s *getActiveSigningKeyService) Execute(ctx context.Context, cmd GetActiveSigningKeyCmd) (*GetActiveSigningKeyResult, error) {
 	key, err := s.signingKeyRepo.FindActiveByPoolID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find active signing key", err)
 	}
 
 	if key == nil {

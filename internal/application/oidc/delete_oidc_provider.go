@@ -3,6 +3,7 @@ package oidc
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -29,7 +30,7 @@ var _ DeleteOIDCProviderService = (*deleteOIDCProviderService)(nil)
 
 func (s *deleteOIDCProviderService) Execute(ctx context.Context, cmd DeleteOIDCProviderCmd) error {
 	if err := s.providerRepo.Delete(ctx, cmd.ProviderID); err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to delete provider", err)
 	}
 	return nil
 }

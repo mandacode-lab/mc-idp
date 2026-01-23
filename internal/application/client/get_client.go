@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -34,11 +35,11 @@ var _ GetClientService = (*getClientService)(nil)
 func (s *getClientService) Execute(ctx context.Context, cmd GetClientCmd) (*GetClientResult, error) {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ClientID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
 	}
 
 	if c == nil {
-		return nil, err
+		return nil, merr.New(merr.ErrNotFound, "client not found", nil)
 	}
 
 	return &GetClientResult{

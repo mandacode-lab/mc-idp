@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -29,7 +30,7 @@ func NewDeleteUserService(userRepo repo.UserRepository) DeleteUserService {
 
 func (s *deleteUserService) Execute(ctx context.Context, cmd DeleteUserCmd) error {
 	if err := s.userRepo.Delete(ctx, cmd.UserID); err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to delete user", err)
 	}
 
 	return nil

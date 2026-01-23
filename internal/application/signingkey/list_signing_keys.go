@@ -3,6 +3,7 @@ package signingkey
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -57,7 +58,7 @@ func (s *listSigningKeysService) Execute(ctx context.Context, cmd ListSigningKey
 	}
 
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to list signing keys", err)
 	}
 
 	return &ListSigningKeysResult{

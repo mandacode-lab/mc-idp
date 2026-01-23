@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
@@ -51,12 +52,12 @@ var _ AddProviderToPoolService = (*addProviderToPoolService)(nil)
 func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderToPoolCmd) (*AddProviderToPoolResult, error) {
 	_, err := s.poolRepo.FindByID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 	}
 
 	_, err = s.providerRepo.FindByID(ctx, cmd.ProviderID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
 	}
 
 	var createdPoolProvider *poolprovider.PoolProvider
@@ -64,11 +65,11 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 	err = s.txManager.WithTx(ctx, func(tx repo.Tx) error {
 		existing, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
 		if err != nil {
-			return err
+			return merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
 		}
 
 		if existing != nil {
-			return ErrAlreadyExists
+			return merr.New(merr.ErrConflict, "pool-provider already exists", nil)
 		}
 
 		now := time.Now()
@@ -82,7 +83,7 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 		)
 
 		if err := s.poolProviderRepo.CreateWithTx(ctx, tx, newPoolProvider); err != nil {
-			return err
+			return merr.New(merr.ErrInternalServerError, "failed to create pool provider", err)
 		}
 
 		createdPoolProvider = newPoolProvider
