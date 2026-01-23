@@ -5,7 +5,6 @@ import (
 	"slices"
 )
 
-// KeyID is the JWT "kid" (Key ID) claim identifier
 type KeyID string
 
 func (k KeyID) String() string {
@@ -108,4 +107,11 @@ type EncryptedSecret []byte
 // Bytes returns the encrypted secret as bytes
 func (e EncryptedSecret) Bytes() []byte {
 	return []byte(e)
+}
+
+type PublicKey []byte
+
+// Bytes returns the public key as bytes
+func (p PublicKey) Bytes() []byte {
+	return []byte(p)
 }
