@@ -31,7 +31,7 @@ func NewRemoveAttributeFromPoolService(poolRepo repo.PoolRepository) RemoveAttri
 var _ RemoveAttributeFromPoolService = (*removeAttributeFromPoolService)(nil)
 
 func (s *removeAttributeFromPoolService) Execute(ctx context.Context, cmd RemoveAttributeFromPoolCmd) error {
-	p, err := s.poolRepo.FindByID(ctx, cmd.PoolID)
+	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 	}

@@ -25,23 +25,39 @@ type ListUsersService interface {
 
 type listUsersService struct {
 	userRepo repo.UserRepository
+	poolRepo repo.PoolRepository
 }
 
 var _ ListUsersService = (*listUsersService)(nil)
 
-func NewListUsersService(userRepo repo.UserRepository) ListUsersService {
+func NewListUsersService(userRepo repo.UserRepository, poolRepo repo.PoolRepository) ListUsersService {
 	return &listUsersService{
 		userRepo: userRepo,
+		poolRepo: poolRepo,
 	}
 }
 
 func (s *listUsersService) Execute(ctx context.Context, cmd ListUsersCmd) (*ListUsersResult, error) {
+	// Convert PoolID to InternalPoolID if provided
+	var internalPoolID *pool.PoolInternalID
+	if cmd.PoolID != nil {
+		p, err := s.poolRepo.FindByPoolID(ctx, *cmd.PoolID)
+		if err != nil {
+			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		}
+		if p == nil {
+			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+		}
+		id := p.InternalID()
+		internalPoolID = &id
+	}
+
 	users, err := s.userRepo.List(ctx, repo.ListOptions{
 		Limit:  cmd.Limit,
 		Offset: cmd.Offset,
 	}, &repo.UserRepositoryListFilter{
 		SubjectContains: cmd.SubjectContains,
-		PoolID:          cmd.PoolID,
+		PoolID:          internalPoolID,
 	})
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to list users", err)

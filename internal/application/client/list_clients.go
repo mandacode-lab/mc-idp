@@ -26,22 +26,38 @@ type ListClientsService interface {
 
 type listClientsService struct {
 	clientRepo repo.ClientRepository
+	poolRepo   repo.PoolRepository
 }
 
-func NewListClientsService(clientRepo repo.ClientRepository) ListClientsService {
+func NewListClientsService(clientRepo repo.ClientRepository, poolRepo repo.PoolRepository) ListClientsService {
 	return &listClientsService{
 		clientRepo: clientRepo,
+		poolRepo:   poolRepo,
 	}
 }
 
 var _ ListClientsService = (*listClientsService)(nil)
 
 func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*ListClientsResult, error) {
+	// Convert PoolID to InternalPoolID if provided
+	var internalPoolID *pool.PoolInternalID
+	if cmd.PoolID != nil {
+		p, err := s.poolRepo.FindByPoolID(ctx, *cmd.PoolID)
+		if err != nil {
+			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		}
+		if p == nil {
+			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+		}
+		id := p.InternalID()
+		internalPoolID = &id
+	}
+
 	clients, err := s.clientRepo.List(ctx, repo.ListOptions{
 		Limit:  cmd.Limit,
 		Offset: cmd.Offset,
 	}, &repo.ClientRepositoryListFilter{
-		PoolID:       cmd.PoolID,
+		PoolID:       internalPoolID,
 		NameContains: cmd.NameContains,
 	})
 	if err != nil {

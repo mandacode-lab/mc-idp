@@ -10,7 +10,7 @@ import (
 )
 
 type UpdateClientCmd struct {
-	ID        client.InternalID
+	ID        client.ClientInternalID
 	Name      *client.ClientName
 	Audiences *[]domain.Audience
 }

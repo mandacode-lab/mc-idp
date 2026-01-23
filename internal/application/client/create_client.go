@@ -30,17 +30,20 @@ type CreateClientService interface {
 
 type createClientService struct {
 	clientRepo repo.ClientRepository
+	poolRepo   repo.PoolRepository
 	encryptor  encrypt.Encryptor
 	rand       rand.Generator
 }
 
 func NewCreateClientService(
 	clientRepo repo.ClientRepository,
+	poolRepo repo.PoolRepository,
 	encryptor encrypt.Encryptor,
 	rand rand.Generator,
 ) CreateClientService {
 	return &createClientService{
 		clientRepo: clientRepo,
+		poolRepo:   poolRepo,
 		encryptor:  encryptor,
 		rand:       rand,
 	}
@@ -49,12 +52,21 @@ func NewCreateClientService(
 var _ CreateClientService = (*createClientService)(nil)
 
 func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) (*CreateClientResult, error) {
+	// Find pool by public ID to get internal ID
+	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+	}
+	if poolEntity == nil {
+		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+	}
+
 	// Generate InternalID using ULID
 	internalIDStr, err := s.rand.GenerateULID()
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
 	}
-	internalID := client.InternalID(internalIDStr)
+	internalID := client.ClientInternalID(internalIDStr)
 
 	// Generate ClientID
 	clientIDStr, err := s.rand.GenerateRandomString(32)
@@ -85,7 +97,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 		client.EncryptedSecret(encryptedSecret),
 		cmd.Name,
 		cmd.Audiences,
-		cmd.PoolID,
+		poolEntity.InternalID(),
 		now,
 		now,
 	)

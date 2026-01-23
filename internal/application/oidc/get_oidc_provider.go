@@ -36,7 +36,7 @@ func NewGetOIDCProviderService(providerRepo repo.ProviderRepository) GetOIDCProv
 var _ GetOIDCProviderService = (*getOIDCProviderService)(nil)
 
 func (s *getOIDCProviderService) Execute(ctx context.Context, cmd GetOIDCProviderCmd) (*GetOIDCProviderResult, error) {
-	p, err := s.providerRepo.FindByID(ctx, cmd.ProviderID)
+	p, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
 	}

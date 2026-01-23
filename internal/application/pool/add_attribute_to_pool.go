@@ -33,7 +33,7 @@ func NewAddAttributeToPoolService(poolRepo repo.PoolRepository) AddAttributeToPo
 var _ AddAttributeToPoolService = (*addAttributeToPoolService)(nil)
 
 func (s *addAttributeToPoolService) Execute(ctx context.Context, cmd AddAttributeToPoolCmd) error {
-	p, err := s.poolRepo.FindByID(ctx, cmd.PoolID)
+	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 	}

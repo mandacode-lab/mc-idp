@@ -31,17 +31,23 @@ type InitOIDCAuthService interface {
 
 type initOIDCAuthService struct {
 	poolProviderRepo repo.PoolProviderRepository
+	poolRepo         repo.PoolRepository
+	providerRepo     repo.ProviderRepository
 	authStore        auth.AuthTransactionStore
 	randGen          rand.Generator
 }
 
 func NewInitOIDCAuthService(
 	poolProviderRepo repo.PoolProviderRepository,
+	poolRepo repo.PoolRepository,
+	providerRepo repo.ProviderRepository,
 	authStore auth.AuthTransactionStore,
 	randGen rand.Generator,
 ) InitOIDCAuthService {
 	return &initOIDCAuthService{
 		poolProviderRepo: poolProviderRepo,
+		poolRepo:         poolRepo,
+		providerRepo:     providerRepo,
 		authStore:        authStore,
 		randGen:          randGen,
 	}
@@ -50,7 +56,24 @@ func NewInitOIDCAuthService(
 var _ InitOIDCAuthService = (*initOIDCAuthService)(nil)
 
 func (s *initOIDCAuthService) Execute(ctx context.Context, cmd InitOIDCAuthCmd) (*InitOIDCAuthResult, error) {
-	poolProvider, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
+	// Convert public IDs to internal IDs
+	pl, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+	}
+	if pl == nil {
+		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+	}
+
+	prov, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
+	}
+	if prov == nil {
+		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
+	}
+
+	poolProvider, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, pl.InternalID(), prov.InternalID())
 	if err != nil {
 		return nil, err
 	}

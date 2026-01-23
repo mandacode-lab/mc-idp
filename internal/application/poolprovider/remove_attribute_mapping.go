@@ -26,20 +26,43 @@ type RemoveAttributeMappingService interface {
 
 type removeAttributeMappingService struct {
 	poolProviderRepo repo.PoolProviderRepository
+	poolRepo         repo.PoolRepository
+	providerRepo     repo.ProviderRepository
 }
 
 func NewRemoveAttributeMappingService(
 	poolProviderRepo repo.PoolProviderRepository,
+	poolRepo repo.PoolRepository,
+	providerRepo repo.ProviderRepository,
 ) RemoveAttributeMappingService {
 	return &removeAttributeMappingService{
 		poolProviderRepo: poolProviderRepo,
+		poolRepo:         poolRepo,
+		providerRepo:     providerRepo,
 	}
 }
 
 var _ RemoveAttributeMappingService = (*removeAttributeMappingService)(nil)
 
 func (s *removeAttributeMappingService) Execute(ctx context.Context, cmd RemoveAttributeMappingCmd) (*RemoveAttributeMappingResult, error) {
-	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
+	// Find pool and provider by public IDs to get internal IDs
+	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+	}
+	if poolEntity == nil {
+		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+	}
+
+	providerEntity, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
+	}
+	if providerEntity == nil {
+		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
+	}
+
+	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, poolEntity.InternalID(), providerEntity.InternalID())
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
 	}

@@ -33,7 +33,7 @@ func NewUpdatePoolAttributeService(poolRepo repo.PoolRepository) UpdatePoolAttri
 var _ UpdatePoolAttributeService = (*updatePoolAttributeService)(nil)
 
 func (s *updatePoolAttributeService) Execute(ctx context.Context, cmd UpdatePoolAttributeCmd) error {
-	p, err := s.poolRepo.FindByID(ctx, cmd.PoolID)
+	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 	}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-mandacode/merr"
 	usercomp "github.com/mandacode-com/mandacode-idp/internal/component/user"
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 
@@ -43,6 +44,8 @@ type completeOIDCAuthService struct {
 	userRepo            repo.UserRepository
 	userProviderRepo    repo.UserProviderRepository
 	poolRepo            repo.PoolRepository
+	attrRepo            repo.AttributeRepository
+	tokenPolicyRepo     repo.TokenPolicyRepository
 	signingKeyRepo      repo.SigningKeyRepository
 	txManager           repo.TxManager
 	randGen             rand.Generator
@@ -60,6 +63,8 @@ func NewCompleteOIDCAuthService(
 	userRepo repo.UserRepository,
 	userProviderRepo repo.UserProviderRepository,
 	poolRepo repo.PoolRepository,
+	attrRepo repo.AttributeRepository,
+	tokenPolicyRepo repo.TokenPolicyRepository,
 	signingKeyRepo repo.SigningKeyRepository,
 	txManager repo.TxManager,
 	randGen rand.Generator,
@@ -76,6 +81,8 @@ func NewCompleteOIDCAuthService(
 		userRepo:            userRepo,
 		userProviderRepo:    userProviderRepo,
 		poolRepo:            poolRepo,
+		attrRepo:            attrRepo,
+		tokenPolicyRepo:     tokenPolicyRepo,
 		signingKeyRepo:      signingKeyRepo,
 		txManager:           txManager,
 		randGen:             randGen,
@@ -108,8 +115,35 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		return nil, merr.New(merr.ErrBadRequest, "client ID mismatch", nil)
 	}
 
+	// Convert public IDs to internal IDs
+	pl, err := s.poolRepo.FindByPoolID(ctx, authTx.PoolID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+	}
+	if pl == nil {
+		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+	}
+	internalPoolID := pl.InternalID()
+
+	prov, err := s.providerRepo.FindByProviderID(ctx, authTx.ProviderID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
+	}
+	if prov == nil {
+		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
+	}
+	internalProviderID := prov.InternalID()
+
+	// Validate provider
+	if !prov.Enabled() {
+		return nil, merr.New(merr.ErrBadRequest, "provider is disabled", nil)
+	}
+	if !prov.IsOIDC() {
+		return nil, merr.New(merr.ErrBadRequest, "provider is not OIDC", nil)
+	}
+
 	// Fetch pool provider with attributes for validation
-	poolProviderAttrView, err := s.poolProviderRepo.FindByPoolAndProviderWithAttr(ctx, authTx.PoolID, authTx.ProviderID)
+	poolProviderAttrView, err := s.poolProviderRepo.FindByPoolAndProviderWithAttr(ctx, internalPoolID, internalProviderID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
 	}
@@ -120,31 +154,6 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 	if !poolProviderAttrView.Enabled {
 		return nil, merr.New(merr.ErrBadRequest, "pool provider is disabled", nil)
-	}
-
-	// Find pool for audience
-	pl, err := s.poolRepo.FindByID(ctx, authTx.PoolID)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
-	}
-	if pl == nil {
-		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
-	}
-
-	prov, err := s.providerRepo.FindByID(ctx, authTx.ProviderID)
-	if err != nil {
-		return nil, err
-	}
-
-	// Validate provider
-	if prov == nil {
-		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
-	}
-	if !prov.Enabled() {
-		return nil, merr.New(merr.ErrBadRequest, "provider is disabled", nil)
-	}
-	if !prov.IsOIDC() {
-		return nil, merr.New(merr.ErrBadRequest, "provider is not OIDC", nil)
 	}
 
 	// Exchange code for tokens
@@ -159,7 +168,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Find or create user
-	userProvider, err := s.userProviderRepo.FindByProviderIDAndProviderUID(ctx, authTx.ProviderID, userprovider.ProviderUID(exResult.Subject))
+	userProvider, err := s.userProviderRepo.FindByProviderIDAndProviderUID(ctx, internalProviderID, userprovider.ProviderUID(exResult.Subject))
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find user provider", err)
 	}
@@ -172,11 +181,11 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		}
 	} else {
 		// Build attribute map using pool provider view with type validation
-		attrMap := make(map[attr.AttributeID]user.UserAttribute)
+		attrMap := make(map[attr.AttributeInternalID]user.UserAttribute)
 		now := time.Now()
 
 		// Get pool provider domain object to access mappings
-		poolProvider, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, authTx.PoolID, authTx.ProviderID)
+		poolProvider, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, internalPoolID, internalProviderID)
 		if err != nil {
 			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
 		}
@@ -202,10 +211,11 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 				return nil, merr.New(merr.ErrBadRequest, "invalid attribute value", err)
 			}
 
-			attrMap[mapping.AttributeID()] = user.NewUserAttribute(mapping.AttributeID(), user.AttributeValue(attrValueStr), now, now)
+			// Use internal ID for user attribute
+			attrMap[attributeDef.InternalID()] = user.NewUserAttribute(attributeDef.InternalID(), user.AttributeValue(attrValueStr), now, now)
 		}
 
-		// Register user within transaction
+		// Register user within transaction - use public IDs
 		err = s.txManager.WithTx(ctx, func(tx repo.Tx) error {
 			usr, err = s.userRegComp.Register(
 				ctx,
@@ -222,14 +232,21 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		}
 	}
 
-	// Issue tokens using signing key
-	signingKey, err := s.signingKeyRepo.FindActiveByPoolID(ctx, authTx.PoolID)
+	// Find token policy for the pool to get signing key
+	tokenPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, authTx.PoolID, repo.ListOptions{Limit: 1}, nil)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find signing key", err)
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policy", err)
 	}
-	if signingKey == nil {
+	if len(tokenPolicyViews) == 0 {
+		return nil, merr.New(merr.ErrNotFound, "token policy not found", nil)
+	}
+
+	tokenPolicyView := tokenPolicyViews[0]
+	if tokenPolicyView.CurrentSigningKey == nil {
 		return nil, merr.New(merr.ErrInternalServerError, "no active signing key found", nil)
 	}
+
+	signingKey := tokenPolicyView.CurrentSigningKey
 
 	// Decrypt secret
 	secret, err := s.encryptor.Decrypt(signingKey.Secret())
@@ -238,9 +255,15 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Issue access token
+	// Convert tokenpolicy.Audience to domain.Audience for claims
+	audiences := make([]domain.Audience, len(tokenPolicyView.TokenPolicy.Audiences()))
+	for i, a := range tokenPolicyView.TokenPolicy.Audiences() {
+		audiences[i] = domain.Audience(a)
+	}
+
 	accessTokenClaims := token.AccessTokenClaims{
 		Subject:  usr.Subject(),
-		Audience: pl.Audiences(),
+		Audience: audiences,
 		ClientID: authTx.ClientID,
 		PoolID:   authTx.PoolID,
 		Roles:    []user.Role{},
@@ -251,14 +274,13 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Issue refresh token
-	refreshTokenInput := token.IssueRefreshTokenInput{
-		UserID:     usr.ID(),
+	refreshTokenClaims := token.RefreshTokenClaims{
 		Subject:    usr.Subject(),
 		ClientID:   authTx.ClientID,
 		PoolID:     authTx.PoolID,
 		ProviderID: authTx.ProviderID,
 	}
-	refreshToken, err := s.refreshTokenService.Issue(authTx.PoolID, secret, signingKey.Algorithm(), refreshTokenInput)
+	refreshToken, err := s.refreshTokenService.Issue(ctx, authTx.PoolID, secret, signingKey.Algorithm(), refreshTokenClaims)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
 	}
