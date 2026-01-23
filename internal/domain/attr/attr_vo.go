@@ -5,9 +5,9 @@ import (
 	"slices"
 )
 
-type InternalAttributeID string
+type AttributeInternalID string
 
-func (i InternalAttributeID) String() string {
+func (i AttributeInternalID) String() string {
 	return string(i)
 }
 

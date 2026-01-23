@@ -9,14 +9,14 @@ import (
 type AttributeValue string
 
 type UserAttribute struct {
-	attributeID attr.AttributeID
+	attributeID attr.AttributeInternalID
 	value       AttributeValue
 	createdAt   time.Time
 	updatedAt   time.Time
 }
 
 func NewUserAttribute(
-	attributeID attr.AttributeID,
+	attributeID attr.AttributeInternalID,
 	value AttributeValue,
 	createdAt time.Time,
 	updatedAt time.Time,
@@ -29,7 +29,7 @@ func NewUserAttribute(
 	}
 }
 
-func (ua UserAttribute) AttributeID() attr.AttributeID { return ua.attributeID }
-func (ua UserAttribute) Value() AttributeValue         { return ua.value }
-func (ua UserAttribute) CreatedAt() time.Time          { return ua.createdAt }
-func (ua UserAttribute) UpdatedAt() time.Time          { return ua.updatedAt }
+func (ua UserAttribute) AttributeID() attr.AttributeInternalID { return ua.attributeID }
+func (ua UserAttribute) Value() AttributeValue                 { return ua.value }
+func (ua UserAttribute) CreatedAt() time.Time                  { return ua.createdAt }
+func (ua UserAttribute) UpdatedAt() time.Time                  { return ua.updatedAt }

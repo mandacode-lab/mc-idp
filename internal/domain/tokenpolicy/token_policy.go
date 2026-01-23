@@ -8,10 +8,10 @@ import (
 )
 
 type TokenPolicy struct {
-	id           InternalTokenPolicyID
+	id           TokenPolicyInternalID
 	policyID     TokenPolicyID
 	name         TokenPolicyName
-	poolID       pool.PoolID
+	poolID       pool.PoolInternalID
 	tokenType    TokenType
 	audiences    []Audience
 	duration     time.Duration
@@ -21,9 +21,9 @@ type TokenPolicy struct {
 }
 
 func NewTokenPolicy(
-	internalID InternalTokenPolicyID,
+	internalID TokenPolicyInternalID,
 	policyID TokenPolicyID,
-	poolID pool.PoolID,
+	poolID pool.PoolInternalID,
 	name TokenPolicyName,
 	tokenType TokenType,
 	audiences []Audience,
@@ -45,10 +45,10 @@ func NewTokenPolicy(
 }
 
 // Getters
-func (p *TokenPolicy) InternalID() InternalTokenPolicyID { return p.id }
+func (p *TokenPolicy) InternalID() TokenPolicyInternalID { return p.id }
 func (p *TokenPolicy) PolicyID() TokenPolicyID           { return p.policyID }
 func (p *TokenPolicy) Name() TokenPolicyName             { return p.name }
-func (p *TokenPolicy) PoolID() pool.PoolID               { return p.poolID }
+func (p *TokenPolicy) PoolID() pool.PoolInternalID       { return p.poolID }
 func (p *TokenPolicy) TokenType() TokenType              { return p.tokenType }
 func (p *TokenPolicy) Audiences() []Audience             { return p.audiences }
 func (p *TokenPolicy) Duration() time.Duration           { return p.duration }

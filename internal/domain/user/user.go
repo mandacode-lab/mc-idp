@@ -8,21 +8,21 @@ import (
 )
 
 type User struct {
-	id         InternalUserID
+	id         UserInternalID
 	subject    Subject
-	poolID     pool.PoolID
+	poolID     pool.PoolInternalID
 	roles      []Role
-	attributes map[attr.AttributeID]UserAttribute
+	attributes map[attr.AttributeInternalID]UserAttribute
 	createdAt  time.Time
 	updatedAt  time.Time
 }
 
 func NewUser(
-	internalID InternalUserID,
+	internalID UserInternalID,
 	subject Subject,
-	poolID pool.PoolID,
+	poolID pool.PoolInternalID,
 	roles []Role,
-	attributes map[attr.AttributeID]UserAttribute,
+	attributes map[attr.AttributeInternalID]UserAttribute,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *User {
@@ -37,10 +37,10 @@ func NewUser(
 	}
 }
 
-func (u *User) InternalID() InternalUserID                     { return u.id }
-func (u *User) Subject() Subject                               { return u.subject }
-func (u *User) PoolID() pool.PoolID                            { return u.poolID }
-func (u *User) Roles() []Role                                  { return u.roles }
-func (u *User) Attributes() map[attr.AttributeID]UserAttribute { return u.attributes }
-func (u *User) CreatedAt() time.Time                           { return u.createdAt }
-func (u *User) UpdatedAt() time.Time                           { return u.updatedAt }
+func (u *User) InternalID() UserInternalID                             { return u.id }
+func (u *User) Subject() Subject                                       { return u.subject }
+func (u *User) PoolID() pool.PoolInternalID                            { return u.poolID }
+func (u *User) Roles() []Role                                          { return u.roles }
+func (u *User) Attributes() map[attr.AttributeInternalID]UserAttribute { return u.attributes }
+func (u *User) CreatedAt() time.Time                                   { return u.createdAt }
+func (u *User) UpdatedAt() time.Time                                   { return u.updatedAt }

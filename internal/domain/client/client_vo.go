@@ -1,8 +1,8 @@
 package client
 
-type InternalID string
+type ClientInternalID string
 
-func (i InternalID) String() string {
+func (i ClientInternalID) String() string {
 	return string(i)
 }
 

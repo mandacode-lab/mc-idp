@@ -1,8 +1,8 @@
 package user
 
-type InternalUserID string
+type UserInternalID string
 
-func (i InternalUserID) String() string {
+func (i UserInternalID) String() string {
 	return string(i)
 }
 
@@ -10,12 +10,6 @@ type Subject string
 
 func (s Subject) String() string {
 	return string(s)
-}
-
-type UserID string
-
-func (u UserID) String() string {
-	return string(u)
 }
 
 type Role string

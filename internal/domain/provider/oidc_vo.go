@@ -29,4 +29,3 @@ type Scope string
 func (s Scope) String() string {
 	return string(s)
 }
-

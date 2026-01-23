@@ -7,7 +7,7 @@ import (
 )
 
 type Pool struct {
-	id          InternalPoolID
+	id          PoolInternalID
 	poolID      PoolID
 	name        PoolName
 	description PoolDescription
@@ -18,7 +18,7 @@ type Pool struct {
 }
 
 func NewPool(
-	internalID InternalPoolID,
+	internalID PoolInternalID,
 	poolID PoolID,
 	name PoolName,
 	description PoolDescription,
@@ -45,7 +45,7 @@ func NewPool(
 	}
 }
 
-func (p *Pool) InternalID() InternalPoolID   { return p.id }
+func (p *Pool) InternalID() PoolInternalID   { return p.id }
 func (p *Pool) PoolID() PoolID               { return p.poolID }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }

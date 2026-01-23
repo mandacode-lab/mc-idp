@@ -3,7 +3,7 @@ package attr
 import "time"
 
 type Attribute struct {
-	id          InternalAttributeID
+	id          AttributeInternalID
 	attributeID AttributeID
 	name        AttributeName
 	dataType    AttributeDataType
@@ -13,7 +13,7 @@ type Attribute struct {
 }
 
 func NewAttribute(
-	internalID InternalAttributeID,
+	internalID AttributeInternalID,
 	attributeID AttributeID,
 	name AttributeName,
 	dataType AttributeDataType,
@@ -32,7 +32,7 @@ func NewAttribute(
 	}
 }
 
-func (a *Attribute) InternalID() InternalAttributeID { return a.id }
+func (a *Attribute) InternalID() AttributeInternalID { return a.id }
 func (a *Attribute) AttributeID() AttributeID        { return a.attributeID }
 func (a *Attribute) Name() AttributeName             { return a.name }
 func (a *Attribute) DataType() AttributeDataType     { return a.dataType }

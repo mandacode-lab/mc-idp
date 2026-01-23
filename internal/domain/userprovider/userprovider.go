@@ -8,15 +8,15 @@ import (
 )
 
 type UserProvider struct {
-	userID      user.UserID
-	providerID  provider.ProviderID
+	userID      user.UserInternalID
+	providerID  provider.ProviderInternalID
 	providerUID ProviderUID
 	createdAt   time.Time
 }
 
 func NewUserProvider(
-	userID user.UserID,
-	providerID provider.ProviderID,
+	userID user.UserInternalID,
+	providerID provider.ProviderInternalID,
 	providerUID ProviderUID,
 	createdAt time.Time,
 ) *UserProvider {
@@ -28,7 +28,7 @@ func NewUserProvider(
 	}
 }
 
-func (up *UserProvider) UserID() user.UserID             { return up.userID }
-func (up *UserProvider) ProviderID() provider.ProviderID { return up.providerID }
-func (up *UserProvider) ProviderUID() ProviderUID        { return up.providerUID }
-func (up *UserProvider) CreatedAt() time.Time            { return up.createdAt }
+func (up *UserProvider) UserID() user.UserInternalID             { return up.userID }
+func (up *UserProvider) ProviderID() provider.ProviderInternalID { return up.providerID }
+func (up *UserProvider) ProviderUID() ProviderUID                { return up.providerUID }
+func (up *UserProvider) CreatedAt() time.Time                    { return up.createdAt }

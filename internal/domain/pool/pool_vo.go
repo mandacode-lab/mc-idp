@@ -1,8 +1,8 @@
 package pool
 
-type InternalPoolID string
+type PoolInternalID string
 
-func (i InternalPoolID) String() string {
+func (i PoolInternalID) String() string {
 	return string(i)
 }
 

@@ -12,7 +12,7 @@ func (c *Client) UpdateName(name ClientName) {
 	c.updatedAt = time.Now()
 }
 
-func (c *Client) UpdatePoolID(poolID pool.PoolID) {
+func (c *Client) UpdatePoolID(poolID pool.PoolInternalID) {
 	c.poolID = poolID
 	c.updatedAt = time.Now()
 }
