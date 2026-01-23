@@ -7,7 +7,7 @@ import (
 )
 
 type SigningKeyView struct {
-	ID        string
+	KID       string
 	PoolID    string
 	Algorithm string
 	Status    string
@@ -31,8 +31,7 @@ func NewSigningKeyFromDomain(k *signingkey.SigningKey) SigningKeyView {
 	}
 
 	return SigningKeyView{
-		ID:        string(k.ID()),
-		PoolID:    string(k.PoolID()),
+		KID:       string(k.KID()),
 		Algorithm: string(k.Algorithm()),
 		Status:    string(k.Status()),
 		RotatedAt: rotatedAt,
