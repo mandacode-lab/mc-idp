@@ -30,20 +30,6 @@ func (_u *AppClientUpdate) Where(ps ...predicate.AppClient) *AppClientUpdate {
 	return _u
 }
 
-// SetClientID sets the "client_id" field.
-func (_u *AppClientUpdate) SetClientID(v string) *AppClientUpdate {
-	_u.mutation.SetClientID(v)
-	return _u
-}
-
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *AppClientUpdate) SetNillableClientID(v *string) *AppClientUpdate {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetEncryptedSecret sets the "encrypted_secret" field.
 func (_u *AppClientUpdate) SetEncryptedSecret(v string) *AppClientUpdate {
 	_u.mutation.SetEncryptedSecret(v)
@@ -172,11 +158,6 @@ func (_u *AppClientUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AppClientUpdate) check() error {
-	if v, ok := _u.mutation.ClientID(); ok {
-		if err := appclient.ClientIDValidator(v); err != nil {
-			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "AppClient.client_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := appclient.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "AppClient.name": %w`, err)}
@@ -199,9 +180,6 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.ClientID(); ok {
-		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
 		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
@@ -270,20 +248,6 @@ type AppClientUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *AppClientMutation
-}
-
-// SetClientID sets the "client_id" field.
-func (_u *AppClientUpdateOne) SetClientID(v string) *AppClientUpdateOne {
-	_u.mutation.SetClientID(v)
-	return _u
-}
-
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *AppClientUpdateOne) SetNillableClientID(v *string) *AppClientUpdateOne {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
@@ -427,11 +391,6 @@ func (_u *AppClientUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AppClientUpdateOne) check() error {
-	if v, ok := _u.mutation.ClientID(); ok {
-		if err := appclient.ClientIDValidator(v); err != nil {
-			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "AppClient.client_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := appclient.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "AppClient.name": %w`, err)}
@@ -471,9 +430,6 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.ClientID(); ok {
-		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
 		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)

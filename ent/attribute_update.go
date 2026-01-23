@@ -32,20 +32,6 @@ func (_u *AttributeUpdate) Where(ps ...predicate.Attribute) *AttributeUpdate {
 	return _u
 }
 
-// SetAttributeID sets the "attribute_id" field.
-func (_u *AttributeUpdate) SetAttributeID(v string) *AttributeUpdate {
-	_u.mutation.SetAttributeID(v)
-	return _u
-}
-
-// SetNillableAttributeID sets the "attribute_id" field if the given value is not nil.
-func (_u *AttributeUpdate) SetNillableAttributeID(v *string) *AttributeUpdate {
-	if v != nil {
-		_u.SetAttributeID(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *AttributeUpdate) SetName(v string) *AttributeUpdate {
 	_u.mutation.SetName(v)
@@ -259,11 +245,6 @@ func (_u *AttributeUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AttributeUpdate) check() error {
-	if v, ok := _u.mutation.AttributeID(); ok {
-		if err := attribute.AttributeIDValidator(v); err != nil {
-			return &ValidationError{Name: "attribute_id", err: fmt.Errorf(`ent: validator failed for field "Attribute.attribute_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := attribute.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Attribute.name": %w`, err)}
@@ -288,9 +269,6 @@ func (_u *AttributeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.AttributeID(); ok {
-		_spec.SetField(attribute.FieldAttributeID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(attribute.FieldName, field.TypeString, value)
@@ -460,20 +438,6 @@ type AttributeUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *AttributeMutation
-}
-
-// SetAttributeID sets the "attribute_id" field.
-func (_u *AttributeUpdateOne) SetAttributeID(v string) *AttributeUpdateOne {
-	_u.mutation.SetAttributeID(v)
-	return _u
-}
-
-// SetNillableAttributeID sets the "attribute_id" field if the given value is not nil.
-func (_u *AttributeUpdateOne) SetNillableAttributeID(v *string) *AttributeUpdateOne {
-	if v != nil {
-		_u.SetAttributeID(*v)
-	}
-	return _u
 }
 
 // SetName sets the "name" field.
@@ -702,11 +666,6 @@ func (_u *AttributeUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AttributeUpdateOne) check() error {
-	if v, ok := _u.mutation.AttributeID(); ok {
-		if err := attribute.AttributeIDValidator(v); err != nil {
-			return &ValidationError{Name: "attribute_id", err: fmt.Errorf(`ent: validator failed for field "Attribute.attribute_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := attribute.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Attribute.name": %w`, err)}
@@ -748,9 +707,6 @@ func (_u *AttributeUpdateOne) sqlSave(ctx context.Context) (_node *Attribute, er
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.AttributeID(); ok {
-		_spec.SetField(attribute.FieldAttributeID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(attribute.FieldName, field.TypeString, value)

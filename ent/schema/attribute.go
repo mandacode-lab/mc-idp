@@ -20,6 +20,7 @@ func (Attribute) Fields() []ent.Field {
 		field.String("id"),
 		field.String("attribute_id").
 			NotEmpty().
+			Immutable().
 			Unique(),
 		field.String("name").
 			NotEmpty(),
