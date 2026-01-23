@@ -21,6 +21,7 @@ type TokenPolicy struct {
 
 func NewTokenPolicy(
 	id TokenPolicyID,
+	poolID pool.PoolID,
 	name TokenPolicyName,
 	tokenType TokenType,
 	audiences []Audience,
@@ -30,6 +31,7 @@ func NewTokenPolicy(
 ) *TokenPolicy {
 	return &TokenPolicy{
 		id:        id,
+		poolID:    poolID,
 		name:      name,
 		tokenType: tokenType,
 		audiences: audiences,
@@ -38,3 +40,14 @@ func NewTokenPolicy(
 		updatedAt: updatedAt,
 	}
 }
+
+// Getters
+func (p *TokenPolicy) ID() TokenPolicyID              { return p.id }
+func (p *TokenPolicy) Name() TokenPolicyName          { return p.name }
+func (p *TokenPolicy) PoolID() pool.PoolID            { return p.poolID }
+func (p *TokenPolicy) TokenType() TokenType           { return p.tokenType }
+func (p *TokenPolicy) Audiences() []Audience          { return p.audiences }
+func (p *TokenPolicy) Duration() time.Duration        { return p.duration }
+func (p *TokenPolicy) CurrentKeyID() signingkey.KeyID { return p.currentKeyID }
+func (p *TokenPolicy) CreatedAt() time.Time           { return p.createdAt }
+func (p *TokenPolicy) UpdatedAt() time.Time           { return p.updatedAt }
