@@ -85,11 +85,11 @@ func init() {
 	// pool.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	pool.NameValidator = poolDescName.Validators[0].(func(string) error)
 	// poolDescCreatedAt is the schema descriptor for created_at field.
-	poolDescCreatedAt := poolFields[4].Descriptor()
+	poolDescCreatedAt := poolFields[5].Descriptor()
 	// pool.DefaultCreatedAt holds the default value on creation for the created_at field.
 	pool.DefaultCreatedAt = poolDescCreatedAt.Default.(func() time.Time)
 	// poolDescUpdatedAt is the schema descriptor for updated_at field.
-	poolDescUpdatedAt := poolFields[5].Descriptor()
+	poolDescUpdatedAt := poolFields[6].Descriptor()
 	// pool.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	pool.DefaultUpdatedAt = poolDescUpdatedAt.Default.(func() time.Time)
 	// pool.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

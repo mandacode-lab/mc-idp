@@ -20,6 +20,8 @@ const (
 	FieldDescription = "description"
 	// FieldAudiences holds the string denoting the audiences field in the database.
 	FieldAudiences = "audiences"
+	// FieldIssuer holds the string denoting the issuer field in the database.
+	FieldIssuer = "issuer"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -79,6 +81,7 @@ var Columns = []string{
 	FieldName,
 	FieldDescription,
 	FieldAudiences,
+	FieldIssuer,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -120,6 +123,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByDescription orders the results by the description field.
 func ByDescription(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDescription, opts...).ToFunc()
+}
+
+// ByIssuer orders the results by the issuer field.
+func ByIssuer(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIssuer, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

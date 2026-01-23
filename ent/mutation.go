@@ -2261,6 +2261,7 @@ type PoolMutation struct {
 	description         *string
 	audiences           *[]string
 	appendaudiences     []string
+	issuer              *string
 	created_at          *time.Time
 	updated_at          *time.Time
 	clearedFields       map[string]struct{}
@@ -2522,6 +2523,55 @@ func (m *PoolMutation) AppendedAudiences() ([]string, bool) {
 func (m *PoolMutation) ResetAudiences() {
 	m.audiences = nil
 	m.appendaudiences = nil
+}
+
+// SetIssuer sets the "issuer" field.
+func (m *PoolMutation) SetIssuer(s string) {
+	m.issuer = &s
+}
+
+// Issuer returns the value of the "issuer" field in the mutation.
+func (m *PoolMutation) Issuer() (r string, exists bool) {
+	v := m.issuer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIssuer returns the old "issuer" field's value of the Pool entity.
+// If the Pool object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PoolMutation) OldIssuer(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIssuer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIssuer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIssuer: %w", err)
+	}
+	return oldValue.Issuer, nil
+}
+
+// ClearIssuer clears the value of the "issuer" field.
+func (m *PoolMutation) ClearIssuer() {
+	m.issuer = nil
+	m.clearedFields[pool.FieldIssuer] = struct{}{}
+}
+
+// IssuerCleared returns if the "issuer" field was cleared in this mutation.
+func (m *PoolMutation) IssuerCleared() bool {
+	_, ok := m.clearedFields[pool.FieldIssuer]
+	return ok
+}
+
+// ResetIssuer resets all changes to the "issuer" field.
+func (m *PoolMutation) ResetIssuer() {
+	m.issuer = nil
+	delete(m.clearedFields, pool.FieldIssuer)
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -2900,7 +2950,7 @@ func (m *PoolMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PoolMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.name != nil {
 		fields = append(fields, pool.FieldName)
 	}
@@ -2909,6 +2959,9 @@ func (m *PoolMutation) Fields() []string {
 	}
 	if m.audiences != nil {
 		fields = append(fields, pool.FieldAudiences)
+	}
+	if m.issuer != nil {
+		fields = append(fields, pool.FieldIssuer)
 	}
 	if m.created_at != nil {
 		fields = append(fields, pool.FieldCreatedAt)
@@ -2930,6 +2983,8 @@ func (m *PoolMutation) Field(name string) (ent.Value, bool) {
 		return m.Description()
 	case pool.FieldAudiences:
 		return m.Audiences()
+	case pool.FieldIssuer:
+		return m.Issuer()
 	case pool.FieldCreatedAt:
 		return m.CreatedAt()
 	case pool.FieldUpdatedAt:
@@ -2949,6 +3004,8 @@ func (m *PoolMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldDescription(ctx)
 	case pool.FieldAudiences:
 		return m.OldAudiences(ctx)
+	case pool.FieldIssuer:
+		return m.OldIssuer(ctx)
 	case pool.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case pool.FieldUpdatedAt:
@@ -2982,6 +3039,13 @@ func (m *PoolMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAudiences(v)
+		return nil
+	case pool.FieldIssuer:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIssuer(v)
 		return nil
 	case pool.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -3030,6 +3094,9 @@ func (m *PoolMutation) ClearedFields() []string {
 	if m.FieldCleared(pool.FieldDescription) {
 		fields = append(fields, pool.FieldDescription)
 	}
+	if m.FieldCleared(pool.FieldIssuer) {
+		fields = append(fields, pool.FieldIssuer)
+	}
 	return fields
 }
 
@@ -3047,6 +3114,9 @@ func (m *PoolMutation) ClearField(name string) error {
 	case pool.FieldDescription:
 		m.ClearDescription()
 		return nil
+	case pool.FieldIssuer:
+		m.ClearIssuer()
+		return nil
 	}
 	return fmt.Errorf("unknown Pool nullable field %s", name)
 }
@@ -3063,6 +3133,9 @@ func (m *PoolMutation) ResetField(name string) error {
 		return nil
 	case pool.FieldAudiences:
 		m.ResetAudiences()
+		return nil
+	case pool.FieldIssuer:
+		m.ResetIssuer()
 		return nil
 	case pool.FieldCreatedAt:
 		m.ResetCreatedAt()

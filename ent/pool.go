@@ -24,6 +24,8 @@ type Pool struct {
 	Description string `json:"description,omitempty"`
 	// Audiences holds the value of the "audiences" field.
 	Audiences []string `json:"audiences,omitempty"`
+	// Issuer holds the value of the "issuer" field.
+	Issuer string `json:"issuer,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -103,7 +105,7 @@ func (*Pool) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case pool.FieldAudiences:
 			values[i] = new([]byte)
-		case pool.FieldID, pool.FieldName, pool.FieldDescription:
+		case pool.FieldID, pool.FieldName, pool.FieldDescription, pool.FieldIssuer:
 			values[i] = new(sql.NullString)
 		case pool.FieldCreatedAt, pool.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -147,6 +149,12 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Audiences); err != nil {
 					return fmt.Errorf("unmarshal field audiences: %w", err)
 				}
+			}
+		case pool.FieldIssuer:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field issuer", values[i])
+			} else if value.Valid {
+				_m.Issuer = value.String
 			}
 		case pool.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -229,6 +237,9 @@ func (_m *Pool) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("audiences=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Audiences))
+	builder.WriteString(", ")
+	builder.WriteString("issuer=")
+	builder.WriteString(_m.Issuer)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
