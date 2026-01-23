@@ -9,17 +9,17 @@ import (
 
 type UserRepositoryListFilter struct {
 	SubjectContains *string
-	PoolID          *pool.PoolID
+	PoolID          *pool.PoolInternalID
 }
 
 type UserRepository interface {
 	Create(ctx context.Context, u *user.User) error
-	CreateWithTx(ctx context.Context, tx Tx, u *user.User) error
-	FindByID(ctx context.Context, id user.UserID) (*user.User, error)
+	CreateTx(ctx context.Context, tx Tx, u *user.User) error
+	FindByID(ctx context.Context, id user.UserInternalID) (*user.User, error)
 	FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error)
 	Update(ctx context.Context, u *user.User) error
-	UpdateWithTx(ctx context.Context, tx Tx, u *user.User) error
-	Delete(ctx context.Context, id user.UserID) error
-	DeleteWithTx(ctx context.Context, tx Tx, id user.UserID) error
+	UpdateTx(ctx context.Context, tx Tx, u *user.User) error
+	Delete(ctx context.Context, id user.UserInternalID) error
+	DeleteTx(ctx context.Context, tx Tx, id user.UserInternalID) error
 	List(ctx context.Context, opts ListOptions, filter *UserRepositoryListFilter) ([]*user.User, error)
 }

@@ -14,11 +14,12 @@ type ProviderRepositoryListFilter struct {
 
 type ProviderRepository interface {
 	Create(ctx context.Context, p *provider.Provider) error
-	CreateWithTx(ctx context.Context, tx Tx, p *provider.Provider) error
-	FindByID(ctx context.Context, id provider.ProviderID) (*provider.Provider, error)
+	CreateTx(ctx context.Context, tx Tx, p *provider.Provider) error
 	Update(ctx context.Context, p *provider.Provider) error
-	UpdateWithTx(ctx context.Context, tx Tx, p *provider.Provider) error
-	Delete(ctx context.Context, id provider.ProviderID) error
-	DeleteWithTx(ctx context.Context, tx Tx, id provider.ProviderID) error
+	UpdateTx(ctx context.Context, tx Tx, p *provider.Provider) error
+	Delete(ctx context.Context, id provider.ProviderInternalID) error
+	DeleteTx(ctx context.Context, tx Tx, id provider.ProviderInternalID) error
 	List(ctx context.Context, opts ListOptions, filter *ProviderRepositoryListFilter) ([]*provider.Provider, error)
+	FindByID(ctx context.Context, id provider.ProviderInternalID) (*provider.Provider, error)
+	FindByProviderID(ctx context.Context, providerID provider.ProviderID) (*provider.Provider, error)
 }
