@@ -18,7 +18,7 @@ import (
 type UserProvider struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID string `json:"id,omitempty"`
+	ID int64 `json:"id,omitempty"`
 	// UserID holds the value of the "user_id" field.
 	UserID string `json:"user_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
@@ -71,7 +71,9 @@ func (*UserProvider) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case userprovider.FieldID, userprovider.FieldUserID, userprovider.FieldProviderID, userprovider.FieldProviderUID:
+		case userprovider.FieldID:
+			values[i] = new(sql.NullInt64)
+		case userprovider.FieldUserID, userprovider.FieldProviderID, userprovider.FieldProviderUID:
 			values[i] = new(sql.NullString)
 		case userprovider.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -91,11 +93,11 @@ func (_m *UserProvider) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case userprovider.FieldID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field id", values[i])
-			} else if value.Valid {
-				_m.ID = value.String
+			value, ok := values[i].(*sql.NullInt64)
+			if !ok {
+				return fmt.Errorf("unexpected type %T for field id", value)
 			}
+			_m.ID = int64(value.Int64)
 		case userprovider.FieldUserID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field user_id", values[i])

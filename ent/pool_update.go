@@ -33,6 +33,20 @@ func (_u *PoolUpdate) Where(ps ...predicate.Pool) *PoolUpdate {
 	return _u
 }
 
+// SetPoolID sets the "pool_id" field.
+func (_u *PoolUpdate) SetPoolID(v string) *PoolUpdate {
+	_u.mutation.SetPoolID(v)
+	return _u
+}
+
+// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
+func (_u *PoolUpdate) SetNillablePoolID(v *string) *PoolUpdate {
+	if v != nil {
+		_u.SetPoolID(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *PoolUpdate) SetName(v string) *PoolUpdate {
 	_u.mutation.SetName(v)
@@ -108,14 +122,14 @@ func (_u *PoolUpdate) SetUpdatedAt(v time.Time) *PoolUpdate {
 }
 
 // AddAttributeIDs adds the "attributes" edge to the PoolAttribute entity by IDs.
-func (_u *PoolUpdate) AddAttributeIDs(ids ...int) *PoolUpdate {
+func (_u *PoolUpdate) AddAttributeIDs(ids ...int64) *PoolUpdate {
 	_u.mutation.AddAttributeIDs(ids...)
 	return _u
 }
 
 // AddAttributes adds the "attributes" edges to the PoolAttribute entity.
 func (_u *PoolUpdate) AddAttributes(v ...*PoolAttribute) *PoolUpdate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -194,14 +208,14 @@ func (_u *PoolUpdate) ClearAttributes() *PoolUpdate {
 }
 
 // RemoveAttributeIDs removes the "attributes" edge to PoolAttribute entities by IDs.
-func (_u *PoolUpdate) RemoveAttributeIDs(ids ...int) *PoolUpdate {
+func (_u *PoolUpdate) RemoveAttributeIDs(ids ...int64) *PoolUpdate {
 	_u.mutation.RemoveAttributeIDs(ids...)
 	return _u
 }
 
 // RemoveAttributes removes "attributes" edges to PoolAttribute entities.
 func (_u *PoolUpdate) RemoveAttributes(v ...*PoolAttribute) *PoolUpdate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -330,6 +344,11 @@ func (_u *PoolUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PoolUpdate) check() error {
+	if v, ok := _u.mutation.PoolID(); ok {
+		if err := pool.PoolIDValidator(v); err != nil {
+			return &ValidationError{Name: "pool_id", err: fmt.Errorf(`ent: validator failed for field "Pool.pool_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := pool.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Pool.name": %w`, err)}
@@ -349,6 +368,9 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.PoolID(); ok {
+		_spec.SetField(pool.FieldPoolID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(pool.FieldName, field.TypeString, value)
@@ -379,7 +401,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -392,7 +414,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -408,7 +430,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -616,6 +638,20 @@ type PoolUpdateOne struct {
 	mutation *PoolMutation
 }
 
+// SetPoolID sets the "pool_id" field.
+func (_u *PoolUpdateOne) SetPoolID(v string) *PoolUpdateOne {
+	_u.mutation.SetPoolID(v)
+	return _u
+}
+
+// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
+func (_u *PoolUpdateOne) SetNillablePoolID(v *string) *PoolUpdateOne {
+	if v != nil {
+		_u.SetPoolID(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *PoolUpdateOne) SetName(v string) *PoolUpdateOne {
 	_u.mutation.SetName(v)
@@ -691,14 +727,14 @@ func (_u *PoolUpdateOne) SetUpdatedAt(v time.Time) *PoolUpdateOne {
 }
 
 // AddAttributeIDs adds the "attributes" edge to the PoolAttribute entity by IDs.
-func (_u *PoolUpdateOne) AddAttributeIDs(ids ...int) *PoolUpdateOne {
+func (_u *PoolUpdateOne) AddAttributeIDs(ids ...int64) *PoolUpdateOne {
 	_u.mutation.AddAttributeIDs(ids...)
 	return _u
 }
 
 // AddAttributes adds the "attributes" edges to the PoolAttribute entity.
 func (_u *PoolUpdateOne) AddAttributes(v ...*PoolAttribute) *PoolUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -777,14 +813,14 @@ func (_u *PoolUpdateOne) ClearAttributes() *PoolUpdateOne {
 }
 
 // RemoveAttributeIDs removes the "attributes" edge to PoolAttribute entities by IDs.
-func (_u *PoolUpdateOne) RemoveAttributeIDs(ids ...int) *PoolUpdateOne {
+func (_u *PoolUpdateOne) RemoveAttributeIDs(ids ...int64) *PoolUpdateOne {
 	_u.mutation.RemoveAttributeIDs(ids...)
 	return _u
 }
 
 // RemoveAttributes removes "attributes" edges to PoolAttribute entities.
 func (_u *PoolUpdateOne) RemoveAttributes(v ...*PoolAttribute) *PoolUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -926,6 +962,11 @@ func (_u *PoolUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PoolUpdateOne) check() error {
+	if v, ok := _u.mutation.PoolID(); ok {
+		if err := pool.PoolIDValidator(v); err != nil {
+			return &ValidationError{Name: "pool_id", err: fmt.Errorf(`ent: validator failed for field "Pool.pool_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := pool.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Pool.name": %w`, err)}
@@ -963,6 +1004,9 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			}
 		}
 	}
+	if value, ok := _u.mutation.PoolID(); ok {
+		_spec.SetField(pool.FieldPoolID, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(pool.FieldName, field.TypeString, value)
 	}
@@ -992,7 +1036,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1005,7 +1049,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1021,7 +1065,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

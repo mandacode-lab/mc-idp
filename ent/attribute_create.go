@@ -24,6 +24,12 @@ type AttributeCreate struct {
 	hooks    []Hook
 }
 
+// SetAttributeID sets the "attribute_id" field.
+func (_c *AttributeCreate) SetAttributeID(v string) *AttributeCreate {
+	_c.mutation.SetAttributeID(v)
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *AttributeCreate) SetName(v string) *AttributeCreate {
 	_c.mutation.SetName(v)
@@ -85,14 +91,14 @@ func (_c *AttributeCreate) SetID(v string) *AttributeCreate {
 }
 
 // AddPoolAttributeIDs adds the "pool_attributes" edge to the PoolAttribute entity by IDs.
-func (_c *AttributeCreate) AddPoolAttributeIDs(ids ...int) *AttributeCreate {
+func (_c *AttributeCreate) AddPoolAttributeIDs(ids ...int64) *AttributeCreate {
 	_c.mutation.AddPoolAttributeIDs(ids...)
 	return _c
 }
 
 // AddPoolAttributes adds the "pool_attributes" edges to the PoolAttribute entity.
 func (_c *AttributeCreate) AddPoolAttributes(v ...*PoolAttribute) *AttributeCreate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -100,14 +106,14 @@ func (_c *AttributeCreate) AddPoolAttributes(v ...*PoolAttribute) *AttributeCrea
 }
 
 // AddUserAttributeIDs adds the "user_attributes" edge to the UserAttribute entity by IDs.
-func (_c *AttributeCreate) AddUserAttributeIDs(ids ...int) *AttributeCreate {
+func (_c *AttributeCreate) AddUserAttributeIDs(ids ...int64) *AttributeCreate {
 	_c.mutation.AddUserAttributeIDs(ids...)
 	return _c
 }
 
 // AddUserAttributes adds the "user_attributes" edges to the UserAttribute entity.
 func (_c *AttributeCreate) AddUserAttributes(v ...*UserAttribute) *AttributeCreate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -115,14 +121,14 @@ func (_c *AttributeCreate) AddUserAttributes(v ...*UserAttribute) *AttributeCrea
 }
 
 // AddPoolProviderMappingIDs adds the "pool_provider_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_c *AttributeCreate) AddPoolProviderMappingIDs(ids ...int) *AttributeCreate {
+func (_c *AttributeCreate) AddPoolProviderMappingIDs(ids ...int64) *AttributeCreate {
 	_c.mutation.AddPoolProviderMappingIDs(ids...)
 	return _c
 }
 
 // AddPoolProviderMappings adds the "pool_provider_mappings" edges to the PoolProviderAttrMapping entity.
 func (_c *AttributeCreate) AddPoolProviderMappings(v ...*PoolProviderAttrMapping) *AttributeCreate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -180,6 +186,14 @@ func (_c *AttributeCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *AttributeCreate) check() error {
+	if _, ok := _c.mutation.AttributeID(); !ok {
+		return &ValidationError{Name: "attribute_id", err: errors.New(`ent: missing required field "Attribute.attribute_id"`)}
+	}
+	if v, ok := _c.mutation.AttributeID(); ok {
+		if err := attribute.AttributeIDValidator(v); err != nil {
+			return &ValidationError{Name: "attribute_id", err: fmt.Errorf(`ent: validator failed for field "Attribute.attribute_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Attribute.name"`)}
 	}
@@ -240,6 +254,10 @@ func (_c *AttributeCreate) createSpec() (*Attribute, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.AttributeID(); ok {
+		_spec.SetField(attribute.FieldAttributeID, field.TypeString, value)
+		_node.AttributeID = value
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(attribute.FieldName, field.TypeString, value)
 		_node.Name = value
@@ -268,7 +286,7 @@ func (_c *AttributeCreate) createSpec() (*Attribute, *sqlgraph.CreateSpec) {
 			Columns: []string{attribute.PoolAttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -284,7 +302,7 @@ func (_c *AttributeCreate) createSpec() (*Attribute, *sqlgraph.CreateSpec) {
 			Columns: []string{attribute.UserAttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -300,7 +318,7 @@ func (_c *AttributeCreate) createSpec() (*Attribute, *sqlgraph.CreateSpec) {
 			Columns: []string{attribute.PoolProviderMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

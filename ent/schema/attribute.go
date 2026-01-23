@@ -18,6 +18,9 @@ type Attribute struct {
 func (Attribute) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
+		field.String("attribute_id").
+			NotEmpty().
+			Unique(),
 		field.String("name").
 			NotEmpty(),
 		field.Enum("data_type").

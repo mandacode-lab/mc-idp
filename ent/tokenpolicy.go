@@ -21,6 +21,10 @@ type TokenPolicy struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
+	// PolicyID holds the value of the "policy_id" field.
+	PolicyID string `json:"policy_id,omitempty"`
+	// Name holds the value of the "name" field.
+	Name string `json:"name,omitempty"`
 	// PoolID holds the value of the "pool_id" field.
 	PoolID string `json:"pool_id,omitempty"`
 	// TokenType holds the value of the "token_type" field.
@@ -83,7 +87,7 @@ func (*TokenPolicy) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case enttokenpolicy.FieldDuration:
 			values[i] = new(sql.NullInt64)
-		case enttokenpolicy.FieldID, enttokenpolicy.FieldPoolID, enttokenpolicy.FieldTokenType, enttokenpolicy.FieldCurrentKeyID:
+		case enttokenpolicy.FieldID, enttokenpolicy.FieldPolicyID, enttokenpolicy.FieldName, enttokenpolicy.FieldPoolID, enttokenpolicy.FieldTokenType, enttokenpolicy.FieldCurrentKeyID:
 			values[i] = new(sql.NullString)
 		case enttokenpolicy.FieldCreatedAt, enttokenpolicy.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -107,6 +111,18 @@ func (_m *TokenPolicy) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value.Valid {
 				_m.ID = value.String
+			}
+		case enttokenpolicy.FieldPolicyID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field policy_id", values[i])
+			} else if value.Valid {
+				_m.PolicyID = value.String
+			}
+		case enttokenpolicy.FieldName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field name", values[i])
+			} else if value.Valid {
+				_m.Name = value.String
 			}
 		case enttokenpolicy.FieldPoolID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -199,6 +215,12 @@ func (_m *TokenPolicy) String() string {
 	var builder strings.Builder
 	builder.WriteString("TokenPolicy(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("policy_id=")
+	builder.WriteString(_m.PolicyID)
+	builder.WriteString(", ")
+	builder.WriteString("name=")
+	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
 	builder.WriteString("pool_id=")
 	builder.WriteString(_m.PoolID)
 	builder.WriteString(", ")

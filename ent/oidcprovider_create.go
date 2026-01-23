@@ -146,7 +146,7 @@ func (_c *OIDCProviderCreate) sqlSave(ctx context.Context) (*OIDCProvider, error
 		return nil, err
 	}
 	id := _spec.ID.Value.(int64)
-	_node.ID = int(id)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -155,7 +155,7 @@ func (_c *OIDCProviderCreate) sqlSave(ctx context.Context) (*OIDCProvider, error
 func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &OIDCProvider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(oidcprovider.Table, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt))
+		_spec = sqlgraph.NewCreateSpec(oidcprovider.Table, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64))
 	)
 	if value, ok := _c.mutation.IssuerURL(); ok {
 		_spec.SetField(oidcprovider.FieldIssuerURL, field.TypeString, value)
@@ -243,7 +243,7 @@ func (_c *OIDCProviderCreateBulk) Save(ctx context.Context) ([]*OIDCProvider, er
 				mutation.id = &nodes[i].ID
 				if specs[i].ID.Value != nil {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int(id)
+					nodes[i].ID = int64(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

@@ -66,6 +66,16 @@ func IDContainsFold(id string) predicate.TokenPolicy {
 	return predicate.TokenPolicy(sql.FieldContainsFold(FieldID, id))
 }
 
+// PolicyID applies equality check predicate on the "policy_id" field. It's identical to PolicyIDEQ.
+func PolicyID(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldEQ(FieldPolicyID, v))
+}
+
+// Name applies equality check predicate on the "name" field. It's identical to NameEQ.
+func Name(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldEQ(FieldName, v))
+}
+
 // PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
 func PoolID(v string) predicate.TokenPolicy {
 	return predicate.TokenPolicy(sql.FieldEQ(FieldPoolID, v))
@@ -89,6 +99,136 @@ func CreatedAt(v time.Time) predicate.TokenPolicy {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.TokenPolicy {
 	return predicate.TokenPolicy(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// PolicyIDEQ applies the EQ predicate on the "policy_id" field.
+func PolicyIDEQ(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldEQ(FieldPolicyID, v))
+}
+
+// PolicyIDNEQ applies the NEQ predicate on the "policy_id" field.
+func PolicyIDNEQ(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldNEQ(FieldPolicyID, v))
+}
+
+// PolicyIDIn applies the In predicate on the "policy_id" field.
+func PolicyIDIn(vs ...string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldIn(FieldPolicyID, vs...))
+}
+
+// PolicyIDNotIn applies the NotIn predicate on the "policy_id" field.
+func PolicyIDNotIn(vs ...string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldNotIn(FieldPolicyID, vs...))
+}
+
+// PolicyIDGT applies the GT predicate on the "policy_id" field.
+func PolicyIDGT(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldGT(FieldPolicyID, v))
+}
+
+// PolicyIDGTE applies the GTE predicate on the "policy_id" field.
+func PolicyIDGTE(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldGTE(FieldPolicyID, v))
+}
+
+// PolicyIDLT applies the LT predicate on the "policy_id" field.
+func PolicyIDLT(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldLT(FieldPolicyID, v))
+}
+
+// PolicyIDLTE applies the LTE predicate on the "policy_id" field.
+func PolicyIDLTE(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldLTE(FieldPolicyID, v))
+}
+
+// PolicyIDContains applies the Contains predicate on the "policy_id" field.
+func PolicyIDContains(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldContains(FieldPolicyID, v))
+}
+
+// PolicyIDHasPrefix applies the HasPrefix predicate on the "policy_id" field.
+func PolicyIDHasPrefix(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldHasPrefix(FieldPolicyID, v))
+}
+
+// PolicyIDHasSuffix applies the HasSuffix predicate on the "policy_id" field.
+func PolicyIDHasSuffix(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldHasSuffix(FieldPolicyID, v))
+}
+
+// PolicyIDEqualFold applies the EqualFold predicate on the "policy_id" field.
+func PolicyIDEqualFold(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldEqualFold(FieldPolicyID, v))
+}
+
+// PolicyIDContainsFold applies the ContainsFold predicate on the "policy_id" field.
+func PolicyIDContainsFold(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldContainsFold(FieldPolicyID, v))
+}
+
+// NameEQ applies the EQ predicate on the "name" field.
+func NameEQ(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldEQ(FieldName, v))
+}
+
+// NameNEQ applies the NEQ predicate on the "name" field.
+func NameNEQ(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldNEQ(FieldName, v))
+}
+
+// NameIn applies the In predicate on the "name" field.
+func NameIn(vs ...string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldIn(FieldName, vs...))
+}
+
+// NameNotIn applies the NotIn predicate on the "name" field.
+func NameNotIn(vs ...string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldNotIn(FieldName, vs...))
+}
+
+// NameGT applies the GT predicate on the "name" field.
+func NameGT(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldGT(FieldName, v))
+}
+
+// NameGTE applies the GTE predicate on the "name" field.
+func NameGTE(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldGTE(FieldName, v))
+}
+
+// NameLT applies the LT predicate on the "name" field.
+func NameLT(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldLT(FieldName, v))
+}
+
+// NameLTE applies the LTE predicate on the "name" field.
+func NameLTE(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldLTE(FieldName, v))
+}
+
+// NameContains applies the Contains predicate on the "name" field.
+func NameContains(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldContains(FieldName, v))
+}
+
+// NameHasPrefix applies the HasPrefix predicate on the "name" field.
+func NameHasPrefix(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldHasPrefix(FieldName, v))
+}
+
+// NameHasSuffix applies the HasSuffix predicate on the "name" field.
+func NameHasSuffix(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldHasSuffix(FieldName, v))
+}
+
+// NameEqualFold applies the EqualFold predicate on the "name" field.
+func NameEqualFold(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldEqualFold(FieldName, v))
+}
+
+// NameContainsFold applies the ContainsFold predicate on the "name" field.
+func NameContainsFold(v string) predicate.TokenPolicy {
+	return predicate.TokenPolicy(sql.FieldContainsFold(FieldName, v))
 }
 
 // PoolIDEQ applies the EQ predicate on the "pool_id" field.

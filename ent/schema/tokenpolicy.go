@@ -18,6 +18,10 @@ type TokenPolicy struct {
 func (TokenPolicy) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
+		field.String("policy_id").
+			NotEmpty().
+			Unique(),
+		field.String("name"),
 		field.String("pool_id"),
 		field.Enum("token_type").
 			GoType(tokenpolicy.TokenType("")),

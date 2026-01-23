@@ -11,58 +11,48 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id string) predicate.UserProvider {
+func ID(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id string) predicate.UserProvider {
+func IDEQ(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id string) predicate.UserProvider {
+func IDNEQ(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...string) predicate.UserProvider {
+func IDIn(ids ...int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...string) predicate.UserProvider {
+func IDNotIn(ids ...int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id string) predicate.UserProvider {
+func IDGT(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id string) predicate.UserProvider {
+func IDGTE(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id string) predicate.UserProvider {
+func IDLT(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id string) predicate.UserProvider {
+func IDLTE(id int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldLTE(FieldID, id))
-}
-
-// IDEqualFold applies the EqualFold predicate on the ID field.
-func IDEqualFold(id string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldEqualFold(FieldID, id))
-}
-
-// IDContainsFold applies the ContainsFold predicate on the ID field.
-func IDContainsFold(id string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldContainsFold(FieldID, id))
 }
 
 // UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.

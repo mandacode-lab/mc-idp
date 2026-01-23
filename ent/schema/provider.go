@@ -18,6 +18,9 @@ type Provider struct {
 func (Provider) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
+		field.String("provider_id").
+			NotEmpty().
+			Unique(),
 		field.String("name").
 			NotEmpty(),
 		field.Enum("provider").

@@ -98,14 +98,14 @@ func (_u *UserUpdate) SetPool(v *Pool) *UserUpdate {
 }
 
 // AddAttributeIDs adds the "attributes" edge to the UserAttribute entity by IDs.
-func (_u *UserUpdate) AddAttributeIDs(ids ...int) *UserUpdate {
+func (_u *UserUpdate) AddAttributeIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddAttributeIDs(ids...)
 	return _u
 }
 
 // AddAttributes adds the "attributes" edges to the UserAttribute entity.
 func (_u *UserUpdate) AddAttributes(v ...*UserAttribute) *UserUpdate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -113,14 +113,14 @@ func (_u *UserUpdate) AddAttributes(v ...*UserAttribute) *UserUpdate {
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
-func (_u *UserUpdate) AddProviderIDs(ids ...string) *UserUpdate {
+func (_u *UserUpdate) AddProviderIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddProviderIDs(ids...)
 	return _u
 }
 
 // AddProviders adds the "providers" edges to the UserProvider entity.
 func (_u *UserUpdate) AddProviders(v ...*UserProvider) *UserUpdate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -145,14 +145,14 @@ func (_u *UserUpdate) ClearAttributes() *UserUpdate {
 }
 
 // RemoveAttributeIDs removes the "attributes" edge to UserAttribute entities by IDs.
-func (_u *UserUpdate) RemoveAttributeIDs(ids ...int) *UserUpdate {
+func (_u *UserUpdate) RemoveAttributeIDs(ids ...int64) *UserUpdate {
 	_u.mutation.RemoveAttributeIDs(ids...)
 	return _u
 }
 
 // RemoveAttributes removes "attributes" edges to UserAttribute entities.
 func (_u *UserUpdate) RemoveAttributes(v ...*UserAttribute) *UserUpdate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -166,14 +166,14 @@ func (_u *UserUpdate) ClearProviders() *UserUpdate {
 }
 
 // RemoveProviderIDs removes the "providers" edge to UserProvider entities by IDs.
-func (_u *UserUpdate) RemoveProviderIDs(ids ...string) *UserUpdate {
+func (_u *UserUpdate) RemoveProviderIDs(ids ...int64) *UserUpdate {
 	_u.mutation.RemoveProviderIDs(ids...)
 	return _u
 }
 
 // RemoveProviders removes "providers" edges to UserProvider entities.
 func (_u *UserUpdate) RemoveProviders(v ...*UserProvider) *UserUpdate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -295,7 +295,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -308,7 +308,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -324,7 +324,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -340,7 +340,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -353,7 +353,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -369,7 +369,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -463,14 +463,14 @@ func (_u *UserUpdateOne) SetPool(v *Pool) *UserUpdateOne {
 }
 
 // AddAttributeIDs adds the "attributes" edge to the UserAttribute entity by IDs.
-func (_u *UserUpdateOne) AddAttributeIDs(ids ...int) *UserUpdateOne {
+func (_u *UserUpdateOne) AddAttributeIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddAttributeIDs(ids...)
 	return _u
 }
 
 // AddAttributes adds the "attributes" edges to the UserAttribute entity.
 func (_u *UserUpdateOne) AddAttributes(v ...*UserAttribute) *UserUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -478,14 +478,14 @@ func (_u *UserUpdateOne) AddAttributes(v ...*UserAttribute) *UserUpdateOne {
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
-func (_u *UserUpdateOne) AddProviderIDs(ids ...string) *UserUpdateOne {
+func (_u *UserUpdateOne) AddProviderIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddProviderIDs(ids...)
 	return _u
 }
 
 // AddProviders adds the "providers" edges to the UserProvider entity.
 func (_u *UserUpdateOne) AddProviders(v ...*UserProvider) *UserUpdateOne {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -510,14 +510,14 @@ func (_u *UserUpdateOne) ClearAttributes() *UserUpdateOne {
 }
 
 // RemoveAttributeIDs removes the "attributes" edge to UserAttribute entities by IDs.
-func (_u *UserUpdateOne) RemoveAttributeIDs(ids ...int) *UserUpdateOne {
+func (_u *UserUpdateOne) RemoveAttributeIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.RemoveAttributeIDs(ids...)
 	return _u
 }
 
 // RemoveAttributes removes "attributes" edges to UserAttribute entities.
 func (_u *UserUpdateOne) RemoveAttributes(v ...*UserAttribute) *UserUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -531,14 +531,14 @@ func (_u *UserUpdateOne) ClearProviders() *UserUpdateOne {
 }
 
 // RemoveProviderIDs removes the "providers" edge to UserProvider entities by IDs.
-func (_u *UserUpdateOne) RemoveProviderIDs(ids ...string) *UserUpdateOne {
+func (_u *UserUpdateOne) RemoveProviderIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.RemoveProviderIDs(ids...)
 	return _u
 }
 
 // RemoveProviders removes "providers" edges to UserProvider entities.
 func (_u *UserUpdateOne) RemoveProviders(v ...*UserProvider) *UserUpdateOne {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -690,7 +690,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -703,7 +703,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -719,7 +719,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -735,7 +735,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -748,7 +748,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -764,7 +764,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

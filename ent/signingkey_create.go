@@ -22,6 +22,12 @@ type SigningKeyCreate struct {
 	hooks    []Hook
 }
 
+// SetKeyID sets the "key_id" field.
+func (_c *SigningKeyCreate) SetKeyID(v string) *SigningKeyCreate {
+	_c.mutation.SetKeyID(v)
+	return _c
+}
+
 // SetAlgorithm sets the "algorithm" field.
 func (_c *SigningKeyCreate) SetAlgorithm(v signingkey.KeyAlgorithm) *SigningKeyCreate {
 	_c.mutation.SetAlgorithm(v)
@@ -170,6 +176,14 @@ func (_c *SigningKeyCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *SigningKeyCreate) check() error {
+	if _, ok := _c.mutation.KeyID(); !ok {
+		return &ValidationError{Name: "key_id", err: errors.New(`ent: missing required field "SigningKey.key_id"`)}
+	}
+	if v, ok := _c.mutation.KeyID(); ok {
+		if err := entsigningkey.KeyIDValidator(v); err != nil {
+			return &ValidationError{Name: "key_id", err: fmt.Errorf(`ent: validator failed for field "SigningKey.key_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Algorithm(); !ok {
 		return &ValidationError{Name: "algorithm", err: errors.New(`ent: missing required field "SigningKey.algorithm"`)}
 	}
@@ -229,6 +243,10 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
+	}
+	if value, ok := _c.mutation.KeyID(); ok {
+		_spec.SetField(entsigningkey.FieldKeyID, field.TypeString, value)
+		_node.KeyID = value
 	}
 	if value, ok := _c.mutation.Algorithm(); ok {
 		_spec.SetField(entsigningkey.FieldAlgorithm, field.TypeEnum, value)

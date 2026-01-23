@@ -371,12 +371,12 @@ func (_q *AttributeQuery) WithPoolProviderMappings(opts ...func(*PoolProviderAtt
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		AttributeID string `json:"attribute_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Attribute.Query().
-//		GroupBy(attribute.FieldName).
+//		GroupBy(attribute.FieldAttributeID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AttributeQuery) GroupBy(field string, fields ...string) *AttributeGroupBy {
@@ -394,11 +394,11 @@ func (_q *AttributeQuery) GroupBy(field string, fields ...string) *AttributeGrou
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		AttributeID string `json:"attribute_id,omitempty"`
 //	}
 //
 //	client.Attribute.Query().
-//		Select(attribute.FieldName).
+//		Select(attribute.FieldAttributeID).
 //		Scan(ctx, &v)
 func (_q *AttributeQuery) Select(fields ...string) *AttributeSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

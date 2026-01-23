@@ -16,6 +16,8 @@ const (
 	Label = "attribute"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldAttributeID holds the string denoting the attribute_id field in the database.
+	FieldAttributeID = "attribute_id"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
 	// FieldDataType holds the string denoting the data_type field in the database.
@@ -60,6 +62,7 @@ const (
 // Columns holds all SQL columns for attribute fields.
 var Columns = []string{
 	FieldID,
+	FieldAttributeID,
 	FieldName,
 	FieldDataType,
 	FieldSystem,
@@ -78,6 +81,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// AttributeIDValidator is a validator for the "attribute_id" field. It is called by the builders before save.
+	AttributeIDValidator func(string) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
 	// DefaultSystem holds the default value on creation for the "system" field.
@@ -106,6 +111,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByAttributeID orders the results by the attribute_id field.
+func ByAttributeID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAttributeID, opts...).ToFunc()
 }
 
 // ByName orders the results by the name field.

@@ -65,6 +65,11 @@ func IDContainsFold(id string) predicate.Pool {
 	return predicate.Pool(sql.FieldContainsFold(FieldID, id))
 }
 
+// PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
+func PoolID(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldEQ(FieldPoolID, v))
+}
+
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.Pool {
 	return predicate.Pool(sql.FieldEQ(FieldName, v))
@@ -88,6 +93,71 @@ func CreatedAt(v time.Time) predicate.Pool {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.Pool {
 	return predicate.Pool(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// PoolIDEQ applies the EQ predicate on the "pool_id" field.
+func PoolIDEQ(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldEQ(FieldPoolID, v))
+}
+
+// PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
+func PoolIDNEQ(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldNEQ(FieldPoolID, v))
+}
+
+// PoolIDIn applies the In predicate on the "pool_id" field.
+func PoolIDIn(vs ...string) predicate.Pool {
+	return predicate.Pool(sql.FieldIn(FieldPoolID, vs...))
+}
+
+// PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
+func PoolIDNotIn(vs ...string) predicate.Pool {
+	return predicate.Pool(sql.FieldNotIn(FieldPoolID, vs...))
+}
+
+// PoolIDGT applies the GT predicate on the "pool_id" field.
+func PoolIDGT(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldGT(FieldPoolID, v))
+}
+
+// PoolIDGTE applies the GTE predicate on the "pool_id" field.
+func PoolIDGTE(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldGTE(FieldPoolID, v))
+}
+
+// PoolIDLT applies the LT predicate on the "pool_id" field.
+func PoolIDLT(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldLT(FieldPoolID, v))
+}
+
+// PoolIDLTE applies the LTE predicate on the "pool_id" field.
+func PoolIDLTE(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldLTE(FieldPoolID, v))
+}
+
+// PoolIDContains applies the Contains predicate on the "pool_id" field.
+func PoolIDContains(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldContains(FieldPoolID, v))
+}
+
+// PoolIDHasPrefix applies the HasPrefix predicate on the "pool_id" field.
+func PoolIDHasPrefix(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldHasPrefix(FieldPoolID, v))
+}
+
+// PoolIDHasSuffix applies the HasSuffix predicate on the "pool_id" field.
+func PoolIDHasSuffix(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldHasSuffix(FieldPoolID, v))
+}
+
+// PoolIDEqualFold applies the EqualFold predicate on the "pool_id" field.
+func PoolIDEqualFold(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldEqualFold(FieldPoolID, v))
+}
+
+// PoolIDContainsFold applies the ContainsFold predicate on the "pool_id" field.
+func PoolIDContainsFold(v string) predicate.Pool {
+	return predicate.Pool(sql.FieldContainsFold(FieldPoolID, v))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.

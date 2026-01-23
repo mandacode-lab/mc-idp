@@ -299,12 +299,12 @@ func (_q *SigningKeyQuery) WithTokenPolicies(opts ...func(*TokenPolicyQuery)) *S
 // Example:
 //
 //	var v []struct {
-//		Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
+//		KeyID string `json:"key_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.SigningKey.Query().
-//		GroupBy(entsigningkey.FieldAlgorithm).
+//		GroupBy(entsigningkey.FieldKeyID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SigningKeyQuery) GroupBy(field string, fields ...string) *SigningKeyGroupBy {
@@ -322,11 +322,11 @@ func (_q *SigningKeyQuery) GroupBy(field string, fields ...string) *SigningKeyGr
 // Example:
 //
 //	var v []struct {
-//		Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
+//		KeyID string `json:"key_id,omitempty"`
 //	}
 //
 //	client.SigningKey.Query().
-//		Select(entsigningkey.FieldAlgorithm).
+//		Select(entsigningkey.FieldKeyID).
 //		Scan(ctx, &v)
 func (_q *SigningKeyQuery) Select(fields ...string) *SigningKeySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

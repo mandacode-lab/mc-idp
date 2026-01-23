@@ -16,7 +16,6 @@ type UserProvider struct {
 // Fields of the UserProvider.
 func (UserProvider) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("id"),
 		field.String("user_id"),
 		field.String("provider_id"),
 		field.String("provider_uid").

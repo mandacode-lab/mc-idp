@@ -130,8 +130,8 @@ func (_q *PoolProviderAttrMappingQuery) FirstX(ctx context.Context) *PoolProvide
 
 // FirstID returns the first PoolProviderAttrMapping ID from the query.
 // Returns a *NotFoundError when no PoolProviderAttrMapping ID was found.
-func (_q *PoolProviderAttrMappingQuery) FirstID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *PoolProviderAttrMappingQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -143,7 +143,7 @@ func (_q *PoolProviderAttrMappingQuery) FirstID(ctx context.Context) (id int, er
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *PoolProviderAttrMappingQuery) FirstIDX(ctx context.Context) int {
+func (_q *PoolProviderAttrMappingQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -181,8 +181,8 @@ func (_q *PoolProviderAttrMappingQuery) OnlyX(ctx context.Context) *PoolProvider
 // OnlyID is like Only, but returns the only PoolProviderAttrMapping ID in the query.
 // Returns a *NotSingularError when more than one PoolProviderAttrMapping ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *PoolProviderAttrMappingQuery) OnlyID(ctx context.Context) (id int, err error) {
-	var ids []int
+func (_q *PoolProviderAttrMappingQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -198,7 +198,7 @@ func (_q *PoolProviderAttrMappingQuery) OnlyID(ctx context.Context) (id int, err
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *PoolProviderAttrMappingQuery) OnlyIDX(ctx context.Context) int {
+func (_q *PoolProviderAttrMappingQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -226,7 +226,7 @@ func (_q *PoolProviderAttrMappingQuery) AllX(ctx context.Context) []*PoolProvide
 }
 
 // IDs executes the query and returns a list of PoolProviderAttrMapping IDs.
-func (_q *PoolProviderAttrMappingQuery) IDs(ctx context.Context) (ids []int, err error) {
+func (_q *PoolProviderAttrMappingQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -238,7 +238,7 @@ func (_q *PoolProviderAttrMappingQuery) IDs(ctx context.Context) (ids []int, err
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *PoolProviderAttrMappingQuery) IDsX(ctx context.Context) []int {
+func (_q *PoolProviderAttrMappingQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -513,7 +513,7 @@ func (_q *PoolProviderAttrMappingQuery) sqlCount(ctx context.Context) (int, erro
 }
 
 func (_q *PoolProviderAttrMappingQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(poolproviderattrmapping.Table, poolproviderattrmapping.Columns, sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewQuerySpec(poolproviderattrmapping.Table, poolproviderattrmapping.Columns, sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

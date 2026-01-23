@@ -81,14 +81,14 @@ func (_c *UserCreate) SetPool(v *Pool) *UserCreate {
 }
 
 // AddAttributeIDs adds the "attributes" edge to the UserAttribute entity by IDs.
-func (_c *UserCreate) AddAttributeIDs(ids ...int) *UserCreate {
+func (_c *UserCreate) AddAttributeIDs(ids ...int64) *UserCreate {
 	_c.mutation.AddAttributeIDs(ids...)
 	return _c
 }
 
 // AddAttributes adds the "attributes" edges to the UserAttribute entity.
 func (_c *UserCreate) AddAttributes(v ...*UserAttribute) *UserCreate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -96,14 +96,14 @@ func (_c *UserCreate) AddAttributes(v ...*UserAttribute) *UserCreate {
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
-func (_c *UserCreate) AddProviderIDs(ids ...string) *UserCreate {
+func (_c *UserCreate) AddProviderIDs(ids ...int64) *UserCreate {
 	_c.mutation.AddProviderIDs(ids...)
 	return _c
 }
 
 // AddProviders adds the "providers" edges to the UserProvider entity.
 func (_c *UserCreate) AddProviders(v ...*UserProvider) *UserCreate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -256,7 +256,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Columns: []string{user.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -272,7 +272,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Columns: []string{user.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

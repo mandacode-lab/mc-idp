@@ -24,6 +24,12 @@ type ProviderCreate struct {
 	hooks    []Hook
 }
 
+// SetProviderID sets the "provider_id" field.
+func (_c *ProviderCreate) SetProviderID(v string) *ProviderCreate {
+	_c.mutation.SetProviderID(v)
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *ProviderCreate) SetName(v string) *ProviderCreate {
 	_c.mutation.SetName(v)
@@ -100,13 +106,13 @@ func (_c *ProviderCreate) AddPoolProviders(v ...*PoolProvider) *ProviderCreate {
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by ID.
-func (_c *ProviderCreate) SetOidcID(id int) *ProviderCreate {
+func (_c *ProviderCreate) SetOidcID(id int64) *ProviderCreate {
 	_c.mutation.SetOidcID(id)
 	return _c
 }
 
 // SetNillableOidcID sets the "oidc" edge to the OIDCProvider entity by ID if the given value is not nil.
-func (_c *ProviderCreate) SetNillableOidcID(id *int) *ProviderCreate {
+func (_c *ProviderCreate) SetNillableOidcID(id *int64) *ProviderCreate {
 	if id != nil {
 		_c = _c.SetOidcID(*id)
 	}
@@ -119,14 +125,14 @@ func (_c *ProviderCreate) SetOidc(v *OIDCProvider) *ProviderCreate {
 }
 
 // AddUserProviderIDs adds the "user_providers" edge to the UserProvider entity by IDs.
-func (_c *ProviderCreate) AddUserProviderIDs(ids ...string) *ProviderCreate {
+func (_c *ProviderCreate) AddUserProviderIDs(ids ...int64) *ProviderCreate {
 	_c.mutation.AddUserProviderIDs(ids...)
 	return _c
 }
 
 // AddUserProviders adds the "user_providers" edges to the UserProvider entity.
 func (_c *ProviderCreate) AddUserProviders(v ...*UserProvider) *ProviderCreate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -184,6 +190,14 @@ func (_c *ProviderCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ProviderCreate) check() error {
+	if _, ok := _c.mutation.ProviderID(); !ok {
+		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "Provider.provider_id"`)}
+	}
+	if v, ok := _c.mutation.ProviderID(); ok {
+		if err := entprovider.ProviderIDValidator(v); err != nil {
+			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "Provider.provider_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Provider.name"`)}
 	}
@@ -244,6 +258,10 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.ProviderID(); ok {
+		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
+		_node.ProviderID = value
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(entprovider.FieldName, field.TypeString, value)
 		_node.Name = value
@@ -288,7 +306,7 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -304,7 +322,7 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 			Columns: []string{entprovider.UserProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

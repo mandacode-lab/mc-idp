@@ -181,7 +181,7 @@ func (_u *OIDCProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(oidcprovider.Table, oidcprovider.Columns, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(oidcprovider.Table, oidcprovider.Columns, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -423,7 +423,7 @@ func (_u *OIDCProviderUpdateOne) sqlSave(ctx context.Context) (_node *OIDCProvid
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(oidcprovider.Table, oidcprovider.Columns, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt))
+	_spec := sqlgraph.NewUpdateSpec(oidcprovider.Table, oidcprovider.Columns, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "OIDCProvider.id" for update`)}

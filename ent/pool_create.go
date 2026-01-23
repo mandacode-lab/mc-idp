@@ -25,6 +25,12 @@ type PoolCreate struct {
 	hooks    []Hook
 }
 
+// SetPoolID sets the "pool_id" field.
+func (_c *PoolCreate) SetPoolID(v string) *PoolCreate {
+	_c.mutation.SetPoolID(v)
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *PoolCreate) SetName(v string) *PoolCreate {
 	_c.mutation.SetName(v)
@@ -94,14 +100,14 @@ func (_c *PoolCreate) SetID(v string) *PoolCreate {
 }
 
 // AddAttributeIDs adds the "attributes" edge to the PoolAttribute entity by IDs.
-func (_c *PoolCreate) AddAttributeIDs(ids ...int) *PoolCreate {
+func (_c *PoolCreate) AddAttributeIDs(ids ...int64) *PoolCreate {
 	_c.mutation.AddAttributeIDs(ids...)
 	return _c
 }
 
 // AddAttributes adds the "attributes" edges to the PoolAttribute entity.
 func (_c *PoolCreate) AddAttributes(v ...*PoolAttribute) *PoolCreate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -215,6 +221,14 @@ func (_c *PoolCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *PoolCreate) check() error {
+	if _, ok := _c.mutation.PoolID(); !ok {
+		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "Pool.pool_id"`)}
+	}
+	if v, ok := _c.mutation.PoolID(); ok {
+		if err := pool.PoolIDValidator(v); err != nil {
+			return &ValidationError{Name: "pool_id", err: fmt.Errorf(`ent: validator failed for field "Pool.pool_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Pool.name"`)}
 	}
@@ -264,6 +278,10 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.PoolID(); ok {
+		_spec.SetField(pool.FieldPoolID, field.TypeString, value)
+		_node.PoolID = value
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(pool.FieldName, field.TypeString, value)
 		_node.Name = value
@@ -292,7 +310,7 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 			Columns: []string{pool.AttributesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

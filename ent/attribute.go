@@ -18,6 +18,8 @@ type Attribute struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
+	// AttributeID holds the value of the "attribute_id" field.
+	AttributeID string `json:"attribute_id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// DataType holds the value of the "data_type" field.
@@ -81,7 +83,7 @@ func (*Attribute) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case attribute.FieldSystem:
 			values[i] = new(sql.NullBool)
-		case attribute.FieldID, attribute.FieldName, attribute.FieldDataType:
+		case attribute.FieldID, attribute.FieldAttributeID, attribute.FieldName, attribute.FieldDataType:
 			values[i] = new(sql.NullString)
 		case attribute.FieldCreatedAt, attribute.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -105,6 +107,12 @@ func (_m *Attribute) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value.Valid {
 				_m.ID = value.String
+			}
+		case attribute.FieldAttributeID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field attribute_id", values[i])
+			} else if value.Valid {
+				_m.AttributeID = value.String
 			}
 		case attribute.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -187,6 +195,9 @@ func (_m *Attribute) String() string {
 	var builder strings.Builder
 	builder.WriteString("Attribute(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("attribute_id=")
+	builder.WriteString(_m.AttributeID)
+	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")

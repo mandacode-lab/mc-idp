@@ -371,12 +371,12 @@ func (_q *ProviderQuery) WithUserProviders(opts ...func(*UserProviderQuery)) *Pr
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		ProviderID string `json:"provider_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Provider.Query().
-//		GroupBy(entprovider.FieldName).
+//		GroupBy(entprovider.FieldProviderID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ProviderQuery) GroupBy(field string, fields ...string) *ProviderGroupBy {
@@ -394,11 +394,11 @@ func (_q *ProviderQuery) GroupBy(field string, fields ...string) *ProviderGroupB
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		ProviderID string `json:"provider_id,omitempty"`
 //	}
 //
 //	client.Provider.Query().
-//		Select(entprovider.FieldName).
+//		Select(entprovider.FieldProviderID).
 //		Scan(ctx, &v)
 func (_q *ProviderQuery) Select(fields ...string) *ProviderSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

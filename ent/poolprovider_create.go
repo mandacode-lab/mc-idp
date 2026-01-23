@@ -94,14 +94,14 @@ func (_c *PoolProviderCreate) SetProvider(v *Provider) *PoolProviderCreate {
 }
 
 // AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_c *PoolProviderCreate) AddAttributeMappingIDs(ids ...int) *PoolProviderCreate {
+func (_c *PoolProviderCreate) AddAttributeMappingIDs(ids ...int64) *PoolProviderCreate {
 	_c.mutation.AddAttributeMappingIDs(ids...)
 	return _c
 }
 
 // AddAttributeMappings adds the "attribute_mappings" edges to the PoolProviderAttrMapping entity.
 func (_c *PoolProviderCreate) AddAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderCreate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -269,7 +269,7 @@ func (_c *PoolProviderCreate) createSpec() (*PoolProvider, *sqlgraph.CreateSpec)
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

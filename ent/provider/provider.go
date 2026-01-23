@@ -16,6 +16,8 @@ const (
 	Label = "provider"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldProviderID holds the string denoting the provider_id field in the database.
+	FieldProviderID = "provider_id"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
 	// FieldProvider holds the string denoting the provider field in the database.
@@ -60,6 +62,7 @@ const (
 // Columns holds all SQL columns for provider fields.
 var Columns = []string{
 	FieldID,
+	FieldProviderID,
 	FieldName,
 	FieldProvider,
 	FieldEnabled,
@@ -78,6 +81,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
+	ProviderIDValidator func(string) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
 	// DefaultEnabled holds the default value on creation for the "enabled" field.
@@ -106,6 +111,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByProviderID orders the results by the provider_id field.
+func ByProviderID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderID, opts...).ToFunc()
 }
 
 // ByName orders the results by the name field.

@@ -104,14 +104,14 @@ func (_u *PoolProviderUpdate) SetProvider(v *Provider) *PoolProviderUpdate {
 }
 
 // AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_u *PoolProviderUpdate) AddAttributeMappingIDs(ids ...int) *PoolProviderUpdate {
+func (_u *PoolProviderUpdate) AddAttributeMappingIDs(ids ...int64) *PoolProviderUpdate {
 	_u.mutation.AddAttributeMappingIDs(ids...)
 	return _u
 }
 
 // AddAttributeMappings adds the "attribute_mappings" edges to the PoolProviderAttrMapping entity.
 func (_u *PoolProviderUpdate) AddAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -142,14 +142,14 @@ func (_u *PoolProviderUpdate) ClearAttributeMappings() *PoolProviderUpdate {
 }
 
 // RemoveAttributeMappingIDs removes the "attribute_mappings" edge to PoolProviderAttrMapping entities by IDs.
-func (_u *PoolProviderUpdate) RemoveAttributeMappingIDs(ids ...int) *PoolProviderUpdate {
+func (_u *PoolProviderUpdate) RemoveAttributeMappingIDs(ids ...int64) *PoolProviderUpdate {
 	_u.mutation.RemoveAttributeMappingIDs(ids...)
 	return _u
 }
 
 // RemoveAttributeMappings removes "attribute_mappings" edges to PoolProviderAttrMapping entities.
 func (_u *PoolProviderUpdate) RemoveAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdate {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -290,7 +290,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -303,7 +303,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -319,7 +319,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -420,14 +420,14 @@ func (_u *PoolProviderUpdateOne) SetProvider(v *Provider) *PoolProviderUpdateOne
 }
 
 // AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_u *PoolProviderUpdateOne) AddAttributeMappingIDs(ids ...int) *PoolProviderUpdateOne {
+func (_u *PoolProviderUpdateOne) AddAttributeMappingIDs(ids ...int64) *PoolProviderUpdateOne {
 	_u.mutation.AddAttributeMappingIDs(ids...)
 	return _u
 }
 
 // AddAttributeMappings adds the "attribute_mappings" edges to the PoolProviderAttrMapping entity.
 func (_u *PoolProviderUpdateOne) AddAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -458,14 +458,14 @@ func (_u *PoolProviderUpdateOne) ClearAttributeMappings() *PoolProviderUpdateOne
 }
 
 // RemoveAttributeMappingIDs removes the "attribute_mappings" edge to PoolProviderAttrMapping entities by IDs.
-func (_u *PoolProviderUpdateOne) RemoveAttributeMappingIDs(ids ...int) *PoolProviderUpdateOne {
+func (_u *PoolProviderUpdateOne) RemoveAttributeMappingIDs(ids ...int64) *PoolProviderUpdateOne {
 	_u.mutation.RemoveAttributeMappingIDs(ids...)
 	return _u
 }
 
 // RemoveAttributeMappings removes "attribute_mappings" edges to PoolProviderAttrMapping entities.
 func (_u *PoolProviderUpdateOne) RemoveAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdateOne {
-	ids := make([]int, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -636,7 +636,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -649,7 +649,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -665,7 +665,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Columns: []string{poolprovider.AttributeMappingsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt),
+				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

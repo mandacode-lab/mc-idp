@@ -18,6 +18,9 @@ type SigningKey struct {
 func (SigningKey) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
+		field.String("key_id").
+			NotEmpty().
+			Unique(),
 		field.Enum("algorithm").
 			GoType(signingkey.KeyAlgorithm("")),
 		field.Enum("status").
