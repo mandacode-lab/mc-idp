@@ -12,6 +12,8 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// AppClient is the client for interacting with the AppClient builders.
+	AppClient *AppClientClient
 	// Attribute is the client for interacting with the Attribute builders.
 	Attribute *AttributeClient
 	// OIDCProvider is the client for interacting with the OIDCProvider builders.
@@ -20,8 +22,6 @@ type Tx struct {
 	Pool *PoolClient
 	// PoolAttribute is the client for interacting with the PoolAttribute builders.
 	PoolAttribute *PoolAttributeClient
-	// PoolClient is the client for interacting with the PoolClient builders.
-	PoolClient *PoolClientClient
 	// PoolProvider is the client for interacting with the PoolProvider builders.
 	PoolProvider *PoolProviderClient
 	// PoolProviderAttrMapping is the client for interacting with the PoolProviderAttrMapping builders.
@@ -167,11 +167,11 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.AppClient = NewAppClientClient(tx.config)
 	tx.Attribute = NewAttributeClient(tx.config)
 	tx.OIDCProvider = NewOIDCProviderClient(tx.config)
 	tx.Pool = NewPoolClient(tx.config)
 	tx.PoolAttribute = NewPoolAttributeClient(tx.config)
-	tx.PoolClient = NewPoolClientClient(tx.config)
 	tx.PoolProvider = NewPoolProviderClient(tx.config)
 	tx.PoolProviderAttrMapping = NewPoolProviderAttrMappingClient(tx.config)
 	tx.Provider = NewProviderClient(tx.config)
@@ -188,7 +188,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: Attribute.QueryXXX(), the query will be executed
+// applies a query, for example: AppClient.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

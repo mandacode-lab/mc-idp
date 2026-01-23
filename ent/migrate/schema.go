@@ -8,6 +8,31 @@ import (
 )
 
 var (
+	// AppClientsColumns holds the columns for the "app_clients" table.
+	AppClientsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "client_id", Type: field.TypeString, Unique: true},
+		{Name: "encrypted_secret", Type: field.TypeString},
+		{Name: "name", Type: field.TypeString},
+		{Name: "audiences", Type: field.TypeJSON},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_id", Type: field.TypeString},
+	}
+	// AppClientsTable holds the schema information for the "app_clients" table.
+	AppClientsTable = &schema.Table{
+		Name:       "app_clients",
+		Columns:    AppClientsColumns,
+		PrimaryKey: []*schema.Column{AppClientsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "app_clients_pools_clients",
+				Columns:    []*schema.Column{AppClientsColumns[7]},
+				RefColumns: []*schema.Column{PoolsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// AttributesColumns holds the columns for the "attributes" table.
 	AttributesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -85,31 +110,6 @@ var (
 			{
 				Symbol:     "pool_attributes_pools_attributes",
 				Columns:    []*schema.Column{PoolAttributesColumns[4]},
-				RefColumns: []*schema.Column{PoolsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-	}
-	// PoolClientsColumns holds the columns for the "pool_clients" table.
-	PoolClientsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString},
-		{Name: "client_id", Type: field.TypeString, Unique: true},
-		{Name: "encrypted_secret", Type: field.TypeString},
-		{Name: "name", Type: field.TypeString},
-		{Name: "audiences", Type: field.TypeJSON},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_id", Type: field.TypeString},
-	}
-	// PoolClientsTable holds the schema information for the "pool_clients" table.
-	PoolClientsTable = &schema.Table{
-		Name:       "pool_clients",
-		Columns:    PoolClientsColumns,
-		PrimaryKey: []*schema.Column{PoolClientsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "pool_clients_pools_clients",
-				Columns:    []*schema.Column{PoolClientsColumns[7]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -294,11 +294,11 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AppClientsTable,
 		AttributesTable,
 		OidcProvidersTable,
 		PoolsTable,
 		PoolAttributesTable,
-		PoolClientsTable,
 		PoolProvidersTable,
 		PoolProviderAttrMappingsTable,
 		ProvidersTable,
@@ -310,10 +310,10 @@ var (
 )
 
 func init() {
+	AppClientsTable.ForeignKeys[0].RefTable = PoolsTable
 	OidcProvidersTable.ForeignKeys[0].RefTable = ProvidersTable
 	PoolAttributesTable.ForeignKeys[0].RefTable = AttributesTable
 	PoolAttributesTable.ForeignKeys[1].RefTable = PoolsTable
-	PoolClientsTable.ForeignKeys[0].RefTable = PoolsTable
 	PoolProvidersTable.ForeignKeys[0].RefTable = PoolsTable
 	PoolProvidersTable.ForeignKeys[1].RefTable = ProvidersTable
 	PoolProviderAttrMappingsTable.ForeignKeys[0].RefTable = AttributesTable

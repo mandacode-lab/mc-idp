@@ -10,55 +10,55 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 )
 
-// PoolClientCreate is the builder for creating a PoolClient entity.
-type PoolClientCreate struct {
+// AppClientCreate is the builder for creating a AppClient entity.
+type AppClientCreate struct {
 	config
-	mutation *PoolClientMutation
+	mutation *AppClientMutation
 	hooks    []Hook
 }
 
 // SetClientID sets the "client_id" field.
-func (_c *PoolClientCreate) SetClientID(v string) *PoolClientCreate {
+func (_c *AppClientCreate) SetClientID(v string) *AppClientCreate {
 	_c.mutation.SetClientID(v)
 	return _c
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (_c *PoolClientCreate) SetEncryptedSecret(v string) *PoolClientCreate {
+func (_c *AppClientCreate) SetEncryptedSecret(v string) *AppClientCreate {
 	_c.mutation.SetEncryptedSecret(v)
 	return _c
 }
 
 // SetName sets the "name" field.
-func (_c *PoolClientCreate) SetName(v string) *PoolClientCreate {
+func (_c *AppClientCreate) SetName(v string) *AppClientCreate {
 	_c.mutation.SetName(v)
 	return _c
 }
 
 // SetAudiences sets the "audiences" field.
-func (_c *PoolClientCreate) SetAudiences(v []string) *PoolClientCreate {
+func (_c *AppClientCreate) SetAudiences(v []string) *AppClientCreate {
 	_c.mutation.SetAudiences(v)
 	return _c
 }
 
 // SetPoolID sets the "pool_id" field.
-func (_c *PoolClientCreate) SetPoolID(v string) *PoolClientCreate {
+func (_c *AppClientCreate) SetPoolID(v string) *AppClientCreate {
 	_c.mutation.SetPoolID(v)
 	return _c
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_c *PoolClientCreate) SetCreatedAt(v time.Time) *PoolClientCreate {
+func (_c *AppClientCreate) SetCreatedAt(v time.Time) *AppClientCreate {
 	_c.mutation.SetCreatedAt(v)
 	return _c
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *PoolClientCreate) SetNillableCreatedAt(v *time.Time) *PoolClientCreate {
+func (_c *AppClientCreate) SetNillableCreatedAt(v *time.Time) *AppClientCreate {
 	if v != nil {
 		_c.SetCreatedAt(*v)
 	}
@@ -66,13 +66,13 @@ func (_c *PoolClientCreate) SetNillableCreatedAt(v *time.Time) *PoolClientCreate
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_c *PoolClientCreate) SetUpdatedAt(v time.Time) *PoolClientCreate {
+func (_c *AppClientCreate) SetUpdatedAt(v time.Time) *AppClientCreate {
 	_c.mutation.SetUpdatedAt(v)
 	return _c
 }
 
 // SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *PoolClientCreate) SetNillableUpdatedAt(v *time.Time) *PoolClientCreate {
+func (_c *AppClientCreate) SetNillableUpdatedAt(v *time.Time) *AppClientCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
@@ -80,29 +80,29 @@ func (_c *PoolClientCreate) SetNillableUpdatedAt(v *time.Time) *PoolClientCreate
 }
 
 // SetID sets the "id" field.
-func (_c *PoolClientCreate) SetID(v string) *PoolClientCreate {
+func (_c *AppClientCreate) SetID(v string) *AppClientCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetPool sets the "pool" edge to the Pool entity.
-func (_c *PoolClientCreate) SetPool(v *Pool) *PoolClientCreate {
+func (_c *AppClientCreate) SetPool(v *Pool) *AppClientCreate {
 	return _c.SetPoolID(v.ID)
 }
 
-// Mutation returns the PoolClientMutation object of the builder.
-func (_c *PoolClientCreate) Mutation() *PoolClientMutation {
+// Mutation returns the AppClientMutation object of the builder.
+func (_c *AppClientCreate) Mutation() *AppClientMutation {
 	return _c.mutation
 }
 
-// Save creates the PoolClient in the database.
-func (_c *PoolClientCreate) Save(ctx context.Context) (*PoolClient, error) {
+// Save creates the AppClient in the database.
+func (_c *AppClientCreate) Save(ctx context.Context) (*AppClient, error) {
 	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *PoolClientCreate) SaveX(ctx context.Context) *PoolClient {
+func (_c *AppClientCreate) SaveX(ctx context.Context) *AppClient {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -111,70 +111,70 @@ func (_c *PoolClientCreate) SaveX(ctx context.Context) *PoolClient {
 }
 
 // Exec executes the query.
-func (_c *PoolClientCreate) Exec(ctx context.Context) error {
+func (_c *AppClientCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *PoolClientCreate) ExecX(ctx context.Context) {
+func (_c *AppClientCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *PoolClientCreate) defaults() {
+func (_c *AppClientCreate) defaults() {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := poolclient.DefaultCreatedAt()
+		v := appclient.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		v := poolclient.DefaultUpdatedAt()
+		v := appclient.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *PoolClientCreate) check() error {
+func (_c *AppClientCreate) check() error {
 	if _, ok := _c.mutation.ClientID(); !ok {
-		return &ValidationError{Name: "client_id", err: errors.New(`ent: missing required field "PoolClient.client_id"`)}
+		return &ValidationError{Name: "client_id", err: errors.New(`ent: missing required field "AppClient.client_id"`)}
 	}
 	if v, ok := _c.mutation.ClientID(); ok {
-		if err := poolclient.ClientIDValidator(v); err != nil {
-			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "PoolClient.client_id": %w`, err)}
+		if err := appclient.ClientIDValidator(v); err != nil {
+			return &ValidationError{Name: "client_id", err: fmt.Errorf(`ent: validator failed for field "AppClient.client_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.EncryptedSecret(); !ok {
-		return &ValidationError{Name: "encrypted_secret", err: errors.New(`ent: missing required field "PoolClient.encrypted_secret"`)}
+		return &ValidationError{Name: "encrypted_secret", err: errors.New(`ent: missing required field "AppClient.encrypted_secret"`)}
 	}
 	if _, ok := _c.mutation.Name(); !ok {
-		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "PoolClient.name"`)}
+		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "AppClient.name"`)}
 	}
 	if v, ok := _c.mutation.Name(); ok {
-		if err := poolclient.NameValidator(v); err != nil {
-			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "PoolClient.name": %w`, err)}
+		if err := appclient.NameValidator(v); err != nil {
+			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "AppClient.name": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Audiences(); !ok {
-		return &ValidationError{Name: "audiences", err: errors.New(`ent: missing required field "PoolClient.audiences"`)}
+		return &ValidationError{Name: "audiences", err: errors.New(`ent: missing required field "AppClient.audiences"`)}
 	}
 	if _, ok := _c.mutation.PoolID(); !ok {
-		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "PoolClient.pool_id"`)}
+		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "AppClient.pool_id"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "PoolClient.created_at"`)}
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AppClient.created_at"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "PoolClient.updated_at"`)}
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "AppClient.updated_at"`)}
 	}
 	if len(_c.mutation.PoolIDs()) == 0 {
-		return &ValidationError{Name: "pool", err: errors.New(`ent: missing required edge "PoolClient.pool"`)}
+		return &ValidationError{Name: "pool", err: errors.New(`ent: missing required edge "AppClient.pool"`)}
 	}
 	return nil
 }
 
-func (_c *PoolClientCreate) sqlSave(ctx context.Context) (*PoolClient, error) {
+func (_c *AppClientCreate) sqlSave(ctx context.Context) (*AppClient, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -189,7 +189,7 @@ func (_c *PoolClientCreate) sqlSave(ctx context.Context) (*PoolClient, error) {
 		if id, ok := _spec.ID.Value.(string); ok {
 			_node.ID = id
 		} else {
-			return nil, fmt.Errorf("unexpected PoolClient.ID type: %T", _spec.ID.Value)
+			return nil, fmt.Errorf("unexpected AppClient.ID type: %T", _spec.ID.Value)
 		}
 	}
 	_c.mutation.id = &_node.ID
@@ -197,45 +197,45 @@ func (_c *PoolClientCreate) sqlSave(ctx context.Context) (*PoolClient, error) {
 	return _node, nil
 }
 
-func (_c *PoolClientCreate) createSpec() (*PoolClient, *sqlgraph.CreateSpec) {
+func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 	var (
-		_node = &PoolClient{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(poolclient.Table, sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString))
+		_node = &AppClient{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
 	)
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
 	}
 	if value, ok := _c.mutation.ClientID(); ok {
-		_spec.SetField(poolclient.FieldClientID, field.TypeString, value)
+		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 		_node.ClientID = value
 	}
 	if value, ok := _c.mutation.EncryptedSecret(); ok {
-		_spec.SetField(poolclient.FieldEncryptedSecret, field.TypeString, value)
+		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
 		_node.EncryptedSecret = value
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(poolclient.FieldName, field.TypeString, value)
+		_spec.SetField(appclient.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Audiences(); ok {
-		_spec.SetField(poolclient.FieldAudiences, field.TypeJSON, value)
+		_spec.SetField(appclient.FieldAudiences, field.TypeJSON, value)
 		_node.Audiences = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(poolclient.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(appclient.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(poolclient.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(appclient.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
 	if nodes := _c.mutation.PoolIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolclient.PoolTable,
-			Columns: []string{poolclient.PoolColumn},
+			Table:   appclient.PoolTable,
+			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
@@ -250,27 +250,27 @@ func (_c *PoolClientCreate) createSpec() (*PoolClient, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
-// PoolClientCreateBulk is the builder for creating many PoolClient entities in bulk.
-type PoolClientCreateBulk struct {
+// AppClientCreateBulk is the builder for creating many AppClient entities in bulk.
+type AppClientCreateBulk struct {
 	config
 	err      error
-	builders []*PoolClientCreate
+	builders []*AppClientCreate
 }
 
-// Save creates the PoolClient entities in the database.
-func (_c *PoolClientCreateBulk) Save(ctx context.Context) ([]*PoolClient, error) {
+// Save creates the AppClient entities in the database.
+func (_c *AppClientCreateBulk) Save(ctx context.Context) ([]*AppClient, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*PoolClient, len(_c.builders))
+	nodes := make([]*AppClient, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*PoolClientMutation)
+				mutation, ok := m.(*AppClientMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -313,7 +313,7 @@ func (_c *PoolClientCreateBulk) Save(ctx context.Context) ([]*PoolClient, error)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *PoolClientCreateBulk) SaveX(ctx context.Context) []*PoolClient {
+func (_c *AppClientCreateBulk) SaveX(ctx context.Context) []*AppClient {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -322,13 +322,13 @@ func (_c *PoolClientCreateBulk) SaveX(ctx context.Context) []*PoolClient {
 }
 
 // Exec executes the query.
-func (_c *PoolClientCreateBulk) Exec(ctx context.Context) error {
+func (_c *AppClientCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *PoolClientCreateBulk) ExecX(ctx context.Context) {
+func (_c *AppClientCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}

@@ -51,10 +51,10 @@ const (
 	// ProvidersColumn is the table column denoting the providers relation/edge.
 	ProvidersColumn = "pool_id"
 	// ClientsTable is the table that holds the clients relation/edge.
-	ClientsTable = "pool_clients"
-	// ClientsInverseTable is the table name for the PoolClient entity.
-	// It exists in this package in order to avoid circular dependency with the "poolclient" package.
-	ClientsInverseTable = "pool_clients"
+	ClientsTable = "app_clients"
+	// ClientsInverseTable is the table name for the AppClient entity.
+	// It exists in this package in order to avoid circular dependency with the "appclient" package.
+	ClientsInverseTable = "app_clients"
 	// ClientsColumn is the table column denoting the clients relation/edge.
 	ClientsColumn = "pool_id"
 	// UsersTable is the table that holds the users relation/edge.

@@ -12,9 +12,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
@@ -130,14 +130,14 @@ func (_u *PoolUpdate) AddProviders(v ...*PoolProvider) *PoolUpdate {
 	return _u.AddProviderIDs(ids...)
 }
 
-// AddClientIDs adds the "clients" edge to the PoolClient entity by IDs.
+// AddClientIDs adds the "clients" edge to the AppClient entity by IDs.
 func (_u *PoolUpdate) AddClientIDs(ids ...string) *PoolUpdate {
 	_u.mutation.AddClientIDs(ids...)
 	return _u
 }
 
-// AddClients adds the "clients" edges to the PoolClient entity.
-func (_u *PoolUpdate) AddClients(v ...*PoolClient) *PoolUpdate {
+// AddClients adds the "clients" edges to the AppClient entity.
+func (_u *PoolUpdate) AddClients(v ...*AppClient) *PoolUpdate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -222,20 +222,20 @@ func (_u *PoolUpdate) RemoveProviders(v ...*PoolProvider) *PoolUpdate {
 	return _u.RemoveProviderIDs(ids...)
 }
 
-// ClearClients clears all "clients" edges to the PoolClient entity.
+// ClearClients clears all "clients" edges to the AppClient entity.
 func (_u *PoolUpdate) ClearClients() *PoolUpdate {
 	_u.mutation.ClearClients()
 	return _u
 }
 
-// RemoveClientIDs removes the "clients" edge to PoolClient entities by IDs.
+// RemoveClientIDs removes the "clients" edge to AppClient entities by IDs.
 func (_u *PoolUpdate) RemoveClientIDs(ids ...string) *PoolUpdate {
 	_u.mutation.RemoveClientIDs(ids...)
 	return _u
 }
 
-// RemoveClients removes "clients" edges to PoolClient entities.
-func (_u *PoolUpdate) RemoveClients(v ...*PoolClient) *PoolUpdate {
+// RemoveClients removes "clients" edges to AppClient entities.
+func (_u *PoolUpdate) RemoveClients(v ...*AppClient) *PoolUpdate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -464,7 +464,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -477,7 +477,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -493,7 +493,7 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -707,14 +707,14 @@ func (_u *PoolUpdateOne) AddProviders(v ...*PoolProvider) *PoolUpdateOne {
 	return _u.AddProviderIDs(ids...)
 }
 
-// AddClientIDs adds the "clients" edge to the PoolClient entity by IDs.
+// AddClientIDs adds the "clients" edge to the AppClient entity by IDs.
 func (_u *PoolUpdateOne) AddClientIDs(ids ...string) *PoolUpdateOne {
 	_u.mutation.AddClientIDs(ids...)
 	return _u
 }
 
-// AddClients adds the "clients" edges to the PoolClient entity.
-func (_u *PoolUpdateOne) AddClients(v ...*PoolClient) *PoolUpdateOne {
+// AddClients adds the "clients" edges to the AppClient entity.
+func (_u *PoolUpdateOne) AddClients(v ...*AppClient) *PoolUpdateOne {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -799,20 +799,20 @@ func (_u *PoolUpdateOne) RemoveProviders(v ...*PoolProvider) *PoolUpdateOne {
 	return _u.RemoveProviderIDs(ids...)
 }
 
-// ClearClients clears all "clients" edges to the PoolClient entity.
+// ClearClients clears all "clients" edges to the AppClient entity.
 func (_u *PoolUpdateOne) ClearClients() *PoolUpdateOne {
 	_u.mutation.ClearClients()
 	return _u
 }
 
-// RemoveClientIDs removes the "clients" edge to PoolClient entities by IDs.
+// RemoveClientIDs removes the "clients" edge to AppClient entities by IDs.
 func (_u *PoolUpdateOne) RemoveClientIDs(ids ...string) *PoolUpdateOne {
 	_u.mutation.RemoveClientIDs(ids...)
 	return _u
 }
 
-// RemoveClients removes "clients" edges to PoolClient entities.
-func (_u *PoolUpdateOne) RemoveClients(v ...*PoolClient) *PoolUpdateOne {
+// RemoveClients removes "clients" edges to AppClient entities.
+func (_u *PoolUpdateOne) RemoveClients(v ...*AppClient) *PoolUpdateOne {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -1071,7 +1071,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1084,7 +1084,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1100,7 +1100,7 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

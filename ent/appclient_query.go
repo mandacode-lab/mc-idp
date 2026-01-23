@@ -11,57 +11,57 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
 
-// PoolClientQuery is the builder for querying PoolClient entities.
-type PoolClientQuery struct {
+// AppClientQuery is the builder for querying AppClient entities.
+type AppClientQuery struct {
 	config
 	ctx        *QueryContext
-	order      []poolclient.OrderOption
+	order      []appclient.OrderOption
 	inters     []Interceptor
-	predicates []predicate.PoolClient
+	predicates []predicate.AppClient
 	withPool   *PoolQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the PoolClientQuery builder.
-func (_q *PoolClientQuery) Where(ps ...predicate.PoolClient) *PoolClientQuery {
+// Where adds a new predicate for the AppClientQuery builder.
+func (_q *AppClientQuery) Where(ps ...predicate.AppClient) *AppClientQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *PoolClientQuery) Limit(limit int) *PoolClientQuery {
+func (_q *AppClientQuery) Limit(limit int) *AppClientQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *PoolClientQuery) Offset(offset int) *PoolClientQuery {
+func (_q *AppClientQuery) Offset(offset int) *AppClientQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *PoolClientQuery) Unique(unique bool) *PoolClientQuery {
+func (_q *AppClientQuery) Unique(unique bool) *AppClientQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PoolClientQuery) Order(o ...poolclient.OrderOption) *PoolClientQuery {
+func (_q *AppClientQuery) Order(o ...appclient.OrderOption) *AppClientQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryPool chains the current query on the "pool" edge.
-func (_q *PoolClientQuery) QueryPool() *PoolQuery {
+func (_q *AppClientQuery) QueryPool() *PoolQuery {
 	query := (&PoolClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -72,9 +72,9 @@ func (_q *PoolClientQuery) QueryPool() *PoolQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(poolclient.Table, poolclient.FieldID, selector),
+			sqlgraph.From(appclient.Table, appclient.FieldID, selector),
 			sqlgraph.To(pool.Table, pool.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolclient.PoolTable, poolclient.PoolColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, appclient.PoolTable, appclient.PoolColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -82,21 +82,21 @@ func (_q *PoolClientQuery) QueryPool() *PoolQuery {
 	return query
 }
 
-// First returns the first PoolClient entity from the query.
-// Returns a *NotFoundError when no PoolClient was found.
-func (_q *PoolClientQuery) First(ctx context.Context) (*PoolClient, error) {
+// First returns the first AppClient entity from the query.
+// Returns a *NotFoundError when no AppClient was found.
+func (_q *AppClientQuery) First(ctx context.Context) (*AppClient, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{poolclient.Label}
+		return nil, &NotFoundError{appclient.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *PoolClientQuery) FirstX(ctx context.Context) *PoolClient {
+func (_q *AppClientQuery) FirstX(ctx context.Context) *AppClient {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -104,22 +104,22 @@ func (_q *PoolClientQuery) FirstX(ctx context.Context) *PoolClient {
 	return node
 }
 
-// FirstID returns the first PoolClient ID from the query.
-// Returns a *NotFoundError when no PoolClient ID was found.
-func (_q *PoolClientQuery) FirstID(ctx context.Context) (id string, err error) {
+// FirstID returns the first AppClient ID from the query.
+// Returns a *NotFoundError when no AppClient ID was found.
+func (_q *AppClientQuery) FirstID(ctx context.Context) (id string, err error) {
 	var ids []string
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{poolclient.Label}
+		err = &NotFoundError{appclient.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *PoolClientQuery) FirstIDX(ctx context.Context) string {
+func (_q *AppClientQuery) FirstIDX(ctx context.Context) string {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -127,10 +127,10 @@ func (_q *PoolClientQuery) FirstIDX(ctx context.Context) string {
 	return id
 }
 
-// Only returns a single PoolClient entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one PoolClient entity is found.
-// Returns a *NotFoundError when no PoolClient entities are found.
-func (_q *PoolClientQuery) Only(ctx context.Context) (*PoolClient, error) {
+// Only returns a single AppClient entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one AppClient entity is found.
+// Returns a *NotFoundError when no AppClient entities are found.
+func (_q *AppClientQuery) Only(ctx context.Context) (*AppClient, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -139,14 +139,14 @@ func (_q *PoolClientQuery) Only(ctx context.Context) (*PoolClient, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{poolclient.Label}
+		return nil, &NotFoundError{appclient.Label}
 	default:
-		return nil, &NotSingularError{poolclient.Label}
+		return nil, &NotSingularError{appclient.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *PoolClientQuery) OnlyX(ctx context.Context) *PoolClient {
+func (_q *AppClientQuery) OnlyX(ctx context.Context) *AppClient {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -154,10 +154,10 @@ func (_q *PoolClientQuery) OnlyX(ctx context.Context) *PoolClient {
 	return node
 }
 
-// OnlyID is like Only, but returns the only PoolClient ID in the query.
-// Returns a *NotSingularError when more than one PoolClient ID is found.
+// OnlyID is like Only, but returns the only AppClient ID in the query.
+// Returns a *NotSingularError when more than one AppClient ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *PoolClientQuery) OnlyID(ctx context.Context) (id string, err error) {
+func (_q *AppClientQuery) OnlyID(ctx context.Context) (id string, err error) {
 	var ids []string
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -166,15 +166,15 @@ func (_q *PoolClientQuery) OnlyID(ctx context.Context) (id string, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{poolclient.Label}
+		err = &NotFoundError{appclient.Label}
 	default:
-		err = &NotSingularError{poolclient.Label}
+		err = &NotSingularError{appclient.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *PoolClientQuery) OnlyIDX(ctx context.Context) string {
+func (_q *AppClientQuery) OnlyIDX(ctx context.Context) string {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -182,18 +182,18 @@ func (_q *PoolClientQuery) OnlyIDX(ctx context.Context) string {
 	return id
 }
 
-// All executes the query and returns a list of PoolClients.
-func (_q *PoolClientQuery) All(ctx context.Context) ([]*PoolClient, error) {
+// All executes the query and returns a list of AppClients.
+func (_q *AppClientQuery) All(ctx context.Context) ([]*AppClient, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*PoolClient, *PoolClientQuery]()
-	return withInterceptors[[]*PoolClient](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*AppClient, *AppClientQuery]()
+	return withInterceptors[[]*AppClient](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *PoolClientQuery) AllX(ctx context.Context) []*PoolClient {
+func (_q *AppClientQuery) AllX(ctx context.Context) []*AppClient {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -201,20 +201,20 @@ func (_q *PoolClientQuery) AllX(ctx context.Context) []*PoolClient {
 	return nodes
 }
 
-// IDs executes the query and returns a list of PoolClient IDs.
-func (_q *PoolClientQuery) IDs(ctx context.Context) (ids []string, err error) {
+// IDs executes the query and returns a list of AppClient IDs.
+func (_q *AppClientQuery) IDs(ctx context.Context) (ids []string, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(poolclient.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(appclient.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *PoolClientQuery) IDsX(ctx context.Context) []string {
+func (_q *AppClientQuery) IDsX(ctx context.Context) []string {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -223,16 +223,16 @@ func (_q *PoolClientQuery) IDsX(ctx context.Context) []string {
 }
 
 // Count returns the count of the given query.
-func (_q *PoolClientQuery) Count(ctx context.Context) (int, error) {
+func (_q *AppClientQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*PoolClientQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*AppClientQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *PoolClientQuery) CountX(ctx context.Context) int {
+func (_q *AppClientQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -241,7 +241,7 @@ func (_q *PoolClientQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *PoolClientQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *AppClientQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -254,7 +254,7 @@ func (_q *PoolClientQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *PoolClientQuery) ExistX(ctx context.Context) bool {
+func (_q *AppClientQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -262,18 +262,18 @@ func (_q *PoolClientQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the PoolClientQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the AppClientQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *PoolClientQuery) Clone() *PoolClientQuery {
+func (_q *AppClientQuery) Clone() *AppClientQuery {
 	if _q == nil {
 		return nil
 	}
-	return &PoolClientQuery{
+	return &AppClientQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]poolclient.OrderOption{}, _q.order...),
+		order:      append([]appclient.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.PoolClient{}, _q.predicates...),
+		predicates: append([]predicate.AppClient{}, _q.predicates...),
 		withPool:   _q.withPool.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
@@ -283,7 +283,7 @@ func (_q *PoolClientQuery) Clone() *PoolClientQuery {
 
 // WithPool tells the query-builder to eager-load the nodes that are connected to
 // the "pool" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *PoolClientQuery) WithPool(opts ...func(*PoolQuery)) *PoolClientQuery {
+func (_q *AppClientQuery) WithPool(opts ...func(*PoolQuery)) *AppClientQuery {
 	query := (&PoolClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -302,15 +302,15 @@ func (_q *PoolClientQuery) WithPool(opts ...func(*PoolQuery)) *PoolClientQuery {
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.PoolClient.Query().
-//		GroupBy(poolclient.FieldClientID).
+//	client.AppClient.Query().
+//		GroupBy(appclient.FieldClientID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *PoolClientQuery) GroupBy(field string, fields ...string) *PoolClientGroupBy {
+func (_q *AppClientQuery) GroupBy(field string, fields ...string) *AppClientGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &PoolClientGroupBy{build: _q}
+	grbuild := &AppClientGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = poolclient.Label
+	grbuild.label = appclient.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -324,23 +324,23 @@ func (_q *PoolClientQuery) GroupBy(field string, fields ...string) *PoolClientGr
 //		ClientID string `json:"client_id,omitempty"`
 //	}
 //
-//	client.PoolClient.Query().
-//		Select(poolclient.FieldClientID).
+//	client.AppClient.Query().
+//		Select(appclient.FieldClientID).
 //		Scan(ctx, &v)
-func (_q *PoolClientQuery) Select(fields ...string) *PoolClientSelect {
+func (_q *AppClientQuery) Select(fields ...string) *AppClientSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &PoolClientSelect{PoolClientQuery: _q}
-	sbuild.label = poolclient.Label
+	sbuild := &AppClientSelect{AppClientQuery: _q}
+	sbuild.label = appclient.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a PoolClientSelect configured with the given aggregations.
-func (_q *PoolClientQuery) Aggregate(fns ...AggregateFunc) *PoolClientSelect {
+// Aggregate returns a AppClientSelect configured with the given aggregations.
+func (_q *AppClientQuery) Aggregate(fns ...AggregateFunc) *AppClientSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *PoolClientQuery) prepareQuery(ctx context.Context) error {
+func (_q *AppClientQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -352,7 +352,7 @@ func (_q *PoolClientQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !poolclient.ValidColumn(f) {
+		if !appclient.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -366,19 +366,19 @@ func (_q *PoolClientQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *PoolClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*PoolClient, error) {
+func (_q *AppClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AppClient, error) {
 	var (
-		nodes       = []*PoolClient{}
+		nodes       = []*AppClient{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withPool != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*PoolClient).scanValues(nil, columns)
+		return (*AppClient).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &PoolClient{config: _q.config}
+		node := &AppClient{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -394,16 +394,16 @@ func (_q *PoolClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*P
 	}
 	if query := _q.withPool; query != nil {
 		if err := _q.loadPool(ctx, query, nodes, nil,
-			func(n *PoolClient, e *Pool) { n.Edges.Pool = e }); err != nil {
+			func(n *AppClient, e *Pool) { n.Edges.Pool = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *PoolClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*PoolClient, init func(*PoolClient), assign func(*PoolClient, *Pool)) error {
+func (_q *AppClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*AppClient, init func(*AppClient), assign func(*AppClient, *Pool)) error {
 	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*PoolClient)
+	nodeids := make(map[string][]*AppClient)
 	for i := range nodes {
 		fk := nodes[i].PoolID
 		if _, ok := nodeids[fk]; !ok {
@@ -431,7 +431,7 @@ func (_q *PoolClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes
 	return nil
 }
 
-func (_q *PoolClientQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *AppClientQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	_spec.Node.Columns = _q.ctx.Fields
 	if len(_q.ctx.Fields) > 0 {
@@ -440,8 +440,8 @@ func (_q *PoolClientQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *PoolClientQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(poolclient.Table, poolclient.Columns, sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString))
+func (_q *AppClientQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -450,14 +450,14 @@ func (_q *PoolClientQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, poolclient.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, appclient.FieldID)
 		for i := range fields {
-			if fields[i] != poolclient.FieldID {
+			if fields[i] != appclient.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withPool != nil {
-			_spec.Node.AddColumnOnce(poolclient.FieldPoolID)
+			_spec.Node.AddColumnOnce(appclient.FieldPoolID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -483,12 +483,12 @@ func (_q *PoolClientQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *PoolClientQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *AppClientQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(poolclient.Table)
+	t1 := builder.Table(appclient.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = poolclient.Columns
+		columns = appclient.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -515,28 +515,28 @@ func (_q *PoolClientQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	return selector
 }
 
-// PoolClientGroupBy is the group-by builder for PoolClient entities.
-type PoolClientGroupBy struct {
+// AppClientGroupBy is the group-by builder for AppClient entities.
+type AppClientGroupBy struct {
 	selector
-	build *PoolClientQuery
+	build *AppClientQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *PoolClientGroupBy) Aggregate(fns ...AggregateFunc) *PoolClientGroupBy {
+func (_g *AppClientGroupBy) Aggregate(fns ...AggregateFunc) *AppClientGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *PoolClientGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *AppClientGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*PoolClientQuery, *PoolClientGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*AppClientQuery, *AppClientGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *PoolClientGroupBy) sqlScan(ctx context.Context, root *PoolClientQuery, v any) error {
+func (_g *AppClientGroupBy) sqlScan(ctx context.Context, root *AppClientQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -563,28 +563,28 @@ func (_g *PoolClientGroupBy) sqlScan(ctx context.Context, root *PoolClientQuery,
 	return sql.ScanSlice(rows, v)
 }
 
-// PoolClientSelect is the builder for selecting fields of PoolClient entities.
-type PoolClientSelect struct {
-	*PoolClientQuery
+// AppClientSelect is the builder for selecting fields of AppClient entities.
+type AppClientSelect struct {
+	*AppClientQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *PoolClientSelect) Aggregate(fns ...AggregateFunc) *PoolClientSelect {
+func (_s *AppClientSelect) Aggregate(fns ...AggregateFunc) *AppClientSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *PoolClientSelect) Scan(ctx context.Context, v any) error {
+func (_s *AppClientSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*PoolClientQuery, *PoolClientSelect](ctx, _s.PoolClientQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*AppClientQuery, *AppClientSelect](ctx, _s.AppClientQuery, _s, _s.inters, v)
 }
 
-func (_s *PoolClientSelect) sqlScan(ctx context.Context, root *PoolClientQuery, v any) error {
+func (_s *AppClientSelect) sqlScan(ctx context.Context, root *AppClientQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {

@@ -10,9 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
@@ -115,14 +115,14 @@ func (_c *PoolCreate) AddProviders(v ...*PoolProvider) *PoolCreate {
 	return _c.AddProviderIDs(ids...)
 }
 
-// AddClientIDs adds the "clients" edge to the PoolClient entity by IDs.
+// AddClientIDs adds the "clients" edge to the AppClient entity by IDs.
 func (_c *PoolCreate) AddClientIDs(ids ...string) *PoolCreate {
 	_c.mutation.AddClientIDs(ids...)
 	return _c
 }
 
-// AddClients adds the "clients" edges to the PoolClient entity.
-func (_c *PoolCreate) AddClients(v ...*PoolClient) *PoolCreate {
+// AddClients adds the "clients" edges to the AppClient entity.
+func (_c *PoolCreate) AddClients(v ...*AppClient) *PoolCreate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -319,7 +319,7 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolclient.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

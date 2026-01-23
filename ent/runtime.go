@@ -5,11 +5,11 @@ package ent
 import (
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/attribute"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
@@ -24,6 +24,26 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	appclientFields := schema.AppClient{}.Fields()
+	_ = appclientFields
+	// appclientDescClientID is the schema descriptor for client_id field.
+	appclientDescClientID := appclientFields[1].Descriptor()
+	// appclient.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
+	appclient.ClientIDValidator = appclientDescClientID.Validators[0].(func(string) error)
+	// appclientDescName is the schema descriptor for name field.
+	appclientDescName := appclientFields[3].Descriptor()
+	// appclient.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	appclient.NameValidator = appclientDescName.Validators[0].(func(string) error)
+	// appclientDescCreatedAt is the schema descriptor for created_at field.
+	appclientDescCreatedAt := appclientFields[6].Descriptor()
+	// appclient.DefaultCreatedAt holds the default value on creation for the created_at field.
+	appclient.DefaultCreatedAt = appclientDescCreatedAt.Default.(func() time.Time)
+	// appclientDescUpdatedAt is the schema descriptor for updated_at field.
+	appclientDescUpdatedAt := appclientFields[7].Descriptor()
+	// appclient.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	appclient.DefaultUpdatedAt = appclientDescUpdatedAt.Default.(func() time.Time)
+	// appclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	appclient.UpdateDefaultUpdatedAt = appclientDescUpdatedAt.UpdateDefault.(func() time.Time)
 	attributeFields := schema.Attribute{}.Fields()
 	_ = attributeFields
 	// attributeDescName is the schema descriptor for name field.
@@ -84,26 +104,6 @@ func init() {
 	poolattributeDescMutable := poolattributeFields[3].Descriptor()
 	// poolattribute.DefaultMutable holds the default value on creation for the mutable field.
 	poolattribute.DefaultMutable = poolattributeDescMutable.Default.(bool)
-	poolclientFields := schema.PoolClient{}.Fields()
-	_ = poolclientFields
-	// poolclientDescClientID is the schema descriptor for client_id field.
-	poolclientDescClientID := poolclientFields[1].Descriptor()
-	// poolclient.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
-	poolclient.ClientIDValidator = poolclientDescClientID.Validators[0].(func(string) error)
-	// poolclientDescName is the schema descriptor for name field.
-	poolclientDescName := poolclientFields[3].Descriptor()
-	// poolclient.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	poolclient.NameValidator = poolclientDescName.Validators[0].(func(string) error)
-	// poolclientDescCreatedAt is the schema descriptor for created_at field.
-	poolclientDescCreatedAt := poolclientFields[6].Descriptor()
-	// poolclient.DefaultCreatedAt holds the default value on creation for the created_at field.
-	poolclient.DefaultCreatedAt = poolclientDescCreatedAt.Default.(func() time.Time)
-	// poolclientDescUpdatedAt is the schema descriptor for updated_at field.
-	poolclientDescUpdatedAt := poolclientFields[7].Descriptor()
-	// poolclient.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	poolclient.DefaultUpdatedAt = poolclientDescUpdatedAt.Default.(func() time.Time)
-	// poolclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	poolclient.UpdateDefaultUpdatedAt = poolclientDescUpdatedAt.UpdateDefault.(func() time.Time)
 	poolproviderFields := schema.PoolProvider{}.Fields()
 	_ = poolproviderFields
 	// poolproviderDescEnabled is the schema descriptor for enabled field.

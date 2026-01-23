@@ -12,9 +12,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
-	"github.com/mandacode-com/mandacode-idp/ent/poolclient"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
@@ -30,7 +30,7 @@ type PoolQuery struct {
 	predicates      []predicate.Pool
 	withAttributes  *PoolAttributeQuery
 	withProviders   *PoolProviderQuery
-	withClients     *PoolClientQuery
+	withClients     *AppClientQuery
 	withUsers       *UserQuery
 	withSigningKeys *SigningKeyQuery
 	// intermediate query (i.e. traversal path).
@@ -114,8 +114,8 @@ func (_q *PoolQuery) QueryProviders() *PoolProviderQuery {
 }
 
 // QueryClients chains the current query on the "clients" edge.
-func (_q *PoolQuery) QueryClients() *PoolClientQuery {
-	query := (&PoolClientClient{config: _q.config}).Query()
+func (_q *PoolQuery) QueryClients() *AppClientQuery {
+	query := (&AppClientClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -126,7 +126,7 @@ func (_q *PoolQuery) QueryClients() *PoolClientQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(pool.Table, pool.FieldID, selector),
-			sqlgraph.To(poolclient.Table, poolclient.FieldID),
+			sqlgraph.To(appclient.Table, appclient.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, pool.ClientsTable, pool.ClientsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
@@ -406,8 +406,8 @@ func (_q *PoolQuery) WithProviders(opts ...func(*PoolProviderQuery)) *PoolQuery 
 
 // WithClients tells the query-builder to eager-load the nodes that are connected to
 // the "clients" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *PoolQuery) WithClients(opts ...func(*PoolClientQuery)) *PoolQuery {
-	query := (&PoolClientClient{config: _q.config}).Query()
+func (_q *PoolQuery) WithClients(opts ...func(*AppClientQuery)) *PoolQuery {
+	query := (&AppClientClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -557,8 +557,8 @@ func (_q *PoolQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pool, e
 	}
 	if query := _q.withClients; query != nil {
 		if err := _q.loadClients(ctx, query, nodes,
-			func(n *Pool) { n.Edges.Clients = []*PoolClient{} },
-			func(n *Pool, e *PoolClient) { n.Edges.Clients = append(n.Edges.Clients, e) }); err != nil {
+			func(n *Pool) { n.Edges.Clients = []*AppClient{} },
+			func(n *Pool, e *AppClient) { n.Edges.Clients = append(n.Edges.Clients, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -639,7 +639,7 @@ func (_q *PoolQuery) loadProviders(ctx context.Context, query *PoolProviderQuery
 	}
 	return nil
 }
-func (_q *PoolQuery) loadClients(ctx context.Context, query *PoolClientQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *PoolClient)) error {
+func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *AppClient)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Pool)
 	for i := range nodes {
@@ -650,9 +650,9 @@ func (_q *PoolQuery) loadClients(ctx context.Context, query *PoolClientQuery, no
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(poolclient.FieldPoolID)
+		query.ctx.AppendFieldOnce(appclient.FieldPoolID)
 	}
-	query.Where(predicate.PoolClient(func(s *sql.Selector) {
+	query.Where(predicate.AppClient(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(pool.ClientsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)

@@ -363,7 +363,7 @@ func HasClients() predicate.Pool {
 }
 
 // HasClientsWith applies the HasEdge predicate on the "clients" edge with a given conditions (other predicates).
-func HasClientsWith(preds ...predicate.PoolClient) predicate.Pool {
+func HasClientsWith(preds ...predicate.AppClient) predicate.Pool {
 	return predicate.Pool(func(s *sql.Selector) {
 		step := newClientsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

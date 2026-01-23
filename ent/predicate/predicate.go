@@ -6,6 +6,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// AppClient is the predicate function for appclient builders.
+type AppClient func(*sql.Selector)
+
 // Attribute is the predicate function for attribute builders.
 type Attribute func(*sql.Selector)
 
@@ -17,9 +20,6 @@ type Pool func(*sql.Selector)
 
 // PoolAttribute is the predicate function for poolattribute builders.
 type PoolAttribute func(*sql.Selector)
-
-// PoolClient is the predicate function for poolclient builders.
-type PoolClient func(*sql.Selector)
 
 // PoolProvider is the predicate function for poolprovider builders.
 type PoolProvider func(*sql.Selector)

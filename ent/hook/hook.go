@@ -9,6 +9,18 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 )
 
+// The AppClientFunc type is an adapter to allow the use of ordinary
+// function as AppClient mutator.
+type AppClientFunc func(context.Context, *ent.AppClientMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AppClientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AppClientMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AppClientMutation", m)
+}
+
 // The AttributeFunc type is an adapter to allow the use of ordinary
 // function as Attribute mutator.
 type AttributeFunc func(context.Context, *ent.AttributeMutation) (ent.Value, error)
@@ -55,18 +67,6 @@ func (f PoolAttributeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolAttributeMutation", m)
-}
-
-// The PoolClientFunc type is an adapter to allow the use of ordinary
-// function as PoolClient mutator.
-type PoolClientFunc func(context.Context, *ent.PoolClientMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f PoolClientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.PoolClientMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolClientMutation", m)
 }
 
 // The PoolProviderFunc type is an adapter to allow the use of ordinary
