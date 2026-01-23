@@ -18,8 +18,6 @@ const (
 	FieldName = "name"
 	// FieldDescription holds the string denoting the description field in the database.
 	FieldDescription = "description"
-	// FieldAudiences holds the string denoting the audiences field in the database.
-	FieldAudiences = "audiences"
 	// FieldIssuer holds the string denoting the issuer field in the database.
 	FieldIssuer = "issuer"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -34,8 +32,8 @@ const (
 	EdgeClients = "clients"
 	// EdgeUsers holds the string denoting the users edge name in mutations.
 	EdgeUsers = "users"
-	// EdgeSigningKeys holds the string denoting the signing_keys edge name in mutations.
-	EdgeSigningKeys = "signing_keys"
+	// EdgeTokenPolicies holds the string denoting the tokenpolicies edge name in mutations.
+	EdgeTokenPolicies = "tokenPolicies"
 	// Table holds the table name of the pool in the database.
 	Table = "pools"
 	// AttributesTable is the table that holds the attributes relation/edge.
@@ -66,13 +64,13 @@ const (
 	UsersInverseTable = "users"
 	// UsersColumn is the table column denoting the users relation/edge.
 	UsersColumn = "pool_id"
-	// SigningKeysTable is the table that holds the signing_keys relation/edge.
-	SigningKeysTable = "signing_keys"
-	// SigningKeysInverseTable is the table name for the SigningKey entity.
-	// It exists in this package in order to avoid circular dependency with the "entsigningkey" package.
-	SigningKeysInverseTable = "signing_keys"
-	// SigningKeysColumn is the table column denoting the signing_keys relation/edge.
-	SigningKeysColumn = "pool_id"
+	// TokenPoliciesTable is the table that holds the tokenPolicies relation/edge.
+	TokenPoliciesTable = "token_policies"
+	// TokenPoliciesInverseTable is the table name for the TokenPolicy entity.
+	// It exists in this package in order to avoid circular dependency with the "enttokenpolicy" package.
+	TokenPoliciesInverseTable = "token_policies"
+	// TokenPoliciesColumn is the table column denoting the tokenPolicies relation/edge.
+	TokenPoliciesColumn = "pool_id"
 )
 
 // Columns holds all SQL columns for pool fields.
@@ -80,7 +78,6 @@ var Columns = []string{
 	FieldID,
 	FieldName,
 	FieldDescription,
-	FieldAudiences,
 	FieldIssuer,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -196,17 +193,17 @@ func ByUsers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// BySigningKeysCount orders the results by signing_keys count.
-func BySigningKeysCount(opts ...sql.OrderTermOption) OrderOption {
+// ByTokenPoliciesCount orders the results by tokenPolicies count.
+func ByTokenPoliciesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newSigningKeysStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newTokenPoliciesStep(), opts...)
 	}
 }
 
-// BySigningKeys orders the results by signing_keys terms.
-func BySigningKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByTokenPolicies orders the results by tokenPolicies terms.
+func ByTokenPolicies(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newSigningKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newTokenPoliciesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 func newAttributesStep() *sqlgraph.Step {
@@ -237,10 +234,10 @@ func newUsersStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, UsersTable, UsersColumn),
 	)
 }
-func newSigningKeysStep() *sqlgraph.Step {
+func newTokenPoliciesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(SigningKeysInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, SigningKeysTable, SigningKeysColumn),
+		sqlgraph.To(TokenPoliciesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TokenPoliciesTable, TokenPoliciesColumn),
 	)
 }

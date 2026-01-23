@@ -9,7 +9,6 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 )
@@ -19,14 +18,14 @@ type SigningKey struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
-	// PoolID holds the value of the "pool_id" field.
-	PoolID string `json:"pool_id,omitempty"`
 	// Algorithm holds the value of the "algorithm" field.
 	Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
 	// Status holds the value of the "status" field.
 	Status signingkey.KeyStatus `json:"status,omitempty"`
 	// KMS encrypted signing key material
 	EncryptedSecret []byte `json:"-"`
+	// Public key for asymmetric algorithms
+	PublicKey *[]byte `json:"public_key,omitempty"`
 	// RotatedAt holds the value of the "rotated_at" field.
 	RotatedAt *time.Time `json:"rotated_at,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
@@ -43,22 +42,20 @@ type SigningKey struct {
 
 // SigningKeyEdges holds the relations/edges for other nodes in the graph.
 type SigningKeyEdges struct {
-	// Pool holds the value of the pool edge.
-	Pool *Pool `json:"pool,omitempty"`
+	// TokenPolicies holds the value of the tokenPolicies edge.
+	TokenPolicies []*TokenPolicy `json:"tokenPolicies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
 }
 
-// PoolOrErr returns the Pool value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e SigningKeyEdges) PoolOrErr() (*Pool, error) {
-	if e.Pool != nil {
-		return e.Pool, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: pool.Label}
+// TokenPoliciesOrErr returns the TokenPolicies value or an error if the edge
+// was not loaded in eager-loading.
+func (e SigningKeyEdges) TokenPoliciesOrErr() ([]*TokenPolicy, error) {
+	if e.loadedTypes[0] {
+		return e.TokenPolicies, nil
 	}
-	return nil, &NotLoadedError{edge: "pool"}
+	return nil, &NotLoadedError{edge: "tokenPolicies"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -66,9 +63,9 @@ func (*SigningKey) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case entsigningkey.FieldEncryptedSecret:
+		case entsigningkey.FieldEncryptedSecret, entsigningkey.FieldPublicKey:
 			values[i] = new([]byte)
-		case entsigningkey.FieldID, entsigningkey.FieldPoolID, entsigningkey.FieldAlgorithm, entsigningkey.FieldStatus:
+		case entsigningkey.FieldID, entsigningkey.FieldAlgorithm, entsigningkey.FieldStatus:
 			values[i] = new(sql.NullString)
 		case entsigningkey.FieldRotatedAt, entsigningkey.FieldExpiresAt, entsigningkey.FieldCreatedAt, entsigningkey.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -93,12 +90,6 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ID = value.String
 			}
-		case entsigningkey.FieldPoolID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
-			} else if value.Valid {
-				_m.PoolID = value.String
-			}
 		case entsigningkey.FieldAlgorithm:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field algorithm", values[i])
@@ -116,6 +107,12 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field encrypted_secret", values[i])
 			} else if value != nil {
 				_m.EncryptedSecret = *value
+			}
+		case entsigningkey.FieldPublicKey:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field public_key", values[i])
+			} else if value != nil {
+				_m.PublicKey = value
 			}
 		case entsigningkey.FieldRotatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -156,9 +153,9 @@ func (_m *SigningKey) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryPool queries the "pool" edge of the SigningKey entity.
-func (_m *SigningKey) QueryPool() *PoolQuery {
-	return NewSigningKeyClient(_m.config).QueryPool(_m)
+// QueryTokenPolicies queries the "tokenPolicies" edge of the SigningKey entity.
+func (_m *SigningKey) QueryTokenPolicies() *TokenPolicyQuery {
+	return NewSigningKeyClient(_m.config).QueryTokenPolicies(_m)
 }
 
 // Update returns a builder for updating this SigningKey.
@@ -184,9 +181,6 @@ func (_m *SigningKey) String() string {
 	var builder strings.Builder
 	builder.WriteString("SigningKey(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("pool_id=")
-	builder.WriteString(_m.PoolID)
-	builder.WriteString(", ")
 	builder.WriteString("algorithm=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Algorithm))
 	builder.WriteString(", ")
@@ -194,6 +188,11 @@ func (_m *SigningKey) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	builder.WriteString("encrypted_secret=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.PublicKey; v != nil {
+		builder.WriteString("public_key=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.RotatedAt; v != nil {
 		builder.WriteString("rotated_at=")

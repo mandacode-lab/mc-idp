@@ -3,7 +3,6 @@
 package ent
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -22,8 +21,6 @@ type Pool struct {
 	Name string `json:"name,omitempty"`
 	// Description holds the value of the "description" field.
 	Description string `json:"description,omitempty"`
-	// Audiences holds the value of the "audiences" field.
-	Audiences []string `json:"audiences,omitempty"`
 	// Issuer holds the value of the "issuer" field.
 	Issuer string `json:"issuer,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -46,8 +43,8 @@ type PoolEdges struct {
 	Clients []*AppClient `json:"clients,omitempty"`
 	// Users holds the value of the users edge.
 	Users []*User `json:"users,omitempty"`
-	// SigningKeys holds the value of the signing_keys edge.
-	SigningKeys []*SigningKey `json:"signing_keys,omitempty"`
+	// TokenPolicies holds the value of the tokenPolicies edge.
+	TokenPolicies []*TokenPolicy `json:"tokenPolicies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [5]bool
@@ -89,13 +86,13 @@ func (e PoolEdges) UsersOrErr() ([]*User, error) {
 	return nil, &NotLoadedError{edge: "users"}
 }
 
-// SigningKeysOrErr returns the SigningKeys value or an error if the edge
+// TokenPoliciesOrErr returns the TokenPolicies value or an error if the edge
 // was not loaded in eager-loading.
-func (e PoolEdges) SigningKeysOrErr() ([]*SigningKey, error) {
+func (e PoolEdges) TokenPoliciesOrErr() ([]*TokenPolicy, error) {
 	if e.loadedTypes[4] {
-		return e.SigningKeys, nil
+		return e.TokenPolicies, nil
 	}
-	return nil, &NotLoadedError{edge: "signing_keys"}
+	return nil, &NotLoadedError{edge: "tokenPolicies"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -103,8 +100,6 @@ func (*Pool) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case pool.FieldAudiences:
-			values[i] = new([]byte)
 		case pool.FieldID, pool.FieldName, pool.FieldDescription, pool.FieldIssuer:
 			values[i] = new(sql.NullString)
 		case pool.FieldCreatedAt, pool.FieldUpdatedAt:
@@ -141,14 +136,6 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field description", values[i])
 			} else if value.Valid {
 				_m.Description = value.String
-			}
-		case pool.FieldAudiences:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field audiences", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Audiences); err != nil {
-					return fmt.Errorf("unmarshal field audiences: %w", err)
-				}
 			}
 		case pool.FieldIssuer:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -201,9 +188,9 @@ func (_m *Pool) QueryUsers() *UserQuery {
 	return NewPoolClient(_m.config).QueryUsers(_m)
 }
 
-// QuerySigningKeys queries the "signing_keys" edge of the Pool entity.
-func (_m *Pool) QuerySigningKeys() *SigningKeyQuery {
-	return NewPoolClient(_m.config).QuerySigningKeys(_m)
+// QueryTokenPolicies queries the "tokenPolicies" edge of the Pool entity.
+func (_m *Pool) QueryTokenPolicies() *TokenPolicyQuery {
+	return NewPoolClient(_m.config).QueryTokenPolicies(_m)
 }
 
 // Update returns a builder for updating this Pool.
@@ -234,9 +221,6 @@ func (_m *Pool) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("description=")
 	builder.WriteString(_m.Description)
-	builder.WriteString(", ")
-	builder.WriteString("audiences=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Audiences))
 	builder.WriteString(", ")
 	builder.WriteString("issuer=")
 	builder.WriteString(_m.Issuer)

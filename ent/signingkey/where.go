@@ -66,14 +66,14 @@ func IDContainsFold(id string) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldContainsFold(FieldID, id))
 }
 
-// PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
-func PoolID(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldPoolID, v))
-}
-
 // EncryptedSecret applies equality check predicate on the "encrypted_secret" field. It's identical to EncryptedSecretEQ.
 func EncryptedSecret(v []byte) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldEncryptedSecret, v))
+}
+
+// PublicKey applies equality check predicate on the "public_key" field. It's identical to PublicKeyEQ.
+func PublicKey(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldEQ(FieldPublicKey, v))
 }
 
 // RotatedAt applies equality check predicate on the "rotated_at" field. It's identical to RotatedAtEQ.
@@ -94,71 +94,6 @@ func CreatedAt(v time.Time) predicate.SigningKey {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldUpdatedAt, v))
-}
-
-// PoolIDEQ applies the EQ predicate on the "pool_id" field.
-func PoolIDEQ(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldPoolID, v))
-}
-
-// PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
-func PoolIDNEQ(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNEQ(FieldPoolID, v))
-}
-
-// PoolIDIn applies the In predicate on the "pool_id" field.
-func PoolIDIn(vs ...string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldIn(FieldPoolID, vs...))
-}
-
-// PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
-func PoolIDNotIn(vs ...string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNotIn(FieldPoolID, vs...))
-}
-
-// PoolIDGT applies the GT predicate on the "pool_id" field.
-func PoolIDGT(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGT(FieldPoolID, v))
-}
-
-// PoolIDGTE applies the GTE predicate on the "pool_id" field.
-func PoolIDGTE(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGTE(FieldPoolID, v))
-}
-
-// PoolIDLT applies the LT predicate on the "pool_id" field.
-func PoolIDLT(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLT(FieldPoolID, v))
-}
-
-// PoolIDLTE applies the LTE predicate on the "pool_id" field.
-func PoolIDLTE(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLTE(FieldPoolID, v))
-}
-
-// PoolIDContains applies the Contains predicate on the "pool_id" field.
-func PoolIDContains(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldContains(FieldPoolID, v))
-}
-
-// PoolIDHasPrefix applies the HasPrefix predicate on the "pool_id" field.
-func PoolIDHasPrefix(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldHasPrefix(FieldPoolID, v))
-}
-
-// PoolIDHasSuffix applies the HasSuffix predicate on the "pool_id" field.
-func PoolIDHasSuffix(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldHasSuffix(FieldPoolID, v))
-}
-
-// PoolIDEqualFold applies the EqualFold predicate on the "pool_id" field.
-func PoolIDEqualFold(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEqualFold(FieldPoolID, v))
-}
-
-// PoolIDContainsFold applies the ContainsFold predicate on the "pool_id" field.
-func PoolIDContainsFold(v string) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldContainsFold(FieldPoolID, v))
 }
 
 // AlgorithmEQ applies the EQ predicate on the "algorithm" field.
@@ -259,6 +194,56 @@ func EncryptedSecretLT(v []byte) predicate.SigningKey {
 // EncryptedSecretLTE applies the LTE predicate on the "encrypted_secret" field.
 func EncryptedSecretLTE(v []byte) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldLTE(FieldEncryptedSecret, v))
+}
+
+// PublicKeyEQ applies the EQ predicate on the "public_key" field.
+func PublicKeyEQ(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldEQ(FieldPublicKey, v))
+}
+
+// PublicKeyNEQ applies the NEQ predicate on the "public_key" field.
+func PublicKeyNEQ(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldNEQ(FieldPublicKey, v))
+}
+
+// PublicKeyIn applies the In predicate on the "public_key" field.
+func PublicKeyIn(vs ...[]byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldIn(FieldPublicKey, vs...))
+}
+
+// PublicKeyNotIn applies the NotIn predicate on the "public_key" field.
+func PublicKeyNotIn(vs ...[]byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldNotIn(FieldPublicKey, vs...))
+}
+
+// PublicKeyGT applies the GT predicate on the "public_key" field.
+func PublicKeyGT(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldGT(FieldPublicKey, v))
+}
+
+// PublicKeyGTE applies the GTE predicate on the "public_key" field.
+func PublicKeyGTE(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldGTE(FieldPublicKey, v))
+}
+
+// PublicKeyLT applies the LT predicate on the "public_key" field.
+func PublicKeyLT(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldLT(FieldPublicKey, v))
+}
+
+// PublicKeyLTE applies the LTE predicate on the "public_key" field.
+func PublicKeyLTE(v []byte) predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldLTE(FieldPublicKey, v))
+}
+
+// PublicKeyIsNil applies the IsNil predicate on the "public_key" field.
+func PublicKeyIsNil() predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldIsNull(FieldPublicKey))
+}
+
+// PublicKeyNotNil applies the NotNil predicate on the "public_key" field.
+func PublicKeyNotNil() predicate.SigningKey {
+	return predicate.SigningKey(sql.FieldNotNull(FieldPublicKey))
 }
 
 // RotatedAtEQ applies the EQ predicate on the "rotated_at" field.
@@ -441,21 +426,21 @@ func UpdatedAtLTE(v time.Time) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// HasPool applies the HasEdge predicate on the "pool" edge.
-func HasPool() predicate.SigningKey {
+// HasTokenPolicies applies the HasEdge predicate on the "tokenPolicies" edge.
+func HasTokenPolicies() predicate.SigningKey {
 	return predicate.SigningKey(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, PoolTable, PoolColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, TokenPoliciesTable, TokenPoliciesColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasPoolWith applies the HasEdge predicate on the "pool" edge with a given conditions (other predicates).
-func HasPoolWith(preds ...predicate.Pool) predicate.SigningKey {
+// HasTokenPoliciesWith applies the HasEdge predicate on the "tokenPolicies" edge with a given conditions (other predicates).
+func HasTokenPoliciesWith(preds ...predicate.TokenPolicy) predicate.SigningKey {
 	return predicate.SigningKey(func(s *sql.Selector) {
-		step := newPoolStep()
+		step := newTokenPoliciesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

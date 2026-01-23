@@ -477,21 +477,21 @@ func HasUsersWith(preds ...predicate.User) predicate.Pool {
 	})
 }
 
-// HasSigningKeys applies the HasEdge predicate on the "signing_keys" edge.
-func HasSigningKeys() predicate.Pool {
+// HasTokenPolicies applies the HasEdge predicate on the "tokenPolicies" edge.
+func HasTokenPolicies() predicate.Pool {
 	return predicate.Pool(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, SigningKeysTable, SigningKeysColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, TokenPoliciesTable, TokenPoliciesColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasSigningKeysWith applies the HasEdge predicate on the "signing_keys" edge with a given conditions (other predicates).
-func HasSigningKeysWith(preds ...predicate.SigningKey) predicate.Pool {
+// HasTokenPoliciesWith applies the HasEdge predicate on the "tokenPolicies" edge with a given conditions (other predicates).
+func HasTokenPoliciesWith(preds ...predicate.TokenPolicy) predicate.Pool {
 	return predicate.Pool(func(s *sql.Selector) {
-		step := newSigningKeysStep()
+		step := newTokenPoliciesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

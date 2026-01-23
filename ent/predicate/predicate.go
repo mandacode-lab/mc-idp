@@ -33,6 +33,9 @@ type Provider func(*sql.Selector)
 // SigningKey is the predicate function for entsigningkey builders.
 type SigningKey func(*sql.Selector)
 
+// TokenPolicy is the predicate function for enttokenpolicy builders.
+type TokenPolicy func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
 

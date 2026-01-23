@@ -24,6 +24,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
@@ -52,6 +53,8 @@ type Client struct {
 	Provider *ProviderClient
 	// SigningKey is the client for interacting with the SigningKey builders.
 	SigningKey *SigningKeyClient
+	// TokenPolicy is the client for interacting with the TokenPolicy builders.
+	TokenPolicy *TokenPolicyClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserAttribute is the client for interacting with the UserAttribute builders.
@@ -78,6 +81,7 @@ func (c *Client) init() {
 	c.PoolProviderAttrMapping = NewPoolProviderAttrMappingClient(c.config)
 	c.Provider = NewProviderClient(c.config)
 	c.SigningKey = NewSigningKeyClient(c.config)
+	c.TokenPolicy = NewTokenPolicyClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.UserAttribute = NewUserAttributeClient(c.config)
 	c.UserProvider = NewUserProviderClient(c.config)
@@ -182,6 +186,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PoolProviderAttrMapping: NewPoolProviderAttrMappingClient(cfg),
 		Provider:                NewProviderClient(cfg),
 		SigningKey:              NewSigningKeyClient(cfg),
+		TokenPolicy:             NewTokenPolicyClient(cfg),
 		User:                    NewUserClient(cfg),
 		UserAttribute:           NewUserAttributeClient(cfg),
 		UserProvider:            NewUserProviderClient(cfg),
@@ -213,6 +218,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PoolProviderAttrMapping: NewPoolProviderAttrMappingClient(cfg),
 		Provider:                NewProviderClient(cfg),
 		SigningKey:              NewSigningKeyClient(cfg),
+		TokenPolicy:             NewTokenPolicyClient(cfg),
 		User:                    NewUserClient(cfg),
 		UserAttribute:           NewUserAttributeClient(cfg),
 		UserProvider:            NewUserProviderClient(cfg),
@@ -246,8 +252,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AppClient, c.Attribute, c.OIDCProvider, c.Pool, c.PoolAttribute,
-		c.PoolProvider, c.PoolProviderAttrMapping, c.Provider, c.SigningKey, c.User,
-		c.UserAttribute, c.UserProvider,
+		c.PoolProvider, c.PoolProviderAttrMapping, c.Provider, c.SigningKey,
+		c.TokenPolicy, c.User, c.UserAttribute, c.UserProvider,
 	} {
 		n.Use(hooks...)
 	}
@@ -258,8 +264,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AppClient, c.Attribute, c.OIDCProvider, c.Pool, c.PoolAttribute,
-		c.PoolProvider, c.PoolProviderAttrMapping, c.Provider, c.SigningKey, c.User,
-		c.UserAttribute, c.UserProvider,
+		c.PoolProvider, c.PoolProviderAttrMapping, c.Provider, c.SigningKey,
+		c.TokenPolicy, c.User, c.UserAttribute, c.UserProvider,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -286,6 +292,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Provider.mutate(ctx, m)
 	case *SigningKeyMutation:
 		return c.SigningKey.mutate(ctx, m)
+	case *TokenPolicyMutation:
+		return c.TokenPolicy.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *UserAttributeMutation:
@@ -948,15 +956,15 @@ func (c *PoolClient) QueryUsers(_m *Pool) *UserQuery {
 	return query
 }
 
-// QuerySigningKeys queries the signing_keys edge of a Pool.
-func (c *PoolClient) QuerySigningKeys(_m *Pool) *SigningKeyQuery {
-	query := (&SigningKeyClient{config: c.config}).Query()
+// QueryTokenPolicies queries the tokenPolicies edge of a Pool.
+func (c *PoolClient) QueryTokenPolicies(_m *Pool) *TokenPolicyQuery {
+	query := (&TokenPolicyClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(pool.Table, pool.FieldID, id),
-			sqlgraph.To(entsigningkey.Table, entsigningkey.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, pool.SigningKeysTable, pool.SigningKeysColumn),
+			sqlgraph.To(enttokenpolicy.Table, enttokenpolicy.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, pool.TokenPoliciesTable, pool.TokenPoliciesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1789,15 +1797,15 @@ func (c *SigningKeyClient) GetX(ctx context.Context, id string) *SigningKey {
 	return obj
 }
 
-// QueryPool queries the pool edge of a SigningKey.
-func (c *SigningKeyClient) QueryPool(_m *SigningKey) *PoolQuery {
-	query := (&PoolClient{config: c.config}).Query()
+// QueryTokenPolicies queries the tokenPolicies edge of a SigningKey.
+func (c *SigningKeyClient) QueryTokenPolicies(_m *SigningKey) *TokenPolicyQuery {
+	query := (&TokenPolicyClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entsigningkey.Table, entsigningkey.FieldID, id),
-			sqlgraph.To(pool.Table, pool.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entsigningkey.PoolTable, entsigningkey.PoolColumn),
+			sqlgraph.To(enttokenpolicy.Table, enttokenpolicy.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entsigningkey.TokenPoliciesTable, entsigningkey.TokenPoliciesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1827,6 +1835,171 @@ func (c *SigningKeyClient) mutate(ctx context.Context, m *SigningKeyMutation) (V
 		return (&SigningKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown SigningKey mutation op: %q", m.Op())
+	}
+}
+
+// TokenPolicyClient is a client for the TokenPolicy schema.
+type TokenPolicyClient struct {
+	config
+}
+
+// NewTokenPolicyClient returns a client for the TokenPolicy from the given config.
+func NewTokenPolicyClient(c config) *TokenPolicyClient {
+	return &TokenPolicyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `enttokenpolicy.Hooks(f(g(h())))`.
+func (c *TokenPolicyClient) Use(hooks ...Hook) {
+	c.hooks.TokenPolicy = append(c.hooks.TokenPolicy, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `enttokenpolicy.Intercept(f(g(h())))`.
+func (c *TokenPolicyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TokenPolicy = append(c.inters.TokenPolicy, interceptors...)
+}
+
+// Create returns a builder for creating a TokenPolicy entity.
+func (c *TokenPolicyClient) Create() *TokenPolicyCreate {
+	mutation := newTokenPolicyMutation(c.config, OpCreate)
+	return &TokenPolicyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TokenPolicy entities.
+func (c *TokenPolicyClient) CreateBulk(builders ...*TokenPolicyCreate) *TokenPolicyCreateBulk {
+	return &TokenPolicyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TokenPolicyClient) MapCreateBulk(slice any, setFunc func(*TokenPolicyCreate, int)) *TokenPolicyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TokenPolicyCreateBulk{err: fmt.Errorf("calling to TokenPolicyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TokenPolicyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TokenPolicyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TokenPolicy.
+func (c *TokenPolicyClient) Update() *TokenPolicyUpdate {
+	mutation := newTokenPolicyMutation(c.config, OpUpdate)
+	return &TokenPolicyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TokenPolicyClient) UpdateOne(_m *TokenPolicy) *TokenPolicyUpdateOne {
+	mutation := newTokenPolicyMutation(c.config, OpUpdateOne, withTokenPolicy(_m))
+	return &TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TokenPolicyClient) UpdateOneID(id string) *TokenPolicyUpdateOne {
+	mutation := newTokenPolicyMutation(c.config, OpUpdateOne, withTokenPolicyID(id))
+	return &TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TokenPolicy.
+func (c *TokenPolicyClient) Delete() *TokenPolicyDelete {
+	mutation := newTokenPolicyMutation(c.config, OpDelete)
+	return &TokenPolicyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TokenPolicyClient) DeleteOne(_m *TokenPolicy) *TokenPolicyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TokenPolicyClient) DeleteOneID(id string) *TokenPolicyDeleteOne {
+	builder := c.Delete().Where(enttokenpolicy.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TokenPolicyDeleteOne{builder}
+}
+
+// Query returns a query builder for TokenPolicy.
+func (c *TokenPolicyClient) Query() *TokenPolicyQuery {
+	return &TokenPolicyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTokenPolicy},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TokenPolicy entity by its id.
+func (c *TokenPolicyClient) Get(ctx context.Context, id string) (*TokenPolicy, error) {
+	return c.Query().Where(enttokenpolicy.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TokenPolicyClient) GetX(ctx context.Context, id string) *TokenPolicy {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPool queries the pool edge of a TokenPolicy.
+func (c *TokenPolicyClient) QueryPool(_m *TokenPolicy) *PoolQuery {
+	query := (&PoolClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(enttokenpolicy.Table, enttokenpolicy.FieldID, id),
+			sqlgraph.To(pool.Table, pool.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, enttokenpolicy.PoolTable, enttokenpolicy.PoolColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCurrentSigningKey queries the currentSigningKey edge of a TokenPolicy.
+func (c *TokenPolicyClient) QueryCurrentSigningKey(_m *TokenPolicy) *SigningKeyQuery {
+	query := (&SigningKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(enttokenpolicy.Table, enttokenpolicy.FieldID, id),
+			sqlgraph.To(entsigningkey.Table, entsigningkey.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, enttokenpolicy.CurrentSigningKeyTable, enttokenpolicy.CurrentSigningKeyColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TokenPolicyClient) Hooks() []Hook {
+	return c.hooks.TokenPolicy
+}
+
+// Interceptors returns the client interceptors.
+func (c *TokenPolicyClient) Interceptors() []Interceptor {
+	return c.inters.TokenPolicy
+}
+
+func (c *TokenPolicyClient) mutate(ctx context.Context, m *TokenPolicyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TokenPolicyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TokenPolicyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TokenPolicyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TokenPolicy mutation op: %q", m.Op())
 	}
 }
 
@@ -2345,12 +2518,12 @@ func (c *UserProviderClient) mutate(ctx context.Context, m *UserProviderMutation
 type (
 	hooks struct {
 		AppClient, Attribute, OIDCProvider, Pool, PoolAttribute, PoolProvider,
-		PoolProviderAttrMapping, Provider, SigningKey, User, UserAttribute,
-		UserProvider []ent.Hook
+		PoolProviderAttrMapping, Provider, SigningKey, TokenPolicy, User,
+		UserAttribute, UserProvider []ent.Hook
 	}
 	inters struct {
 		AppClient, Attribute, OIDCProvider, Pool, PoolAttribute, PoolProvider,
-		PoolProviderAttrMapping, Provider, SigningKey, User, UserAttribute,
-		UserProvider []ent.Interceptor
+		PoolProviderAttrMapping, Provider, SigningKey, TokenPolicy, User,
+		UserAttribute, UserProvider []ent.Interceptor
 	}
 )

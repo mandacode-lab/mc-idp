@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -11,19 +12,19 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 )
 
 // SigningKeyQuery is the builder for querying SigningKey entities.
 type SigningKeyQuery struct {
 	config
-	ctx        *QueryContext
-	order      []entsigningkey.OrderOption
-	inters     []Interceptor
-	predicates []predicate.SigningKey
-	withPool   *PoolQuery
+	ctx               *QueryContext
+	order             []entsigningkey.OrderOption
+	inters            []Interceptor
+	predicates        []predicate.SigningKey
+	withTokenPolicies *TokenPolicyQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -60,9 +61,9 @@ func (_q *SigningKeyQuery) Order(o ...entsigningkey.OrderOption) *SigningKeyQuer
 	return _q
 }
 
-// QueryPool chains the current query on the "pool" edge.
-func (_q *SigningKeyQuery) QueryPool() *PoolQuery {
-	query := (&PoolClient{config: _q.config}).Query()
+// QueryTokenPolicies chains the current query on the "tokenPolicies" edge.
+func (_q *SigningKeyQuery) QueryTokenPolicies() *TokenPolicyQuery {
+	query := (&TokenPolicyClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -73,8 +74,8 @@ func (_q *SigningKeyQuery) QueryPool() *PoolQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entsigningkey.Table, entsigningkey.FieldID, selector),
-			sqlgraph.To(pool.Table, pool.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entsigningkey.PoolTable, entsigningkey.PoolColumn),
+			sqlgraph.To(enttokenpolicy.Table, enttokenpolicy.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entsigningkey.TokenPoliciesTable, entsigningkey.TokenPoliciesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -269,26 +270,26 @@ func (_q *SigningKeyQuery) Clone() *SigningKeyQuery {
 		return nil
 	}
 	return &SigningKeyQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]entsigningkey.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.SigningKey{}, _q.predicates...),
-		withPool:   _q.withPool.Clone(),
+		config:            _q.config,
+		ctx:               _q.ctx.Clone(),
+		order:             append([]entsigningkey.OrderOption{}, _q.order...),
+		inters:            append([]Interceptor{}, _q.inters...),
+		predicates:        append([]predicate.SigningKey{}, _q.predicates...),
+		withTokenPolicies: _q.withTokenPolicies.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
 }
 
-// WithPool tells the query-builder to eager-load the nodes that are connected to
-// the "pool" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *SigningKeyQuery) WithPool(opts ...func(*PoolQuery)) *SigningKeyQuery {
-	query := (&PoolClient{config: _q.config}).Query()
+// WithTokenPolicies tells the query-builder to eager-load the nodes that are connected to
+// the "tokenPolicies" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SigningKeyQuery) WithTokenPolicies(opts ...func(*TokenPolicyQuery)) *SigningKeyQuery {
+	query := (&TokenPolicyClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withPool = query
+	_q.withTokenPolicies = query
 	return _q
 }
 
@@ -298,12 +299,12 @@ func (_q *SigningKeyQuery) WithPool(opts ...func(*PoolQuery)) *SigningKeyQuery {
 // Example:
 //
 //	var v []struct {
-//		PoolID string `json:"pool_id,omitempty"`
+//		Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.SigningKey.Query().
-//		GroupBy(entsigningkey.FieldPoolID).
+//		GroupBy(entsigningkey.FieldAlgorithm).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SigningKeyQuery) GroupBy(field string, fields ...string) *SigningKeyGroupBy {
@@ -321,11 +322,11 @@ func (_q *SigningKeyQuery) GroupBy(field string, fields ...string) *SigningKeyGr
 // Example:
 //
 //	var v []struct {
-//		PoolID string `json:"pool_id,omitempty"`
+//		Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
 //	}
 //
 //	client.SigningKey.Query().
-//		Select(entsigningkey.FieldPoolID).
+//		Select(entsigningkey.FieldAlgorithm).
 //		Scan(ctx, &v)
 func (_q *SigningKeyQuery) Select(fields ...string) *SigningKeySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -371,7 +372,7 @@ func (_q *SigningKeyQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*S
 		nodes       = []*SigningKey{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
-			_q.withPool != nil,
+			_q.withTokenPolicies != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -392,41 +393,46 @@ func (_q *SigningKeyQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*S
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withPool; query != nil {
-		if err := _q.loadPool(ctx, query, nodes, nil,
-			func(n *SigningKey, e *Pool) { n.Edges.Pool = e }); err != nil {
+	if query := _q.withTokenPolicies; query != nil {
+		if err := _q.loadTokenPolicies(ctx, query, nodes,
+			func(n *SigningKey) { n.Edges.TokenPolicies = []*TokenPolicy{} },
+			func(n *SigningKey, e *TokenPolicy) { n.Edges.TokenPolicies = append(n.Edges.TokenPolicies, e) }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *SigningKeyQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*SigningKey, init func(*SigningKey), assign func(*SigningKey, *Pool)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*SigningKey)
+func (_q *SigningKeyQuery) loadTokenPolicies(ctx context.Context, query *TokenPolicyQuery, nodes []*SigningKey, init func(*SigningKey), assign func(*SigningKey, *TokenPolicy)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*SigningKey)
 	for i := range nodes {
-		fk := nodes[i].PoolID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
 		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
 	}
-	if len(ids) == 0 {
-		return nil
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(enttokenpolicy.FieldCurrentKeyID)
 	}
-	query.Where(pool.IDIn(ids...))
+	query.Where(predicate.TokenPolicy(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(entsigningkey.TokenPoliciesColumn), fks...))
+	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
+		fk := n.CurrentKeyID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "current_key_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pool_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "current_key_id" returned %v for node %v`, *fk, n.ID)
 		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
+		assign(node, n)
 	}
 	return nil
 }
@@ -455,9 +461,6 @@ func (_q *SigningKeyQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != entsigningkey.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withPool != nil {
-			_spec.Node.AddColumnOnce(entsigningkey.FieldPoolID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

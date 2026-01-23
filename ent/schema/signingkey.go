@@ -18,7 +18,6 @@ type SigningKey struct {
 func (SigningKey) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
-		field.String("pool_id"),
 		field.Enum("algorithm").
 			GoType(signingkey.KeyAlgorithm("")),
 		field.Enum("status").
@@ -26,6 +25,10 @@ func (SigningKey) Fields() []ent.Field {
 		field.Bytes("encrypted_secret").
 			Sensitive().
 			Comment("KMS encrypted signing key material"),
+		field.Bytes("public_key").
+			Optional().
+			Nillable().
+			Comment("Public key for asymmetric algorithms"),
 		field.Time("rotated_at").
 			Optional().
 			Nillable(),
@@ -43,10 +46,6 @@ func (SigningKey) Fields() []ent.Field {
 // Edges of the SigningKey.
 func (SigningKey) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.From("pool", Pool.Type).
-			Ref("signing_keys").
-			Field("pool_id").
-			Required().
-			Unique(),
+		edge.To("tokenPolicies", TokenPolicy.Type),
 	}
 }
