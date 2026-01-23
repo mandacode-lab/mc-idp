@@ -20,3 +20,22 @@ func (s *SigningKey) Revoke() {
 	s.status = KeyStatusRevoked
 	s.updatedAt = now
 }
+
+// IsExpired checks if the key's grace period has ended
+func (s *SigningKey) IsExpired() bool {
+	if s.expiresAt == nil {
+		return false
+	}
+	return time.Now().After(*s.expiresAt)
+}
+
+// CanSign returns true if this key can be used for signing new tokens
+func (s *SigningKey) CanSign() bool {
+	return s.status == KeyStatusActive
+}
+
+// CanVerify returns true if this key can be used for token verification
+func (s *SigningKey) CanVerify() bool {
+	return s.status == KeyStatusActive ||
+		(s.status == KeyStatusRotated && !s.IsExpired())
+}
