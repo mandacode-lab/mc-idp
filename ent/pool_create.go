@@ -14,7 +14,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 )
 
@@ -42,12 +42,6 @@ func (_c *PoolCreate) SetNillableDescription(v *string) *PoolCreate {
 	if v != nil {
 		_c.SetDescription(*v)
 	}
-	return _c
-}
-
-// SetAudiences sets the "audiences" field.
-func (_c *PoolCreate) SetAudiences(v []string) *PoolCreate {
-	_c.mutation.SetAudiences(v)
 	return _c
 }
 
@@ -159,19 +153,19 @@ func (_c *PoolCreate) AddUsers(v ...*User) *PoolCreate {
 	return _c.AddUserIDs(ids...)
 }
 
-// AddSigningKeyIDs adds the "signing_keys" edge to the SigningKey entity by IDs.
-func (_c *PoolCreate) AddSigningKeyIDs(ids ...string) *PoolCreate {
-	_c.mutation.AddSigningKeyIDs(ids...)
+// AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
+func (_c *PoolCreate) AddTokenPolicyIDs(ids ...string) *PoolCreate {
+	_c.mutation.AddTokenPolicyIDs(ids...)
 	return _c
 }
 
-// AddSigningKeys adds the "signing_keys" edges to the SigningKey entity.
-func (_c *PoolCreate) AddSigningKeys(v ...*SigningKey) *PoolCreate {
+// AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
+func (_c *PoolCreate) AddTokenPolicies(v ...*TokenPolicy) *PoolCreate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddSigningKeyIDs(ids...)
+	return _c.AddTokenPolicyIDs(ids...)
 }
 
 // Mutation returns the PoolMutation object of the builder.
@@ -229,9 +223,6 @@ func (_c *PoolCreate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Pool.name": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Audiences(); !ok {
-		return &ValidationError{Name: "audiences", err: errors.New(`ent: missing required field "Pool.audiences"`)}
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Pool.created_at"`)}
 	}
@@ -280,10 +271,6 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Description(); ok {
 		_spec.SetField(pool.FieldDescription, field.TypeString, value)
 		_node.Description = value
-	}
-	if value, ok := _c.mutation.Audiences(); ok {
-		_spec.SetField(pool.FieldAudiences, field.TypeJSON, value)
-		_node.Audiences = value
 	}
 	if value, ok := _c.mutation.Issuer(); ok {
 		_spec.SetField(pool.FieldIssuer, field.TypeString, value)
@@ -361,15 +348,15 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.SigningKeysIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.TokenPoliciesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

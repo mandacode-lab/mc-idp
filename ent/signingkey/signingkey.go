@@ -16,14 +16,14 @@ const (
 	Label = "signing_key"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldPoolID holds the string denoting the pool_id field in the database.
-	FieldPoolID = "pool_id"
 	// FieldAlgorithm holds the string denoting the algorithm field in the database.
 	FieldAlgorithm = "algorithm"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldEncryptedSecret holds the string denoting the encrypted_secret field in the database.
 	FieldEncryptedSecret = "encrypted_secret"
+	// FieldPublicKey holds the string denoting the public_key field in the database.
+	FieldPublicKey = "public_key"
 	// FieldRotatedAt holds the string denoting the rotated_at field in the database.
 	FieldRotatedAt = "rotated_at"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
@@ -32,26 +32,26 @@ const (
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
-	// EdgePool holds the string denoting the pool edge name in mutations.
-	EdgePool = "pool"
+	// EdgeTokenPolicies holds the string denoting the tokenpolicies edge name in mutations.
+	EdgeTokenPolicies = "tokenPolicies"
 	// Table holds the table name of the signingkey in the database.
 	Table = "signing_keys"
-	// PoolTable is the table that holds the pool relation/edge.
-	PoolTable = "signing_keys"
-	// PoolInverseTable is the table name for the Pool entity.
-	// It exists in this package in order to avoid circular dependency with the "pool" package.
-	PoolInverseTable = "pools"
-	// PoolColumn is the table column denoting the pool relation/edge.
-	PoolColumn = "pool_id"
+	// TokenPoliciesTable is the table that holds the tokenPolicies relation/edge.
+	TokenPoliciesTable = "token_policies"
+	// TokenPoliciesInverseTable is the table name for the TokenPolicy entity.
+	// It exists in this package in order to avoid circular dependency with the "enttokenpolicy" package.
+	TokenPoliciesInverseTable = "token_policies"
+	// TokenPoliciesColumn is the table column denoting the tokenPolicies relation/edge.
+	TokenPoliciesColumn = "current_key_id"
 )
 
 // Columns holds all SQL columns for signingkey fields.
 var Columns = []string{
 	FieldID,
-	FieldPoolID,
 	FieldAlgorithm,
 	FieldStatus,
 	FieldEncryptedSecret,
+	FieldPublicKey,
 	FieldRotatedAt,
 	FieldExpiresAt,
 	FieldCreatedAt,
@@ -105,11 +105,6 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByPoolID orders the results by the pool_id field.
-func ByPoolID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPoolID, opts...).ToFunc()
-}
-
 // ByAlgorithm orders the results by the algorithm field.
 func ByAlgorithm(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAlgorithm, opts...).ToFunc()
@@ -140,16 +135,23 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
-// ByPoolField orders the results by pool field.
-func ByPoolField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByTokenPoliciesCount orders the results by tokenPolicies count.
+func ByTokenPoliciesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newPoolStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborsCount(s, newTokenPoliciesStep(), opts...)
 	}
 }
-func newPoolStep() *sqlgraph.Step {
+
+// ByTokenPolicies orders the results by tokenPolicies terms.
+func ByTokenPolicies(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTokenPoliciesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+func newTokenPoliciesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(PoolInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, PoolTable, PoolColumn),
+		sqlgraph.To(TokenPoliciesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TokenPoliciesTable, TokenPoliciesColumn),
 	)
 }

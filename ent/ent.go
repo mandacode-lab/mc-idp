@@ -23,6 +23,8 @@ import (
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
@@ -95,6 +97,7 @@ func checkColumn(t, c string) error {
 			poolproviderattrmapping.Table: poolproviderattrmapping.ValidColumn,
 			entprovider.Table:             entprovider.ValidColumn,
 			entsigningkey.Table:           entsigningkey.ValidColumn,
+			enttokenpolicy.Table:          enttokenpolicy.ValidColumn,
 			user.Table:                    user.ValidColumn,
 			userattribute.Table:           userattribute.ValidColumn,
 			userprovider.Table:            userprovider.ValidColumn,

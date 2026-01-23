@@ -92,7 +92,7 @@ var (
 
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
 func ProviderValidator(pr provider.AuthProviderType) error {
-	switch pr {
+	switch pr.String() {
 	case "OIDC":
 		return nil
 	default:

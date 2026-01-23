@@ -10,8 +10,8 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 )
 
@@ -20,12 +20,6 @@ type SigningKeyCreate struct {
 	config
 	mutation *SigningKeyMutation
 	hooks    []Hook
-}
-
-// SetPoolID sets the "pool_id" field.
-func (_c *SigningKeyCreate) SetPoolID(v string) *SigningKeyCreate {
-	_c.mutation.SetPoolID(v)
-	return _c
 }
 
 // SetAlgorithm sets the "algorithm" field.
@@ -43,6 +37,12 @@ func (_c *SigningKeyCreate) SetStatus(v signingkey.KeyStatus) *SigningKeyCreate 
 // SetEncryptedSecret sets the "encrypted_secret" field.
 func (_c *SigningKeyCreate) SetEncryptedSecret(v []byte) *SigningKeyCreate {
 	_c.mutation.SetEncryptedSecret(v)
+	return _c
+}
+
+// SetPublicKey sets the "public_key" field.
+func (_c *SigningKeyCreate) SetPublicKey(v []byte) *SigningKeyCreate {
+	_c.mutation.SetPublicKey(v)
 	return _c
 }
 
@@ -108,9 +108,19 @@ func (_c *SigningKeyCreate) SetID(v string) *SigningKeyCreate {
 	return _c
 }
 
-// SetPool sets the "pool" edge to the Pool entity.
-func (_c *SigningKeyCreate) SetPool(v *Pool) *SigningKeyCreate {
-	return _c.SetPoolID(v.ID)
+// AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
+func (_c *SigningKeyCreate) AddTokenPolicyIDs(ids ...string) *SigningKeyCreate {
+	_c.mutation.AddTokenPolicyIDs(ids...)
+	return _c
+}
+
+// AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
+func (_c *SigningKeyCreate) AddTokenPolicies(v ...*TokenPolicy) *SigningKeyCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTokenPolicyIDs(ids...)
 }
 
 // Mutation returns the SigningKeyMutation object of the builder.
@@ -160,9 +170,6 @@ func (_c *SigningKeyCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *SigningKeyCreate) check() error {
-	if _, ok := _c.mutation.PoolID(); !ok {
-		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "SigningKey.pool_id"`)}
-	}
 	if _, ok := _c.mutation.Algorithm(); !ok {
 		return &ValidationError{Name: "algorithm", err: errors.New(`ent: missing required field "SigningKey.algorithm"`)}
 	}
@@ -187,9 +194,6 @@ func (_c *SigningKeyCreate) check() error {
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "SigningKey.updated_at"`)}
-	}
-	if len(_c.mutation.PoolIDs()) == 0 {
-		return &ValidationError{Name: "pool", err: errors.New(`ent: missing required edge "SigningKey.pool"`)}
 	}
 	return nil
 }
@@ -238,6 +242,10 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 		_spec.SetField(entsigningkey.FieldEncryptedSecret, field.TypeBytes, value)
 		_node.EncryptedSecret = value
 	}
+	if value, ok := _c.mutation.PublicKey(); ok {
+		_spec.SetField(entsigningkey.FieldPublicKey, field.TypeBytes, value)
+		_node.PublicKey = &value
+	}
 	if value, ok := _c.mutation.RotatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldRotatedAt, field.TypeTime, value)
 		_node.RotatedAt = &value
@@ -254,21 +262,20 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 		_spec.SetField(entsigningkey.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if nodes := _c.mutation.PoolIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.TokenPoliciesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   entsigningkey.PoolTable,
-			Columns: []string{entsigningkey.PoolColumn},
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entsigningkey.TokenPoliciesTable,
+			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.PoolID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

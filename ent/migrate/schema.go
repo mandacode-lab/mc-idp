@@ -77,7 +77,6 @@ var (
 		{Name: "id", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString},
 		{Name: "description", Type: field.TypeString, Nullable: true},
-		{Name: "audiences", Type: field.TypeJSON},
 		{Name: "issuer", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -193,23 +192,46 @@ var (
 		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"}},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "ROTATED", "REVOKED"}},
 		{Name: "encrypted_secret", Type: field.TypeBytes},
+		{Name: "public_key", Type: field.TypeBytes, Nullable: true},
 		{Name: "rotated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_id", Type: field.TypeString},
 	}
 	// SigningKeysTable holds the schema information for the "signing_keys" table.
 	SigningKeysTable = &schema.Table{
 		Name:       "signing_keys",
 		Columns:    SigningKeysColumns,
 		PrimaryKey: []*schema.Column{SigningKeysColumns[0]},
+	}
+	// TokenPoliciesColumns holds the columns for the "token_policies" table.
+	TokenPoliciesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "token_type", Type: field.TypeEnum, Enums: []string{"ACCESS", "ID", "REFRESH"}},
+		{Name: "audiences", Type: field.TypeJSON},
+		{Name: "duration", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_id", Type: field.TypeString},
+		{Name: "current_key_id", Type: field.TypeString, Nullable: true},
+	}
+	// TokenPoliciesTable holds the schema information for the "token_policies" table.
+	TokenPoliciesTable = &schema.Table{
+		Name:       "token_policies",
+		Columns:    TokenPoliciesColumns,
+		PrimaryKey: []*schema.Column{TokenPoliciesColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "signing_keys_pools_signing_keys",
-				Columns:    []*schema.Column{SigningKeysColumns[8]},
+				Symbol:     "token_policies_pools_tokenPolicies",
+				Columns:    []*schema.Column{TokenPoliciesColumns[6]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "token_policies_signing_keys_tokenPolicies",
+				Columns:    []*schema.Column{TokenPoliciesColumns[7]},
+				RefColumns: []*schema.Column{SigningKeysColumns[0]},
+				OnDelete:   schema.SetNull,
 			},
 		},
 	}
@@ -304,6 +326,7 @@ var (
 		PoolProviderAttrMappingsTable,
 		ProvidersTable,
 		SigningKeysTable,
+		TokenPoliciesTable,
 		UsersTable,
 		UserAttributesTable,
 		UserProvidersTable,
@@ -319,7 +342,8 @@ func init() {
 	PoolProvidersTable.ForeignKeys[1].RefTable = ProvidersTable
 	PoolProviderAttrMappingsTable.ForeignKeys[0].RefTable = AttributesTable
 	PoolProviderAttrMappingsTable.ForeignKeys[1].RefTable = PoolProvidersTable
-	SigningKeysTable.ForeignKeys[0].RefTable = PoolsTable
+	TokenPoliciesTable.ForeignKeys[0].RefTable = PoolsTable
+	TokenPoliciesTable.ForeignKeys[1].RefTable = SigningKeysTable
 	UsersTable.ForeignKeys[0].RefTable = PoolsTable
 	UserAttributesTable.ForeignKeys[0].RefTable = AttributesTable
 	UserAttributesTable.ForeignKeys[1].RefTable = UsersTable

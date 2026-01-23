@@ -21,7 +21,6 @@ func (Pool) Fields() []ent.Field {
 			NotEmpty(),
 		field.String("description").
 			Optional(),
-		field.Strings("audiences"),
 		field.String("issuer").
 			Optional(),
 		field.Time("created_at").
@@ -39,6 +38,6 @@ func (Pool) Edges() []ent.Edge {
 		edge.To("providers", PoolProvider.Type),
 		edge.To("clients", AppClient.Type),
 		edge.To("users", User.Type),
-		edge.To("signing_keys", SigningKey.Type),
+		edge.To("tokenPolicies", TokenPolicy.Type),
 	}
 }

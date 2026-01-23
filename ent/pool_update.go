@@ -10,14 +10,13 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 )
 
@@ -65,18 +64,6 @@ func (_u *PoolUpdate) SetNillableDescription(v *string) *PoolUpdate {
 // ClearDescription clears the value of the "description" field.
 func (_u *PoolUpdate) ClearDescription() *PoolUpdate {
 	_u.mutation.ClearDescription()
-	return _u
-}
-
-// SetAudiences sets the "audiences" field.
-func (_u *PoolUpdate) SetAudiences(v []string) *PoolUpdate {
-	_u.mutation.SetAudiences(v)
-	return _u
-}
-
-// AppendAudiences appends value to the "audiences" field.
-func (_u *PoolUpdate) AppendAudiences(v []string) *PoolUpdate {
-	_u.mutation.AppendAudiences(v)
 	return _u
 }
 
@@ -180,19 +167,19 @@ func (_u *PoolUpdate) AddUsers(v ...*User) *PoolUpdate {
 	return _u.AddUserIDs(ids...)
 }
 
-// AddSigningKeyIDs adds the "signing_keys" edge to the SigningKey entity by IDs.
-func (_u *PoolUpdate) AddSigningKeyIDs(ids ...string) *PoolUpdate {
-	_u.mutation.AddSigningKeyIDs(ids...)
+// AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
+func (_u *PoolUpdate) AddTokenPolicyIDs(ids ...string) *PoolUpdate {
+	_u.mutation.AddTokenPolicyIDs(ids...)
 	return _u
 }
 
-// AddSigningKeys adds the "signing_keys" edges to the SigningKey entity.
-func (_u *PoolUpdate) AddSigningKeys(v ...*SigningKey) *PoolUpdate {
+// AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
+func (_u *PoolUpdate) AddTokenPolicies(v ...*TokenPolicy) *PoolUpdate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddSigningKeyIDs(ids...)
+	return _u.AddTokenPolicyIDs(ids...)
 }
 
 // Mutation returns the PoolMutation object of the builder.
@@ -284,25 +271,25 @@ func (_u *PoolUpdate) RemoveUsers(v ...*User) *PoolUpdate {
 	return _u.RemoveUserIDs(ids...)
 }
 
-// ClearSigningKeys clears all "signing_keys" edges to the SigningKey entity.
-func (_u *PoolUpdate) ClearSigningKeys() *PoolUpdate {
-	_u.mutation.ClearSigningKeys()
+// ClearTokenPolicies clears all "tokenPolicies" edges to the TokenPolicy entity.
+func (_u *PoolUpdate) ClearTokenPolicies() *PoolUpdate {
+	_u.mutation.ClearTokenPolicies()
 	return _u
 }
 
-// RemoveSigningKeyIDs removes the "signing_keys" edge to SigningKey entities by IDs.
-func (_u *PoolUpdate) RemoveSigningKeyIDs(ids ...string) *PoolUpdate {
-	_u.mutation.RemoveSigningKeyIDs(ids...)
+// RemoveTokenPolicyIDs removes the "tokenPolicies" edge to TokenPolicy entities by IDs.
+func (_u *PoolUpdate) RemoveTokenPolicyIDs(ids ...string) *PoolUpdate {
+	_u.mutation.RemoveTokenPolicyIDs(ids...)
 	return _u
 }
 
-// RemoveSigningKeys removes "signing_keys" edges to SigningKey entities.
-func (_u *PoolUpdate) RemoveSigningKeys(v ...*SigningKey) *PoolUpdate {
+// RemoveTokenPolicies removes "tokenPolicies" edges to TokenPolicy entities.
+func (_u *PoolUpdate) RemoveTokenPolicies(v ...*TokenPolicy) *PoolUpdate {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveSigningKeyIDs(ids...)
+	return _u.RemoveTokenPolicyIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -371,14 +358,6 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.DescriptionCleared() {
 		_spec.ClearField(pool.FieldDescription, field.TypeString)
-	}
-	if value, ok := _u.mutation.Audiences(); ok {
-		_spec.SetField(pool.FieldAudiences, field.TypeJSON, value)
-	}
-	if value, ok := _u.mutation.AppendedAudiences(); ok {
-		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, pool.FieldAudiences, value)
-		})
 	}
 	if value, ok := _u.mutation.Issuer(); ok {
 		_spec.SetField(pool.FieldIssuer, field.TypeString, value)
@@ -572,28 +551,28 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SigningKeysCleared() {
+	if _u.mutation.TokenPoliciesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedSigningKeysIDs(); len(nodes) > 0 && !_u.mutation.SigningKeysCleared() {
+	if nodes := _u.mutation.RemovedTokenPoliciesIDs(); len(nodes) > 0 && !_u.mutation.TokenPoliciesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -601,15 +580,15 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.SigningKeysIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.TokenPoliciesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -668,18 +647,6 @@ func (_u *PoolUpdateOne) SetNillableDescription(v *string) *PoolUpdateOne {
 // ClearDescription clears the value of the "description" field.
 func (_u *PoolUpdateOne) ClearDescription() *PoolUpdateOne {
 	_u.mutation.ClearDescription()
-	return _u
-}
-
-// SetAudiences sets the "audiences" field.
-func (_u *PoolUpdateOne) SetAudiences(v []string) *PoolUpdateOne {
-	_u.mutation.SetAudiences(v)
-	return _u
-}
-
-// AppendAudiences appends value to the "audiences" field.
-func (_u *PoolUpdateOne) AppendAudiences(v []string) *PoolUpdateOne {
-	_u.mutation.AppendAudiences(v)
 	return _u
 }
 
@@ -783,19 +750,19 @@ func (_u *PoolUpdateOne) AddUsers(v ...*User) *PoolUpdateOne {
 	return _u.AddUserIDs(ids...)
 }
 
-// AddSigningKeyIDs adds the "signing_keys" edge to the SigningKey entity by IDs.
-func (_u *PoolUpdateOne) AddSigningKeyIDs(ids ...string) *PoolUpdateOne {
-	_u.mutation.AddSigningKeyIDs(ids...)
+// AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
+func (_u *PoolUpdateOne) AddTokenPolicyIDs(ids ...string) *PoolUpdateOne {
+	_u.mutation.AddTokenPolicyIDs(ids...)
 	return _u
 }
 
-// AddSigningKeys adds the "signing_keys" edges to the SigningKey entity.
-func (_u *PoolUpdateOne) AddSigningKeys(v ...*SigningKey) *PoolUpdateOne {
+// AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
+func (_u *PoolUpdateOne) AddTokenPolicies(v ...*TokenPolicy) *PoolUpdateOne {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddSigningKeyIDs(ids...)
+	return _u.AddTokenPolicyIDs(ids...)
 }
 
 // Mutation returns the PoolMutation object of the builder.
@@ -887,25 +854,25 @@ func (_u *PoolUpdateOne) RemoveUsers(v ...*User) *PoolUpdateOne {
 	return _u.RemoveUserIDs(ids...)
 }
 
-// ClearSigningKeys clears all "signing_keys" edges to the SigningKey entity.
-func (_u *PoolUpdateOne) ClearSigningKeys() *PoolUpdateOne {
-	_u.mutation.ClearSigningKeys()
+// ClearTokenPolicies clears all "tokenPolicies" edges to the TokenPolicy entity.
+func (_u *PoolUpdateOne) ClearTokenPolicies() *PoolUpdateOne {
+	_u.mutation.ClearTokenPolicies()
 	return _u
 }
 
-// RemoveSigningKeyIDs removes the "signing_keys" edge to SigningKey entities by IDs.
-func (_u *PoolUpdateOne) RemoveSigningKeyIDs(ids ...string) *PoolUpdateOne {
-	_u.mutation.RemoveSigningKeyIDs(ids...)
+// RemoveTokenPolicyIDs removes the "tokenPolicies" edge to TokenPolicy entities by IDs.
+func (_u *PoolUpdateOne) RemoveTokenPolicyIDs(ids ...string) *PoolUpdateOne {
+	_u.mutation.RemoveTokenPolicyIDs(ids...)
 	return _u
 }
 
-// RemoveSigningKeys removes "signing_keys" edges to SigningKey entities.
-func (_u *PoolUpdateOne) RemoveSigningKeys(v ...*SigningKey) *PoolUpdateOne {
+// RemoveTokenPolicies removes "tokenPolicies" edges to TokenPolicy entities.
+func (_u *PoolUpdateOne) RemoveTokenPolicies(v ...*TokenPolicy) *PoolUpdateOne {
 	ids := make([]string, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveSigningKeyIDs(ids...)
+	return _u.RemoveTokenPolicyIDs(ids...)
 }
 
 // Where appends a list predicates to the PoolUpdate builder.
@@ -1004,14 +971,6 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 	}
 	if _u.mutation.DescriptionCleared() {
 		_spec.ClearField(pool.FieldDescription, field.TypeString)
-	}
-	if value, ok := _u.mutation.Audiences(); ok {
-		_spec.SetField(pool.FieldAudiences, field.TypeJSON, value)
-	}
-	if value, ok := _u.mutation.AppendedAudiences(); ok {
-		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, pool.FieldAudiences, value)
-		})
 	}
 	if value, ok := _u.mutation.Issuer(); ok {
 		_spec.SetField(pool.FieldIssuer, field.TypeString, value)
@@ -1205,28 +1164,28 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SigningKeysCleared() {
+	if _u.mutation.TokenPoliciesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedSigningKeysIDs(); len(nodes) > 0 && !_u.mutation.SigningKeysCleared() {
+	if nodes := _u.mutation.RemovedTokenPoliciesIDs(); len(nodes) > 0 && !_u.mutation.TokenPoliciesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1234,15 +1193,15 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.SigningKeysIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.TokenPoliciesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   pool.SigningKeysTable,
-			Columns: []string{pool.SigningKeysColumn},
+			Table:   pool.TokenPoliciesTable,
+			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

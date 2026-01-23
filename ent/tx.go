@@ -30,6 +30,8 @@ type Tx struct {
 	Provider *ProviderClient
 	// SigningKey is the client for interacting with the SigningKey builders.
 	SigningKey *SigningKeyClient
+	// TokenPolicy is the client for interacting with the TokenPolicy builders.
+	TokenPolicy *TokenPolicyClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// UserAttribute is the client for interacting with the UserAttribute builders.
@@ -176,6 +178,7 @@ func (tx *Tx) init() {
 	tx.PoolProviderAttrMapping = NewPoolProviderAttrMappingClient(tx.config)
 	tx.Provider = NewProviderClient(tx.config)
 	tx.SigningKey = NewSigningKeyClient(tx.config)
+	tx.TokenPolicy = NewTokenPolicyClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.UserAttribute = NewUserAttributeClient(tx.config)
 	tx.UserProvider = NewUserProviderClient(tx.config)

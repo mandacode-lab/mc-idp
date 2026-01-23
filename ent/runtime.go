@@ -15,6 +15,7 @@ import (
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	"github.com/mandacode-com/mandacode-idp/ent/schema"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
@@ -85,11 +86,11 @@ func init() {
 	// pool.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	pool.NameValidator = poolDescName.Validators[0].(func(string) error)
 	// poolDescCreatedAt is the schema descriptor for created_at field.
-	poolDescCreatedAt := poolFields[5].Descriptor()
+	poolDescCreatedAt := poolFields[4].Descriptor()
 	// pool.DefaultCreatedAt holds the default value on creation for the created_at field.
 	pool.DefaultCreatedAt = poolDescCreatedAt.Default.(func() time.Time)
 	// poolDescUpdatedAt is the schema descriptor for updated_at field.
-	poolDescUpdatedAt := poolFields[6].Descriptor()
+	poolDescUpdatedAt := poolFields[5].Descriptor()
 	// pool.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	pool.DefaultUpdatedAt = poolDescUpdatedAt.Default.(func() time.Time)
 	// pool.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -158,6 +159,18 @@ func init() {
 	entsigningkey.DefaultUpdatedAt = entsigningkeyDescUpdatedAt.Default.(func() time.Time)
 	// entsigningkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	entsigningkey.UpdateDefaultUpdatedAt = entsigningkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
+	enttokenpolicyFields := schema.TokenPolicy{}.Fields()
+	_ = enttokenpolicyFields
+	// enttokenpolicyDescCreatedAt is the schema descriptor for created_at field.
+	enttokenpolicyDescCreatedAt := enttokenpolicyFields[6].Descriptor()
+	// enttokenpolicy.DefaultCreatedAt holds the default value on creation for the created_at field.
+	enttokenpolicy.DefaultCreatedAt = enttokenpolicyDescCreatedAt.Default.(func() time.Time)
+	// enttokenpolicyDescUpdatedAt is the schema descriptor for updated_at field.
+	enttokenpolicyDescUpdatedAt := enttokenpolicyFields[7].Descriptor()
+	// enttokenpolicy.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	enttokenpolicy.DefaultUpdatedAt = enttokenpolicyDescUpdatedAt.Default.(func() time.Time)
+	// enttokenpolicy.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	enttokenpolicy.UpdateDefaultUpdatedAt = enttokenpolicyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescSubject is the schema descriptor for subject field.

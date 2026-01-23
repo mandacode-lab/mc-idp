@@ -21,12 +21,14 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 )
 
 const (
@@ -47,6 +49,7 @@ const (
 	TypePoolProviderAttrMapping = "PoolProviderAttrMapping"
 	TypeProvider                = "Provider"
 	TypeSigningKey              = "SigningKey"
+	TypeTokenPolicy             = "TokenPolicy"
 	TypeUser                    = "User"
 	TypeUserAttribute           = "UserAttribute"
 	TypeUserProvider            = "UserProvider"
@@ -2254,35 +2257,33 @@ func (m *OIDCProviderMutation) ResetEdge(name string) error {
 // PoolMutation represents an operation that mutates the Pool nodes in the graph.
 type PoolMutation struct {
 	config
-	op                  Op
-	typ                 string
-	id                  *string
-	name                *string
-	description         *string
-	audiences           *[]string
-	appendaudiences     []string
-	issuer              *string
-	created_at          *time.Time
-	updated_at          *time.Time
-	clearedFields       map[string]struct{}
-	attributes          map[int]struct{}
-	removedattributes   map[int]struct{}
-	clearedattributes   bool
-	providers           map[string]struct{}
-	removedproviders    map[string]struct{}
-	clearedproviders    bool
-	clients             map[string]struct{}
-	removedclients      map[string]struct{}
-	clearedclients      bool
-	users               map[string]struct{}
-	removedusers        map[string]struct{}
-	clearedusers        bool
-	signing_keys        map[string]struct{}
-	removedsigning_keys map[string]struct{}
-	clearedsigning_keys bool
-	done                bool
-	oldValue            func(context.Context) (*Pool, error)
-	predicates          []predicate.Pool
+	op                   Op
+	typ                  string
+	id                   *string
+	name                 *string
+	description          *string
+	issuer               *string
+	created_at           *time.Time
+	updated_at           *time.Time
+	clearedFields        map[string]struct{}
+	attributes           map[int]struct{}
+	removedattributes    map[int]struct{}
+	clearedattributes    bool
+	providers            map[string]struct{}
+	removedproviders     map[string]struct{}
+	clearedproviders     bool
+	clients              map[string]struct{}
+	removedclients       map[string]struct{}
+	clearedclients       bool
+	users                map[string]struct{}
+	removedusers         map[string]struct{}
+	clearedusers         bool
+	tokenPolicies        map[string]struct{}
+	removedtokenPolicies map[string]struct{}
+	clearedtokenPolicies bool
+	done                 bool
+	oldValue             func(context.Context) (*Pool, error)
+	predicates           []predicate.Pool
 }
 
 var _ ent.Mutation = (*PoolMutation)(nil)
@@ -2472,57 +2473,6 @@ func (m *PoolMutation) DescriptionCleared() bool {
 func (m *PoolMutation) ResetDescription() {
 	m.description = nil
 	delete(m.clearedFields, pool.FieldDescription)
-}
-
-// SetAudiences sets the "audiences" field.
-func (m *PoolMutation) SetAudiences(s []string) {
-	m.audiences = &s
-	m.appendaudiences = nil
-}
-
-// Audiences returns the value of the "audiences" field in the mutation.
-func (m *PoolMutation) Audiences() (r []string, exists bool) {
-	v := m.audiences
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAudiences returns the old "audiences" field's value of the Pool entity.
-// If the Pool object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PoolMutation) OldAudiences(ctx context.Context) (v []string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAudiences is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAudiences requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAudiences: %w", err)
-	}
-	return oldValue.Audiences, nil
-}
-
-// AppendAudiences adds s to the "audiences" field.
-func (m *PoolMutation) AppendAudiences(s []string) {
-	m.appendaudiences = append(m.appendaudiences, s...)
-}
-
-// AppendedAudiences returns the list of values that were appended to the "audiences" field in this mutation.
-func (m *PoolMutation) AppendedAudiences() ([]string, bool) {
-	if len(m.appendaudiences) == 0 {
-		return nil, false
-	}
-	return m.appendaudiences, true
-}
-
-// ResetAudiences resets all changes to the "audiences" field.
-func (m *PoolMutation) ResetAudiences() {
-	m.audiences = nil
-	m.appendaudiences = nil
 }
 
 // SetIssuer sets the "issuer" field.
@@ -2862,58 +2812,58 @@ func (m *PoolMutation) ResetUsers() {
 	m.removedusers = nil
 }
 
-// AddSigningKeyIDs adds the "signing_keys" edge to the SigningKey entity by ids.
-func (m *PoolMutation) AddSigningKeyIDs(ids ...string) {
-	if m.signing_keys == nil {
-		m.signing_keys = make(map[string]struct{})
+// AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by ids.
+func (m *PoolMutation) AddTokenPolicyIDs(ids ...string) {
+	if m.tokenPolicies == nil {
+		m.tokenPolicies = make(map[string]struct{})
 	}
 	for i := range ids {
-		m.signing_keys[ids[i]] = struct{}{}
+		m.tokenPolicies[ids[i]] = struct{}{}
 	}
 }
 
-// ClearSigningKeys clears the "signing_keys" edge to the SigningKey entity.
-func (m *PoolMutation) ClearSigningKeys() {
-	m.clearedsigning_keys = true
+// ClearTokenPolicies clears the "tokenPolicies" edge to the TokenPolicy entity.
+func (m *PoolMutation) ClearTokenPolicies() {
+	m.clearedtokenPolicies = true
 }
 
-// SigningKeysCleared reports if the "signing_keys" edge to the SigningKey entity was cleared.
-func (m *PoolMutation) SigningKeysCleared() bool {
-	return m.clearedsigning_keys
+// TokenPoliciesCleared reports if the "tokenPolicies" edge to the TokenPolicy entity was cleared.
+func (m *PoolMutation) TokenPoliciesCleared() bool {
+	return m.clearedtokenPolicies
 }
 
-// RemoveSigningKeyIDs removes the "signing_keys" edge to the SigningKey entity by IDs.
-func (m *PoolMutation) RemoveSigningKeyIDs(ids ...string) {
-	if m.removedsigning_keys == nil {
-		m.removedsigning_keys = make(map[string]struct{})
+// RemoveTokenPolicyIDs removes the "tokenPolicies" edge to the TokenPolicy entity by IDs.
+func (m *PoolMutation) RemoveTokenPolicyIDs(ids ...string) {
+	if m.removedtokenPolicies == nil {
+		m.removedtokenPolicies = make(map[string]struct{})
 	}
 	for i := range ids {
-		delete(m.signing_keys, ids[i])
-		m.removedsigning_keys[ids[i]] = struct{}{}
+		delete(m.tokenPolicies, ids[i])
+		m.removedtokenPolicies[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedSigningKeys returns the removed IDs of the "signing_keys" edge to the SigningKey entity.
-func (m *PoolMutation) RemovedSigningKeysIDs() (ids []string) {
-	for id := range m.removedsigning_keys {
+// RemovedTokenPolicies returns the removed IDs of the "tokenPolicies" edge to the TokenPolicy entity.
+func (m *PoolMutation) RemovedTokenPoliciesIDs() (ids []string) {
+	for id := range m.removedtokenPolicies {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// SigningKeysIDs returns the "signing_keys" edge IDs in the mutation.
-func (m *PoolMutation) SigningKeysIDs() (ids []string) {
-	for id := range m.signing_keys {
+// TokenPoliciesIDs returns the "tokenPolicies" edge IDs in the mutation.
+func (m *PoolMutation) TokenPoliciesIDs() (ids []string) {
+	for id := range m.tokenPolicies {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetSigningKeys resets all changes to the "signing_keys" edge.
-func (m *PoolMutation) ResetSigningKeys() {
-	m.signing_keys = nil
-	m.clearedsigning_keys = false
-	m.removedsigning_keys = nil
+// ResetTokenPolicies resets all changes to the "tokenPolicies" edge.
+func (m *PoolMutation) ResetTokenPolicies() {
+	m.tokenPolicies = nil
+	m.clearedtokenPolicies = false
+	m.removedtokenPolicies = nil
 }
 
 // Where appends a list predicates to the PoolMutation builder.
@@ -2950,15 +2900,12 @@ func (m *PoolMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PoolMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 5)
 	if m.name != nil {
 		fields = append(fields, pool.FieldName)
 	}
 	if m.description != nil {
 		fields = append(fields, pool.FieldDescription)
-	}
-	if m.audiences != nil {
-		fields = append(fields, pool.FieldAudiences)
 	}
 	if m.issuer != nil {
 		fields = append(fields, pool.FieldIssuer)
@@ -2981,8 +2928,6 @@ func (m *PoolMutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case pool.FieldDescription:
 		return m.Description()
-	case pool.FieldAudiences:
-		return m.Audiences()
 	case pool.FieldIssuer:
 		return m.Issuer()
 	case pool.FieldCreatedAt:
@@ -3002,8 +2947,6 @@ func (m *PoolMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldName(ctx)
 	case pool.FieldDescription:
 		return m.OldDescription(ctx)
-	case pool.FieldAudiences:
-		return m.OldAudiences(ctx)
 	case pool.FieldIssuer:
 		return m.OldIssuer(ctx)
 	case pool.FieldCreatedAt:
@@ -3032,13 +2975,6 @@ func (m *PoolMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDescription(v)
-		return nil
-	case pool.FieldAudiences:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAudiences(v)
 		return nil
 	case pool.FieldIssuer:
 		v, ok := value.(string)
@@ -3131,9 +3067,6 @@ func (m *PoolMutation) ResetField(name string) error {
 	case pool.FieldDescription:
 		m.ResetDescription()
 		return nil
-	case pool.FieldAudiences:
-		m.ResetAudiences()
-		return nil
 	case pool.FieldIssuer:
 		m.ResetIssuer()
 		return nil
@@ -3162,8 +3095,8 @@ func (m *PoolMutation) AddedEdges() []string {
 	if m.users != nil {
 		edges = append(edges, pool.EdgeUsers)
 	}
-	if m.signing_keys != nil {
-		edges = append(edges, pool.EdgeSigningKeys)
+	if m.tokenPolicies != nil {
+		edges = append(edges, pool.EdgeTokenPolicies)
 	}
 	return edges
 }
@@ -3196,9 +3129,9 @@ func (m *PoolMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case pool.EdgeSigningKeys:
-		ids := make([]ent.Value, 0, len(m.signing_keys))
-		for id := range m.signing_keys {
+	case pool.EdgeTokenPolicies:
+		ids := make([]ent.Value, 0, len(m.tokenPolicies))
+		for id := range m.tokenPolicies {
 			ids = append(ids, id)
 		}
 		return ids
@@ -3221,8 +3154,8 @@ func (m *PoolMutation) RemovedEdges() []string {
 	if m.removedusers != nil {
 		edges = append(edges, pool.EdgeUsers)
 	}
-	if m.removedsigning_keys != nil {
-		edges = append(edges, pool.EdgeSigningKeys)
+	if m.removedtokenPolicies != nil {
+		edges = append(edges, pool.EdgeTokenPolicies)
 	}
 	return edges
 }
@@ -3255,9 +3188,9 @@ func (m *PoolMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case pool.EdgeSigningKeys:
-		ids := make([]ent.Value, 0, len(m.removedsigning_keys))
-		for id := range m.removedsigning_keys {
+	case pool.EdgeTokenPolicies:
+		ids := make([]ent.Value, 0, len(m.removedtokenPolicies))
+		for id := range m.removedtokenPolicies {
 			ids = append(ids, id)
 		}
 		return ids
@@ -3280,8 +3213,8 @@ func (m *PoolMutation) ClearedEdges() []string {
 	if m.clearedusers {
 		edges = append(edges, pool.EdgeUsers)
 	}
-	if m.clearedsigning_keys {
-		edges = append(edges, pool.EdgeSigningKeys)
+	if m.clearedtokenPolicies {
+		edges = append(edges, pool.EdgeTokenPolicies)
 	}
 	return edges
 }
@@ -3298,8 +3231,8 @@ func (m *PoolMutation) EdgeCleared(name string) bool {
 		return m.clearedclients
 	case pool.EdgeUsers:
 		return m.clearedusers
-	case pool.EdgeSigningKeys:
-		return m.clearedsigning_keys
+	case pool.EdgeTokenPolicies:
+		return m.clearedtokenPolicies
 	}
 	return false
 }
@@ -3328,8 +3261,8 @@ func (m *PoolMutation) ResetEdge(name string) error {
 	case pool.EdgeUsers:
 		m.ResetUsers()
 		return nil
-	case pool.EdgeSigningKeys:
-		m.ResetSigningKeys()
+	case pool.EdgeTokenPolicies:
+		m.ResetTokenPolicies()
 		return nil
 	}
 	return fmt.Errorf("unknown Pool edge %s", name)
@@ -5976,22 +5909,24 @@ func (m *ProviderMutation) ResetEdge(name string) error {
 // SigningKeyMutation represents an operation that mutates the SigningKey nodes in the graph.
 type SigningKeyMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *string
-	algorithm        *signingkey.KeyAlgorithm
-	status           *signingkey.KeyStatus
-	encrypted_secret *[]byte
-	rotated_at       *time.Time
-	expires_at       *time.Time
-	created_at       *time.Time
-	updated_at       *time.Time
-	clearedFields    map[string]struct{}
-	pool             *string
-	clearedpool      bool
-	done             bool
-	oldValue         func(context.Context) (*SigningKey, error)
-	predicates       []predicate.SigningKey
+	op                   Op
+	typ                  string
+	id                   *string
+	algorithm            *signingkey.KeyAlgorithm
+	status               *signingkey.KeyStatus
+	encrypted_secret     *[]byte
+	public_key           *[]byte
+	rotated_at           *time.Time
+	expires_at           *time.Time
+	created_at           *time.Time
+	updated_at           *time.Time
+	clearedFields        map[string]struct{}
+	tokenPolicies        map[string]struct{}
+	removedtokenPolicies map[string]struct{}
+	clearedtokenPolicies bool
+	done                 bool
+	oldValue             func(context.Context) (*SigningKey, error)
+	predicates           []predicate.SigningKey
 }
 
 var _ ent.Mutation = (*SigningKeyMutation)(nil)
@@ -6096,42 +6031,6 @@ func (m *SigningKeyMutation) IDs(ctx context.Context) ([]string, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetPoolID sets the "pool_id" field.
-func (m *SigningKeyMutation) SetPoolID(s string) {
-	m.pool = &s
-}
-
-// PoolID returns the value of the "pool_id" field in the mutation.
-func (m *SigningKeyMutation) PoolID() (r string, exists bool) {
-	v := m.pool
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPoolID returns the old "pool_id" field's value of the SigningKey entity.
-// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SigningKeyMutation) OldPoolID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPoolID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPoolID: %w", err)
-	}
-	return oldValue.PoolID, nil
-}
-
-// ResetPoolID resets all changes to the "pool_id" field.
-func (m *SigningKeyMutation) ResetPoolID() {
-	m.pool = nil
 }
 
 // SetAlgorithm sets the "algorithm" field.
@@ -6240,6 +6139,55 @@ func (m *SigningKeyMutation) OldEncryptedSecret(ctx context.Context) (v []byte, 
 // ResetEncryptedSecret resets all changes to the "encrypted_secret" field.
 func (m *SigningKeyMutation) ResetEncryptedSecret() {
 	m.encrypted_secret = nil
+}
+
+// SetPublicKey sets the "public_key" field.
+func (m *SigningKeyMutation) SetPublicKey(b []byte) {
+	m.public_key = &b
+}
+
+// PublicKey returns the value of the "public_key" field in the mutation.
+func (m *SigningKeyMutation) PublicKey() (r []byte, exists bool) {
+	v := m.public_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPublicKey returns the old "public_key" field's value of the SigningKey entity.
+// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SigningKeyMutation) OldPublicKey(ctx context.Context) (v *[]byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPublicKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPublicKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicKey: %w", err)
+	}
+	return oldValue.PublicKey, nil
+}
+
+// ClearPublicKey clears the value of the "public_key" field.
+func (m *SigningKeyMutation) ClearPublicKey() {
+	m.public_key = nil
+	m.clearedFields[entsigningkey.FieldPublicKey] = struct{}{}
+}
+
+// PublicKeyCleared returns if the "public_key" field was cleared in this mutation.
+func (m *SigningKeyMutation) PublicKeyCleared() bool {
+	_, ok := m.clearedFields[entsigningkey.FieldPublicKey]
+	return ok
+}
+
+// ResetPublicKey resets all changes to the "public_key" field.
+func (m *SigningKeyMutation) ResetPublicKey() {
+	m.public_key = nil
+	delete(m.clearedFields, entsigningkey.FieldPublicKey)
 }
 
 // SetRotatedAt sets the "rotated_at" field.
@@ -6412,31 +6360,58 @@ func (m *SigningKeyMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// ClearPool clears the "pool" edge to the Pool entity.
-func (m *SigningKeyMutation) ClearPool() {
-	m.clearedpool = true
-	m.clearedFields[entsigningkey.FieldPoolID] = struct{}{}
+// AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by ids.
+func (m *SigningKeyMutation) AddTokenPolicyIDs(ids ...string) {
+	if m.tokenPolicies == nil {
+		m.tokenPolicies = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.tokenPolicies[ids[i]] = struct{}{}
+	}
 }
 
-// PoolCleared reports if the "pool" edge to the Pool entity was cleared.
-func (m *SigningKeyMutation) PoolCleared() bool {
-	return m.clearedpool
+// ClearTokenPolicies clears the "tokenPolicies" edge to the TokenPolicy entity.
+func (m *SigningKeyMutation) ClearTokenPolicies() {
+	m.clearedtokenPolicies = true
 }
 
-// PoolIDs returns the "pool" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// PoolID instead. It exists only for internal usage by the builders.
-func (m *SigningKeyMutation) PoolIDs() (ids []string) {
-	if id := m.pool; id != nil {
-		ids = append(ids, *id)
+// TokenPoliciesCleared reports if the "tokenPolicies" edge to the TokenPolicy entity was cleared.
+func (m *SigningKeyMutation) TokenPoliciesCleared() bool {
+	return m.clearedtokenPolicies
+}
+
+// RemoveTokenPolicyIDs removes the "tokenPolicies" edge to the TokenPolicy entity by IDs.
+func (m *SigningKeyMutation) RemoveTokenPolicyIDs(ids ...string) {
+	if m.removedtokenPolicies == nil {
+		m.removedtokenPolicies = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.tokenPolicies, ids[i])
+		m.removedtokenPolicies[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTokenPolicies returns the removed IDs of the "tokenPolicies" edge to the TokenPolicy entity.
+func (m *SigningKeyMutation) RemovedTokenPoliciesIDs() (ids []string) {
+	for id := range m.removedtokenPolicies {
+		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetPool resets all changes to the "pool" edge.
-func (m *SigningKeyMutation) ResetPool() {
-	m.pool = nil
-	m.clearedpool = false
+// TokenPoliciesIDs returns the "tokenPolicies" edge IDs in the mutation.
+func (m *SigningKeyMutation) TokenPoliciesIDs() (ids []string) {
+	for id := range m.tokenPolicies {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTokenPolicies resets all changes to the "tokenPolicies" edge.
+func (m *SigningKeyMutation) ResetTokenPolicies() {
+	m.tokenPolicies = nil
+	m.clearedtokenPolicies = false
+	m.removedtokenPolicies = nil
 }
 
 // Where appends a list predicates to the SigningKeyMutation builder.
@@ -6474,9 +6449,6 @@ func (m *SigningKeyMutation) Type() string {
 // AddedFields().
 func (m *SigningKeyMutation) Fields() []string {
 	fields := make([]string, 0, 8)
-	if m.pool != nil {
-		fields = append(fields, entsigningkey.FieldPoolID)
-	}
 	if m.algorithm != nil {
 		fields = append(fields, entsigningkey.FieldAlgorithm)
 	}
@@ -6485,6 +6457,9 @@ func (m *SigningKeyMutation) Fields() []string {
 	}
 	if m.encrypted_secret != nil {
 		fields = append(fields, entsigningkey.FieldEncryptedSecret)
+	}
+	if m.public_key != nil {
+		fields = append(fields, entsigningkey.FieldPublicKey)
 	}
 	if m.rotated_at != nil {
 		fields = append(fields, entsigningkey.FieldRotatedAt)
@@ -6506,14 +6481,14 @@ func (m *SigningKeyMutation) Fields() []string {
 // schema.
 func (m *SigningKeyMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case entsigningkey.FieldPoolID:
-		return m.PoolID()
 	case entsigningkey.FieldAlgorithm:
 		return m.Algorithm()
 	case entsigningkey.FieldStatus:
 		return m.Status()
 	case entsigningkey.FieldEncryptedSecret:
 		return m.EncryptedSecret()
+	case entsigningkey.FieldPublicKey:
+		return m.PublicKey()
 	case entsigningkey.FieldRotatedAt:
 		return m.RotatedAt()
 	case entsigningkey.FieldExpiresAt:
@@ -6531,14 +6506,14 @@ func (m *SigningKeyMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *SigningKeyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case entsigningkey.FieldPoolID:
-		return m.OldPoolID(ctx)
 	case entsigningkey.FieldAlgorithm:
 		return m.OldAlgorithm(ctx)
 	case entsigningkey.FieldStatus:
 		return m.OldStatus(ctx)
 	case entsigningkey.FieldEncryptedSecret:
 		return m.OldEncryptedSecret(ctx)
+	case entsigningkey.FieldPublicKey:
+		return m.OldPublicKey(ctx)
 	case entsigningkey.FieldRotatedAt:
 		return m.OldRotatedAt(ctx)
 	case entsigningkey.FieldExpiresAt:
@@ -6556,13 +6531,6 @@ func (m *SigningKeyMutation) OldField(ctx context.Context, name string) (ent.Val
 // type.
 func (m *SigningKeyMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case entsigningkey.FieldPoolID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPoolID(v)
-		return nil
 	case entsigningkey.FieldAlgorithm:
 		v, ok := value.(signingkey.KeyAlgorithm)
 		if !ok {
@@ -6583,6 +6551,13 @@ func (m *SigningKeyMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEncryptedSecret(v)
+		return nil
+	case entsigningkey.FieldPublicKey:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPublicKey(v)
 		return nil
 	case entsigningkey.FieldRotatedAt:
 		v, ok := value.(time.Time)
@@ -6642,6 +6617,9 @@ func (m *SigningKeyMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *SigningKeyMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(entsigningkey.FieldPublicKey) {
+		fields = append(fields, entsigningkey.FieldPublicKey)
+	}
 	if m.FieldCleared(entsigningkey.FieldRotatedAt) {
 		fields = append(fields, entsigningkey.FieldRotatedAt)
 	}
@@ -6662,6 +6640,9 @@ func (m *SigningKeyMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *SigningKeyMutation) ClearField(name string) error {
 	switch name {
+	case entsigningkey.FieldPublicKey:
+		m.ClearPublicKey()
+		return nil
 	case entsigningkey.FieldRotatedAt:
 		m.ClearRotatedAt()
 		return nil
@@ -6676,9 +6657,6 @@ func (m *SigningKeyMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *SigningKeyMutation) ResetField(name string) error {
 	switch name {
-	case entsigningkey.FieldPoolID:
-		m.ResetPoolID()
-		return nil
 	case entsigningkey.FieldAlgorithm:
 		m.ResetAlgorithm()
 		return nil
@@ -6687,6 +6665,9 @@ func (m *SigningKeyMutation) ResetField(name string) error {
 		return nil
 	case entsigningkey.FieldEncryptedSecret:
 		m.ResetEncryptedSecret()
+		return nil
+	case entsigningkey.FieldPublicKey:
+		m.ResetPublicKey()
 		return nil
 	case entsigningkey.FieldRotatedAt:
 		m.ResetRotatedAt()
@@ -6707,8 +6688,8 @@ func (m *SigningKeyMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SigningKeyMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.pool != nil {
-		edges = append(edges, entsigningkey.EdgePool)
+	if m.tokenPolicies != nil {
+		edges = append(edges, entsigningkey.EdgeTokenPolicies)
 	}
 	return edges
 }
@@ -6717,10 +6698,12 @@ func (m *SigningKeyMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *SigningKeyMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case entsigningkey.EdgePool:
-		if id := m.pool; id != nil {
-			return []ent.Value{*id}
+	case entsigningkey.EdgeTokenPolicies:
+		ids := make([]ent.Value, 0, len(m.tokenPolicies))
+		for id := range m.tokenPolicies {
+			ids = append(ids, id)
 		}
+		return ids
 	}
 	return nil
 }
@@ -6728,20 +6711,31 @@ func (m *SigningKeyMutation) AddedIDs(name string) []ent.Value {
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SigningKeyMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
+	if m.removedtokenPolicies != nil {
+		edges = append(edges, entsigningkey.EdgeTokenPolicies)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *SigningKeyMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case entsigningkey.EdgeTokenPolicies:
+		ids := make([]ent.Value, 0, len(m.removedtokenPolicies))
+		for id := range m.removedtokenPolicies {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SigningKeyMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.clearedpool {
-		edges = append(edges, entsigningkey.EdgePool)
+	if m.clearedtokenPolicies {
+		edges = append(edges, entsigningkey.EdgeTokenPolicies)
 	}
 	return edges
 }
@@ -6750,8 +6744,8 @@ func (m *SigningKeyMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *SigningKeyMutation) EdgeCleared(name string) bool {
 	switch name {
-	case entsigningkey.EdgePool:
-		return m.clearedpool
+	case entsigningkey.EdgeTokenPolicies:
+		return m.clearedtokenPolicies
 	}
 	return false
 }
@@ -6760,9 +6754,6 @@ func (m *SigningKeyMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *SigningKeyMutation) ClearEdge(name string) error {
 	switch name {
-	case entsigningkey.EdgePool:
-		m.ClearPool()
-		return nil
 	}
 	return fmt.Errorf("unknown SigningKey unique edge %s", name)
 }
@@ -6771,11 +6762,854 @@ func (m *SigningKeyMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SigningKeyMutation) ResetEdge(name string) error {
 	switch name {
-	case entsigningkey.EdgePool:
-		m.ResetPool()
+	case entsigningkey.EdgeTokenPolicies:
+		m.ResetTokenPolicies()
 		return nil
 	}
 	return fmt.Errorf("unknown SigningKey edge %s", name)
+}
+
+// TokenPolicyMutation represents an operation that mutates the TokenPolicy nodes in the graph.
+type TokenPolicyMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *string
+	token_type               *tokenpolicy.TokenType
+	audiences                *[]string
+	appendaudiences          []string
+	duration                 *int64
+	addduration              *int64
+	created_at               *time.Time
+	updated_at               *time.Time
+	clearedFields            map[string]struct{}
+	pool                     *string
+	clearedpool              bool
+	currentSigningKey        *string
+	clearedcurrentSigningKey bool
+	done                     bool
+	oldValue                 func(context.Context) (*TokenPolicy, error)
+	predicates               []predicate.TokenPolicy
+}
+
+var _ ent.Mutation = (*TokenPolicyMutation)(nil)
+
+// tokenpolicyOption allows management of the mutation configuration using functional options.
+type tokenpolicyOption func(*TokenPolicyMutation)
+
+// newTokenPolicyMutation creates new mutation for the TokenPolicy entity.
+func newTokenPolicyMutation(c config, op Op, opts ...tokenpolicyOption) *TokenPolicyMutation {
+	m := &TokenPolicyMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTokenPolicy,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTokenPolicyID sets the ID field of the mutation.
+func withTokenPolicyID(id string) tokenpolicyOption {
+	return func(m *TokenPolicyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TokenPolicy
+		)
+		m.oldValue = func(ctx context.Context) (*TokenPolicy, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TokenPolicy.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTokenPolicy sets the old TokenPolicy of the mutation.
+func withTokenPolicy(node *TokenPolicy) tokenpolicyOption {
+	return func(m *TokenPolicyMutation) {
+		m.oldValue = func(context.Context) (*TokenPolicy, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TokenPolicyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TokenPolicyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TokenPolicy entities.
+func (m *TokenPolicyMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TokenPolicyMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TokenPolicyMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TokenPolicy.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPoolID sets the "pool_id" field.
+func (m *TokenPolicyMutation) SetPoolID(s string) {
+	m.pool = &s
+}
+
+// PoolID returns the value of the "pool_id" field in the mutation.
+func (m *TokenPolicyMutation) PoolID() (r string, exists bool) {
+	v := m.pool
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPoolID returns the old "pool_id" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldPoolID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPoolID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPoolID: %w", err)
+	}
+	return oldValue.PoolID, nil
+}
+
+// ResetPoolID resets all changes to the "pool_id" field.
+func (m *TokenPolicyMutation) ResetPoolID() {
+	m.pool = nil
+}
+
+// SetTokenType sets the "token_type" field.
+func (m *TokenPolicyMutation) SetTokenType(tt tokenpolicy.TokenType) {
+	m.token_type = &tt
+}
+
+// TokenType returns the value of the "token_type" field in the mutation.
+func (m *TokenPolicyMutation) TokenType() (r tokenpolicy.TokenType, exists bool) {
+	v := m.token_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenType returns the old "token_type" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldTokenType(ctx context.Context) (v tokenpolicy.TokenType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenType: %w", err)
+	}
+	return oldValue.TokenType, nil
+}
+
+// ResetTokenType resets all changes to the "token_type" field.
+func (m *TokenPolicyMutation) ResetTokenType() {
+	m.token_type = nil
+}
+
+// SetAudiences sets the "audiences" field.
+func (m *TokenPolicyMutation) SetAudiences(s []string) {
+	m.audiences = &s
+	m.appendaudiences = nil
+}
+
+// Audiences returns the value of the "audiences" field in the mutation.
+func (m *TokenPolicyMutation) Audiences() (r []string, exists bool) {
+	v := m.audiences
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAudiences returns the old "audiences" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldAudiences(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAudiences is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAudiences requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAudiences: %w", err)
+	}
+	return oldValue.Audiences, nil
+}
+
+// AppendAudiences adds s to the "audiences" field.
+func (m *TokenPolicyMutation) AppendAudiences(s []string) {
+	m.appendaudiences = append(m.appendaudiences, s...)
+}
+
+// AppendedAudiences returns the list of values that were appended to the "audiences" field in this mutation.
+func (m *TokenPolicyMutation) AppendedAudiences() ([]string, bool) {
+	if len(m.appendaudiences) == 0 {
+		return nil, false
+	}
+	return m.appendaudiences, true
+}
+
+// ResetAudiences resets all changes to the "audiences" field.
+func (m *TokenPolicyMutation) ResetAudiences() {
+	m.audiences = nil
+	m.appendaudiences = nil
+}
+
+// SetDuration sets the "duration" field.
+func (m *TokenPolicyMutation) SetDuration(i int64) {
+	m.duration = &i
+	m.addduration = nil
+}
+
+// Duration returns the value of the "duration" field in the mutation.
+func (m *TokenPolicyMutation) Duration() (r int64, exists bool) {
+	v := m.duration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDuration returns the old "duration" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldDuration(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDuration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDuration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDuration: %w", err)
+	}
+	return oldValue.Duration, nil
+}
+
+// AddDuration adds i to the "duration" field.
+func (m *TokenPolicyMutation) AddDuration(i int64) {
+	if m.addduration != nil {
+		*m.addduration += i
+	} else {
+		m.addduration = &i
+	}
+}
+
+// AddedDuration returns the value that was added to the "duration" field in this mutation.
+func (m *TokenPolicyMutation) AddedDuration() (r int64, exists bool) {
+	v := m.addduration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDuration resets all changes to the "duration" field.
+func (m *TokenPolicyMutation) ResetDuration() {
+	m.duration = nil
+	m.addduration = nil
+}
+
+// SetCurrentKeyID sets the "current_key_id" field.
+func (m *TokenPolicyMutation) SetCurrentKeyID(s string) {
+	m.currentSigningKey = &s
+}
+
+// CurrentKeyID returns the value of the "current_key_id" field in the mutation.
+func (m *TokenPolicyMutation) CurrentKeyID() (r string, exists bool) {
+	v := m.currentSigningKey
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrentKeyID returns the old "current_key_id" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldCurrentKeyID(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrentKeyID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrentKeyID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrentKeyID: %w", err)
+	}
+	return oldValue.CurrentKeyID, nil
+}
+
+// ClearCurrentKeyID clears the value of the "current_key_id" field.
+func (m *TokenPolicyMutation) ClearCurrentKeyID() {
+	m.currentSigningKey = nil
+	m.clearedFields[enttokenpolicy.FieldCurrentKeyID] = struct{}{}
+}
+
+// CurrentKeyIDCleared returns if the "current_key_id" field was cleared in this mutation.
+func (m *TokenPolicyMutation) CurrentKeyIDCleared() bool {
+	_, ok := m.clearedFields[enttokenpolicy.FieldCurrentKeyID]
+	return ok
+}
+
+// ResetCurrentKeyID resets all changes to the "current_key_id" field.
+func (m *TokenPolicyMutation) ResetCurrentKeyID() {
+	m.currentSigningKey = nil
+	delete(m.clearedFields, enttokenpolicy.FieldCurrentKeyID)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *TokenPolicyMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *TokenPolicyMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *TokenPolicyMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *TokenPolicyMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *TokenPolicyMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the TokenPolicy entity.
+// If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TokenPolicyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *TokenPolicyMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearPool clears the "pool" edge to the Pool entity.
+func (m *TokenPolicyMutation) ClearPool() {
+	m.clearedpool = true
+	m.clearedFields[enttokenpolicy.FieldPoolID] = struct{}{}
+}
+
+// PoolCleared reports if the "pool" edge to the Pool entity was cleared.
+func (m *TokenPolicyMutation) PoolCleared() bool {
+	return m.clearedpool
+}
+
+// PoolIDs returns the "pool" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PoolID instead. It exists only for internal usage by the builders.
+func (m *TokenPolicyMutation) PoolIDs() (ids []string) {
+	if id := m.pool; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPool resets all changes to the "pool" edge.
+func (m *TokenPolicyMutation) ResetPool() {
+	m.pool = nil
+	m.clearedpool = false
+}
+
+// SetCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by id.
+func (m *TokenPolicyMutation) SetCurrentSigningKeyID(id string) {
+	m.currentSigningKey = &id
+}
+
+// ClearCurrentSigningKey clears the "currentSigningKey" edge to the SigningKey entity.
+func (m *TokenPolicyMutation) ClearCurrentSigningKey() {
+	m.clearedcurrentSigningKey = true
+	m.clearedFields[enttokenpolicy.FieldCurrentKeyID] = struct{}{}
+}
+
+// CurrentSigningKeyCleared reports if the "currentSigningKey" edge to the SigningKey entity was cleared.
+func (m *TokenPolicyMutation) CurrentSigningKeyCleared() bool {
+	return m.CurrentKeyIDCleared() || m.clearedcurrentSigningKey
+}
+
+// CurrentSigningKeyID returns the "currentSigningKey" edge ID in the mutation.
+func (m *TokenPolicyMutation) CurrentSigningKeyID() (id string, exists bool) {
+	if m.currentSigningKey != nil {
+		return *m.currentSigningKey, true
+	}
+	return
+}
+
+// CurrentSigningKeyIDs returns the "currentSigningKey" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CurrentSigningKeyID instead. It exists only for internal usage by the builders.
+func (m *TokenPolicyMutation) CurrentSigningKeyIDs() (ids []string) {
+	if id := m.currentSigningKey; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCurrentSigningKey resets all changes to the "currentSigningKey" edge.
+func (m *TokenPolicyMutation) ResetCurrentSigningKey() {
+	m.currentSigningKey = nil
+	m.clearedcurrentSigningKey = false
+}
+
+// Where appends a list predicates to the TokenPolicyMutation builder.
+func (m *TokenPolicyMutation) Where(ps ...predicate.TokenPolicy) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TokenPolicyMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TokenPolicyMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TokenPolicy, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TokenPolicyMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TokenPolicyMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TokenPolicy).
+func (m *TokenPolicyMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TokenPolicyMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.pool != nil {
+		fields = append(fields, enttokenpolicy.FieldPoolID)
+	}
+	if m.token_type != nil {
+		fields = append(fields, enttokenpolicy.FieldTokenType)
+	}
+	if m.audiences != nil {
+		fields = append(fields, enttokenpolicy.FieldAudiences)
+	}
+	if m.duration != nil {
+		fields = append(fields, enttokenpolicy.FieldDuration)
+	}
+	if m.currentSigningKey != nil {
+		fields = append(fields, enttokenpolicy.FieldCurrentKeyID)
+	}
+	if m.created_at != nil {
+		fields = append(fields, enttokenpolicy.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, enttokenpolicy.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TokenPolicyMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case enttokenpolicy.FieldPoolID:
+		return m.PoolID()
+	case enttokenpolicy.FieldTokenType:
+		return m.TokenType()
+	case enttokenpolicy.FieldAudiences:
+		return m.Audiences()
+	case enttokenpolicy.FieldDuration:
+		return m.Duration()
+	case enttokenpolicy.FieldCurrentKeyID:
+		return m.CurrentKeyID()
+	case enttokenpolicy.FieldCreatedAt:
+		return m.CreatedAt()
+	case enttokenpolicy.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TokenPolicyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case enttokenpolicy.FieldPoolID:
+		return m.OldPoolID(ctx)
+	case enttokenpolicy.FieldTokenType:
+		return m.OldTokenType(ctx)
+	case enttokenpolicy.FieldAudiences:
+		return m.OldAudiences(ctx)
+	case enttokenpolicy.FieldDuration:
+		return m.OldDuration(ctx)
+	case enttokenpolicy.FieldCurrentKeyID:
+		return m.OldCurrentKeyID(ctx)
+	case enttokenpolicy.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case enttokenpolicy.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown TokenPolicy field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TokenPolicyMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case enttokenpolicy.FieldPoolID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPoolID(v)
+		return nil
+	case enttokenpolicy.FieldTokenType:
+		v, ok := value.(tokenpolicy.TokenType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenType(v)
+		return nil
+	case enttokenpolicy.FieldAudiences:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAudiences(v)
+		return nil
+	case enttokenpolicy.FieldDuration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDuration(v)
+		return nil
+	case enttokenpolicy.FieldCurrentKeyID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrentKeyID(v)
+		return nil
+	case enttokenpolicy.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case enttokenpolicy.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TokenPolicy field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TokenPolicyMutation) AddedFields() []string {
+	var fields []string
+	if m.addduration != nil {
+		fields = append(fields, enttokenpolicy.FieldDuration)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TokenPolicyMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case enttokenpolicy.FieldDuration:
+		return m.AddedDuration()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TokenPolicyMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case enttokenpolicy.FieldDuration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDuration(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TokenPolicy numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TokenPolicyMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(enttokenpolicy.FieldCurrentKeyID) {
+		fields = append(fields, enttokenpolicy.FieldCurrentKeyID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TokenPolicyMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TokenPolicyMutation) ClearField(name string) error {
+	switch name {
+	case enttokenpolicy.FieldCurrentKeyID:
+		m.ClearCurrentKeyID()
+		return nil
+	}
+	return fmt.Errorf("unknown TokenPolicy nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TokenPolicyMutation) ResetField(name string) error {
+	switch name {
+	case enttokenpolicy.FieldPoolID:
+		m.ResetPoolID()
+		return nil
+	case enttokenpolicy.FieldTokenType:
+		m.ResetTokenType()
+		return nil
+	case enttokenpolicy.FieldAudiences:
+		m.ResetAudiences()
+		return nil
+	case enttokenpolicy.FieldDuration:
+		m.ResetDuration()
+		return nil
+	case enttokenpolicy.FieldCurrentKeyID:
+		m.ResetCurrentKeyID()
+		return nil
+	case enttokenpolicy.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case enttokenpolicy.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown TokenPolicy field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TokenPolicyMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.pool != nil {
+		edges = append(edges, enttokenpolicy.EdgePool)
+	}
+	if m.currentSigningKey != nil {
+		edges = append(edges, enttokenpolicy.EdgeCurrentSigningKey)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TokenPolicyMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case enttokenpolicy.EdgePool:
+		if id := m.pool; id != nil {
+			return []ent.Value{*id}
+		}
+	case enttokenpolicy.EdgeCurrentSigningKey:
+		if id := m.currentSigningKey; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TokenPolicyMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TokenPolicyMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TokenPolicyMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedpool {
+		edges = append(edges, enttokenpolicy.EdgePool)
+	}
+	if m.clearedcurrentSigningKey {
+		edges = append(edges, enttokenpolicy.EdgeCurrentSigningKey)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TokenPolicyMutation) EdgeCleared(name string) bool {
+	switch name {
+	case enttokenpolicy.EdgePool:
+		return m.clearedpool
+	case enttokenpolicy.EdgeCurrentSigningKey:
+		return m.clearedcurrentSigningKey
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TokenPolicyMutation) ClearEdge(name string) error {
+	switch name {
+	case enttokenpolicy.EdgePool:
+		m.ClearPool()
+		return nil
+	case enttokenpolicy.EdgeCurrentSigningKey:
+		m.ClearCurrentSigningKey()
+		return nil
+	}
+	return fmt.Errorf("unknown TokenPolicy unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TokenPolicyMutation) ResetEdge(name string) error {
+	switch name {
+	case enttokenpolicy.EdgePool:
+		m.ResetPool()
+		return nil
+	case enttokenpolicy.EdgeCurrentSigningKey:
+		m.ResetCurrentSigningKey()
+		return nil
+	}
+	return fmt.Errorf("unknown TokenPolicy edge %s", name)
 }
 
 // UserMutation represents an operation that mutates the User nodes in the graph.
