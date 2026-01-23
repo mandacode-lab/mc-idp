@@ -2,8 +2,8 @@ package provider
 
 import "time"
 
-func (p *Provider) UpdateOIDC(oidc *OIDCProvider) {
-	p.oidc = oidc
+func (p *Provider) UpdateOIDC(oidc OIDCProvider) {
+	p.oidc = &oidc
 	p.updatedAt = time.Now()
 }
 

@@ -64,7 +64,7 @@ func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCP
 		cmd.Name,
 		provider.AuthProviderTypeOIDC,
 		true, // Enabled by default
-		oidcProvider,
+		&oidcProvider,
 		now,
 		now,
 	)
