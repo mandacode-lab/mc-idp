@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/go-mandacode/merr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -13,7 +12,6 @@ type UpdatePoolCmd struct {
 	PoolID      pool.PoolID
 	Name        *pool.PoolName
 	Description *pool.PoolDescription
-	Audiences   *[]domain.Audience
 	Issuer      *pool.Issuer
 }
 
@@ -53,10 +51,6 @@ func (s *updatePoolService) Execute(ctx context.Context, cmd UpdatePoolCmd) (*Up
 
 	if cmd.Description != nil {
 		p.UpdateDescription(*cmd.Description)
-	}
-
-	if cmd.Audiences != nil {
-		p.UpdateAudiences(*cmd.Audiences)
 	}
 
 	if cmd.Issuer != nil {

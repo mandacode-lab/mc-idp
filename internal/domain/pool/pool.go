@@ -3,7 +3,6 @@ package pool
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
@@ -11,7 +10,6 @@ type Pool struct {
 	id          PoolID
 	name        PoolName
 	description PoolDescription
-	audiences   []domain.Audience
 	attributes  map[attr.AttributeID]PoolAttribute
 	issuer      Issuer
 	createdAt   time.Time
@@ -22,7 +20,6 @@ func NewPool(
 	id PoolID,
 	name PoolName,
 	description PoolDescription,
-	audiences []domain.Audience,
 	attributes []PoolAttribute,
 	issuer Issuer,
 	createdAt time.Time,
@@ -38,7 +35,6 @@ func NewPool(
 		id:          id,
 		name:        name,
 		description: description,
-		audiences:   audiences,
 		attributes:  attrMap,
 		issuer:      issuer,
 		createdAt:   createdAt,
@@ -49,7 +45,6 @@ func NewPool(
 func (p *Pool) ID() PoolID                   { return p.id }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }
-func (p *Pool) Audiences() []domain.Audience { return p.audiences }
 func (p *Pool) Attributes() map[attr.AttributeID]PoolAttribute {
 	return p.attributes
 }

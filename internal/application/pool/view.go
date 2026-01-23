@@ -16,7 +16,6 @@ type PoolView struct {
 	ID          string
 	Name        string
 	Description string
-	Audiences   []string
 	Issuer      string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -39,16 +38,10 @@ func NewPoolAttributeSliceFromDomain(attrs []*pool.PoolAttribute) []PoolAttribut
 }
 
 func NewPoolFromDomain(p *pool.Pool) PoolView {
-	audiences := make([]string, len(p.Audiences()))
-	for i, a := range p.Audiences() {
-		audiences[i] = string(a)
-	}
-
 	return PoolView{
 		ID:          string(p.ID()),
 		Name:        string(p.Name()),
 		Description: string(p.Description()),
-		Audiences:   audiences,
 		Issuer:      string(p.Issuer()),
 		CreatedAt:   p.CreatedAt(),
 		UpdatedAt:   p.UpdatedAt(),
