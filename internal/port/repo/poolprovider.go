@@ -11,26 +11,26 @@ import (
 
 // PoolProviderAttributeView includes pool provider with its attribute definitions for validation
 type PoolProviderAttributeView struct {
-	PoolID            pool.PoolID
-	ProviderID        provider.ProviderID
+	PoolID            pool.PoolInternalID
+	ProviderID        provider.ProviderInternalID
 	Enabled           bool
 	AttributeMappings map[attr.AttributeID]*attr.Attribute
 }
 
 type PoolProviderRepositoryListFilter struct {
-	PoolID     *pool.PoolID
-	ProviderID *provider.ProviderID
+	PoolID     *pool.PoolInternalID
+	ProviderID *provider.ProviderInternalID
 	Enabled    *bool
 }
 
 type PoolProviderRepository interface {
 	Create(ctx context.Context, pp *poolprovider.PoolProvider) error
-	CreateWithTx(ctx context.Context, tx Tx, pp *poolprovider.PoolProvider) error
-	FindByPoolAndProvider(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*poolprovider.PoolProvider, error)
-	FindByPoolAndProviderWithAttr(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*PoolProviderAttributeView, error)
-	FindByPoolID(ctx context.Context, poolID pool.PoolID, opts ListOptions, filter *PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error)
+	CreateTx(ctx context.Context, tx Tx, pp *poolprovider.PoolProvider) error
 	Update(ctx context.Context, pp *poolprovider.PoolProvider) error
-	UpdateWithTx(ctx context.Context, tx Tx, pp *poolprovider.PoolProvider) error
-	Delete(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) error
-	DeleteWithTx(ctx context.Context, tx Tx, poolID pool.PoolID, providerID provider.ProviderID) error
+	UpdateTx(ctx context.Context, tx Tx, pp *poolprovider.PoolProvider) error
+	Delete(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) error
+	DeleteTx(ctx context.Context, tx Tx, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) error
+	FindByPoolID(ctx context.Context, poolID pool.PoolInternalID, opts ListOptions, filter *PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error)
+	FindByPoolAndProvider(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) (*poolprovider.PoolProvider, error)
+	FindByPoolAndProviderWithAttr(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) (*PoolProviderAttributeView, error)
 }

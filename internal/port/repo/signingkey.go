@@ -8,17 +8,17 @@ import (
 )
 
 type SigningKeyRepositoryListFilter struct {
-	PoolID *pool.PoolID
+	PoolID *pool.PoolInternalID
 	Active *bool
 	KeyID  *signingkey.KeyID
 }
 
 type SigningKeyRepository interface {
 	Create(ctx context.Context, key *signingkey.SigningKey) error
-	CreateWithTx(ctx context.Context, tx Tx, key *signingkey.SigningKey) error
+	CreateTx(ctx context.Context, tx Tx, key *signingkey.SigningKey) error
 	Update(ctx context.Context, key signingkey.SigningKey) error
-	UpdateWithTx(ctx context.Context, tx Tx, key signingkey.SigningKey) error
+	UpdateTx(ctx context.Context, tx Tx, key signingkey.SigningKey) error
 	Delete(ctx context.Context, keyID signingkey.KeyID) error
-	DeleteWithTx(ctx context.Context, tx Tx, keyID signingkey.KeyID) error
+	DeleteTx(ctx context.Context, tx Tx, keyID signingkey.KeyID) error
 	Find(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error)
 }

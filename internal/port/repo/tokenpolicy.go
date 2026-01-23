@@ -20,11 +20,11 @@ type TokenPolicySigningKeyView struct {
 
 type TokenPolicyRepository interface {
 	Create(ctx context.Context, tp *tokenpolicy.TokenPolicy) error
-	CreateWithTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) error
+	CreateTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) error
 	Update(ctx context.Context, tp *tokenpolicy.TokenPolicy) error
-	UpdateWithTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) error
+	UpdateTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) error
 	Delete(ctx context.Context, id tokenpolicy.TokenPolicyID) error
-	DeleteWithTx(ctx context.Context, tx Tx, id tokenpolicy.TokenPolicyID) error
+	DeleteTx(ctx context.Context, tx Tx, id tokenpolicy.TokenPolicyID) error
 	DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error
 	FindByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*tokenpolicy.TokenPolicy, error)
 	FindByPoolID(ctx context.Context, poolID pool.PoolID, opts ListOptions, filter *TokenPolicyRepositoryListFilter) ([]*tokenpolicy.TokenPolicy, error)
