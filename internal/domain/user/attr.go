@@ -6,7 +6,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
-type AttributeValue []byte
+type AttributeValue string
 
 type UserAttribute struct {
 	attributeID attr.AttributeID
