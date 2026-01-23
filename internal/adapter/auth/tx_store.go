@@ -1,0 +1,113 @@
+package auth
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	authport "github.com/mandacode-com/mandacode-idp/internal/port/auth"
+	"github.com/redis/go-redis/v9"
+)
+
+// TransactionStore implements authport.AuthTransactionStore using Redis.
+type TransactionStore struct {
+	client *redis.Client
+	ttl    time.Duration
+}
+
+// NewTransactionStore creates a new Redis transaction store.
+func NewTransactionStore(client *redis.Client, ttl time.Duration) *TransactionStore {
+	return &TransactionStore{
+		client: client,
+		ttl:    ttl,
+	}
+}
+
+// Ensure TransactionStore implements authport.AuthTransactionStore.
+var _ authport.AuthTransactionStore = (*TransactionStore)(nil)
+
+// Save saves an auth transaction to Redis with TTL.
+func (s *TransactionStore) Save(ctx context.Context, tx *authport.AuthTransaction) error {
+	key := s.key(tx.State)
+
+	data, err := s.serialize(tx)
+	if err != nil {
+		return err
+	}
+
+	return s.client.Set(ctx, key, data, s.ttl).Err()
+}
+
+// Get retrieves an auth transaction from Redis by state.
+func (s *TransactionStore) Get(ctx context.Context, state string) (*authport.AuthTransaction, error) {
+	key := s.key(state)
+
+	data, err := s.client.Get(ctx, key).Bytes()
+	if err != nil {
+		if err == redis.Nil {
+			return nil, nil // Not found
+		}
+		return nil, err
+	}
+
+	return s.deserialize(data)
+}
+
+// Delete removes an auth transaction from Redis.
+func (s *TransactionStore) Delete(ctx context.Context, state string) error {
+	key := s.key(state)
+	return s.client.Del(ctx, key).Err()
+}
+
+// key generates the Redis key for an auth transaction.
+func (s *TransactionStore) key(state string) string {
+	return fmt.Sprintf("auth:tx:%s", state)
+}
+
+// redisTx is the internal representation for JSON serialization.
+type redisTx struct {
+	PoolID       string  `json:"pool_id"`
+	ProviderID   string  `json:"provider_id"`
+	ClientID     string  `json:"client_id"`
+	State        string  `json:"state"`
+	Nonce        string  `json:"nonce"`
+	RedirectURI  string  `json:"redirect_uri"`
+	CodeVerifier *string `json:"code_verifier,omitempty"`
+}
+
+// serialize converts an AuthTransaction to JSON bytes.
+func (s *TransactionStore) serialize(tx *authport.AuthTransaction) ([]byte, error) {
+	rtx := &redisTx{
+		PoolID:       string(tx.PoolID),
+		ProviderID:   string(tx.ProviderID),
+		ClientID:     string(tx.ClientID),
+		State:        tx.State,
+		Nonce:        tx.Nonce,
+		RedirectURI:  tx.RedirectURI,
+		CodeVerifier: tx.CodeVerifier,
+	}
+
+	return json.Marshal(rtx)
+}
+
+// deserialize converts JSON bytes to an AuthTransaction.
+func (s *TransactionStore) deserialize(data []byte) (*authport.AuthTransaction, error) {
+	var rtx redisTx
+	if err := json.Unmarshal(data, &rtx); err != nil {
+		return nil, err
+	}
+
+	return &authport.AuthTransaction{
+		PoolID:       pool.PoolID(rtx.PoolID),
+		ProviderID:   provider.ProviderID(rtx.ProviderID),
+		ClientID:     client.ClientID(rtx.ClientID),
+		State:        rtx.State,
+		Nonce:        rtx.Nonce,
+		RedirectURI:  rtx.RedirectURI,
+		CodeVerifier: rtx.CodeVerifier,
+	}, nil
+}
