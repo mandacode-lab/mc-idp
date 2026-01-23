@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -33,11 +34,11 @@ var _ UpdateClientService = (*updateClientService)(nil)
 func (s *updateClientService) Execute(ctx context.Context, cmd UpdateClientCmd) error {
 	c, err := s.clientRepo.FindByID(ctx, cmd.ID)
 	if err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to find client", err)
 	}
 
 	if c == nil {
-		return err
+		return merr.New(merr.ErrNotFound, "client not found", nil)
 	}
 
 	// Update fields if provided
@@ -49,7 +50,7 @@ func (s *updateClientService) Execute(ctx context.Context, cmd UpdateClientCmd) 
 	}
 
 	if err := s.clientRepo.Update(ctx, c); err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to update client", err)
 	}
 
 	return nil

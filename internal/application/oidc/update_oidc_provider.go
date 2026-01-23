@@ -3,6 +3,7 @@ package oidc
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -35,16 +36,16 @@ var _ UpdateOIDCProviderService = (*updateOIDCProviderService)(nil)
 func (s *updateOIDCProviderService) Execute(ctx context.Context, cmd UpdateOIDCProviderCmd) error {
 	p, err := s.providerRepo.FindByID(ctx, cmd.ProviderID)
 	if err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to find provider", err)
 	}
 
 	if p == nil {
-		return err
+		return merr.New(merr.ErrNotFound, "provider not found", nil)
 	}
 
 	oidc := p.OIDC()
 	if oidc == nil {
-		return err
+		return merr.New(merr.ErrNotFound, "OIDC provider not found", nil)
 	}
 
 	// Create updated OIDCProvider with new values
@@ -61,7 +62,7 @@ func (s *updateOIDCProviderService) Execute(ctx context.Context, cmd UpdateOIDCP
 	p.UpdateOIDC(updatedOIDC)
 
 	if err := s.providerRepo.Update(ctx, p); err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to update provider", err)
 	}
 
 	return nil

@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -34,11 +35,11 @@ func NewGetUserAttributesService(userRepo repo.UserRepository) GetUserAttributes
 func (s *getUserAttributesService) Execute(ctx context.Context, cmd GetUserAttributesCmd) (*GetUserAttributesResult, error) {
 	u, err := s.userRepo.FindByID(ctx, cmd.UserID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
 	}
 
 	if u == nil {
-		return nil, err
+		return nil, merr.New(merr.ErrNotFound, "user not found", nil)
 	}
 
 	attrs := make(map[string]UserAttributeView)

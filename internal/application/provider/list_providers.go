@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -45,7 +46,7 @@ func (s *listProvidersService) Execute(ctx context.Context, cmd ListProvidersCmd
 		Enabled:      cmd.Enabled,
 	})
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to list providers", err)
 	}
 
 	return &ListProvidersResult{

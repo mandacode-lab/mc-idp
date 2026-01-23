@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -44,7 +45,7 @@ func (s *createAttributeService) Execute(ctx context.Context, cmd CreateAttribut
 	// Generate AttributeID using ULID
 	attributeIDStr, err := s.randGen.GenerateULID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate attribute ID", err)
 	}
 	attributeID := attr.AttributeID(attributeIDStr)
 
@@ -59,7 +60,7 @@ func (s *createAttributeService) Execute(ctx context.Context, cmd CreateAttribut
 	)
 
 	if err := s.attrRepo.Create(ctx, attribute); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create attribute", err)
 	}
 
 	return &CreateAttributeResult{

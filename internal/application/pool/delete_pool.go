@@ -3,6 +3,7 @@ package pool
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -29,7 +30,7 @@ var _ DeletePoolService = (*deletePoolService)(nil)
 
 func (s *deletePoolService) Execute(ctx context.Context, cmd DeletePoolCmd) error {
 	if err := s.poolRepo.Delete(ctx, cmd.PoolID); err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to delete pool", err)
 	}
 
 	return nil

@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
@@ -41,7 +42,7 @@ var _ CreatePoolService = (*createPoolService)(nil)
 func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*CreatePoolResult, error) {
 	poolIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate pool ID", err)
 	}
 
 	now := time.Now()
@@ -59,7 +60,7 @@ func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*Cr
 	)
 
 	if err := s.poolRepo.Create(ctx, newPool); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool", err)
 	}
 
 	return &CreatePoolResult{

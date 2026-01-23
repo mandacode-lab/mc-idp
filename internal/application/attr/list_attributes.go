@@ -3,6 +3,7 @@ package attr
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -43,7 +44,7 @@ func (s *listAttributesService) Execute(ctx context.Context, cmd ListAttributesC
 		DataType:     cmd.DataType,
 	})
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to list attributes", err)
 	}
 
 	return &ListAttributesResult{

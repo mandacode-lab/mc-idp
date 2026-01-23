@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
@@ -45,17 +46,17 @@ var _ RotateClientSecretService = (*rotateClientSecretService)(nil)
 func (s *rotateClientSecretService) Execute(ctx context.Context, cmd RotateClientSecretCmd) (*RotateClientSecretResult, error) {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ClientID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
 	}
 
 	if c == nil {
-		return nil, err
+		return nil, merr.New(merr.ErrNotFound, "client not found", nil)
 	}
 
 	// Generate new Secret
 	secretStr, err := s.rand.GenerateRandomString(64)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate secret", err)
 	}
 	secretBytes := []byte(secretStr)
 
@@ -63,14 +64,14 @@ func (s *rotateClientSecretService) Execute(ctx context.Context, cmd RotateClien
 	secureSecret := domain.NewSecureBytes(secretBytes)
 	encryptedSecret, err := s.encryptor.Encrypt(secureSecret)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt secret", err)
 	}
 
 	// Update client secret
 	c.UpdateSecret(client.EncryptedSecret(encryptedSecret))
 
 	if err := s.clientRepo.Update(ctx, c); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to update client", err)
 	}
 
 	return &RotateClientSecretResult{

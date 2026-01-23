@@ -3,6 +3,7 @@ package signingkey
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -29,7 +30,7 @@ var _ DeleteSigningKeyService = (*deleteSigningKeyService)(nil)
 
 func (s *deleteSigningKeyService) Execute(ctx context.Context, cmd DeleteSigningKeyCmd) error {
 	if err := s.signingKeyRepo.Delete(ctx, cmd.KeyID); err != nil {
-		return err
+		return merr.New(merr.ErrInternalServerError, "failed to delete signing key", err)
 	}
 
 	return nil

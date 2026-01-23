@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -34,11 +35,11 @@ var _ GetProviderService = (*getProviderService)(nil)
 func (s *getProviderService) Execute(ctx context.Context, cmd GetProviderCmd) (*GetProviderResult, error) {
 	p, err := s.providerRepo.FindByID(ctx, cmd.ProviderID)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
 	}
 
 	if p == nil {
-		return nil, err
+		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
 	}
 
 	return &GetProviderResult{

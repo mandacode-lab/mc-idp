@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
@@ -55,21 +56,21 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 	// Generate UserID
 	userIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate user ID", err)
 	}
 	userID := user.UserID(userIDStr)
 
 	// Generate Subject (auto-generated)
 	subjectStr, err := s.randGen.GenerateUUID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate subject", err)
 	}
 	subject := user.Subject(subjectStr)
 
 	// Generate UserProviderID
 	userProviderIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate user provider ID", err)
 	}
 	userProviderID := userprovider.UserProviderID(userProviderIDStr)
 
@@ -99,12 +100,12 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 	err = s.txManager.WithTx(ctx, func(tx repo.Tx) error {
 		// Create user
 		if err := s.userRepo.CreateWithTx(ctx, tx, newUser); err != nil {
-			return err
+			return merr.New(merr.ErrInternalServerError, "failed to create user", err)
 		}
 
 		// Create user provider
 		if err := s.userProviderRepo.CreateWithTx(ctx, tx, newUserProvider); err != nil {
-			return err
+			return merr.New(merr.ErrInternalServerError, "failed to create user provider", err)
 		}
 
 		createdUser = newUser

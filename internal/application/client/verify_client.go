@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -42,7 +43,7 @@ func (s *verifyClientService) Execute(ctx context.Context, cmd VerifyClientCmd) 
 	// Find client by ClientID
 	c, err := s.clientRepo.FindByClientID(ctx, client.ClientID(cmd.ClientID))
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
 	}
 
 	if c == nil {
@@ -54,7 +55,7 @@ func (s *verifyClientService) Execute(ctx context.Context, cmd VerifyClientCmd) 
 	// Decrypt stored secret
 	decryptedSecret, err := s.encryptor.Decrypt([]byte(c.Secret()))
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt secret", err)
 	}
 
 	// Compare with input secret bytes (this will consume decryptedSecret)

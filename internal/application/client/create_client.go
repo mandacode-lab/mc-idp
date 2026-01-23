@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
@@ -51,21 +52,21 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	// Generate InternalID using ULID
 	internalIDStr, err := s.rand.GenerateULID()
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
 	}
 	internalID := client.InternalID(internalIDStr)
 
 	// Generate ClientID
 	clientIDStr, err := s.rand.GenerateRandomString(32)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate client ID", err)
 	}
 	clientID := client.ClientID(clientIDStr)
 
 	// Generate Secret
 	secretStr, err := s.rand.GenerateRandomString(64)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to generate secret", err)
 	}
 	secretBytes := []byte(secretStr)
 
@@ -73,7 +74,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	secureSecret := domain.NewSecureBytes(secretBytes)
 	encryptedSecret, err := s.encryptor.Encrypt(secureSecret)
 	if err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt secret", err)
 	}
 
 	// Create client
@@ -89,7 +90,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	)
 
 	if err := s.clientRepo.Create(ctx, newClient); err != nil {
-		return nil, err
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create client", err)
 	}
 
 	// Prepare result
