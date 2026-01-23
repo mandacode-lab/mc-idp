@@ -8,7 +8,15 @@ func (p ProviderID) String() string {
 
 type ProviderName string
 
+func (p ProviderName) String() string {
+	return string(p)
+}
+
 type AuthProviderType string
+
+func (apt AuthProviderType) String() string {
+	return string(apt)
+}
 
 const (
 	// AuthProviderTypeUserpass AuthProviderType = "USERPASS"

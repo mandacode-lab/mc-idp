@@ -14,6 +14,10 @@ func (p PoolName) String() string {
 
 type PoolDescription string
 
+func (p PoolDescription) String() string {
+	return string(p)
+}
+
 type Issuer string
 
 func (i Issuer) String() string {

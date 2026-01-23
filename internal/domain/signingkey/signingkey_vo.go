@@ -104,3 +104,8 @@ func (s KeyStatus) Validate() error {
 }
 
 type EncryptedSecret []byte
+
+// Bytes returns the encrypted secret as bytes
+func (e EncryptedSecret) Bytes() []byte {
+	return []byte(e)
+}

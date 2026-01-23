@@ -7,7 +7,15 @@ import (
 
 type AttributeID string
 
+func (a AttributeID) String() string {
+	return string(a)
+}
+
 type AttributeName string
+
+func (a AttributeName) String() string {
+	return string(a)
+}
 
 type AttributeDataType string
 
