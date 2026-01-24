@@ -62,17 +62,13 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 
 	// Find access token policy
-	accessTokenType := tokenpolicy.TokenTypeAccess
-	accessPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, sessionData.PoolID, repo.ListOptions{Limit: 1}, &repo.TokenPolicyRepositoryListFilter{
-		TokenType: &accessTokenType,
-	})
+	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, sessionData.PoolID, tokenpolicy.TokenTypeAccess)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find access token policy", err)
 	}
-	if len(accessPolicyViews) == 0 {
+	if accessPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "access token policy not found", nil)
 	}
-	accessPolicyView := accessPolicyViews[0]
 	if accessPolicyView.CurrentSigningKey == nil {
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for access token", nil)
 	}
@@ -106,16 +102,13 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 
 	// Find refresh token policy
 	refreshTokenType := tokenpolicy.TokenTypeRefresh
-	refreshPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, sessionData.PoolID, repo.ListOptions{Limit: 1}, &repo.TokenPolicyRepositoryListFilter{
-		TokenType: &refreshTokenType,
-	})
+	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, sessionData.PoolID, refreshTokenType)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find refresh token policy", err)
 	}
-	if len(refreshPolicyViews) == 0 {
+	if refreshPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "refresh token policy not found", nil)
 	}
-	refreshPolicyView := refreshPolicyViews[0]
 	if refreshPolicyView.CurrentSigningKey == nil {
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for refresh token", nil)
 	}

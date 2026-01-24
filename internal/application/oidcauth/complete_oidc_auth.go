@@ -102,15 +102,16 @@ func NewCompleteOIDCAuthService(
 var _ CompleteOIDCAuthService = (*completeOIDCAuthService)(nil)
 
 func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCAuthCmd) (*CompleteOIDCAuthResult, error) {
+	// Retrieve auth transaction
 	authTx, err := s.authStore.Get(ctx, cmd.State)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to get auth transaction", err)
 	}
-
 	if authTx == nil {
 		return nil, merr.New(merr.ErrBadRequest, "invalid state", nil)
 	}
 
+	// Ensure auth transaction is deleted after processing
 	defer func() {
 		_ = s.authStore.Delete(ctx, cmd.State)
 	}()
@@ -162,9 +163,19 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Exchange code for tokens
+	// clientSecret
+	encryptedClientSecret := prov.OIDC().ClientSecret()
+	clientSecret, err := s.encryptor.Decrypt(encryptedClientSecret)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt client secret", err)
+	}
 	exInput := &oidc.ExchangeCodeInput{
-		Code:         cmd.Code,
+		IssureURL:    prov.OIDC().IssuerURL(),
 		RedirectURI:  authTx.RedirectURI,
+		ClientID:     prov.OIDC().ClientID(),
+		ClientSecret: clientSecret,
+		Scopes:       prov.OIDC().Scopes(),
+		Code:         cmd.Code,
 		CodeVerifier: authTx.CodeVerifier,
 	}
 	exResult, err := s.oidcProvider.ExchangeCode(ctx, exInput)
@@ -179,12 +190,13 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	var usr *user.User
+	// If user provider exists, fetch user
 	if userProvider != nil {
 		usr, err = s.userRepo.FindByID(ctx, userProvider.UserID())
 		if err != nil {
 			return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
 		}
-	} else {
+	} else { // Otherwise, register new user
 		// Build attribute map using pool provider view with type validation
 		attrMap := make(map[attr.AttributeInternalID]user.UserAttribute)
 		now := time.Now()
@@ -231,24 +243,20 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 				attrMap,
 			)
 			return err
-		})
+		}) // End user registration transaction
 		if err != nil {
 			return nil, merr.New(merr.ErrInternalServerError, "failed to register user", err)
 		}
 	}
 
 	// Find access token policy
-	accessTokenType := tokenpolicy.TokenTypeAccess
-	accessPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, authTx.PoolID, repo.ListOptions{Limit: 1}, &repo.TokenPolicyRepositoryListFilter{
-		TokenType: &accessTokenType,
-	})
+	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, authTx.PoolID, tokenpolicy.TokenTypeAccess)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find access token policy", err)
 	}
-	if len(accessPolicyViews) == 0 {
+	if accessPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "access token policy not found", nil)
 	}
-	accessPolicyView := accessPolicyViews[0]
 	if accessPolicyView.CurrentSigningKey == nil {
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for access token", nil)
 	}
@@ -288,16 +296,13 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 
 	// Find refresh token policy
 	refreshTokenType := tokenpolicy.TokenTypeRefresh
-	refreshPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, authTx.PoolID, repo.ListOptions{Limit: 1}, &repo.TokenPolicyRepositoryListFilter{
-		TokenType: &refreshTokenType,
-	})
+	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, authTx.PoolID, refreshTokenType)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find refresh token policy", err)
 	}
-	if len(refreshPolicyViews) == 0 {
+	if refreshPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "refresh token policy not found", nil)
 	}
-	refreshPolicyView := refreshPolicyViews[0]
 	if refreshPolicyView.CurrentSigningKey == nil {
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for refresh token", nil)
 	}
