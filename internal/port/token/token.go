@@ -21,10 +21,10 @@ type SigningKey struct {
 
 type AccessTokenClaims struct {
 	Issuer   pool.Issuer
-	Audience []domain.Audience
 	Subject  user.Subject
 	PoolID   pool.PoolID
 	ClientID client.ClientID
+	Audience []domain.Audience
 	Roles    []user.Role
 }
 

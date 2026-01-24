@@ -4,35 +4,31 @@ import (
 	"context"
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
-// RefreshTokenSession represents a refresh token session.
-type RefreshTokenSession struct {
-	Token      string
-	Subject    user.Subject
-	ClientID   client.ClientID
-	PoolID     pool.PoolID
-	ProviderID provider.ProviderID
-	IssuedAt   time.Time
-	ExpiresAt  time.Time
-	RevokedAt  *time.Time
+// RefreshSessionData represents a refresh token session.
+type RefreshSessionData struct {
+	Issuer   pool.Issuer
+	Subject  user.Subject
+	PoolID   pool.PoolID
+	ClientID client.ClientID
+	Audience []domain.Audience
+	Roles    []user.Role
+	IssuedAt time.Time
 }
 
 // RefreshTokenStore defines the interface for storing and retrieving refresh token sessions.
 type RefreshTokenStore interface {
-	// Save saves a refresh token session.
-	Save(ctx context.Context, session *RefreshTokenSession) error
+	// Set stores a refresh token session with the token as key
+	Set(ctx context.Context, token string, data *RefreshSessionData) error
 
-	// Find finds a refresh token session by token.
-	Find(ctx context.Context, token string) (*RefreshTokenSession, error)
+	// Get retrieves a refresh token session by token
+	Get(ctx context.Context, token string) (*RefreshSessionData, error)
 
-	// Revoke revokes a refresh token session by token.
-	Revoke(ctx context.Context, token string) error
-
-	// Delete deletes a refresh token session by token.
-	Delete(ctx context.Context, token string) error
+	// Delete removes a refresh token session
+	Del(ctx context.Context, token string) error
 }

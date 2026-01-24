@@ -1,0 +1,141 @@
+package session
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"time"
+
+	"github.com/mandacode-com/mandacode-idp/internal/domain"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	sessionport "github.com/mandacode-com/mandacode-idp/internal/port/session"
+	"github.com/redis/go-redis/v9"
+)
+
+// RefreshTokenStore implements sessionport.RefreshTokenStore using Redis.
+type RefreshTokenStore struct {
+	client *redis.Client
+	ttl    time.Duration
+}
+
+// NewRefreshTokenStore creates a new Redis refresh token store.
+func NewRefreshTokenStore(client *redis.Client, ttl time.Duration) *RefreshTokenStore {
+	return &RefreshTokenStore{
+		client: client,
+		ttl:    ttl,
+	}
+}
+
+// Ensure RefreshTokenStore implements sessionport.RefreshTokenStore.
+var _ sessionport.RefreshTokenStore = (*RefreshTokenStore)(nil)
+
+// Set stores a refresh token session with the token as key.
+func (s *RefreshTokenStore) Set(ctx context.Context, token string, data *sessionport.RefreshSessionData) error {
+	key := s.key(token)
+
+	bytes, err := s.serialize(data)
+	if err != nil {
+		return fmt.Errorf("failed to serialize session data: %w", err)
+	}
+
+	if err := s.client.Set(ctx, key, bytes, s.ttl).Err(); err != nil {
+		return fmt.Errorf("failed to store session: %w", err)
+	}
+
+	return nil
+}
+
+// Get retrieves a refresh token session by token.
+func (s *RefreshTokenStore) Get(ctx context.Context, token string) (*sessionport.RefreshSessionData, error) {
+	key := s.key(token)
+
+	bytes, err := s.client.Get(ctx, key).Bytes()
+	if err != nil {
+		if err == redis.Nil {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to get session: %w", err)
+	}
+
+	return s.deserialize(bytes)
+}
+
+// Del removes a refresh token session.
+func (s *RefreshTokenStore) Del(ctx context.Context, token string) error {
+	key := s.key(token)
+	if err := s.client.Del(ctx, key).Err(); err != nil {
+		return fmt.Errorf("failed to delete session: %w", err)
+	}
+	return nil
+}
+
+// key generates the Redis key for a refresh token session.
+func (s *RefreshTokenStore) key(token string) string {
+	return fmt.Sprintf("refresh:%s", token)
+}
+
+// redisSession is the internal representation for JSON serialization.
+type redisSession struct {
+	Issuer   string   `json:"issuer"`
+	Subject  string   `json:"subject"`
+	PoolID   string   `json:"pool_id"`
+	ClientID string   `json:"client_id"`
+	Audience []string `json:"audience"`
+	Roles    []string `json:"roles"`
+	IssuedAt int64    `json:"issued_at"`
+}
+
+// serialize converts RefreshSessionData to JSON bytes.
+func (s *RefreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]byte, error) {
+	audiences := make([]string, len(data.Audience))
+	for i, a := range data.Audience {
+		audiences[i] = string(a)
+	}
+
+	roles := make([]string, len(data.Roles))
+	for i, r := range data.Roles {
+		roles[i] = string(r)
+	}
+
+	rs := &redisSession{
+		Issuer:   string(data.Issuer),
+		Subject:  string(data.Subject),
+		PoolID:   string(data.PoolID),
+		ClientID: string(data.ClientID),
+		Audience: audiences,
+		Roles:    roles,
+		IssuedAt: data.IssuedAt.Unix(),
+	}
+
+	return json.Marshal(rs)
+}
+
+// deserialize converts JSON bytes to RefreshSessionData.
+func (s *RefreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessionData, error) {
+	var rs redisSession
+	if err := json.Unmarshal(bytes, &rs); err != nil {
+		return nil, fmt.Errorf("failed to deserialize session: %w", err)
+	}
+
+	audiences := make([]domain.Audience, len(rs.Audience))
+	for i, a := range rs.Audience {
+		audiences[i] = domain.Audience(a)
+	}
+
+	roles := make([]user.Role, len(rs.Roles))
+	for i, r := range rs.Roles {
+		roles[i] = user.Role(r)
+	}
+
+	return &sessionport.RefreshSessionData{
+		Issuer:   pool.Issuer(rs.Issuer),
+		Subject:  user.Subject(rs.Subject),
+		PoolID:   pool.PoolID(rs.PoolID),
+		ClientID: client.ClientID(rs.ClientID),
+		Audience: audiences,
+		Roles:    roles,
+		IssuedAt: time.Unix(rs.IssuedAt, 0),
+	}, nil
+}
