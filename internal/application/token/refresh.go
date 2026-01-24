@@ -62,7 +62,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 
 	// Find access token policy
-	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, sessionData.PoolID, tokenpolicy.TokenTypeAccess)
+	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDAndType(ctx, sessionData.PoolID, tokenpolicy.TokenTypeAccess)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find access token policy", err)
 	}
@@ -102,7 +102,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 
 	// Find refresh token policy
 	refreshTokenType := tokenpolicy.TokenTypeRefresh
-	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, sessionData.PoolID, refreshTokenType)
+	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDAndType(ctx, sessionData.PoolID, refreshTokenType)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find refresh token policy", err)
 	}
