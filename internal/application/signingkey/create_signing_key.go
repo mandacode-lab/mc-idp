@@ -82,18 +82,13 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	}
 
 	// Create signing key entity
-	now := time.Now()
 	newSigningKey := signingkey.NewSigningKey(
 		internalID,
 		keyPair.KeyID,
 		cmd.Algorithm,
-		signingkey.KeyStatusActive,
 		signingkey.EncryptedSecret(encryptedSecret),
 		publicKey,
-		nil, // rotatedAt
-		nil, // expiresAt
-		now,
-		now,
+		time.Now(),
 	)
 
 	// Save to repository

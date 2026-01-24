@@ -8,36 +8,15 @@ import (
 
 type SigningKeyView struct {
 	KID       string
-	PoolID    string
 	Algorithm string
-	Status    string
-	RotatedAt *time.Time
-	ExpiresAt *time.Time
 	CreatedAt time.Time
-	UpdatedAt time.Time
 }
 
 func NewSigningKeyFromDomain(k *signingkey.SigningKey) SigningKeyView {
-	var expiresAt *time.Time
-	if k.ExpiresAt() != nil {
-		expCopy := *k.ExpiresAt()
-		expiresAt = &expCopy
-	}
-
-	var rotatedAt *time.Time
-	if k.RotatedAt() != nil {
-		rotCopy := *k.RotatedAt()
-		rotatedAt = &rotCopy
-	}
-
 	return SigningKeyView{
-		KID:       string(k.KID()),
-		Algorithm: string(k.Algorithm()),
-		Status:    string(k.Status()),
-		RotatedAt: rotatedAt,
-		ExpiresAt: expiresAt,
+		KID:       k.KID().String(),
+		Algorithm: k.Algorithm().String(),
 		CreatedAt: k.CreatedAt(),
-		UpdatedAt: k.UpdatedAt(),
 	}
 }
 

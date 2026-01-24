@@ -11,20 +11,13 @@ import (
 // Create creates a new signing key.
 func (r *Repository) Create(ctx context.Context, key *signingkey.SigningKey) error {
 	create := r.client.SigningKey.Create().
-		SetID(key.KID().String()).
+		SetID(key.InternalID().String()).
+		SetKeyID(key.KID().String()).
 		SetAlgorithm(key.Algorithm()).
-		SetStatus(key.Status()).
 		SetEncryptedSecret(key.Secret().Bytes())
 
 	if key.Public() != nil {
 		create = create.SetPublicKey(key.Public().Bytes())
-	}
-
-	if key.RotatedAt() != nil {
-		create = create.SetRotatedAt(*key.RotatedAt())
-	}
-	if key.ExpiresAt() != nil {
-		create = create.SetExpiresAt(*key.ExpiresAt())
 	}
 
 	_, err := create.Save(ctx)
@@ -39,20 +32,13 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, key *signingkey.S
 	}
 
 	create := entTx.SigningKey.Create().
-		SetID(key.KID().String()).
+		SetID(key.InternalID().String()).
+		SetKeyID(key.KID().String()).
 		SetAlgorithm(key.Algorithm()).
-		SetStatus(key.Status()).
 		SetEncryptedSecret(key.Secret().Bytes())
 
 	if key.Public() != nil {
 		create = create.SetPublicKey(key.Public().Bytes())
-	}
-
-	if key.RotatedAt() != nil {
-		create = create.SetRotatedAt(*key.RotatedAt())
-	}
-	if key.ExpiresAt() != nil {
-		create = create.SetExpiresAt(*key.ExpiresAt())
 	}
 
 	_, err := create.Save(ctx)

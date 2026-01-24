@@ -26,8 +26,8 @@ func (tt TokenType) String() string {
 
 const (
 	TokenTypeAccess  TokenType = "ACCESS"
-	TokenTypeID      TokenType = "ID"
 	TokenTypeRefresh TokenType = "REFRESH"
+	TokenTypeID      TokenType = "ID"
 )
 
 func (tt TokenType) Values() []string {

@@ -24,8 +24,6 @@ func (SigningKey) Fields() []ent.Field {
 			Unique(),
 		field.Enum("algorithm").
 			GoType(signingkey.KeyAlgorithm("")),
-		field.Enum("status").
-			GoType(signingkey.KeyStatus("")),
 		field.Bytes("encrypted_secret").
 			Sensitive().
 			Comment("KMS encrypted signing key material"),
@@ -33,17 +31,8 @@ func (SigningKey) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Comment("Public key for asymmetric algorithms"),
-		field.Time("rotated_at").
-			Optional().
-			Nillable(),
-		field.Time("expires_at").
-			Optional().
-			Nillable(),
 		field.Time("created_at").
 			Default(time.Now),
-		field.Time("updated_at").
-			Default(time.Now).
-			UpdateDefault(time.Now),
 	}
 }
 

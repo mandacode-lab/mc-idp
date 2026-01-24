@@ -34,12 +34,6 @@ func (_c *SigningKeyCreate) SetAlgorithm(v signingkey.KeyAlgorithm) *SigningKeyC
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *SigningKeyCreate) SetStatus(v signingkey.KeyStatus) *SigningKeyCreate {
-	_c.mutation.SetStatus(v)
-	return _c
-}
-
 // SetEncryptedSecret sets the "encrypted_secret" field.
 func (_c *SigningKeyCreate) SetEncryptedSecret(v []byte) *SigningKeyCreate {
 	_c.mutation.SetEncryptedSecret(v)
@@ -49,34 +43,6 @@ func (_c *SigningKeyCreate) SetEncryptedSecret(v []byte) *SigningKeyCreate {
 // SetPublicKey sets the "public_key" field.
 func (_c *SigningKeyCreate) SetPublicKey(v []byte) *SigningKeyCreate {
 	_c.mutation.SetPublicKey(v)
-	return _c
-}
-
-// SetRotatedAt sets the "rotated_at" field.
-func (_c *SigningKeyCreate) SetRotatedAt(v time.Time) *SigningKeyCreate {
-	_c.mutation.SetRotatedAt(v)
-	return _c
-}
-
-// SetNillableRotatedAt sets the "rotated_at" field if the given value is not nil.
-func (_c *SigningKeyCreate) SetNillableRotatedAt(v *time.Time) *SigningKeyCreate {
-	if v != nil {
-		_c.SetRotatedAt(*v)
-	}
-	return _c
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (_c *SigningKeyCreate) SetExpiresAt(v time.Time) *SigningKeyCreate {
-	_c.mutation.SetExpiresAt(v)
-	return _c
-}
-
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_c *SigningKeyCreate) SetNillableExpiresAt(v *time.Time) *SigningKeyCreate {
-	if v != nil {
-		_c.SetExpiresAt(*v)
-	}
 	return _c
 }
 
@@ -90,20 +56,6 @@ func (_c *SigningKeyCreate) SetCreatedAt(v time.Time) *SigningKeyCreate {
 func (_c *SigningKeyCreate) SetNillableCreatedAt(v *time.Time) *SigningKeyCreate {
 	if v != nil {
 		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_c *SigningKeyCreate) SetUpdatedAt(v time.Time) *SigningKeyCreate {
-	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SigningKeyCreate) SetNillableUpdatedAt(v *time.Time) *SigningKeyCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
 	}
 	return _c
 }
@@ -168,10 +120,6 @@ func (_c *SigningKeyCreate) defaults() {
 		v := entsigningkey.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		v := entsigningkey.DefaultUpdatedAt()
-		_c.mutation.SetUpdatedAt(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -192,22 +140,11 @@ func (_c *SigningKeyCreate) check() error {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "SigningKey.status"`)}
-	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := entsigningkey.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "SigningKey.status": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.EncryptedSecret(); !ok {
 		return &ValidationError{Name: "encrypted_secret", err: errors.New(`ent: missing required field "SigningKey.encrypted_secret"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SigningKey.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "SigningKey.updated_at"`)}
 	}
 	return nil
 }
@@ -252,10 +189,6 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 		_spec.SetField(entsigningkey.FieldAlgorithm, field.TypeEnum, value)
 		_node.Algorithm = value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(entsigningkey.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
-	}
 	if value, ok := _c.mutation.EncryptedSecret(); ok {
 		_spec.SetField(entsigningkey.FieldEncryptedSecret, field.TypeBytes, value)
 		_node.EncryptedSecret = value
@@ -264,21 +197,9 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 		_spec.SetField(entsigningkey.FieldPublicKey, field.TypeBytes, value)
 		_node.PublicKey = &value
 	}
-	if value, ok := _c.mutation.RotatedAt(); ok {
-		_spec.SetField(entsigningkey.FieldRotatedAt, field.TypeTime, value)
-		_node.RotatedAt = &value
-	}
-	if value, ok := _c.mutation.ExpiresAt(); ok {
-		_spec.SetField(entsigningkey.FieldExpiresAt, field.TypeTime, value)
-		_node.ExpiresAt = &value
-	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
-	}
-	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(entsigningkey.FieldUpdatedAt, field.TypeTime, value)
-		_node.UpdatedAt = value
 	}
 	if nodes := _c.mutation.TokenPoliciesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

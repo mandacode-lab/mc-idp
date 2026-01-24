@@ -51,11 +51,6 @@ func (s *assignKeyService) Execute(ctx context.Context, cmd AssignKeyCmd) error 
 		return merr.New(merr.ErrNotFound, "signing key not found", nil)
 	}
 
-	// Verify key can sign
-	if !key.CanSign() {
-		return merr.New(merr.ErrBadRequest, "signing key cannot be used for signing", nil)
-	}
-
 	// Assign key to policy
 	policy.SetCurrentKeyID(cmd.KeyID)
 

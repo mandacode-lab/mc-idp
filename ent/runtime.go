@@ -166,15 +166,9 @@ func init() {
 	// entsigningkey.KeyIDValidator is a validator for the "key_id" field. It is called by the builders before save.
 	entsigningkey.KeyIDValidator = entsigningkeyDescKeyID.Validators[0].(func(string) error)
 	// entsigningkeyDescCreatedAt is the schema descriptor for created_at field.
-	entsigningkeyDescCreatedAt := entsigningkeyFields[8].Descriptor()
+	entsigningkeyDescCreatedAt := entsigningkeyFields[5].Descriptor()
 	// entsigningkey.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entsigningkey.DefaultCreatedAt = entsigningkeyDescCreatedAt.Default.(func() time.Time)
-	// entsigningkeyDescUpdatedAt is the schema descriptor for updated_at field.
-	entsigningkeyDescUpdatedAt := entsigningkeyFields[9].Descriptor()
-	// entsigningkey.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	entsigningkey.DefaultUpdatedAt = entsigningkeyDescUpdatedAt.Default.(func() time.Time)
-	// entsigningkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	entsigningkey.UpdateDefaultUpdatedAt = entsigningkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	enttokenpolicyFields := schema.TokenPolicy{}.Fields()
 	_ = enttokenpolicyFields
 	// enttokenpolicyDescPolicyID is the schema descriptor for policy_id field.

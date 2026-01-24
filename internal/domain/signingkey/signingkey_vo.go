@@ -44,34 +44,6 @@ func (a KeyAlgorithm) Validate() error {
 	return nil
 }
 
-// KeyStatus represents the lifecycle state of a signing key
-type KeyStatus string
-
-const (
-	KeyStatusActive  KeyStatus = "ACTIVE"  // Currently used for signing
-	KeyStatusRotated KeyStatus = "ROTATED" // Old key, still valid for verification (grace period)
-	KeyStatusRevoked KeyStatus = "REVOKED" // No longer valid
-)
-
-func (s KeyStatus) String() string {
-	return string(s)
-}
-
-func (s KeyStatus) Values() []string {
-	return []string{
-		string(KeyStatusActive),
-		string(KeyStatusRotated),
-		string(KeyStatusRevoked),
-	}
-}
-
-func (s KeyStatus) Validate() error {
-	if !slices.Contains(s.Values(), string(s)) {
-		return errors.New("invalid key status")
-	}
-	return nil
-}
-
 type EncryptedSecret []byte
 
 // Bytes returns the encrypted secret as bytes
