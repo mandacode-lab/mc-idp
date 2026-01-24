@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // PoolAttribute holds the schema definition for the PoolAttribute entity.
@@ -35,6 +36,13 @@ func (PoolAttribute) Edges() []ent.Edge {
 			Ref("pool_attributes").
 			Field("attribute_id").
 			Required().
+			Unique(),
+	}
+}
+
+func (PoolAttribute) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("pool_id", "attribute_id").
 			Unique(),
 	}
 }

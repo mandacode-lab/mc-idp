@@ -20,8 +20,8 @@ const (
 	FieldProviderID = "provider_id"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
-	// FieldProvider holds the string denoting the provider field in the database.
-	FieldProvider = "provider"
+	// FieldProviderType holds the string denoting the provider_type field in the database.
+	FieldProviderType = "provider_type"
 	// FieldEnabled holds the string denoting the enabled field in the database.
 	FieldEnabled = "enabled"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -64,7 +64,7 @@ var Columns = []string{
 	FieldID,
 	FieldProviderID,
 	FieldName,
-	FieldProvider,
+	FieldProviderType,
 	FieldEnabled,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -95,13 +95,13 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr provider.AuthProviderType) error {
-	switch pr.String() {
+// ProviderTypeValidator is a validator for the "provider_type" field enum values. It is called by the builders before save.
+func ProviderTypeValidator(pt provider.AuthProviderType) error {
+	switch pt.String() {
 	case "OIDC":
 		return nil
 	default:
-		return fmt.Errorf("entprovider: invalid enum value for provider field: %q", pr)
+		return fmt.Errorf("entprovider: invalid enum value for provider_type field: %q", pt)
 	}
 }
 
@@ -123,9 +123,9 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
-// ByProvider orders the results by the provider field.
-func ByProvider(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProvider, opts...).ToFunc()
+// ByProviderType orders the results by the provider_type field.
+func ByProviderType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderType, opts...).ToFunc()
 }
 
 // ByEnabled orders the results by the enabled field.

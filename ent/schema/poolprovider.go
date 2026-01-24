@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 // PoolProvider holds the schema definition for the PoolProvider entity.
@@ -18,7 +20,11 @@ func (PoolProvider) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
 		field.String("pool_id"),
-		field.String("provider_id"),
+		field.String("provider_id").
+			Immutable(),
+		field.Enum("provider_type").
+			GoType(provider.AuthProviderType("")).
+			Immutable(),
 		field.Bool("enabled").
 			Default(true),
 		field.Time("created_at").
@@ -41,7 +47,15 @@ func (PoolProvider) Edges() []ent.Edge {
 			Ref("pool_providers").
 			Field("provider_id").
 			Required().
-			Unique(),
+			Unique().
+			Immutable(),
 		edge.To("attribute_mappings", PoolProviderAttrMapping.Type),
+	}
+}
+
+func (PoolProvider) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("pool_id", "provider_id").
+			Unique(),
 	}
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 // PoolProviderCreate is the builder for creating a PoolProvider entity.
@@ -32,6 +33,12 @@ func (_c *PoolProviderCreate) SetPoolID(v string) *PoolProviderCreate {
 // SetProviderID sets the "provider_id" field.
 func (_c *PoolProviderCreate) SetProviderID(v string) *PoolProviderCreate {
 	_c.mutation.SetProviderID(v)
+	return _c
+}
+
+// SetProviderType sets the "provider_type" field.
+func (_c *PoolProviderCreate) SetProviderType(v provider.AuthProviderType) *PoolProviderCreate {
+	_c.mutation.SetProviderType(v)
 	return _c
 }
 
@@ -165,6 +172,14 @@ func (_c *PoolProviderCreate) check() error {
 	if _, ok := _c.mutation.ProviderID(); !ok {
 		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "PoolProvider.provider_id"`)}
 	}
+	if _, ok := _c.mutation.ProviderType(); !ok {
+		return &ValidationError{Name: "provider_type", err: errors.New(`ent: missing required field "PoolProvider.provider_type"`)}
+	}
+	if v, ok := _c.mutation.ProviderType(); ok {
+		if err := poolprovider.ProviderTypeValidator(v); err != nil {
+			return &ValidationError{Name: "provider_type", err: fmt.Errorf(`ent: validator failed for field "PoolProvider.provider_type": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Enabled(); !ok {
 		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "PoolProvider.enabled"`)}
 	}
@@ -214,6 +229,10 @@ func (_c *PoolProviderCreate) createSpec() (*PoolProvider, *sqlgraph.CreateSpec)
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = id
+	}
+	if value, ok := _c.mutation.ProviderType(); ok {
+		_spec.SetField(poolprovider.FieldProviderType, field.TypeEnum, value)
+		_node.ProviderType = value
 	}
 	if value, ok := _c.mutation.Enabled(); ok {
 		_spec.SetField(poolprovider.FieldEnabled, field.TypeBool, value)

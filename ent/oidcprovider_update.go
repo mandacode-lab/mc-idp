@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 )
 
 // OIDCProviderUpdate is the builder for updating OIDCProvider entities.
@@ -26,20 +25,6 @@ type OIDCProviderUpdate struct {
 // Where appends a list predicates to the OIDCProviderUpdate builder.
 func (_u *OIDCProviderUpdate) Where(ps ...predicate.OIDCProvider) *OIDCProviderUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *OIDCProviderUpdate) SetProviderID(v string) *OIDCProviderUpdate {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *OIDCProviderUpdate) SetNillableProviderID(v *string) *OIDCProviderUpdate {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
 	return _u
 }
 
@@ -103,20 +88,9 @@ func (_u *OIDCProviderUpdate) AppendScopes(v []string) *OIDCProviderUpdate {
 	return _u
 }
 
-// SetProvider sets the "provider" edge to the Provider entity.
-func (_u *OIDCProviderUpdate) SetProvider(v *Provider) *OIDCProviderUpdate {
-	return _u.SetProviderID(v.ID)
-}
-
 // Mutation returns the OIDCProviderMutation object of the builder.
 func (_u *OIDCProviderUpdate) Mutation() *OIDCProviderMutation {
 	return _u.mutation
-}
-
-// ClearProvider clears the "provider" edge to the Provider entity.
-func (_u *OIDCProviderUpdate) ClearProvider() *OIDCProviderUpdate {
-	_u.mutation.ClearProvider()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -201,35 +175,6 @@ func (_u *OIDCProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			sqljson.Append(u, oidcprovider.FieldScopes, value)
 		})
 	}
-	if _u.mutation.ProviderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   oidcprovider.ProviderTable,
-			Columns: []string{oidcprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   oidcprovider.ProviderTable,
-			Columns: []string{oidcprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{oidcprovider.Label}
@@ -248,20 +193,6 @@ type OIDCProviderUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *OIDCProviderMutation
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *OIDCProviderUpdateOne) SetProviderID(v string) *OIDCProviderUpdateOne {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *OIDCProviderUpdateOne) SetNillableProviderID(v *string) *OIDCProviderUpdateOne {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
-	return _u
 }
 
 // SetIssuerURL sets the "issuer_url" field.
@@ -324,20 +255,9 @@ func (_u *OIDCProviderUpdateOne) AppendScopes(v []string) *OIDCProviderUpdateOne
 	return _u
 }
 
-// SetProvider sets the "provider" edge to the Provider entity.
-func (_u *OIDCProviderUpdateOne) SetProvider(v *Provider) *OIDCProviderUpdateOne {
-	return _u.SetProviderID(v.ID)
-}
-
 // Mutation returns the OIDCProviderMutation object of the builder.
 func (_u *OIDCProviderUpdateOne) Mutation() *OIDCProviderMutation {
 	return _u.mutation
-}
-
-// ClearProvider clears the "provider" edge to the Provider entity.
-func (_u *OIDCProviderUpdateOne) ClearProvider() *OIDCProviderUpdateOne {
-	_u.mutation.ClearProvider()
-	return _u
 }
 
 // Where appends a list predicates to the OIDCProviderUpdate builder.
@@ -451,35 +371,6 @@ func (_u *OIDCProviderUpdateOne) sqlSave(ctx context.Context) (_node *OIDCProvid
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
 			sqljson.Append(u, oidcprovider.FieldScopes, value)
 		})
-	}
-	if _u.mutation.ProviderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   oidcprovider.ProviderTable,
-			Columns: []string{oidcprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   oidcprovider.ProviderTable,
-			Columns: []string{oidcprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &OIDCProvider{config: _u.config}
 	_spec.Assign = _node.assignValues

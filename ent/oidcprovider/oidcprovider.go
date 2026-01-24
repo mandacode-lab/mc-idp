@@ -59,6 +59,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
+	ProviderIDValidator func(string) error
 	// IssuerURLValidator is a validator for the "issuer_url" field. It is called by the builders before save.
 	IssuerURLValidator func(string) error
 	// ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
