@@ -25,7 +25,7 @@ type OIDCProvider struct {
 	// ClientID holds the value of the "client_id" field.
 	ClientID string `json:"client_id,omitempty"`
 	// encrypted OIDC client secret
-	EncryptedClientSecret string `json:"-"`
+	EncryptedClientSecret []byte `json:"-"`
 	// RedirectURI holds the value of the "redirect_uri" field.
 	RedirectURI string `json:"redirect_uri,omitempty"`
 	// Scopes holds the value of the "scopes" field.
@@ -61,11 +61,11 @@ func (*OIDCProvider) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case oidcprovider.FieldScopes:
+		case oidcprovider.FieldEncryptedClientSecret, oidcprovider.FieldScopes:
 			values[i] = new([]byte)
 		case oidcprovider.FieldID:
 			values[i] = new(sql.NullInt64)
-		case oidcprovider.FieldProviderID, oidcprovider.FieldIssuerURL, oidcprovider.FieldClientID, oidcprovider.FieldEncryptedClientSecret, oidcprovider.FieldRedirectURI:
+		case oidcprovider.FieldProviderID, oidcprovider.FieldIssuerURL, oidcprovider.FieldClientID, oidcprovider.FieldRedirectURI:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -107,10 +107,10 @@ func (_m *OIDCProvider) assignValues(columns []string, values []any) error {
 				_m.ClientID = value.String
 			}
 		case oidcprovider.FieldEncryptedClientSecret:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field encrypted_client_secret", values[i])
-			} else if value.Valid {
-				_m.EncryptedClientSecret = value.String
+			} else if value != nil {
+				_m.EncryptedClientSecret = *value
 			}
 		case oidcprovider.FieldRedirectURI:
 			if value, ok := values[i].(*sql.NullString); !ok {

@@ -27,7 +27,7 @@ func (r *Repository) Update(ctx context.Context, p *provider.Provider) error {
 			Where(entoidc.ProviderID(p.InternalID().String())).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
-			SetEncryptedClientSecret(oidc.ClientSecret().String()).
+			SetEncryptedClientSecret(oidc.ClientSecret().Bytes()).
 			SetRedirectURI(oidc.RedirectURI().String()).
 			SetScopes(scopesToStrings(oidc.Scopes())).
 			Save(ctx)
@@ -62,7 +62,7 @@ func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, p *provider.Provi
 			Where(entoidc.ProviderID(p.InternalID().String())).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
-			SetEncryptedClientSecret(oidc.ClientSecret().String()).
+			SetEncryptedClientSecret(oidc.ClientSecret().Bytes()).
 			SetRedirectURI(oidc.RedirectURI().String()).
 			SetScopes(scopesToStrings(oidc.Scopes())).
 			Save(ctx)

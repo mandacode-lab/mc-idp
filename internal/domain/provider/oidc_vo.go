@@ -12,10 +12,10 @@ func (c ClientID) String() string {
 	return string(c)
 }
 
-type EncryptedClientSecret string
+type EncryptedClientSecret []byte
 
-func (e EncryptedClientSecret) String() string {
-	return string(e)
+func (e EncryptedClientSecret) Bytes() []byte {
+	return []byte(e)
 }
 
 type RedirectURI string
