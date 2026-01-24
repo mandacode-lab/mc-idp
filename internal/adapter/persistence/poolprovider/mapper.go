@@ -51,12 +51,13 @@ func toAttributeView(e *ent.PoolProvider) *repo.PoolProviderAttributeView {
 		return nil
 	}
 
-	attrMappings := make(map[attr.AttributeID]*attr.Attribute)
+	// Build attribute details map
+	attributeDetails := make(map[attr.AttributeID]*attr.Attribute)
 	if e.Edges.AttributeMappings != nil {
 		for _, m := range e.Edges.AttributeMappings {
 			if m.Edges.Attribute != nil {
 				a := m.Edges.Attribute
-				attrMappings[attr.AttributeID(m.AttributeID)] = attr.NewAttribute(
+				attributeDetails[attr.AttributeID(a.AttributeID)] = attr.NewAttribute(
 					attr.AttributeInternalID(a.ID),
 					attr.AttributeID(a.AttributeID),
 					attr.AttributeName(a.Name),
@@ -70,9 +71,7 @@ func toAttributeView(e *ent.PoolProvider) *repo.PoolProviderAttributeView {
 	}
 
 	return &repo.PoolProviderAttributeView{
-		PoolID:            pool.PoolInternalID(e.PoolID),
-		ProviderID:        provider.ProviderInternalID(e.ProviderID),
-		Enabled:           e.Enabled,
-		AttributeMappings: attrMappings,
+		PoolProvider:     toDomain(e),
+		AttributeDetails: attributeDetails,
 	}
 }
