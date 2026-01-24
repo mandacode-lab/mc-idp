@@ -54,7 +54,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "issuer_url", Type: field.TypeString},
 		{Name: "client_id", Type: field.TypeString},
-		{Name: "encrypted_client_secret", Type: field.TypeString},
+		{Name: "encrypted_client_secret", Type: field.TypeBytes},
 		{Name: "redirect_uri", Type: field.TypeString},
 		{Name: "scopes", Type: field.TypeJSON},
 		{Name: "provider_id", Type: field.TypeString, Unique: true},

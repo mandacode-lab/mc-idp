@@ -72,16 +72,8 @@ func (_u *OIDCProviderUpdate) SetNillableClientID(v *string) *OIDCProviderUpdate
 }
 
 // SetEncryptedClientSecret sets the "encrypted_client_secret" field.
-func (_u *OIDCProviderUpdate) SetEncryptedClientSecret(v string) *OIDCProviderUpdate {
+func (_u *OIDCProviderUpdate) SetEncryptedClientSecret(v []byte) *OIDCProviderUpdate {
 	_u.mutation.SetEncryptedClientSecret(v)
-	return _u
-}
-
-// SetNillableEncryptedClientSecret sets the "encrypted_client_secret" field if the given value is not nil.
-func (_u *OIDCProviderUpdate) SetNillableEncryptedClientSecret(v *string) *OIDCProviderUpdate {
-	if v != nil {
-		_u.SetEncryptedClientSecret(*v)
-	}
 	return _u
 }
 
@@ -196,7 +188,7 @@ func (_u *OIDCProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 		_spec.SetField(oidcprovider.FieldClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.EncryptedClientSecret(); ok {
-		_spec.SetField(oidcprovider.FieldEncryptedClientSecret, field.TypeString, value)
+		_spec.SetField(oidcprovider.FieldEncryptedClientSecret, field.TypeBytes, value)
 	}
 	if value, ok := _u.mutation.RedirectURI(); ok {
 		_spec.SetField(oidcprovider.FieldRedirectURI, field.TypeString, value)
@@ -301,16 +293,8 @@ func (_u *OIDCProviderUpdateOne) SetNillableClientID(v *string) *OIDCProviderUpd
 }
 
 // SetEncryptedClientSecret sets the "encrypted_client_secret" field.
-func (_u *OIDCProviderUpdateOne) SetEncryptedClientSecret(v string) *OIDCProviderUpdateOne {
+func (_u *OIDCProviderUpdateOne) SetEncryptedClientSecret(v []byte) *OIDCProviderUpdateOne {
 	_u.mutation.SetEncryptedClientSecret(v)
-	return _u
-}
-
-// SetNillableEncryptedClientSecret sets the "encrypted_client_secret" field if the given value is not nil.
-func (_u *OIDCProviderUpdateOne) SetNillableEncryptedClientSecret(v *string) *OIDCProviderUpdateOne {
-	if v != nil {
-		_u.SetEncryptedClientSecret(*v)
-	}
 	return _u
 }
 
@@ -455,7 +439,7 @@ func (_u *OIDCProviderUpdateOne) sqlSave(ctx context.Context) (_node *OIDCProvid
 		_spec.SetField(oidcprovider.FieldClientID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.EncryptedClientSecret(); ok {
-		_spec.SetField(oidcprovider.FieldEncryptedClientSecret, field.TypeString, value)
+		_spec.SetField(oidcprovider.FieldEncryptedClientSecret, field.TypeBytes, value)
 	}
 	if value, ok := _u.mutation.RedirectURI(); ok {
 		_spec.SetField(oidcprovider.FieldRedirectURI, field.TypeString, value)

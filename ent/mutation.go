@@ -1650,7 +1650,7 @@ type OIDCProviderMutation struct {
 	id                      *int64
 	issuer_url              *string
 	client_id               *string
-	encrypted_client_secret *string
+	encrypted_client_secret *[]byte
 	redirect_uri            *string
 	scopes                  *[]string
 	appendscopes            []string
@@ -1869,12 +1869,12 @@ func (m *OIDCProviderMutation) ResetClientID() {
 }
 
 // SetEncryptedClientSecret sets the "encrypted_client_secret" field.
-func (m *OIDCProviderMutation) SetEncryptedClientSecret(s string) {
-	m.encrypted_client_secret = &s
+func (m *OIDCProviderMutation) SetEncryptedClientSecret(b []byte) {
+	m.encrypted_client_secret = &b
 }
 
 // EncryptedClientSecret returns the value of the "encrypted_client_secret" field in the mutation.
-func (m *OIDCProviderMutation) EncryptedClientSecret() (r string, exists bool) {
+func (m *OIDCProviderMutation) EncryptedClientSecret() (r []byte, exists bool) {
 	v := m.encrypted_client_secret
 	if v == nil {
 		return
@@ -1885,7 +1885,7 @@ func (m *OIDCProviderMutation) EncryptedClientSecret() (r string, exists bool) {
 // OldEncryptedClientSecret returns the old "encrypted_client_secret" field's value of the OIDCProvider entity.
 // If the OIDCProvider object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OIDCProviderMutation) OldEncryptedClientSecret(ctx context.Context) (v string, err error) {
+func (m *OIDCProviderMutation) OldEncryptedClientSecret(ctx context.Context) (v []byte, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEncryptedClientSecret is only allowed on UpdateOne operations")
 	}
@@ -2143,7 +2143,7 @@ func (m *OIDCProviderMutation) SetField(name string, value ent.Value) error {
 		m.SetClientID(v)
 		return nil
 	case oidcprovider.FieldEncryptedClientSecret:
-		v, ok := value.(string)
+		v, ok := value.([]byte)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

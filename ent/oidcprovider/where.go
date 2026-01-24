@@ -69,7 +69,7 @@ func ClientID(v string) predicate.OIDCProvider {
 }
 
 // EncryptedClientSecret applies equality check predicate on the "encrypted_client_secret" field. It's identical to EncryptedClientSecretEQ.
-func EncryptedClientSecret(v string) predicate.OIDCProvider {
+func EncryptedClientSecret(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldEncryptedClientSecret, v))
 }
 
@@ -274,68 +274,43 @@ func ClientIDContainsFold(v string) predicate.OIDCProvider {
 }
 
 // EncryptedClientSecretEQ applies the EQ predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretEQ(v string) predicate.OIDCProvider {
+func EncryptedClientSecretEQ(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldEncryptedClientSecret, v))
 }
 
 // EncryptedClientSecretNEQ applies the NEQ predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretNEQ(v string) predicate.OIDCProvider {
+func EncryptedClientSecretNEQ(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldNEQ(FieldEncryptedClientSecret, v))
 }
 
 // EncryptedClientSecretIn applies the In predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretIn(vs ...string) predicate.OIDCProvider {
+func EncryptedClientSecretIn(vs ...[]byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldIn(FieldEncryptedClientSecret, vs...))
 }
 
 // EncryptedClientSecretNotIn applies the NotIn predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretNotIn(vs ...string) predicate.OIDCProvider {
+func EncryptedClientSecretNotIn(vs ...[]byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldNotIn(FieldEncryptedClientSecret, vs...))
 }
 
 // EncryptedClientSecretGT applies the GT predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretGT(v string) predicate.OIDCProvider {
+func EncryptedClientSecretGT(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldGT(FieldEncryptedClientSecret, v))
 }
 
 // EncryptedClientSecretGTE applies the GTE predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretGTE(v string) predicate.OIDCProvider {
+func EncryptedClientSecretGTE(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldGTE(FieldEncryptedClientSecret, v))
 }
 
 // EncryptedClientSecretLT applies the LT predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretLT(v string) predicate.OIDCProvider {
+func EncryptedClientSecretLT(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldLT(FieldEncryptedClientSecret, v))
 }
 
 // EncryptedClientSecretLTE applies the LTE predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretLTE(v string) predicate.OIDCProvider {
+func EncryptedClientSecretLTE(v []byte) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldLTE(FieldEncryptedClientSecret, v))
-}
-
-// EncryptedClientSecretContains applies the Contains predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretContains(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldContains(FieldEncryptedClientSecret, v))
-}
-
-// EncryptedClientSecretHasPrefix applies the HasPrefix predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretHasPrefix(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldHasPrefix(FieldEncryptedClientSecret, v))
-}
-
-// EncryptedClientSecretHasSuffix applies the HasSuffix predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretHasSuffix(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldHasSuffix(FieldEncryptedClientSecret, v))
-}
-
-// EncryptedClientSecretEqualFold applies the EqualFold predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretEqualFold(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldEqualFold(FieldEncryptedClientSecret, v))
-}
-
-// EncryptedClientSecretContainsFold applies the ContainsFold predicate on the "encrypted_client_secret" field.
-func EncryptedClientSecretContainsFold(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldContainsFold(FieldEncryptedClientSecret, v))
 }
 
 // RedirectURIEQ applies the EQ predicate on the "redirect_uri" field.

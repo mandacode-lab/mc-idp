@@ -28,7 +28,7 @@ func (r *Repository) Create(ctx context.Context, p *provider.Provider) error {
 			SetProviderID(p.InternalID().String()).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
-			SetEncryptedClientSecret(oidc.ClientSecret().String()).
+			SetEncryptedClientSecret(oidc.ClientSecret().Bytes()).
 			SetRedirectURI(oidc.RedirectURI().String()).
 			SetScopes(scopesToStrings(oidc.Scopes())).
 			Save(ctx)
@@ -65,7 +65,7 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, p *provider.Provi
 			SetProviderID(p.InternalID().String()).
 			SetIssuerURL(oidc.IssuerURL().String()).
 			SetClientID(oidc.ClientID().String()).
-			SetEncryptedClientSecret(oidc.ClientSecret().String()).
+			SetEncryptedClientSecret(oidc.ClientSecret().Bytes()).
 			SetRedirectURI(oidc.RedirectURI().String()).
 			SetScopes(scopesToStrings(oidc.Scopes())).
 			Save(ctx)

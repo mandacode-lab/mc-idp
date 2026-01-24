@@ -90,11 +90,6 @@ func ByClientID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClientID, opts...).ToFunc()
 }
 
-// ByEncryptedClientSecret orders the results by the encrypted_client_secret field.
-func ByEncryptedClientSecret(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEncryptedClientSecret, opts...).ToFunc()
-}
-
 // ByRedirectURI orders the results by the redirect_uri field.
 func ByRedirectURI(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRedirectURI, opts...).ToFunc()

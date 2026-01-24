@@ -19,7 +19,7 @@ func (OIDCProvider) Fields() []ent.Field {
 			NotEmpty(),
 		field.String("client_id").
 			NotEmpty(),
-		field.String("encrypted_client_secret").
+		field.Bytes("encrypted_client_secret").
 			Sensitive().
 			Comment("encrypted OIDC client secret"),
 		field.String("redirect_uri").

@@ -39,7 +39,7 @@ func (_c *OIDCProviderCreate) SetClientID(v string) *OIDCProviderCreate {
 }
 
 // SetEncryptedClientSecret sets the "encrypted_client_secret" field.
-func (_c *OIDCProviderCreate) SetEncryptedClientSecret(v string) *OIDCProviderCreate {
+func (_c *OIDCProviderCreate) SetEncryptedClientSecret(v []byte) *OIDCProviderCreate {
 	_c.mutation.SetEncryptedClientSecret(v)
 	return _c
 }
@@ -166,7 +166,7 @@ func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec)
 		_node.ClientID = value
 	}
 	if value, ok := _c.mutation.EncryptedClientSecret(); ok {
-		_spec.SetField(oidcprovider.FieldEncryptedClientSecret, field.TypeString, value)
+		_spec.SetField(oidcprovider.FieldEncryptedClientSecret, field.TypeBytes, value)
 		_node.EncryptedClientSecret = value
 	}
 	if value, ok := _c.mutation.RedirectURI(); ok {
