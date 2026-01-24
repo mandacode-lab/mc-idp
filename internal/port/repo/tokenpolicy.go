@@ -29,5 +29,6 @@ type TokenPolicyRepository interface {
 	FindByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*tokenpolicy.TokenPolicy, error)
 	FindByPoolID(ctx context.Context, poolID pool.PoolID, opts ListOptions, filter *TokenPolicyRepositoryListFilter) ([]*tokenpolicy.TokenPolicy, error)
 	FindViewByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*TokenPolicySigningKeyView, error)
-	FindViewByPoolID(ctx context.Context, poolID pool.PoolID, opts ListOptions, filter *TokenPolicyRepositoryListFilter) ([]*TokenPolicySigningKeyView, error)
+	// This method should be cached at a higher level to avoid frequent DB hits
+	FindViewByPoolIDTokenType(ctx context.Context, poolID pool.PoolID, tokenType tokenpolicy.TokenType) (*TokenPolicySigningKeyView, error)
 }
