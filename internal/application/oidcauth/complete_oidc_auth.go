@@ -250,7 +250,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Find access token policy
-	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, authTx.PoolID, tokenpolicy.TokenTypeAccess)
+	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDAndType(ctx, authTx.PoolID, tokenpolicy.TokenTypeAccess)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find access token policy", err)
 	}
@@ -296,7 +296,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 
 	// Find refresh token policy
 	refreshTokenType := tokenpolicy.TokenTypeRefresh
-	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDTokenType(ctx, authTx.PoolID, refreshTokenType)
+	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDAndType(ctx, authTx.PoolID, refreshTokenType)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find refresh token policy", err)
 	}
@@ -331,13 +331,14 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 
 	// Save refresh session for token refresh
 	refreshSessionData := &session.RefreshSessionData{
-		Issuer:   pl.Issuer(),
-		Subject:  usr.Subject(),
-		PoolID:   authTx.PoolID,
-		ClientID: authTx.ClientID,
-		Audience: audiences,
-		Roles:    []user.Role{},
-		IssuedAt: time.Now(),
+		Issuer:     pl.Issuer(),
+		Subject:    usr.Subject(),
+		PoolID:     authTx.PoolID,
+		ProviderID: authTx.ProviderID,
+		ClientID:   authTx.ClientID,
+		Audience:   audiences,
+		Roles:      []user.Role{},
+		IssuedAt:   time.Now(),
 	}
 	if err := s.refreshTokenStore.Set(ctx, refreshToken, refreshSessionData); err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to save refresh session", err)

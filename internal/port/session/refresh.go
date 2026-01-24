@@ -7,18 +7,20 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
 // RefreshSessionData represents a refresh token session.
 type RefreshSessionData struct {
-	Issuer   pool.Issuer
-	Subject  user.Subject
-	PoolID   pool.PoolID
-	ClientID client.ClientID
-	Audience []domain.Audience
-	Roles    []user.Role
-	IssuedAt time.Time
+	Issuer     pool.Issuer
+	Subject    user.Subject
+	PoolID     pool.PoolID
+	ProviderID provider.ProviderID
+	ClientID   client.ClientID
+	Audience   []domain.Audience
+	Roles      []user.Role
+	IssuedAt   time.Time
 }
 
 // RefreshTokenStore defines the interface for storing and retrieving refresh token sessions.
