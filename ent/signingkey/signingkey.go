@@ -85,7 +85,7 @@ var (
 // AlgorithmValidator is a validator for the "algorithm" field enum values. It is called by the builders before save.
 func AlgorithmValidator(a signingkey.KeyAlgorithm) error {
 	switch a.String() {
-	case "RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512":
+	case "RS256", "RS384", "RS512":
 		return nil
 	default:
 		return fmt.Errorf("entsigningkey: invalid enum value for algorithm field: %q", a)
