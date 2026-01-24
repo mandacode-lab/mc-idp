@@ -82,12 +82,12 @@ type redisTx struct {
 // serialize converts an AuthTransaction to JSON bytes.
 func (s *TransactionStore) serialize(tx *authport.AuthTransaction) ([]byte, error) {
 	rtx := &redisTx{
-		PoolID:       string(tx.PoolID),
-		ProviderID:   string(tx.ProviderID),
-		ClientID:     string(tx.ClientID),
+		PoolID:       tx.PoolID.String(),
+		ProviderID:   tx.ProviderID.String(),
+		ClientID:     tx.ClientID.String(),
 		State:        tx.State,
 		Nonce:        tx.Nonce,
-		RedirectURI:  tx.RedirectURI,
+		RedirectURI:  tx.RedirectURI.String(),
 		CodeVerifier: tx.CodeVerifier,
 	}
 
@@ -107,7 +107,7 @@ func (s *TransactionStore) deserialize(data []byte) (*authport.AuthTransaction, 
 		ClientID:     client.ClientID(rtx.ClientID),
 		State:        rtx.State,
 		Nonce:        rtx.Nonce,
-		RedirectURI:  rtx.RedirectURI,
+		RedirectURI:  provider.RedirectURI(rtx.RedirectURI),
 		CodeVerifier: rtx.CodeVerifier,
 	}, nil
 }

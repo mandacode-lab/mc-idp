@@ -12,9 +12,9 @@ type AuthTransaction struct {
 	PoolID       pool.PoolID
 	ProviderID   provider.ProviderID
 	ClientID     client.ClientID
+	RedirectURI  provider.RedirectURI
 	State        string
 	Nonce        string
-	RedirectURI  string
 	CodeVerifier *string
 }
 

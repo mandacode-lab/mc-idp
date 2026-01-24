@@ -17,7 +17,7 @@ type InitOIDCAuthCmd struct {
 	PoolID       pool.PoolID
 	ProviderID   provider.ProviderID
 	CodeVerifier *string
-	RedirectURI  string
+	RedirectURI  provider.RedirectURI
 }
 
 type InitOIDCAuthResult struct {
