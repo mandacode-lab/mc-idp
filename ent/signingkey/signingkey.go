@@ -20,20 +20,12 @@ const (
 	FieldKeyID = "key_id"
 	// FieldAlgorithm holds the string denoting the algorithm field in the database.
 	FieldAlgorithm = "algorithm"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
 	// FieldEncryptedSecret holds the string denoting the encrypted_secret field in the database.
 	FieldEncryptedSecret = "encrypted_secret"
 	// FieldPublicKey holds the string denoting the public_key field in the database.
 	FieldPublicKey = "public_key"
-	// FieldRotatedAt holds the string denoting the rotated_at field in the database.
-	FieldRotatedAt = "rotated_at"
-	// FieldExpiresAt holds the string denoting the expires_at field in the database.
-	FieldExpiresAt = "expires_at"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
-	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
-	FieldUpdatedAt = "updated_at"
 	// EdgeTokenPolicies holds the string denoting the tokenpolicies edge name in mutations.
 	EdgeTokenPolicies = "tokenPolicies"
 	// Table holds the table name of the signingkey in the database.
@@ -52,13 +44,9 @@ var Columns = []string{
 	FieldID,
 	FieldKeyID,
 	FieldAlgorithm,
-	FieldStatus,
 	FieldEncryptedSecret,
 	FieldPublicKey,
-	FieldRotatedAt,
-	FieldExpiresAt,
 	FieldCreatedAt,
-	FieldUpdatedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -76,10 +64,6 @@ var (
 	KeyIDValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
-	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
-	DefaultUpdatedAt func() time.Time
-	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
-	UpdateDefaultUpdatedAt func() time.Time
 )
 
 // AlgorithmValidator is a validator for the "algorithm" field enum values. It is called by the builders before save.
@@ -89,16 +73,6 @@ func AlgorithmValidator(a signingkey.KeyAlgorithm) error {
 		return nil
 	default:
 		return fmt.Errorf("entsigningkey: invalid enum value for algorithm field: %q", a)
-	}
-}
-
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s signingkey.KeyStatus) error {
-	switch s.String() {
-	case "ACTIVE", "ROTATED", "REVOKED":
-		return nil
-	default:
-		return fmt.Errorf("entsigningkey: invalid enum value for status field: %q", s)
 	}
 }
 
@@ -120,29 +94,9 @@ func ByAlgorithm(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAlgorithm, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
-}
-
-// ByRotatedAt orders the results by the rotated_at field.
-func ByRotatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRotatedAt, opts...).ToFunc()
-}
-
-// ByExpiresAt orders the results by the expires_at field.
-func ByExpiresAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldExpiresAt, opts...).ToFunc()
-}
-
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
-}
-
-// ByUpdatedAt orders the results by the updated_at field.
-func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
 // ByTokenPoliciesCount orders the results by tokenPolicies count.

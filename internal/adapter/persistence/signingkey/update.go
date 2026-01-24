@@ -10,27 +10,14 @@ import (
 
 // Update updates an existing signing key.
 func (r *Repository) Update(ctx context.Context, key signingkey.SigningKey) error {
-	update := r.client.SigningKey.UpdateOneID(key.KID().String()).
+	update := r.client.SigningKey.UpdateOneID(key.InternalID().String()).
 		SetAlgorithm(key.Algorithm()).
-		SetStatus(key.Status()).
 		SetEncryptedSecret(key.Secret().Bytes())
 
 	if key.Public() != nil {
 		update = update.SetPublicKey(key.Public().Bytes())
 	} else {
 		update = update.ClearPublicKey()
-	}
-
-	if key.RotatedAt() != nil {
-		update = update.SetRotatedAt(*key.RotatedAt())
-	} else {
-		update = update.ClearRotatedAt()
-	}
-
-	if key.ExpiresAt() != nil {
-		update = update.SetExpiresAt(*key.ExpiresAt())
-	} else {
-		update = update.ClearExpiresAt()
 	}
 
 	_, err := update.Save(ctx)
@@ -44,27 +31,14 @@ func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, key signingkey.Si
 		return r.Update(ctx, key)
 	}
 
-	update := entTx.SigningKey.UpdateOneID(key.KID().String()).
+	update := entTx.SigningKey.UpdateOneID(key.InternalID().String()).
 		SetAlgorithm(key.Algorithm()).
-		SetStatus(key.Status()).
 		SetEncryptedSecret(key.Secret().Bytes())
 
 	if key.Public() != nil {
 		update = update.SetPublicKey(key.Public().Bytes())
 	} else {
 		update = update.ClearPublicKey()
-	}
-
-	if key.RotatedAt() != nil {
-		update = update.SetRotatedAt(*key.RotatedAt())
-	} else {
-		update = update.ClearRotatedAt()
-	}
-
-	if key.ExpiresAt() != nil {
-		update = update.SetExpiresAt(*key.ExpiresAt())
-	} else {
-		update = update.ClearExpiresAt()
 	}
 
 	_, err := update.Save(ctx)

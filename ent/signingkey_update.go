@@ -44,20 +44,6 @@ func (_u *SigningKeyUpdate) SetNillableAlgorithm(v *signingkey.KeyAlgorithm) *Si
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *SigningKeyUpdate) SetStatus(v signingkey.KeyStatus) *SigningKeyUpdate {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *SigningKeyUpdate) SetNillableStatus(v *signingkey.KeyStatus) *SigningKeyUpdate {
-	if v != nil {
-		_u.SetStatus(*v)
-	}
-	return _u
-}
-
 // SetEncryptedSecret sets the "encrypted_secret" field.
 func (_u *SigningKeyUpdate) SetEncryptedSecret(v []byte) *SigningKeyUpdate {
 	_u.mutation.SetEncryptedSecret(v)
@@ -76,46 +62,6 @@ func (_u *SigningKeyUpdate) ClearPublicKey() *SigningKeyUpdate {
 	return _u
 }
 
-// SetRotatedAt sets the "rotated_at" field.
-func (_u *SigningKeyUpdate) SetRotatedAt(v time.Time) *SigningKeyUpdate {
-	_u.mutation.SetRotatedAt(v)
-	return _u
-}
-
-// SetNillableRotatedAt sets the "rotated_at" field if the given value is not nil.
-func (_u *SigningKeyUpdate) SetNillableRotatedAt(v *time.Time) *SigningKeyUpdate {
-	if v != nil {
-		_u.SetRotatedAt(*v)
-	}
-	return _u
-}
-
-// ClearRotatedAt clears the value of the "rotated_at" field.
-func (_u *SigningKeyUpdate) ClearRotatedAt() *SigningKeyUpdate {
-	_u.mutation.ClearRotatedAt()
-	return _u
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (_u *SigningKeyUpdate) SetExpiresAt(v time.Time) *SigningKeyUpdate {
-	_u.mutation.SetExpiresAt(v)
-	return _u
-}
-
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *SigningKeyUpdate) SetNillableExpiresAt(v *time.Time) *SigningKeyUpdate {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
-// ClearExpiresAt clears the value of the "expires_at" field.
-func (_u *SigningKeyUpdate) ClearExpiresAt() *SigningKeyUpdate {
-	_u.mutation.ClearExpiresAt()
-	return _u
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (_u *SigningKeyUpdate) SetCreatedAt(v time.Time) *SigningKeyUpdate {
 	_u.mutation.SetCreatedAt(v)
@@ -127,12 +73,6 @@ func (_u *SigningKeyUpdate) SetNillableCreatedAt(v *time.Time) *SigningKeyUpdate
 	if v != nil {
 		_u.SetCreatedAt(*v)
 	}
-	return _u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_u *SigningKeyUpdate) SetUpdatedAt(v time.Time) *SigningKeyUpdate {
-	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -179,7 +119,6 @@ func (_u *SigningKeyUpdate) RemoveTokenPolicies(v ...*TokenPolicy) *SigningKeyUp
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *SigningKeyUpdate) Save(ctx context.Context) (int, error) {
-	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -205,24 +144,11 @@ func (_u *SigningKeyUpdate) ExecX(ctx context.Context) {
 	}
 }
 
-// defaults sets the default values of the builder before save.
-func (_u *SigningKeyUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := entsigningkey.UpdateDefaultUpdatedAt()
-		_u.mutation.SetUpdatedAt(v)
-	}
-}
-
 // check runs all checks and user-defined validators on the builder.
 func (_u *SigningKeyUpdate) check() error {
 	if v, ok := _u.mutation.Algorithm(); ok {
 		if err := entsigningkey.AlgorithmValidator(v); err != nil {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Status(); ok {
-		if err := entsigningkey.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "SigningKey.status": %w`, err)}
 		}
 	}
 	return nil
@@ -243,9 +169,6 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Algorithm(); ok {
 		_spec.SetField(entsigningkey.FieldAlgorithm, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(entsigningkey.FieldStatus, field.TypeEnum, value)
-	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
 		_spec.SetField(entsigningkey.FieldEncryptedSecret, field.TypeBytes, value)
 	}
@@ -255,23 +178,8 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.PublicKeyCleared() {
 		_spec.ClearField(entsigningkey.FieldPublicKey, field.TypeBytes)
 	}
-	if value, ok := _u.mutation.RotatedAt(); ok {
-		_spec.SetField(entsigningkey.FieldRotatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.RotatedAtCleared() {
-		_spec.ClearField(entsigningkey.FieldRotatedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ExpiresAt(); ok {
-		_spec.SetField(entsigningkey.FieldExpiresAt, field.TypeTime, value)
-	}
-	if _u.mutation.ExpiresAtCleared() {
-		_spec.ClearField(entsigningkey.FieldExpiresAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldCreatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(entsigningkey.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.TokenPoliciesCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -352,20 +260,6 @@ func (_u *SigningKeyUpdateOne) SetNillableAlgorithm(v *signingkey.KeyAlgorithm) 
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *SigningKeyUpdateOne) SetStatus(v signingkey.KeyStatus) *SigningKeyUpdateOne {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *SigningKeyUpdateOne) SetNillableStatus(v *signingkey.KeyStatus) *SigningKeyUpdateOne {
-	if v != nil {
-		_u.SetStatus(*v)
-	}
-	return _u
-}
-
 // SetEncryptedSecret sets the "encrypted_secret" field.
 func (_u *SigningKeyUpdateOne) SetEncryptedSecret(v []byte) *SigningKeyUpdateOne {
 	_u.mutation.SetEncryptedSecret(v)
@@ -384,46 +278,6 @@ func (_u *SigningKeyUpdateOne) ClearPublicKey() *SigningKeyUpdateOne {
 	return _u
 }
 
-// SetRotatedAt sets the "rotated_at" field.
-func (_u *SigningKeyUpdateOne) SetRotatedAt(v time.Time) *SigningKeyUpdateOne {
-	_u.mutation.SetRotatedAt(v)
-	return _u
-}
-
-// SetNillableRotatedAt sets the "rotated_at" field if the given value is not nil.
-func (_u *SigningKeyUpdateOne) SetNillableRotatedAt(v *time.Time) *SigningKeyUpdateOne {
-	if v != nil {
-		_u.SetRotatedAt(*v)
-	}
-	return _u
-}
-
-// ClearRotatedAt clears the value of the "rotated_at" field.
-func (_u *SigningKeyUpdateOne) ClearRotatedAt() *SigningKeyUpdateOne {
-	_u.mutation.ClearRotatedAt()
-	return _u
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (_u *SigningKeyUpdateOne) SetExpiresAt(v time.Time) *SigningKeyUpdateOne {
-	_u.mutation.SetExpiresAt(v)
-	return _u
-}
-
-// SetNillableExpiresAt sets the "expires_at" field if the given value is not nil.
-func (_u *SigningKeyUpdateOne) SetNillableExpiresAt(v *time.Time) *SigningKeyUpdateOne {
-	if v != nil {
-		_u.SetExpiresAt(*v)
-	}
-	return _u
-}
-
-// ClearExpiresAt clears the value of the "expires_at" field.
-func (_u *SigningKeyUpdateOne) ClearExpiresAt() *SigningKeyUpdateOne {
-	_u.mutation.ClearExpiresAt()
-	return _u
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (_u *SigningKeyUpdateOne) SetCreatedAt(v time.Time) *SigningKeyUpdateOne {
 	_u.mutation.SetCreatedAt(v)
@@ -435,12 +289,6 @@ func (_u *SigningKeyUpdateOne) SetNillableCreatedAt(v *time.Time) *SigningKeyUpd
 	if v != nil {
 		_u.SetCreatedAt(*v)
 	}
-	return _u
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_u *SigningKeyUpdateOne) SetUpdatedAt(v time.Time) *SigningKeyUpdateOne {
-	_u.mutation.SetUpdatedAt(v)
 	return _u
 }
 
@@ -500,7 +348,6 @@ func (_u *SigningKeyUpdateOne) Select(field string, fields ...string) *SigningKe
 
 // Save executes the query and returns the updated SigningKey entity.
 func (_u *SigningKeyUpdateOne) Save(ctx context.Context) (*SigningKey, error) {
-	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -526,24 +373,11 @@ func (_u *SigningKeyUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
-// defaults sets the default values of the builder before save.
-func (_u *SigningKeyUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := entsigningkey.UpdateDefaultUpdatedAt()
-		_u.mutation.SetUpdatedAt(v)
-	}
-}
-
 // check runs all checks and user-defined validators on the builder.
 func (_u *SigningKeyUpdateOne) check() error {
 	if v, ok := _u.mutation.Algorithm(); ok {
 		if err := entsigningkey.AlgorithmValidator(v); err != nil {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Status(); ok {
-		if err := entsigningkey.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "SigningKey.status": %w`, err)}
 		}
 	}
 	return nil
@@ -581,9 +415,6 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 	if value, ok := _u.mutation.Algorithm(); ok {
 		_spec.SetField(entsigningkey.FieldAlgorithm, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(entsigningkey.FieldStatus, field.TypeEnum, value)
-	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
 		_spec.SetField(entsigningkey.FieldEncryptedSecret, field.TypeBytes, value)
 	}
@@ -593,23 +424,8 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 	if _u.mutation.PublicKeyCleared() {
 		_spec.ClearField(entsigningkey.FieldPublicKey, field.TypeBytes)
 	}
-	if value, ok := _u.mutation.RotatedAt(); ok {
-		_spec.SetField(entsigningkey.FieldRotatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.RotatedAtCleared() {
-		_spec.ClearField(entsigningkey.FieldRotatedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.ExpiresAt(); ok {
-		_spec.SetField(entsigningkey.FieldExpiresAt, field.TypeTime, value)
-	}
-	if _u.mutation.ExpiresAtCleared() {
-		_spec.ClearField(entsigningkey.FieldExpiresAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldCreatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(entsigningkey.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.TokenPoliciesCleared() {
 		edge := &sqlgraph.EdgeSpec{

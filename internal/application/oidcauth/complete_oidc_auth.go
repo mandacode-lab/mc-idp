@@ -10,6 +10,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/auth"
@@ -17,6 +18,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-com/mandacode-idp/internal/port/session"
 	"github.com/mandacode-com/mandacode-idp/internal/port/token"
 )
 
@@ -54,6 +56,7 @@ type completeOIDCAuthService struct {
 	encryptor           encrypt.Encryptor
 	accessTokenService  token.AccessTokenService
 	refreshTokenService token.RefreshTokenService
+	refreshTokenStore   session.RefreshTokenStore
 }
 
 func NewCompleteOIDCAuthService(
@@ -73,6 +76,7 @@ func NewCompleteOIDCAuthService(
 	encryptor encrypt.Encryptor,
 	accessTokenService token.AccessTokenService,
 	refreshTokenService token.RefreshTokenService,
+	refreshTokenStore session.RefreshTokenStore,
 ) CompleteOIDCAuthService {
 	return &completeOIDCAuthService{
 		poolProviderRepo:    poolProviderRepo,
@@ -91,6 +95,7 @@ func NewCompleteOIDCAuthService(
 		encryptor:           encryptor,
 		accessTokenService:  accessTokenService,
 		refreshTokenService: refreshTokenService,
+		refreshTokenStore:   refreshTokenStore,
 	}
 }
 
@@ -232,35 +237,35 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		}
 	}
 
-	// Find token policy for the pool to get signing key
-	tokenPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, authTx.PoolID, repo.ListOptions{Limit: 1}, nil)
+	// Find access token policy
+	accessTokenType := tokenpolicy.TokenTypeAccess
+	accessPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, authTx.PoolID, repo.ListOptions{Limit: 1}, &repo.TokenPolicyRepositoryListFilter{
+		TokenType: &accessTokenType,
+	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policy", err)
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find access token policy", err)
 	}
-	if len(tokenPolicyViews) == 0 {
-		return nil, merr.New(merr.ErrNotFound, "token policy not found", nil)
+	if len(accessPolicyViews) == 0 {
+		return nil, merr.New(merr.ErrNotFound, "access token policy not found", nil)
+	}
+	accessPolicyView := accessPolicyViews[0]
+	if accessPolicyView.CurrentSigningKey == nil {
+		return nil, merr.New(merr.ErrInternalServerError, "no signing key for access token", nil)
 	}
 
-	tokenPolicyView := tokenPolicyViews[0]
-	if tokenPolicyView.CurrentSigningKey == nil {
-		return nil, merr.New(merr.ErrInternalServerError, "no active signing key found", nil)
-	}
-
-	signingKey := tokenPolicyView.CurrentSigningKey
-
-	// Decrypt secret
-	secret, err := s.encryptor.Decrypt(signingKey.Secret())
+	// Decrypt access token signing key
+	accessSecret, err := s.encryptor.Decrypt(accessPolicyView.CurrentSigningKey.Secret())
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt signing key", err)
+		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt access signing key", err)
 	}
 
-	// Issue access token
 	// Convert tokenpolicy.Audience to domain.Audience for claims
-	audiences := make([]domain.Audience, len(tokenPolicyView.TokenPolicy.Audiences()))
-	for i, a := range tokenPolicyView.TokenPolicy.Audiences() {
+	audiences := make([]domain.Audience, len(accessPolicyView.TokenPolicy.Audiences()))
+	for i, a := range accessPolicyView.TokenPolicy.Audiences() {
 		audiences[i] = domain.Audience(a)
 	}
 
+	// Issue access token
 	accessTokenClaims := token.AccessTokenClaims{
 		Issuer:   pl.Issuer(),
 		Subject:  usr.Subject(),
@@ -270,15 +275,37 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		Roles:    []user.Role{},
 	}
 	accessTokenSigningKey := token.SigningKey{
-		Algorithm: signingKey.Algorithm(),
-		Secret:    secret,
+		Algorithm: accessPolicyView.CurrentSigningKey.Algorithm(),
+		Secret:    accessSecret,
 	}
 	accessTokenPolicy := token.TokenPolicy{
-		TTL: tokenPolicyView.TokenPolicy.Duration(),
+		TTL: accessPolicyView.TokenPolicy.Duration(),
 	}
 	accessToken, err := s.accessTokenService.Issue(accessTokenSigningKey, accessTokenClaims, accessTokenPolicy)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
+	}
+
+	// Find refresh token policy
+	refreshTokenType := tokenpolicy.TokenTypeRefresh
+	refreshPolicyViews, err := s.tokenPolicyRepo.FindViewByPoolID(ctx, authTx.PoolID, repo.ListOptions{Limit: 1}, &repo.TokenPolicyRepositoryListFilter{
+		TokenType: &refreshTokenType,
+	})
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find refresh token policy", err)
+	}
+	if len(refreshPolicyViews) == 0 {
+		return nil, merr.New(merr.ErrNotFound, "refresh token policy not found", nil)
+	}
+	refreshPolicyView := refreshPolicyViews[0]
+	if refreshPolicyView.CurrentSigningKey == nil {
+		return nil, merr.New(merr.ErrInternalServerError, "no signing key for refresh token", nil)
+	}
+
+	// Decrypt refresh token signing key
+	refreshSecret, err := s.encryptor.Decrypt(refreshPolicyView.CurrentSigningKey.Secret())
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt refresh signing key", err)
 	}
 
 	// Issue refresh token
@@ -286,15 +313,29 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		Subject: usr.Subject(),
 	}
 	refreshTokenSigningKey := token.SigningKey{
-		Algorithm: signingKey.Algorithm(),
-		Secret:    secret,
+		Algorithm: refreshPolicyView.CurrentSigningKey.Algorithm(),
+		Secret:    refreshSecret,
 	}
 	refreshTokenPolicy := token.TokenPolicy{
-		TTL: tokenPolicyView.TokenPolicy.Duration(),
+		TTL: refreshPolicyView.TokenPolicy.Duration(),
 	}
 	refreshToken, err := s.refreshTokenService.Issue(refreshTokenSigningKey, refreshTokenClaims, refreshTokenPolicy)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
+	}
+
+	// Save refresh session for token refresh
+	refreshSessionData := &session.RefreshSessionData{
+		Issuer:   pl.Issuer(),
+		Subject:  usr.Subject(),
+		PoolID:   authTx.PoolID,
+		ClientID: authTx.ClientID,
+		Audience: audiences,
+		Roles:    []user.Role{},
+		IssuedAt: time.Now(),
+	}
+	if err := s.refreshTokenStore.Set(ctx, refreshToken, refreshSessionData); err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to save refresh session", err)
 	}
 
 	result := &CompleteOIDCAuthResult{

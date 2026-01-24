@@ -11,17 +11,19 @@ func toDomain(e *ent.SigningKey) *signingkey.SigningKey {
 		return nil
 	}
 
+	var publicKey *signingkey.PublicKey
+	if e.PublicKey != nil {
+		pk := signingkey.PublicKey(*e.PublicKey)
+		publicKey = &pk
+	}
+
 	return signingkey.NewSigningKey(
 		signingkey.SigningKeyInternalID(e.ID),
 		signingkey.KeyID(e.KeyID),
 		e.Algorithm,
-		e.Status,
 		signingkey.EncryptedSecret(e.EncryptedSecret),
-		nil, // public key - not currently stored
-		e.RotatedAt,
-		e.ExpiresAt,
+		publicKey,
 		e.CreatedAt,
-		e.UpdatedAt,
 	)
 }
 

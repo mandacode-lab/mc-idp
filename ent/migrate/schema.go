@@ -194,13 +194,9 @@ var (
 		{Name: "id", Type: field.TypeString},
 		{Name: "key_id", Type: field.TypeString, Unique: true},
 		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512"}},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "ROTATED", "REVOKED"}},
 		{Name: "encrypted_secret", Type: field.TypeBytes},
 		{Name: "public_key", Type: field.TypeBytes, Nullable: true},
-		{Name: "rotated_at", Type: field.TypeTime, Nullable: true},
-		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
 	}
 	// SigningKeysTable holds the schema information for the "signing_keys" table.
 	SigningKeysTable = &schema.Table{

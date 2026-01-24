@@ -22,20 +22,12 @@ type SigningKey struct {
 	KeyID string `json:"key_id,omitempty"`
 	// Algorithm holds the value of the "algorithm" field.
 	Algorithm signingkey.KeyAlgorithm `json:"algorithm,omitempty"`
-	// Status holds the value of the "status" field.
-	Status signingkey.KeyStatus `json:"status,omitempty"`
 	// KMS encrypted signing key material
 	EncryptedSecret []byte `json:"-"`
 	// Public key for asymmetric algorithms
 	PublicKey *[]byte `json:"public_key,omitempty"`
-	// RotatedAt holds the value of the "rotated_at" field.
-	RotatedAt *time.Time `json:"rotated_at,omitempty"`
-	// ExpiresAt holds the value of the "expires_at" field.
-	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
-	// UpdatedAt holds the value of the "updated_at" field.
-	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SigningKeyQuery when eager-loading is set.
 	Edges        SigningKeyEdges `json:"edges"`
@@ -67,9 +59,9 @@ func (*SigningKey) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entsigningkey.FieldEncryptedSecret, entsigningkey.FieldPublicKey:
 			values[i] = new([]byte)
-		case entsigningkey.FieldID, entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm, entsigningkey.FieldStatus:
+		case entsigningkey.FieldID, entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm:
 			values[i] = new(sql.NullString)
-		case entsigningkey.FieldRotatedAt, entsigningkey.FieldExpiresAt, entsigningkey.FieldCreatedAt, entsigningkey.FieldUpdatedAt:
+		case entsigningkey.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -104,12 +96,6 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Algorithm = signingkey.KeyAlgorithm(value.String)
 			}
-		case entsigningkey.FieldStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = signingkey.KeyStatus(value.String)
-			}
 		case entsigningkey.FieldEncryptedSecret:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field encrypted_secret", values[i])
@@ -122,31 +108,11 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.PublicKey = value
 			}
-		case entsigningkey.FieldRotatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field rotated_at", values[i])
-			} else if value.Valid {
-				_m.RotatedAt = new(time.Time)
-				*_m.RotatedAt = value.Time
-			}
-		case entsigningkey.FieldExpiresAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field expires_at", values[i])
-			} else if value.Valid {
-				_m.ExpiresAt = new(time.Time)
-				*_m.ExpiresAt = value.Time
-			}
 		case entsigningkey.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
-			}
-		case entsigningkey.FieldUpdatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
-			} else if value.Valid {
-				_m.UpdatedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -195,9 +161,6 @@ func (_m *SigningKey) String() string {
 	builder.WriteString("algorithm=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Algorithm))
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
 	builder.WriteString("encrypted_secret=<sensitive>")
 	builder.WriteString(", ")
 	if v := _m.PublicKey; v != nil {
@@ -205,21 +168,8 @@ func (_m *SigningKey) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	if v := _m.RotatedAt; v != nil {
-		builder.WriteString("rotated_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.ExpiresAt; v != nil {
-		builder.WriteString("expires_at=")
-		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("updated_at=")
-	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

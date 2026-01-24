@@ -6076,13 +6076,9 @@ type SigningKeyMutation struct {
 	id                   *string
 	key_id               *string
 	algorithm            *signingkey.KeyAlgorithm
-	status               *signingkey.KeyStatus
 	encrypted_secret     *[]byte
 	public_key           *[]byte
-	rotated_at           *time.Time
-	expires_at           *time.Time
 	created_at           *time.Time
-	updated_at           *time.Time
 	clearedFields        map[string]struct{}
 	tokenPolicies        map[string]struct{}
 	removedtokenPolicies map[string]struct{}
@@ -6268,42 +6264,6 @@ func (m *SigningKeyMutation) ResetAlgorithm() {
 	m.algorithm = nil
 }
 
-// SetStatus sets the "status" field.
-func (m *SigningKeyMutation) SetStatus(ss signingkey.KeyStatus) {
-	m.status = &ss
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *SigningKeyMutation) Status() (r signingkey.KeyStatus, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the SigningKey entity.
-// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SigningKeyMutation) OldStatus(ctx context.Context) (v signingkey.KeyStatus, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *SigningKeyMutation) ResetStatus() {
-	m.status = nil
-}
-
 // SetEncryptedSecret sets the "encrypted_secret" field.
 func (m *SigningKeyMutation) SetEncryptedSecret(b []byte) {
 	m.encrypted_secret = &b
@@ -6389,104 +6349,6 @@ func (m *SigningKeyMutation) ResetPublicKey() {
 	delete(m.clearedFields, entsigningkey.FieldPublicKey)
 }
 
-// SetRotatedAt sets the "rotated_at" field.
-func (m *SigningKeyMutation) SetRotatedAt(t time.Time) {
-	m.rotated_at = &t
-}
-
-// RotatedAt returns the value of the "rotated_at" field in the mutation.
-func (m *SigningKeyMutation) RotatedAt() (r time.Time, exists bool) {
-	v := m.rotated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRotatedAt returns the old "rotated_at" field's value of the SigningKey entity.
-// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SigningKeyMutation) OldRotatedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRotatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRotatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRotatedAt: %w", err)
-	}
-	return oldValue.RotatedAt, nil
-}
-
-// ClearRotatedAt clears the value of the "rotated_at" field.
-func (m *SigningKeyMutation) ClearRotatedAt() {
-	m.rotated_at = nil
-	m.clearedFields[entsigningkey.FieldRotatedAt] = struct{}{}
-}
-
-// RotatedAtCleared returns if the "rotated_at" field was cleared in this mutation.
-func (m *SigningKeyMutation) RotatedAtCleared() bool {
-	_, ok := m.clearedFields[entsigningkey.FieldRotatedAt]
-	return ok
-}
-
-// ResetRotatedAt resets all changes to the "rotated_at" field.
-func (m *SigningKeyMutation) ResetRotatedAt() {
-	m.rotated_at = nil
-	delete(m.clearedFields, entsigningkey.FieldRotatedAt)
-}
-
-// SetExpiresAt sets the "expires_at" field.
-func (m *SigningKeyMutation) SetExpiresAt(t time.Time) {
-	m.expires_at = &t
-}
-
-// ExpiresAt returns the value of the "expires_at" field in the mutation.
-func (m *SigningKeyMutation) ExpiresAt() (r time.Time, exists bool) {
-	v := m.expires_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExpiresAt returns the old "expires_at" field's value of the SigningKey entity.
-// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SigningKeyMutation) OldExpiresAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
-	}
-	return oldValue.ExpiresAt, nil
-}
-
-// ClearExpiresAt clears the value of the "expires_at" field.
-func (m *SigningKeyMutation) ClearExpiresAt() {
-	m.expires_at = nil
-	m.clearedFields[entsigningkey.FieldExpiresAt] = struct{}{}
-}
-
-// ExpiresAtCleared returns if the "expires_at" field was cleared in this mutation.
-func (m *SigningKeyMutation) ExpiresAtCleared() bool {
-	_, ok := m.clearedFields[entsigningkey.FieldExpiresAt]
-	return ok
-}
-
-// ResetExpiresAt resets all changes to the "expires_at" field.
-func (m *SigningKeyMutation) ResetExpiresAt() {
-	m.expires_at = nil
-	delete(m.clearedFields, entsigningkey.FieldExpiresAt)
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (m *SigningKeyMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -6521,42 +6383,6 @@ func (m *SigningKeyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SigningKeyMutation) ResetCreatedAt() {
 	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *SigningKeyMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *SigningKeyMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the SigningKey entity.
-// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SigningKeyMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *SigningKeyMutation) ResetUpdatedAt() {
-	m.updated_at = nil
 }
 
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by ids.
@@ -6647,15 +6473,12 @@ func (m *SigningKeyMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SigningKeyMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 5)
 	if m.key_id != nil {
 		fields = append(fields, entsigningkey.FieldKeyID)
 	}
 	if m.algorithm != nil {
 		fields = append(fields, entsigningkey.FieldAlgorithm)
-	}
-	if m.status != nil {
-		fields = append(fields, entsigningkey.FieldStatus)
 	}
 	if m.encrypted_secret != nil {
 		fields = append(fields, entsigningkey.FieldEncryptedSecret)
@@ -6663,17 +6486,8 @@ func (m *SigningKeyMutation) Fields() []string {
 	if m.public_key != nil {
 		fields = append(fields, entsigningkey.FieldPublicKey)
 	}
-	if m.rotated_at != nil {
-		fields = append(fields, entsigningkey.FieldRotatedAt)
-	}
-	if m.expires_at != nil {
-		fields = append(fields, entsigningkey.FieldExpiresAt)
-	}
 	if m.created_at != nil {
 		fields = append(fields, entsigningkey.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, entsigningkey.FieldUpdatedAt)
 	}
 	return fields
 }
@@ -6687,20 +6501,12 @@ func (m *SigningKeyMutation) Field(name string) (ent.Value, bool) {
 		return m.KeyID()
 	case entsigningkey.FieldAlgorithm:
 		return m.Algorithm()
-	case entsigningkey.FieldStatus:
-		return m.Status()
 	case entsigningkey.FieldEncryptedSecret:
 		return m.EncryptedSecret()
 	case entsigningkey.FieldPublicKey:
 		return m.PublicKey()
-	case entsigningkey.FieldRotatedAt:
-		return m.RotatedAt()
-	case entsigningkey.FieldExpiresAt:
-		return m.ExpiresAt()
 	case entsigningkey.FieldCreatedAt:
 		return m.CreatedAt()
-	case entsigningkey.FieldUpdatedAt:
-		return m.UpdatedAt()
 	}
 	return nil, false
 }
@@ -6714,20 +6520,12 @@ func (m *SigningKeyMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldKeyID(ctx)
 	case entsigningkey.FieldAlgorithm:
 		return m.OldAlgorithm(ctx)
-	case entsigningkey.FieldStatus:
-		return m.OldStatus(ctx)
 	case entsigningkey.FieldEncryptedSecret:
 		return m.OldEncryptedSecret(ctx)
 	case entsigningkey.FieldPublicKey:
 		return m.OldPublicKey(ctx)
-	case entsigningkey.FieldRotatedAt:
-		return m.OldRotatedAt(ctx)
-	case entsigningkey.FieldExpiresAt:
-		return m.OldExpiresAt(ctx)
 	case entsigningkey.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case entsigningkey.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown SigningKey field %s", name)
 }
@@ -6751,13 +6549,6 @@ func (m *SigningKeyMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAlgorithm(v)
 		return nil
-	case entsigningkey.FieldStatus:
-		v, ok := value.(signingkey.KeyStatus)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
 	case entsigningkey.FieldEncryptedSecret:
 		v, ok := value.([]byte)
 		if !ok {
@@ -6772,33 +6563,12 @@ func (m *SigningKeyMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetPublicKey(v)
 		return nil
-	case entsigningkey.FieldRotatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRotatedAt(v)
-		return nil
-	case entsigningkey.FieldExpiresAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExpiresAt(v)
-		return nil
 	case entsigningkey.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
-		return nil
-	case entsigningkey.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SigningKey field %s", name)
@@ -6833,12 +6603,6 @@ func (m *SigningKeyMutation) ClearedFields() []string {
 	if m.FieldCleared(entsigningkey.FieldPublicKey) {
 		fields = append(fields, entsigningkey.FieldPublicKey)
 	}
-	if m.FieldCleared(entsigningkey.FieldRotatedAt) {
-		fields = append(fields, entsigningkey.FieldRotatedAt)
-	}
-	if m.FieldCleared(entsigningkey.FieldExpiresAt) {
-		fields = append(fields, entsigningkey.FieldExpiresAt)
-	}
 	return fields
 }
 
@@ -6856,12 +6620,6 @@ func (m *SigningKeyMutation) ClearField(name string) error {
 	case entsigningkey.FieldPublicKey:
 		m.ClearPublicKey()
 		return nil
-	case entsigningkey.FieldRotatedAt:
-		m.ClearRotatedAt()
-		return nil
-	case entsigningkey.FieldExpiresAt:
-		m.ClearExpiresAt()
-		return nil
 	}
 	return fmt.Errorf("unknown SigningKey nullable field %s", name)
 }
@@ -6876,26 +6634,14 @@ func (m *SigningKeyMutation) ResetField(name string) error {
 	case entsigningkey.FieldAlgorithm:
 		m.ResetAlgorithm()
 		return nil
-	case entsigningkey.FieldStatus:
-		m.ResetStatus()
-		return nil
 	case entsigningkey.FieldEncryptedSecret:
 		m.ResetEncryptedSecret()
 		return nil
 	case entsigningkey.FieldPublicKey:
 		m.ResetPublicKey()
 		return nil
-	case entsigningkey.FieldRotatedAt:
-		m.ResetRotatedAt()
-		return nil
-	case entsigningkey.FieldExpiresAt:
-		m.ResetExpiresAt()
-		return nil
 	case entsigningkey.FieldCreatedAt:
 		m.ResetCreatedAt()
-		return nil
-	case entsigningkey.FieldUpdatedAt:
-		m.ResetUpdatedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown SigningKey field %s", name)

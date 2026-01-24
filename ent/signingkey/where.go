@@ -81,24 +81,9 @@ func PublicKey(v []byte) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldPublicKey, v))
 }
 
-// RotatedAt applies equality check predicate on the "rotated_at" field. It's identical to RotatedAtEQ.
-func RotatedAt(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldRotatedAt, v))
-}
-
-// ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
-func ExpiresAt(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldExpiresAt, v))
-}
-
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldCreatedAt, v))
-}
-
-// UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
-func UpdatedAt(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
 // KeyIDEQ applies the EQ predicate on the "key_id" field.
@@ -196,36 +181,6 @@ func AlgorithmNotIn(vs ...signingkey.KeyAlgorithm) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldNotIn(FieldAlgorithm, v...))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v signingkey.KeyStatus) predicate.SigningKey {
-	vc := v
-	return predicate.SigningKey(sql.FieldEQ(FieldStatus, vc))
-}
-
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v signingkey.KeyStatus) predicate.SigningKey {
-	vc := v
-	return predicate.SigningKey(sql.FieldNEQ(FieldStatus, vc))
-}
-
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...signingkey.KeyStatus) predicate.SigningKey {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.SigningKey(sql.FieldIn(FieldStatus, v...))
-}
-
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...signingkey.KeyStatus) predicate.SigningKey {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.SigningKey(sql.FieldNotIn(FieldStatus, v...))
-}
-
 // EncryptedSecretEQ applies the EQ predicate on the "encrypted_secret" field.
 func EncryptedSecretEQ(v []byte) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldEncryptedSecret, v))
@@ -316,106 +271,6 @@ func PublicKeyNotNil() predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldNotNull(FieldPublicKey))
 }
 
-// RotatedAtEQ applies the EQ predicate on the "rotated_at" field.
-func RotatedAtEQ(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldRotatedAt, v))
-}
-
-// RotatedAtNEQ applies the NEQ predicate on the "rotated_at" field.
-func RotatedAtNEQ(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNEQ(FieldRotatedAt, v))
-}
-
-// RotatedAtIn applies the In predicate on the "rotated_at" field.
-func RotatedAtIn(vs ...time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldIn(FieldRotatedAt, vs...))
-}
-
-// RotatedAtNotIn applies the NotIn predicate on the "rotated_at" field.
-func RotatedAtNotIn(vs ...time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNotIn(FieldRotatedAt, vs...))
-}
-
-// RotatedAtGT applies the GT predicate on the "rotated_at" field.
-func RotatedAtGT(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGT(FieldRotatedAt, v))
-}
-
-// RotatedAtGTE applies the GTE predicate on the "rotated_at" field.
-func RotatedAtGTE(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGTE(FieldRotatedAt, v))
-}
-
-// RotatedAtLT applies the LT predicate on the "rotated_at" field.
-func RotatedAtLT(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLT(FieldRotatedAt, v))
-}
-
-// RotatedAtLTE applies the LTE predicate on the "rotated_at" field.
-func RotatedAtLTE(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLTE(FieldRotatedAt, v))
-}
-
-// RotatedAtIsNil applies the IsNil predicate on the "rotated_at" field.
-func RotatedAtIsNil() predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldIsNull(FieldRotatedAt))
-}
-
-// RotatedAtNotNil applies the NotNil predicate on the "rotated_at" field.
-func RotatedAtNotNil() predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNotNull(FieldRotatedAt))
-}
-
-// ExpiresAtEQ applies the EQ predicate on the "expires_at" field.
-func ExpiresAtEQ(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldExpiresAt, v))
-}
-
-// ExpiresAtNEQ applies the NEQ predicate on the "expires_at" field.
-func ExpiresAtNEQ(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNEQ(FieldExpiresAt, v))
-}
-
-// ExpiresAtIn applies the In predicate on the "expires_at" field.
-func ExpiresAtIn(vs ...time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldIn(FieldExpiresAt, vs...))
-}
-
-// ExpiresAtNotIn applies the NotIn predicate on the "expires_at" field.
-func ExpiresAtNotIn(vs ...time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNotIn(FieldExpiresAt, vs...))
-}
-
-// ExpiresAtGT applies the GT predicate on the "expires_at" field.
-func ExpiresAtGT(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGT(FieldExpiresAt, v))
-}
-
-// ExpiresAtGTE applies the GTE predicate on the "expires_at" field.
-func ExpiresAtGTE(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGTE(FieldExpiresAt, v))
-}
-
-// ExpiresAtLT applies the LT predicate on the "expires_at" field.
-func ExpiresAtLT(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLT(FieldExpiresAt, v))
-}
-
-// ExpiresAtLTE applies the LTE predicate on the "expires_at" field.
-func ExpiresAtLTE(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLTE(FieldExpiresAt, v))
-}
-
-// ExpiresAtIsNil applies the IsNil predicate on the "expires_at" field.
-func ExpiresAtIsNil() predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldIsNull(FieldExpiresAt))
-}
-
-// ExpiresAtNotNil applies the NotNil predicate on the "expires_at" field.
-func ExpiresAtNotNil() predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNotNull(FieldExpiresAt))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldCreatedAt, v))
@@ -454,46 +309,6 @@ func CreatedAtLT(v time.Time) predicate.SigningKey {
 // CreatedAtLTE applies the LTE predicate on the "created_at" field.
 func CreatedAtLTE(v time.Time) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldLTE(FieldCreatedAt, v))
-}
-
-// UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
-func UpdatedAtEQ(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldEQ(FieldUpdatedAt, v))
-}
-
-// UpdatedAtNEQ applies the NEQ predicate on the "updated_at" field.
-func UpdatedAtNEQ(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNEQ(FieldUpdatedAt, v))
-}
-
-// UpdatedAtIn applies the In predicate on the "updated_at" field.
-func UpdatedAtIn(vs ...time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldIn(FieldUpdatedAt, vs...))
-}
-
-// UpdatedAtNotIn applies the NotIn predicate on the "updated_at" field.
-func UpdatedAtNotIn(vs ...time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldNotIn(FieldUpdatedAt, vs...))
-}
-
-// UpdatedAtGT applies the GT predicate on the "updated_at" field.
-func UpdatedAtGT(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGT(FieldUpdatedAt, v))
-}
-
-// UpdatedAtGTE applies the GTE predicate on the "updated_at" field.
-func UpdatedAtGTE(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldGTE(FieldUpdatedAt, v))
-}
-
-// UpdatedAtLT applies the LT predicate on the "updated_at" field.
-func UpdatedAtLT(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLT(FieldUpdatedAt, v))
-}
-
-// UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
-func UpdatedAtLTE(v time.Time) predicate.SigningKey {
-	return predicate.SigningKey(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
 // HasTokenPolicies applies the HasEdge predicate on the "tokenPolicies" edge.
