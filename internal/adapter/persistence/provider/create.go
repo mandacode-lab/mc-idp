@@ -14,7 +14,7 @@ func (r *Repository) Create(ctx context.Context, p *provider.Provider) error {
 		SetID(p.InternalID().String()).
 		SetProviderID(p.ProviderID().String()).
 		SetName(p.Name().String()).
-		SetProvider(p.Provider()).
+		SetProviderType(p.Provider()).
 		SetEnabled(p.Enabled()).
 		Save(ctx)
 	if err != nil {
@@ -51,7 +51,7 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, p *provider.Provi
 		SetID(p.InternalID().String()).
 		SetProviderID(p.ProviderID().String()).
 		SetName(p.Name().String()).
-		SetProvider(p.Provider()).
+		SetProviderType(p.Provider()).
 		SetEnabled(p.Enabled()).
 		Save(ctx)
 	if err != nil {

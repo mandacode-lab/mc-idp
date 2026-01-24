@@ -5,26 +5,27 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/ent"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	domainpolicy "github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 )
 
 // toDomain converts an ent.TokenPolicy to a domain tokenpolicy.TokenPolicy.
-func toDomain(e *ent.TokenPolicy) *domainpolicy.TokenPolicy {
+func toDomain(e *ent.TokenPolicy) *tokenpolicy.TokenPolicy {
 	if e == nil {
 		return nil
 	}
 
-	audiences := make([]domainpolicy.Audience, len(e.Audiences))
+	audiences := make([]tokenpolicy.Audience, len(e.Audiences))
 	for i, a := range e.Audiences {
-		audiences[i] = domainpolicy.Audience(a)
+		audiences[i] = tokenpolicy.Audience(a)
 	}
 
-	return domainpolicy.NewTokenPolicy(
-		domainpolicy.TokenPolicyInternalID(e.ID),
-		domainpolicy.TokenPolicyID(e.PolicyID),
+	return tokenpolicy.NewTokenPolicy(
+		tokenpolicy.TokenPolicyInternalID(e.ID),
+		tokenpolicy.TokenPolicyID(e.PolicyID),
 		pool.PoolInternalID(e.PoolID),
-		domainpolicy.TokenPolicyName(e.Name),
-		domainpolicy.TokenType(e.TokenType),
+		tokenpolicy.TokenPolicyName(e.Name),
+		tokenpolicy.TokenType(e.TokenType),
 		audiences,
 		time.Duration(e.Duration),
 		e.CreatedAt,
@@ -33,8 +34,8 @@ func toDomain(e *ent.TokenPolicy) *domainpolicy.TokenPolicy {
 }
 
 // toDomainList converts a slice of ent.TokenPolicy to domain token policies.
-func toDomainList(entities []*ent.TokenPolicy) []*domainpolicy.TokenPolicy {
-	result := make([]*domainpolicy.TokenPolicy, len(entities))
+func toDomainList(entities []*ent.TokenPolicy) []*tokenpolicy.TokenPolicy {
+	result := make([]*tokenpolicy.TokenPolicy, len(entities))
 	for i, e := range entities {
 		result[i] = toDomain(e)
 	}
@@ -42,10 +43,32 @@ func toDomainList(entities []*ent.TokenPolicy) []*domainpolicy.TokenPolicy {
 }
 
 // audiencesToStrings converts domain audiences to string slice.
-func audiencesToStrings(audiences []domainpolicy.Audience) []string {
+func audiencesToStrings(audiences []tokenpolicy.Audience) []string {
 	result := make([]string, len(audiences))
 	for i, a := range audiences {
 		result[i] = string(a)
 	}
 	return result
+}
+
+// toDomainSigningKey converts an ent.SigningKey to a domain signingkey.SigningKey.
+func toDomainSigningKey(e *ent.SigningKey) *signingkey.SigningKey {
+	if e == nil {
+		return nil
+	}
+
+	var publicKey *signingkey.PublicKey
+	if e.PublicKey != nil {
+		pk := signingkey.PublicKey(*e.PublicKey)
+		publicKey = &pk
+	}
+
+	return signingkey.NewSigningKey(
+		signingkey.SigningKeyInternalID(e.ID),
+		signingkey.KeyID(e.KeyID),
+		e.Algorithm,
+		signingkey.EncryptedSecret(e.EncryptedSecret),
+		publicKey,
+		e.CreatedAt,
+	)
 }

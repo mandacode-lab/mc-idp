@@ -16,7 +16,7 @@ func (r *Repository) List(ctx context.Context, opts repo.ListOptions, filter *re
 	// Apply filters
 	if filter != nil {
 		if filter.ProviderType != nil {
-			query = query.Where(entprovider.ProviderEQ(*filter.ProviderType))
+			query = query.Where(entprovider.ProviderTypeEQ(*filter.ProviderType))
 		}
 		if filter.NameContains != nil {
 			query = query.Where(entprovider.NameContains(*filter.NameContains))
