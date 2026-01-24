@@ -25,14 +25,6 @@ const (
 	AlgorithmRS256 KeyAlgorithm = "RS256"
 	AlgorithmRS384 KeyAlgorithm = "RS384"
 	AlgorithmRS512 KeyAlgorithm = "RS512"
-	// ECDSA algorithms
-	AlgorithmES256 KeyAlgorithm = "ES256"
-	AlgorithmES384 KeyAlgorithm = "ES384"
-	AlgorithmES512 KeyAlgorithm = "ES512"
-	// HMAC algorithms
-	AlgorithmHS256 KeyAlgorithm = "HS256"
-	AlgorithmHS384 KeyAlgorithm = "HS384"
-	AlgorithmHS512 KeyAlgorithm = "HS512"
 )
 
 func (a KeyAlgorithm) String() string {
@@ -42,8 +34,6 @@ func (a KeyAlgorithm) String() string {
 func (a KeyAlgorithm) Values() []string {
 	return []string{
 		string(AlgorithmRS256), string(AlgorithmRS384), string(AlgorithmRS512),
-		string(AlgorithmES256), string(AlgorithmES384), string(AlgorithmES512),
-		string(AlgorithmHS256), string(AlgorithmHS384), string(AlgorithmHS512),
 	}
 }
 
@@ -52,32 +42,6 @@ func (a KeyAlgorithm) Validate() error {
 		return errors.New("invalid key algorithm")
 	}
 	return nil
-}
-
-// KeyType represents the JWK "kty" (Key Type) parameter
-type KeyType string
-
-const (
-	KeyTypeRSA KeyType = "RSA"
-	KeyTypeEC  KeyType = "EC"
-	KeyTypeOct KeyType = "oct"
-)
-
-func (a KeyAlgorithm) KeyType() KeyType {
-	switch a {
-	case AlgorithmRS256, AlgorithmRS384, AlgorithmRS512:
-		return KeyTypeRSA
-	case AlgorithmES256, AlgorithmES384, AlgorithmES512:
-		return KeyTypeEC
-	case AlgorithmHS256, AlgorithmHS384, AlgorithmHS512:
-		return KeyTypeOct
-	default:
-		return ""
-	}
-}
-
-func (a KeyAlgorithm) IsAsymmetric() bool {
-	return a.KeyType() == KeyTypeRSA || a.KeyType() == KeyTypeEC
 }
 
 // KeyStatus represents the lifecycle state of a signing key

@@ -27,17 +27,20 @@ type JWK struct {
 	KeyOps []string `json:"key_ops,omitempty"`
 }
 
-type JWKService interface {
-	// BuildJWK creates a JWK from the secret and algorithm.
-	// The secret is assumed to be in PEM format for RSA/EC keys.
-	// For asymmetric algorithms (RSA, EC), extracts the public key and returns a JWK.
-	// For symmetric algorithms (HMAC), returns error as public keys cannot be exposed.
-	BuildJWK(keyID string, secret *domain.SecureBytes, algorithm signingkey.KeyAlgorithm) (*JWK, error)
+type SigningKeyForJWK struct {
+	KeyID     signingkey.KeyID
+	Algorithm signingkey.KeyAlgorithm
+	Secret    *domain.SecureBytes
 }
 
-// JWKSStore manages JWK storage and retrieval with caching support.
-type JWKSStore interface {
-	Store(ctx context.Context, poolID pool.PoolID, keyID signingkey.KeyID, jwk *JWK) error
-	Find(ctx context.Context, poolID pool.PoolID, keyID *signingkey.KeyID) ([]JWK, error)
-	Delete(ctx context.Context, poolID pool.PoolID, keyID *signingkey.KeyID) error
+type JWKService interface {
+	BuildJWK(signingKey SigningKeyForJWK) (*JWK, error)
+}
+
+// JWKStore manages JWK storage and retrieval with caching support.
+// Stores JWKS per pool for efficient retrieval.
+type JWKStore interface {
+	Set(ctx context.Context, poolID pool.PoolID, jwks []JWK) error
+	Get(ctx context.Context, poolID pool.PoolID) ([]JWK, error)
+	Del(ctx context.Context, poolID pool.PoolID) error
 }
