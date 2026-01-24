@@ -11,10 +11,8 @@ import (
 
 // PoolProviderAttributeView includes pool provider with its attribute definitions for validation
 type PoolProviderAttributeView struct {
-	PoolID            pool.PoolInternalID
-	ProviderID        provider.ProviderInternalID
-	Enabled           bool
-	AttributeMappings map[attr.AttributeID]*attr.Attribute
+	PoolProvider     *poolprovider.PoolProvider
+	AttributeDetails map[attr.AttributeID]*attr.Attribute
 }
 
 type PoolProviderRepositoryListFilter struct {
