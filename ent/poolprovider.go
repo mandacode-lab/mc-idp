@@ -12,7 +12,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 // PoolProvider is the model entity for the PoolProvider schema.
@@ -24,8 +23,6 @@ type PoolProvider struct {
 	PoolID string `json:"pool_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
 	ProviderID string `json:"provider_id,omitempty"`
-	// ProviderType holds the value of the "provider_type" field.
-	ProviderType provider.AuthProviderType `json:"provider_type,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -89,7 +86,7 @@ func (*PoolProvider) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case poolprovider.FieldEnabled:
 			values[i] = new(sql.NullBool)
-		case poolprovider.FieldID, poolprovider.FieldPoolID, poolprovider.FieldProviderID, poolprovider.FieldProviderType:
+		case poolprovider.FieldID, poolprovider.FieldPoolID, poolprovider.FieldProviderID:
 			values[i] = new(sql.NullString)
 		case poolprovider.FieldCreatedAt, poolprovider.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -125,12 +122,6 @@ func (_m *PoolProvider) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
 				_m.ProviderID = value.String
-			}
-		case poolprovider.FieldProviderType:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_type", values[i])
-			} else if value.Valid {
-				_m.ProviderType = provider.AuthProviderType(value.String)
 			}
 		case poolprovider.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -206,9 +197,6 @@ func (_m *PoolProvider) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("provider_id=")
 	builder.WriteString(_m.ProviderID)
-	builder.WriteString(", ")
-	builder.WriteString("provider_type=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ProviderType))
 	builder.WriteString(", ")
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Enabled))

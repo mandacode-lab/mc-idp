@@ -160,7 +160,6 @@ var (
 	// PoolProvidersColumns holds the columns for the "pool_providers" table.
 	PoolProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
-		{Name: "provider_type", Type: field.TypeEnum, Enums: []string{"OIDC"}},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -175,13 +174,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "pool_providers_pools_providers",
-				Columns:    []*schema.Column{PoolProvidersColumns[5]},
+				Columns:    []*schema.Column{PoolProvidersColumns[4]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "pool_providers_providers_pool_providers",
-				Columns:    []*schema.Column{PoolProvidersColumns[6]},
+				Columns:    []*schema.Column{PoolProvidersColumns[5]},
 				RefColumns: []*schema.Column{ProvidersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -190,7 +189,7 @@ var (
 			{
 				Name:    "poolprovider_pool_id_provider_id",
 				Unique:  true,
-				Columns: []*schema.Column{PoolProvidersColumns[5], PoolProvidersColumns[6]},
+				Columns: []*schema.Column{PoolProvidersColumns[4], PoolProvidersColumns[5]},
 			},
 		},
 	}

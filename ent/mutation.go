@@ -3970,7 +3970,6 @@ type PoolProviderMutation struct {
 	op                        Op
 	typ                       string
 	id                        *string
-	provider_type             *provider.AuthProviderType
 	enabled                   *bool
 	created_at                *time.Time
 	updated_at                *time.Time
@@ -4161,42 +4160,6 @@ func (m *PoolProviderMutation) OldProviderID(ctx context.Context) (v string, err
 // ResetProviderID resets all changes to the "provider_id" field.
 func (m *PoolProviderMutation) ResetProviderID() {
 	m.provider = nil
-}
-
-// SetProviderType sets the "provider_type" field.
-func (m *PoolProviderMutation) SetProviderType(ppt provider.AuthProviderType) {
-	m.provider_type = &ppt
-}
-
-// ProviderType returns the value of the "provider_type" field in the mutation.
-func (m *PoolProviderMutation) ProviderType() (r provider.AuthProviderType, exists bool) {
-	v := m.provider_type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldProviderType returns the old "provider_type" field's value of the PoolProvider entity.
-// If the PoolProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PoolProviderMutation) OldProviderType(ctx context.Context) (v provider.AuthProviderType, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProviderType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProviderType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProviderType: %w", err)
-	}
-	return oldValue.ProviderType, nil
-}
-
-// ResetProviderType resets all changes to the "provider_type" field.
-func (m *PoolProviderMutation) ResetProviderType() {
-	m.provider_type = nil
 }
 
 // SetEnabled sets the "enabled" field.
@@ -4449,15 +4412,12 @@ func (m *PoolProviderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PoolProviderMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 5)
 	if m.pool != nil {
 		fields = append(fields, poolprovider.FieldPoolID)
 	}
 	if m.provider != nil {
 		fields = append(fields, poolprovider.FieldProviderID)
-	}
-	if m.provider_type != nil {
-		fields = append(fields, poolprovider.FieldProviderType)
 	}
 	if m.enabled != nil {
 		fields = append(fields, poolprovider.FieldEnabled)
@@ -4480,8 +4440,6 @@ func (m *PoolProviderMutation) Field(name string) (ent.Value, bool) {
 		return m.PoolID()
 	case poolprovider.FieldProviderID:
 		return m.ProviderID()
-	case poolprovider.FieldProviderType:
-		return m.ProviderType()
 	case poolprovider.FieldEnabled:
 		return m.Enabled()
 	case poolprovider.FieldCreatedAt:
@@ -4501,8 +4459,6 @@ func (m *PoolProviderMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldPoolID(ctx)
 	case poolprovider.FieldProviderID:
 		return m.OldProviderID(ctx)
-	case poolprovider.FieldProviderType:
-		return m.OldProviderType(ctx)
 	case poolprovider.FieldEnabled:
 		return m.OldEnabled(ctx)
 	case poolprovider.FieldCreatedAt:
@@ -4531,13 +4487,6 @@ func (m *PoolProviderMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProviderID(v)
-		return nil
-	case poolprovider.FieldProviderType:
-		v, ok := value.(provider.AuthProviderType)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProviderType(v)
 		return nil
 	case poolprovider.FieldEnabled:
 		v, ok := value.(bool)
@@ -4614,9 +4563,6 @@ func (m *PoolProviderMutation) ResetField(name string) error {
 		return nil
 	case poolprovider.FieldProviderID:
 		m.ResetProviderID()
-		return nil
-	case poolprovider.FieldProviderType:
-		m.ResetProviderType()
 		return nil
 	case poolprovider.FieldEnabled:
 		m.ResetEnabled()
