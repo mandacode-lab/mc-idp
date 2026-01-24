@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // Pool holds the schema definition for the Pool entity.
@@ -43,5 +44,14 @@ func (Pool) Edges() []ent.Edge {
 		edge.To("clients", AppClient.Type),
 		edge.To("users", User.Type),
 		edge.To("tokenPolicies", TokenPolicy.Type),
+	}
+}
+
+func (Pool) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("pool_id").
+			Unique(),
+		index.Fields("name").
+			Unique(),
 	}
 }

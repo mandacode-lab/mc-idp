@@ -23,8 +23,8 @@ type Provider struct {
 	ProviderID string `json:"provider_id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
-	// Provider holds the value of the "provider" field.
-	Provider provider.AuthProviderType `json:"provider,omitempty"`
+	// ProviderType holds the value of the "provider_type" field.
+	ProviderType provider.AuthProviderType `json:"provider_type,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -86,7 +86,7 @@ func (*Provider) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entprovider.FieldEnabled:
 			values[i] = new(sql.NullBool)
-		case entprovider.FieldID, entprovider.FieldProviderID, entprovider.FieldName, entprovider.FieldProvider:
+		case entprovider.FieldID, entprovider.FieldProviderID, entprovider.FieldName, entprovider.FieldProviderType:
 			values[i] = new(sql.NullString)
 		case entprovider.FieldCreatedAt, entprovider.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -123,11 +123,11 @@ func (_m *Provider) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case entprovider.FieldProvider:
+		case entprovider.FieldProviderType:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider", values[i])
+				return fmt.Errorf("unexpected type %T for field provider_type", values[i])
 			} else if value.Valid {
-				_m.Provider = provider.AuthProviderType(value.String)
+				_m.ProviderType = provider.AuthProviderType(value.String)
 			}
 		case entprovider.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -204,8 +204,8 @@ func (_m *Provider) String() string {
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
-	builder.WriteString("provider=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Provider))
+	builder.WriteString("provider_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ProviderType))
 	builder.WriteString(", ")
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Enabled))

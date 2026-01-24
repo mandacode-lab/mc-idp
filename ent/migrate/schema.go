@@ -32,6 +32,13 @@ var (
 				OnDelete:   schema.NoAction,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "appclient_client_id",
+				Unique:  true,
+				Columns: []*schema.Column{AppClientsColumns[1]},
+			},
+		},
 	}
 	// AttributesColumns holds the columns for the "attributes" table.
 	AttributesColumns = []*schema.Column{
@@ -48,6 +55,13 @@ var (
 		Name:       "attributes",
 		Columns:    AttributesColumns,
 		PrimaryKey: []*schema.Column{AttributesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "attribute_attribute_id",
+				Unique:  true,
+				Columns: []*schema.Column{AttributesColumns[1]},
+			},
+		},
 	}
 	// OidcProvidersColumns holds the columns for the "oidc_providers" table.
 	OidcProvidersColumns = []*schema.Column{
@@ -72,6 +86,13 @@ var (
 				OnDelete:   schema.NoAction,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "oidcprovider_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{OidcProvidersColumns[6]},
+			},
+		},
 	}
 	// PoolsColumns holds the columns for the "pools" table.
 	PoolsColumns = []*schema.Column{
@@ -88,6 +109,18 @@ var (
 		Name:       "pools",
 		Columns:    PoolsColumns,
 		PrimaryKey: []*schema.Column{PoolsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "pool_pool_id",
+				Unique:  true,
+				Columns: []*schema.Column{PoolsColumns[1]},
+			},
+			{
+				Name:    "pool_name",
+				Unique:  true,
+				Columns: []*schema.Column{PoolsColumns[2]},
+			},
+		},
 	}
 	// PoolAttributesColumns holds the columns for the "pool_attributes" table.
 	PoolAttributesColumns = []*schema.Column{
@@ -116,10 +149,18 @@ var (
 				OnDelete:   schema.NoAction,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "poolattribute_pool_id_attribute_id",
+				Unique:  true,
+				Columns: []*schema.Column{PoolAttributesColumns[4], PoolAttributesColumns[3]},
+			},
+		},
 	}
 	// PoolProvidersColumns holds the columns for the "pool_providers" table.
 	PoolProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
+		{Name: "provider_type", Type: field.TypeEnum, Enums: []string{"OIDC"}},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -134,15 +175,22 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "pool_providers_pools_providers",
-				Columns:    []*schema.Column{PoolProvidersColumns[4]},
+				Columns:    []*schema.Column{PoolProvidersColumns[5]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "pool_providers_providers_pool_providers",
-				Columns:    []*schema.Column{PoolProvidersColumns[5]},
+				Columns:    []*schema.Column{PoolProvidersColumns[6]},
 				RefColumns: []*schema.Column{ProvidersColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "poolprovider_pool_id_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{PoolProvidersColumns[5], PoolProvidersColumns[6]},
 			},
 		},
 	}
@@ -172,13 +220,20 @@ var (
 				OnDelete:   schema.NoAction,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "poolproviderattrmapping_pool_provider_id_attribute_id",
+				Unique:  true,
+				Columns: []*schema.Column{PoolProviderAttrMappingsColumns[3], PoolProviderAttrMappingsColumns[2]},
+			},
+		},
 	}
 	// ProvidersColumns holds the columns for the "providers" table.
 	ProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
 		{Name: "provider_id", Type: field.TypeString, Unique: true},
 		{Name: "name", Type: field.TypeString},
-		{Name: "provider", Type: field.TypeEnum, Enums: []string{"OIDC"}},
+		{Name: "provider_type", Type: field.TypeEnum, Enums: []string{"OIDC"}},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -188,6 +243,18 @@ var (
 		Name:       "providers",
 		Columns:    ProvidersColumns,
 		PrimaryKey: []*schema.Column{ProvidersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "provider_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{ProvidersColumns[1]},
+			},
+			{
+				Name:    "provider_name",
+				Unique:  true,
+				Columns: []*schema.Column{ProvidersColumns[2]},
+			},
+		},
 	}
 	// SigningKeysColumns holds the columns for the "signing_keys" table.
 	SigningKeysColumns = []*schema.Column{
@@ -203,6 +270,13 @@ var (
 		Name:       "signing_keys",
 		Columns:    SigningKeysColumns,
 		PrimaryKey: []*schema.Column{SigningKeysColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "signingkey_key_id",
+				Unique:  true,
+				Columns: []*schema.Column{SigningKeysColumns[1]},
+			},
+		},
 	}
 	// TokenPoliciesColumns holds the columns for the "token_policies" table.
 	TokenPoliciesColumns = []*schema.Column{
@@ -236,6 +310,18 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "tokenpolicy_pool_id",
+				Unique:  false,
+				Columns: []*schema.Column{TokenPoliciesColumns[8]},
+			},
+			{
+				Name:    "tokenpolicy_pool_id_token_type",
+				Unique:  true,
+				Columns: []*schema.Column{TokenPoliciesColumns[8], TokenPoliciesColumns[3]},
+			},
+		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
@@ -257,6 +343,13 @@ var (
 				Columns:    []*schema.Column{UsersColumns[5]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "user_subject",
+				Unique:  true,
+				Columns: []*schema.Column{UsersColumns[1]},
 			},
 		},
 	}
@@ -288,6 +381,13 @@ var (
 				OnDelete:   schema.NoAction,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userattribute_user_id_attribute_id",
+				Unique:  true,
+				Columns: []*schema.Column{UserAttributesColumns[5], UserAttributesColumns[4]},
+			},
+		},
 	}
 	// UserProvidersColumns holds the columns for the "user_providers" table.
 	UserProvidersColumns = []*schema.Column{
@@ -314,6 +414,18 @@ var (
 				Columns:    []*schema.Column{UserProvidersColumns[4]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userprovider_user_id_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{UserProvidersColumns[4], UserProvidersColumns[3]},
+			},
+			{
+				Name:    "userprovider_provider_id_provider_uid",
+				Unique:  true,
+				Columns: []*schema.Column{UserProvidersColumns[3], UserProvidersColumns[1]},
 			},
 		},
 	}

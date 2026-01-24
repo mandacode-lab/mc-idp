@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // UserAttribute holds the schema definition for the UserAttribute entity.
@@ -39,6 +40,13 @@ func (UserAttribute) Edges() []ent.Edge {
 			Ref("user_attributes").
 			Field("attribute_id").
 			Required().
+			Unique(),
+	}
+}
+
+func (UserAttribute) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("user_id", "attribute_id").
 			Unique(),
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // AppClient holds the schema definition for the AppClient entity.
@@ -43,6 +44,13 @@ func (AppClient) Edges() []ent.Edge {
 			Ref("clients").
 			Field("pool_id").
 			Required().
+			Unique(),
+	}
+}
+
+func (AppClient) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("client_id").
 			Unique(),
 	}
 }

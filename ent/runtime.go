@@ -71,6 +71,10 @@ func init() {
 	attribute.UpdateDefaultUpdatedAt = attributeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	oidcproviderFields := schema.OIDCProvider{}.Fields()
 	_ = oidcproviderFields
+	// oidcproviderDescProviderID is the schema descriptor for provider_id field.
+	oidcproviderDescProviderID := oidcproviderFields[0].Descriptor()
+	// oidcprovider.ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
+	oidcprovider.ProviderIDValidator = oidcproviderDescProviderID.Validators[0].(func(string) error)
 	// oidcproviderDescIssuerURL is the schema descriptor for issuer_url field.
 	oidcproviderDescIssuerURL := oidcproviderFields[1].Descriptor()
 	// oidcprovider.IssuerURLValidator is a validator for the "issuer_url" field. It is called by the builders before save.
@@ -116,15 +120,15 @@ func init() {
 	poolproviderFields := schema.PoolProvider{}.Fields()
 	_ = poolproviderFields
 	// poolproviderDescEnabled is the schema descriptor for enabled field.
-	poolproviderDescEnabled := poolproviderFields[3].Descriptor()
+	poolproviderDescEnabled := poolproviderFields[4].Descriptor()
 	// poolprovider.DefaultEnabled holds the default value on creation for the enabled field.
 	poolprovider.DefaultEnabled = poolproviderDescEnabled.Default.(bool)
 	// poolproviderDescCreatedAt is the schema descriptor for created_at field.
-	poolproviderDescCreatedAt := poolproviderFields[4].Descriptor()
+	poolproviderDescCreatedAt := poolproviderFields[5].Descriptor()
 	// poolprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
 	poolprovider.DefaultCreatedAt = poolproviderDescCreatedAt.Default.(func() time.Time)
 	// poolproviderDescUpdatedAt is the schema descriptor for updated_at field.
-	poolproviderDescUpdatedAt := poolproviderFields[5].Descriptor()
+	poolproviderDescUpdatedAt := poolproviderFields[6].Descriptor()
 	// poolprovider.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	poolprovider.DefaultUpdatedAt = poolproviderDescUpdatedAt.Default.(func() time.Time)
 	// poolprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

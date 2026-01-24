@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // UserProvider holds the schema definition for the UserProvider entity.
@@ -17,7 +18,8 @@ type UserProvider struct {
 func (UserProvider) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("user_id"),
-		field.String("provider_id"),
+		field.String("provider_id").
+			Immutable(),
 		field.String("provider_uid").
 			NotEmpty(),
 		field.Time("created_at").
@@ -37,6 +39,16 @@ func (UserProvider) Edges() []ent.Edge {
 			Ref("user_providers").
 			Field("provider_id").
 			Required().
+			Unique().
+			Immutable(),
+	}
+}
+
+func (UserProvider) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("user_id", "provider_id").
+			Unique(),
+		index.Fields("provider_id", "provider_uid").
 			Unique(),
 	}
 }

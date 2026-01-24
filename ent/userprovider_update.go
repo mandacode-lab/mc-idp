@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
@@ -40,20 +39,6 @@ func (_u *UserProviderUpdate) SetUserID(v string) *UserProviderUpdate {
 func (_u *UserProviderUpdate) SetNillableUserID(v *string) *UserProviderUpdate {
 	if v != nil {
 		_u.SetUserID(*v)
-	}
-	return _u
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *UserProviderUpdate) SetProviderID(v string) *UserProviderUpdate {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *UserProviderUpdate) SetNillableProviderID(v *string) *UserProviderUpdate {
-	if v != nil {
-		_u.SetProviderID(*v)
 	}
 	return _u
 }
@@ -91,11 +76,6 @@ func (_u *UserProviderUpdate) SetUser(v *User) *UserProviderUpdate {
 	return _u.SetUserID(v.ID)
 }
 
-// SetProvider sets the "provider" edge to the Provider entity.
-func (_u *UserProviderUpdate) SetProvider(v *Provider) *UserProviderUpdate {
-	return _u.SetProviderID(v.ID)
-}
-
 // Mutation returns the UserProviderMutation object of the builder.
 func (_u *UserProviderUpdate) Mutation() *UserProviderMutation {
 	return _u.mutation
@@ -104,12 +84,6 @@ func (_u *UserProviderUpdate) Mutation() *UserProviderMutation {
 // ClearUser clears the "user" edge to the User entity.
 func (_u *UserProviderUpdate) ClearUser() *UserProviderUpdate {
 	_u.mutation.ClearUser()
-	return _u
-}
-
-// ClearProvider clears the "provider" edge to the Provider entity.
-func (_u *UserProviderUpdate) ClearProvider() *UserProviderUpdate {
-	_u.mutation.ClearProvider()
 	return _u
 }
 
@@ -203,35 +177,6 @@ func (_u *UserProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ProviderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   userprovider.ProviderTable,
-			Columns: []string{userprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   userprovider.ProviderTable,
-			Columns: []string{userprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{userprovider.Label}
@@ -262,20 +207,6 @@ func (_u *UserProviderUpdateOne) SetUserID(v string) *UserProviderUpdateOne {
 func (_u *UserProviderUpdateOne) SetNillableUserID(v *string) *UserProviderUpdateOne {
 	if v != nil {
 		_u.SetUserID(*v)
-	}
-	return _u
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *UserProviderUpdateOne) SetProviderID(v string) *UserProviderUpdateOne {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *UserProviderUpdateOne) SetNillableProviderID(v *string) *UserProviderUpdateOne {
-	if v != nil {
-		_u.SetProviderID(*v)
 	}
 	return _u
 }
@@ -313,11 +244,6 @@ func (_u *UserProviderUpdateOne) SetUser(v *User) *UserProviderUpdateOne {
 	return _u.SetUserID(v.ID)
 }
 
-// SetProvider sets the "provider" edge to the Provider entity.
-func (_u *UserProviderUpdateOne) SetProvider(v *Provider) *UserProviderUpdateOne {
-	return _u.SetProviderID(v.ID)
-}
-
 // Mutation returns the UserProviderMutation object of the builder.
 func (_u *UserProviderUpdateOne) Mutation() *UserProviderMutation {
 	return _u.mutation
@@ -326,12 +252,6 @@ func (_u *UserProviderUpdateOne) Mutation() *UserProviderMutation {
 // ClearUser clears the "user" edge to the User entity.
 func (_u *UserProviderUpdateOne) ClearUser() *UserProviderUpdateOne {
 	_u.mutation.ClearUser()
-	return _u
-}
-
-// ClearProvider clears the "provider" edge to the Provider entity.
-func (_u *UserProviderUpdateOne) ClearProvider() *UserProviderUpdateOne {
-	_u.mutation.ClearProvider()
 	return _u
 }
 
@@ -448,35 +368,6 @@ func (_u *UserProviderUpdateOne) sqlSave(ctx context.Context) (_node *UserProvid
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ProviderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   userprovider.ProviderTable,
-			Columns: []string{userprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   userprovider.ProviderTable,
-			Columns: []string{userprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

@@ -15,7 +15,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 )
 
 // PoolProviderUpdate is the builder for updating PoolProvider entities.
@@ -41,20 +40,6 @@ func (_u *PoolProviderUpdate) SetPoolID(v string) *PoolProviderUpdate {
 func (_u *PoolProviderUpdate) SetNillablePoolID(v *string) *PoolProviderUpdate {
 	if v != nil {
 		_u.SetPoolID(*v)
-	}
-	return _u
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *PoolProviderUpdate) SetProviderID(v string) *PoolProviderUpdate {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *PoolProviderUpdate) SetNillableProviderID(v *string) *PoolProviderUpdate {
-	if v != nil {
-		_u.SetProviderID(*v)
 	}
 	return _u
 }
@@ -98,11 +83,6 @@ func (_u *PoolProviderUpdate) SetPool(v *Pool) *PoolProviderUpdate {
 	return _u.SetPoolID(v.ID)
 }
 
-// SetProvider sets the "provider" edge to the Provider entity.
-func (_u *PoolProviderUpdate) SetProvider(v *Provider) *PoolProviderUpdate {
-	return _u.SetProviderID(v.ID)
-}
-
 // AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
 func (_u *PoolProviderUpdate) AddAttributeMappingIDs(ids ...int64) *PoolProviderUpdate {
 	_u.mutation.AddAttributeMappingIDs(ids...)
@@ -126,12 +106,6 @@ func (_u *PoolProviderUpdate) Mutation() *PoolProviderMutation {
 // ClearPool clears the "pool" edge to the Pool entity.
 func (_u *PoolProviderUpdate) ClearPool() *PoolProviderUpdate {
 	_u.mutation.ClearPool()
-	return _u
-}
-
-// ClearProvider clears the "provider" edge to the Provider entity.
-func (_u *PoolProviderUpdate) ClearProvider() *PoolProviderUpdate {
-	_u.mutation.ClearProvider()
 	return _u
 }
 
@@ -253,35 +227,6 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ProviderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.ProviderTable,
-			Columns: []string{poolprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.ProviderTable,
-			Columns: []string{poolprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.AttributeMappingsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -361,20 +306,6 @@ func (_u *PoolProviderUpdateOne) SetNillablePoolID(v *string) *PoolProviderUpdat
 	return _u
 }
 
-// SetProviderID sets the "provider_id" field.
-func (_u *PoolProviderUpdateOne) SetProviderID(v string) *PoolProviderUpdateOne {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *PoolProviderUpdateOne) SetNillableProviderID(v *string) *PoolProviderUpdateOne {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *PoolProviderUpdateOne) SetEnabled(v bool) *PoolProviderUpdateOne {
 	_u.mutation.SetEnabled(v)
@@ -414,11 +345,6 @@ func (_u *PoolProviderUpdateOne) SetPool(v *Pool) *PoolProviderUpdateOne {
 	return _u.SetPoolID(v.ID)
 }
 
-// SetProvider sets the "provider" edge to the Provider entity.
-func (_u *PoolProviderUpdateOne) SetProvider(v *Provider) *PoolProviderUpdateOne {
-	return _u.SetProviderID(v.ID)
-}
-
 // AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
 func (_u *PoolProviderUpdateOne) AddAttributeMappingIDs(ids ...int64) *PoolProviderUpdateOne {
 	_u.mutation.AddAttributeMappingIDs(ids...)
@@ -442,12 +368,6 @@ func (_u *PoolProviderUpdateOne) Mutation() *PoolProviderMutation {
 // ClearPool clears the "pool" edge to the Pool entity.
 func (_u *PoolProviderUpdateOne) ClearPool() *PoolProviderUpdateOne {
 	_u.mutation.ClearPool()
-	return _u
-}
-
-// ClearProvider clears the "provider" edge to the Provider entity.
-func (_u *PoolProviderUpdateOne) ClearProvider() *PoolProviderUpdateOne {
-	_u.mutation.ClearProvider()
 	return _u
 }
 
@@ -592,35 +512,6 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ProviderCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.ProviderTable,
-			Columns: []string{poolprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.ProviderTable,
-			Columns: []string{poolprovider.ProviderColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

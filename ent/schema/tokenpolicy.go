@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 )
 
@@ -51,6 +52,14 @@ func (TokenPolicy) Edges() []ent.Edge {
 		edge.From("currentSigningKey", SigningKey.Type).
 			Ref("tokenPolicies").
 			Field("current_key_id").
+			Unique(),
+	}
+}
+
+func (TokenPolicy) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("pool_id"),
+		index.Fields("pool_id", "token_type").
 			Unique(),
 	}
 }

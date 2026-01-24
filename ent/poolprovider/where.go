@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 // ID filters vertices based on their ID field.
@@ -218,6 +219,36 @@ func ProviderIDEqualFold(v string) predicate.PoolProvider {
 // ProviderIDContainsFold applies the ContainsFold predicate on the "provider_id" field.
 func ProviderIDContainsFold(v string) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldContainsFold(FieldProviderID, v))
+}
+
+// ProviderTypeEQ applies the EQ predicate on the "provider_type" field.
+func ProviderTypeEQ(v provider.AuthProviderType) predicate.PoolProvider {
+	vc := v
+	return predicate.PoolProvider(sql.FieldEQ(FieldProviderType, vc))
+}
+
+// ProviderTypeNEQ applies the NEQ predicate on the "provider_type" field.
+func ProviderTypeNEQ(v provider.AuthProviderType) predicate.PoolProvider {
+	vc := v
+	return predicate.PoolProvider(sql.FieldNEQ(FieldProviderType, vc))
+}
+
+// ProviderTypeIn applies the In predicate on the "provider_type" field.
+func ProviderTypeIn(vs ...provider.AuthProviderType) predicate.PoolProvider {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.PoolProvider(sql.FieldIn(FieldProviderType, v...))
+}
+
+// ProviderTypeNotIn applies the NotIn predicate on the "provider_type" field.
+func ProviderTypeNotIn(vs ...provider.AuthProviderType) predicate.PoolProvider {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.PoolProvider(sql.FieldNotIn(FieldProviderType, v...))
 }
 
 // EnabledEQ applies the EQ predicate on the "enabled" field.

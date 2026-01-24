@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // PoolProviderAttrMapping holds the schema definition for the PoolProviderAttrMapping entity.
@@ -33,6 +34,13 @@ func (PoolProviderAttrMapping) Edges() []ent.Edge {
 			Ref("pool_provider_mappings").
 			Field("attribute_id").
 			Required().
+			Unique(),
+	}
+}
+
+func (PoolProviderAttrMapping) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("pool_provider_id", "attribute_id").
 			Unique(),
 	}
 }

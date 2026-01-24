@@ -36,9 +36,9 @@ func (_c *ProviderCreate) SetName(v string) *ProviderCreate {
 	return _c
 }
 
-// SetProvider sets the "provider" field.
-func (_c *ProviderCreate) SetProvider(v provider.AuthProviderType) *ProviderCreate {
-	_c.mutation.SetProvider(v)
+// SetProviderType sets the "provider_type" field.
+func (_c *ProviderCreate) SetProviderType(v provider.AuthProviderType) *ProviderCreate {
+	_c.mutation.SetProviderType(v)
 	return _c
 }
 
@@ -206,12 +206,12 @@ func (_c *ProviderCreate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Provider.name": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Provider(); !ok {
-		return &ValidationError{Name: "provider", err: errors.New(`ent: missing required field "Provider.provider"`)}
+	if _, ok := _c.mutation.ProviderType(); !ok {
+		return &ValidationError{Name: "provider_type", err: errors.New(`ent: missing required field "Provider.provider_type"`)}
 	}
-	if v, ok := _c.mutation.Provider(); ok {
-		if err := entprovider.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "Provider.provider": %w`, err)}
+	if v, ok := _c.mutation.ProviderType(); ok {
+		if err := entprovider.ProviderTypeValidator(v); err != nil {
+			return &ValidationError{Name: "provider_type", err: fmt.Errorf(`ent: validator failed for field "Provider.provider_type": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Enabled(); !ok {
@@ -266,9 +266,9 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 		_spec.SetField(entprovider.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
-	if value, ok := _c.mutation.Provider(); ok {
-		_spec.SetField(entprovider.FieldProvider, field.TypeEnum, value)
-		_node.Provider = value
+	if value, ok := _c.mutation.ProviderType(); ok {
+		_spec.SetField(entprovider.FieldProviderType, field.TypeEnum, value)
+		_node.ProviderType = value
 	}
 	if value, ok := _c.mutation.Enabled(); ok {
 		_spec.SetField(entprovider.FieldEnabled, field.TypeBool, value)

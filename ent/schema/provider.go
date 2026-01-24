@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
@@ -24,8 +25,9 @@ func (Provider) Fields() []ent.Field {
 			Unique(),
 		field.String("name").
 			NotEmpty(),
-		field.Enum("provider").
-			GoType(provider.AuthProviderType("")),
+		field.Enum("provider_type").
+			GoType(provider.AuthProviderType("")).
+			Immutable(),
 		field.Bool("enabled").
 			Default(true),
 		field.Time("created_at").
@@ -43,5 +45,14 @@ func (Provider) Edges() []ent.Edge {
 		edge.To("oidc", OIDCProvider.Type).
 			Unique(),
 		edge.To("user_providers", UserProvider.Type),
+	}
+}
+
+func (Provider) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("provider_id").
+			Unique(),
+		index.Fields("name").
+			Unique(),
 	}
 }

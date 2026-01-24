@@ -98,6 +98,11 @@ func (_c *OIDCProviderCreate) check() error {
 	if _, ok := _c.mutation.ProviderID(); !ok {
 		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "OIDCProvider.provider_id"`)}
 	}
+	if v, ok := _c.mutation.ProviderID(); ok {
+		if err := oidcprovider.ProviderIDValidator(v); err != nil {
+			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "OIDCProvider.provider_id": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.IssuerURL(); !ok {
 		return &ValidationError{Name: "issuer_url", err: errors.New(`ent: missing required field "OIDCProvider.issuer_url"`)}
 	}

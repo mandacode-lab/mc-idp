@@ -221,34 +221,34 @@ func NameContainsFold(v string) predicate.Provider {
 	return predicate.Provider(sql.FieldContainsFold(FieldName, v))
 }
 
-// ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v provider.AuthProviderType) predicate.Provider {
+// ProviderTypeEQ applies the EQ predicate on the "provider_type" field.
+func ProviderTypeEQ(v provider.AuthProviderType) predicate.Provider {
 	vc := v
-	return predicate.Provider(sql.FieldEQ(FieldProvider, vc))
+	return predicate.Provider(sql.FieldEQ(FieldProviderType, vc))
 }
 
-// ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v provider.AuthProviderType) predicate.Provider {
+// ProviderTypeNEQ applies the NEQ predicate on the "provider_type" field.
+func ProviderTypeNEQ(v provider.AuthProviderType) predicate.Provider {
 	vc := v
-	return predicate.Provider(sql.FieldNEQ(FieldProvider, vc))
+	return predicate.Provider(sql.FieldNEQ(FieldProviderType, vc))
 }
 
-// ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...provider.AuthProviderType) predicate.Provider {
+// ProviderTypeIn applies the In predicate on the "provider_type" field.
+func ProviderTypeIn(vs ...provider.AuthProviderType) predicate.Provider {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.Provider(sql.FieldIn(FieldProvider, v...))
+	return predicate.Provider(sql.FieldIn(FieldProviderType, v...))
 }
 
-// ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...provider.AuthProviderType) predicate.Provider {
+// ProviderTypeNotIn applies the NotIn predicate on the "provider_type" field.
+func ProviderTypeNotIn(vs ...provider.AuthProviderType) predicate.Provider {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.Provider(sql.FieldNotIn(FieldProvider, v...))
+	return predicate.Provider(sql.FieldNotIn(FieldProviderType, v...))
 }
 
 // EnabledEQ applies the EQ predicate on the "enabled" field.
