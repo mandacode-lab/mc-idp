@@ -193,7 +193,7 @@ var (
 	SigningKeysColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
 		{Name: "key_id", Type: field.TypeString, Unique: true},
-		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"}},
+		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512"}},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "ROTATED", "REVOKED"}},
 		{Name: "encrypted_secret", Type: field.TypeBytes},
 		{Name: "public_key", Type: field.TypeBytes, Nullable: true},
