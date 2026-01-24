@@ -6,6 +6,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 	enttp "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	domainpolicy "github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -81,58 +82,35 @@ func (r *Repository) FindViewByID(ctx context.Context, id domainpolicy.TokenPoli
 	}
 
 	if e.Edges.CurrentSigningKey != nil {
-		// TODO: convert signing key - need signingkey adapter
-		view.CurrentSigningKey = nil
+		view.CurrentSigningKey = toDomainSigningKey(e.Edges.CurrentSigningKey)
 	}
 
 	return view, nil
 }
 
-// FindViewByPoolID finds token policies with their signing keys by pool ID.
-func (r *Repository) FindViewByPoolID(
-	ctx context.Context,
-	poolID pool.PoolID,
-	opts repo.ListOptions,
-	filter *repo.TokenPolicyRepositoryListFilter,
-) ([]*repo.TokenPolicySigningKeyView, error) {
-	query := r.client.TokenPolicy.Query().
-		Where(enttp.PoolID(poolID.String())).
-		WithCurrentSigningKey()
+// FindViewByPoolIDAndType implements [repo.TokenPolicyRepository].
+func (r *Repository) FindViewByPoolIDAndType(ctx context.Context, poolID pool.PoolID, tokenType tokenpolicy.TokenType) (*repo.TokenPolicySigningKeyView, error) {
+	e, err := r.client.TokenPolicy.Query().
+		Where(
+			enttp.PoolID(poolID.String()),
+			enttp.TokenTypeEQ(tokenType),
+		).
+		WithCurrentSigningKey().
+		Only(ctx)
 
-	// Apply filters
-	if filter != nil {
-		if filter.TokenType != nil {
-			query = query.Where(enttp.TokenTypeEQ(*filter.TokenType))
-		}
-	}
-
-	// Apply pagination
-	if opts.Limit > 0 {
-		query = query.Limit(opts.Limit)
-	}
-	if opts.Offset > 0 {
-		query = query.Offset(opts.Offset)
-	}
-
-	// Order by created_at desc
-	query = query.Order(ent.Desc(enttp.FieldCreatedAt))
-
-	entities, err := query.All(ctx)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, nil
+		}
 		return nil, err
 	}
 
-	views := make([]*repo.TokenPolicySigningKeyView, len(entities))
-	for i, e := range entities {
-		views[i] = &repo.TokenPolicySigningKeyView{
-			TokenPolicy: *toDomain(e),
-		}
-
-		if e.Edges.CurrentSigningKey != nil {
-			// TODO: convert signing key
-			views[i].CurrentSigningKey = nil
-		}
+	view := &repo.TokenPolicySigningKeyView{
+		TokenPolicy: *toDomain(e),
 	}
 
-	return views, nil
+	if e.Edges.CurrentSigningKey != nil {
+		view.CurrentSigningKey = toDomainSigningKey(e.Edges.CurrentSigningKey)
+	}
+	return view, nil
 }

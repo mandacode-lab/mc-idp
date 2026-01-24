@@ -13,7 +13,6 @@ import (
 func (r *Repository) Update(ctx context.Context, p *provider.Provider) error {
 	_, err := r.client.Provider.UpdateOneID(p.InternalID().String()).
 		SetName(p.Name().String()).
-		SetProvider(p.Provider()).
 		SetEnabled(p.Enabled()).
 		Save(ctx)
 	if err != nil {
@@ -48,7 +47,6 @@ func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, p *provider.Provi
 
 	_, err := entTx.Provider.UpdateOneID(p.InternalID().String()).
 		SetName(p.Name().String()).
-		SetProvider(p.Provider()).
 		SetEnabled(p.Enabled()).
 		Save(ctx)
 	if err != nil {
