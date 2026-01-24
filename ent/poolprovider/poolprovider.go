@@ -3,12 +3,10 @@
 package poolprovider
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 const (
@@ -20,8 +18,6 @@ const (
 	FieldPoolID = "pool_id"
 	// FieldProviderID holds the string denoting the provider_id field in the database.
 	FieldProviderID = "provider_id"
-	// FieldProviderType holds the string denoting the provider_type field in the database.
-	FieldProviderType = "provider_type"
 	// FieldEnabled holds the string denoting the enabled field in the database.
 	FieldEnabled = "enabled"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -64,7 +60,6 @@ var Columns = []string{
 	FieldID,
 	FieldPoolID,
 	FieldProviderID,
-	FieldProviderType,
 	FieldEnabled,
 	FieldCreatedAt,
 	FieldUpdatedAt,
@@ -91,16 +86,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
-// ProviderTypeValidator is a validator for the "provider_type" field enum values. It is called by the builders before save.
-func ProviderTypeValidator(pt provider.AuthProviderType) error {
-	switch pt.String() {
-	case "OIDC":
-		return nil
-	default:
-		return fmt.Errorf("poolprovider: invalid enum value for provider_type field: %q", pt)
-	}
-}
-
 // OrderOption defines the ordering options for the PoolProvider queries.
 type OrderOption func(*sql.Selector)
 
@@ -117,11 +102,6 @@ func ByPoolID(opts ...sql.OrderTermOption) OrderOption {
 // ByProviderID orders the results by the provider_id field.
 func ByProviderID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProviderID, opts...).ToFunc()
-}
-
-// ByProviderType orders the results by the provider_type field.
-func ByProviderType(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderType, opts...).ToFunc()
 }
 
 // ByEnabled orders the results by the enabled field.

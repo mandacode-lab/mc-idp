@@ -120,15 +120,15 @@ func init() {
 	poolproviderFields := schema.PoolProvider{}.Fields()
 	_ = poolproviderFields
 	// poolproviderDescEnabled is the schema descriptor for enabled field.
-	poolproviderDescEnabled := poolproviderFields[4].Descriptor()
+	poolproviderDescEnabled := poolproviderFields[3].Descriptor()
 	// poolprovider.DefaultEnabled holds the default value on creation for the enabled field.
 	poolprovider.DefaultEnabled = poolproviderDescEnabled.Default.(bool)
 	// poolproviderDescCreatedAt is the schema descriptor for created_at field.
-	poolproviderDescCreatedAt := poolproviderFields[5].Descriptor()
+	poolproviderDescCreatedAt := poolproviderFields[4].Descriptor()
 	// poolprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
 	poolprovider.DefaultCreatedAt = poolproviderDescCreatedAt.Default.(func() time.Time)
 	// poolproviderDescUpdatedAt is the schema descriptor for updated_at field.
-	poolproviderDescUpdatedAt := poolproviderFields[6].Descriptor()
+	poolproviderDescUpdatedAt := poolproviderFields[5].Descriptor()
 	// poolprovider.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	poolprovider.DefaultUpdatedAt = poolproviderDescUpdatedAt.Default.(func() time.Time)
 	// poolprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
