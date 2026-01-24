@@ -262,25 +262,37 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	accessTokenClaims := token.AccessTokenClaims{
+		Issuer:   pl.Issuer(),
 		Subject:  usr.Subject(),
 		Audience: audiences,
 		ClientID: authTx.ClientID,
 		PoolID:   authTx.PoolID,
 		Roles:    []user.Role{},
 	}
-	accessToken, err := s.accessTokenService.Issue(authTx.PoolID, secret, signingKey.Algorithm(), accessTokenClaims)
+	accessTokenSigningKey := token.SigningKey{
+		Algorithm: signingKey.Algorithm(),
+		Secret:    secret,
+	}
+	accessTokenPolicy := token.TokenPolicy{
+		TTL: tokenPolicyView.TokenPolicy.Duration(),
+	}
+	accessToken, err := s.accessTokenService.Issue(accessTokenSigningKey, accessTokenClaims, accessTokenPolicy)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
 	}
 
 	// Issue refresh token
 	refreshTokenClaims := token.RefreshTokenClaims{
-		Subject:    usr.Subject(),
-		ClientID:   authTx.ClientID,
-		PoolID:     authTx.PoolID,
-		ProviderID: authTx.ProviderID,
+		Subject: usr.Subject(),
 	}
-	refreshToken, err := s.refreshTokenService.Issue(ctx, authTx.PoolID, secret, signingKey.Algorithm(), refreshTokenClaims)
+	refreshTokenSigningKey := token.SigningKey{
+		Algorithm: signingKey.Algorithm(),
+		Secret:    secret,
+	}
+	refreshTokenPolicy := token.TokenPolicy{
+		TTL: tokenPolicyView.TokenPolicy.Duration(),
+	}
+	refreshToken, err := s.refreshTokenService.Issue(refreshTokenSigningKey, refreshTokenClaims, refreshTokenPolicy)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
 	}
