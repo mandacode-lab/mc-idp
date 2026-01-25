@@ -31,16 +31,8 @@ func (_u *AppClientUpdate) Where(ps ...predicate.AppClient) *AppClientUpdate {
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (_u *AppClientUpdate) SetEncryptedSecret(v string) *AppClientUpdate {
+func (_u *AppClientUpdate) SetEncryptedSecret(v []byte) *AppClientUpdate {
 	_u.mutation.SetEncryptedSecret(v)
-	return _u
-}
-
-// SetNillableEncryptedSecret sets the "encrypted_secret" field if the given value is not nil.
-func (_u *AppClientUpdate) SetNillableEncryptedSecret(v *string) *AppClientUpdate {
-	if v != nil {
-		_u.SetEncryptedSecret(*v)
-	}
 	return _u
 }
 
@@ -182,7 +174,7 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
-		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
+		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeBytes, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(appclient.FieldName, field.TypeString, value)
@@ -251,16 +243,8 @@ type AppClientUpdateOne struct {
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (_u *AppClientUpdateOne) SetEncryptedSecret(v string) *AppClientUpdateOne {
+func (_u *AppClientUpdateOne) SetEncryptedSecret(v []byte) *AppClientUpdateOne {
 	_u.mutation.SetEncryptedSecret(v)
-	return _u
-}
-
-// SetNillableEncryptedSecret sets the "encrypted_secret" field if the given value is not nil.
-func (_u *AppClientUpdateOne) SetNillableEncryptedSecret(v *string) *AppClientUpdateOne {
-	if v != nil {
-		_u.SetEncryptedSecret(*v)
-	}
 	return _u
 }
 
@@ -432,7 +416,7 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 		}
 	}
 	if value, ok := _u.mutation.EncryptedSecret(); ok {
-		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
+		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeBytes, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(appclient.FieldName, field.TypeString, value)

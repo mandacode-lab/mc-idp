@@ -47,15 +47,15 @@ func NewClientName(value string) (ClientName, error) {
 	return ClientName(value), nil
 }
 
-type EncryptedSecret string
+type EncryptedSecret []byte
 
-func (e EncryptedSecret) String() string {
-	return string(e)
+func (e EncryptedSecret) Bytes() []byte {
+	return []byte(e)
 }
 
-func NewEncryptedSecret(value string) (EncryptedSecret, error) {
-	if value == "" {
-		return "", errors.New("encrypted secret cannot be empty")
+func NewEncryptedSecret(value []byte) (EncryptedSecret, error) {
+	if len(value) == 0 {
+		return nil, errors.New("encrypted secret cannot be empty")
 	}
 	return EncryptedSecret(value), nil
 }

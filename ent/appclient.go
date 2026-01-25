@@ -22,7 +22,7 @@ type AppClient struct {
 	// ClientID holds the value of the "client_id" field.
 	ClientID string `json:"client_id,omitempty"`
 	// encrypted client secret
-	EncryptedSecret string `json:"-"`
+	EncryptedSecret []byte `json:"-"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// Audiences holds the value of the "audiences" field.
@@ -64,9 +64,9 @@ func (*AppClient) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case appclient.FieldAudiences:
+		case appclient.FieldEncryptedSecret, appclient.FieldAudiences:
 			values[i] = new([]byte)
-		case appclient.FieldID, appclient.FieldClientID, appclient.FieldEncryptedSecret, appclient.FieldName, appclient.FieldPoolID:
+		case appclient.FieldID, appclient.FieldClientID, appclient.FieldName, appclient.FieldPoolID:
 			values[i] = new(sql.NullString)
 		case appclient.FieldCreatedAt, appclient.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -98,10 +98,10 @@ func (_m *AppClient) assignValues(columns []string, values []any) error {
 				_m.ClientID = value.String
 			}
 		case appclient.FieldEncryptedSecret:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field encrypted_secret", values[i])
-			} else if value.Valid {
-				_m.EncryptedSecret = value.String
+			} else if value != nil {
+				_m.EncryptedSecret = *value
 			}
 		case appclient.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
