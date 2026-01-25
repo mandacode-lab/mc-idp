@@ -114,3 +114,28 @@ func (r *Repository) FindViewByPoolIDAndType(ctx context.Context, poolID pool.Po
 	}
 	return view, nil
 }
+
+// FindViewsByPoolID implements [repo.TokenPolicyRepository].
+func (r *Repository) FindViewsByPoolID(ctx context.Context, poolID pool.PoolID) (map[tokenpolicy.TokenType]*repo.TokenPolicySigningKeyView, error) {
+	entities, err := r.client.TokenPolicy.Query().
+		Where(enttp.PoolID(poolID.String())).
+		WithCurrentSigningKey().
+		All(ctx)
+
+	if err != nil {
+		return nil, err
+	}
+
+	result := make(map[tokenpolicy.TokenType]*repo.TokenPolicySigningKeyView)
+	for _, e := range entities {
+		view := &repo.TokenPolicySigningKeyView{
+			TokenPolicy: *toDomain(e),
+		}
+		if e.Edges.CurrentSigningKey != nil {
+			view.CurrentSigningKey = toDomainSigningKey(e.Edges.CurrentSigningKey)
+		}
+		result[e.TokenType] = view
+	}
+
+	return result, nil
+}
