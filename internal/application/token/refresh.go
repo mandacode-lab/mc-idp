@@ -9,7 +9,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 	"github.com/mandacode-com/mandacode-idp/internal/port/session"
-	"github.com/mandacode-com/mandacode-idp/internal/port/token"
+	porttoken "github.com/mandacode-com/mandacode-idp/internal/port/token"
 )
 
 type RefreshTokenCmd struct {
@@ -26,26 +26,26 @@ type RefreshTokenService interface {
 }
 
 type refreshTokenService struct {
-	refreshTokenStore   session.RefreshTokenStore
 	tokenPolicyRepo     repo.TokenPolicyRepository
 	encryptor           encrypt.Encryptor
-	accessTokenService  token.AccessTokenService
-	refreshTokenService token.RefreshTokenService
+	accessTokenService  porttoken.AccessTokenService
+	refreshTokenService porttoken.RefreshTokenService
+	refreshTokenStore   session.RefreshTokenStore
 }
 
 func NewRefreshTokenService(
-	refreshTokenStore session.RefreshTokenStore,
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	encryptor encrypt.Encryptor,
-	accessTokenSvc token.AccessTokenService,
-	refreshTokenSvc token.RefreshTokenService,
+	accessTokenSvc porttoken.AccessTokenService,
+	refreshTokenSvc porttoken.RefreshTokenService,
+	refreshTokenStore session.RefreshTokenStore,
 ) RefreshTokenService {
 	return &refreshTokenService{
-		refreshTokenStore:   refreshTokenStore,
 		tokenPolicyRepo:     tokenPolicyRepo,
 		encryptor:           encryptor,
 		accessTokenService:  accessTokenSvc,
 		refreshTokenService: refreshTokenSvc,
+		refreshTokenStore:   refreshTokenStore,
 	}
 }
 
@@ -61,11 +61,13 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrUnauthorized, "invalid or expired refresh token", nil)
 	}
 
-	// Find access token policy
-	accessPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDAndType(ctx, sessionData.PoolID, tokenpolicy.TokenTypeAccess)
+	// Get token policies
+	policyViews, err := s.tokenPolicyRepo.FindViewsByPoolID(ctx, sessionData.PoolID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find access token policy", err)
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policies", err)
 	}
+
+	accessPolicyView := policyViews[tokenpolicy.TokenTypeAccess]
 	if accessPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "access token policy not found", nil)
 	}
@@ -73,39 +75,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for access token", nil)
 	}
 
-	// Decrypt access token signing key
-	accessSecret, err := s.encryptor.Decrypt(accessPolicyView.CurrentSigningKey.Secret())
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt access signing key", err)
-	}
-
-	// Issue new access token
-	accessTokenClaims := token.AccessTokenClaims{
-		Issuer:   sessionData.Issuer,
-		Subject:  sessionData.Subject,
-		Audience: sessionData.Audience,
-		ClientID: sessionData.ClientID,
-		PoolID:   sessionData.PoolID,
-		Roles:    sessionData.Roles,
-	}
-	accessTokenSigningKey := token.SigningKey{
-		Algorithm: accessPolicyView.CurrentSigningKey.Algorithm(),
-		Secret:    accessSecret,
-	}
-	accessTokenPolicy := token.TokenPolicy{
-		TTL: accessPolicyView.TokenPolicy.Duration(),
-	}
-	accessToken, err := s.accessTokenService.Issue(accessTokenSigningKey, accessTokenClaims, accessTokenPolicy)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
-	}
-
-	// Find refresh token policy
-	refreshTokenType := tokenpolicy.TokenTypeRefresh
-	refreshPolicyView, err := s.tokenPolicyRepo.FindViewByPoolIDAndType(ctx, sessionData.PoolID, refreshTokenType)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find refresh token policy", err)
-	}
+	refreshPolicyView := policyViews[tokenpolicy.TokenTypeRefresh]
 	if refreshPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "refresh token policy not found", nil)
 	}
@@ -113,44 +83,71 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for refresh token", nil)
 	}
 
-	// Decrypt refresh token signing key
+	// Decrypt signing keys
+	accessSecret, err := s.encryptor.Decrypt(accessPolicyView.CurrentSigningKey.Secret())
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt access signing key", err)
+	}
 	refreshSecret, err := s.encryptor.Decrypt(refreshPolicyView.CurrentSigningKey.Secret())
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt refresh signing key", err)
 	}
 
-	// Issue new refresh token
-	refreshTokenClaims := token.RefreshTokenClaims{
-		Subject: sessionData.Subject,
+	// Issue access token
+	accessSigningKey := porttoken.SigningKey{
+		Algorithm: accessPolicyView.CurrentSigningKey.Algorithm(),
+		Secret:    accessSecret,
 	}
-	refreshTokenSigningKey := token.SigningKey{
+	accessClaims := porttoken.AccessTokenClaims{
+		Issuer:   sessionData.Issuer,
+		Subject:  sessionData.Subject,
+		Audience: sessionData.Audience,
+		ClientID: sessionData.ClientID,
+		PoolID:   sessionData.PoolID,
+		Roles:    sessionData.Roles,
+	}
+	accessPolicy := porttoken.TokenPolicy{
+		TTL: accessPolicyView.TokenPolicy.Duration(),
+	}
+	accessToken, err := s.accessTokenService.Issue(accessSigningKey, accessClaims, accessPolicy)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
+	}
+
+	// Issue refresh token
+	refreshSigningKey := porttoken.SigningKey{
 		Algorithm: refreshPolicyView.CurrentSigningKey.Algorithm(),
 		Secret:    refreshSecret,
 	}
-	refreshTokenPolicy := token.TokenPolicy{
+	refreshClaims := porttoken.RefreshTokenClaims{
+		Subject: sessionData.Subject,
+	}
+	refreshPolicy := porttoken.TokenPolicy{
 		TTL: refreshPolicyView.TokenPolicy.Duration(),
 	}
-	newRefreshToken, err := s.refreshTokenService.Issue(refreshTokenSigningKey, refreshTokenClaims, refreshTokenPolicy)
+	newRefreshToken, err := s.refreshTokenService.Issue(refreshSigningKey, refreshClaims, refreshPolicy)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
 	}
 
-	// Delete old session and save new one
+	// Delete old session
 	if err := s.refreshTokenStore.Del(ctx, cmd.RefreshToken); err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to delete old refresh session", err)
 	}
 
+	// Create new session
 	newSessionData := &session.RefreshSessionData{
-		Issuer:   sessionData.Issuer,
-		Subject:  sessionData.Subject,
-		PoolID:   sessionData.PoolID,
-		ClientID: sessionData.ClientID,
-		Audience: sessionData.Audience,
-		Roles:    sessionData.Roles,
-		IssuedAt: time.Now(),
+		Issuer:     sessionData.Issuer,
+		Subject:    sessionData.Subject,
+		PoolID:     sessionData.PoolID,
+		ProviderID: sessionData.ProviderID,
+		ClientID:   sessionData.ClientID,
+		Audience:   sessionData.Audience,
+		Roles:      sessionData.Roles,
+		IssuedAt:   time.Now(),
 	}
 	if err := s.refreshTokenStore.Set(ctx, newRefreshToken, newSessionData); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to save refresh session", err)
+		return nil, merr.New(merr.ErrInternalServerError, "failed to save new refresh session", err)
 	}
 
 	return &RefreshTokenResult{
