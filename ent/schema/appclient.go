@@ -22,7 +22,7 @@ func (AppClient) Fields() []ent.Field {
 			NotEmpty().
 			Immutable().
 			Unique(),
-		field.String("encrypted_secret").
+		field.Bytes("encrypted_secret").
 			Sensitive().
 			Comment("encrypted client secret"),
 		field.String("name").

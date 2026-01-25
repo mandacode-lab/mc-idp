@@ -28,7 +28,7 @@ func (_c *AppClientCreate) SetClientID(v string) *AppClientCreate {
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (_c *AppClientCreate) SetEncryptedSecret(v string) *AppClientCreate {
+func (_c *AppClientCreate) SetEncryptedSecret(v []byte) *AppClientCreate {
 	_c.mutation.SetEncryptedSecret(v)
 	return _c
 }
@@ -211,7 +211,7 @@ func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 		_node.ClientID = value
 	}
 	if value, ok := _c.mutation.EncryptedSecret(); ok {
-		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeString, value)
+		_spec.SetField(appclient.FieldEncryptedSecret, field.TypeBytes, value)
 		_node.EncryptedSecret = value
 	}
 	if value, ok := _c.mutation.Name(); ok {

@@ -62,7 +62,7 @@ type AppClientMutation struct {
 	typ              string
 	id               *string
 	client_id        *string
-	encrypted_secret *string
+	encrypted_secret *[]byte
 	name             *string
 	audiences        *[]string
 	appendaudiences  []string
@@ -217,12 +217,12 @@ func (m *AppClientMutation) ResetClientID() {
 }
 
 // SetEncryptedSecret sets the "encrypted_secret" field.
-func (m *AppClientMutation) SetEncryptedSecret(s string) {
-	m.encrypted_secret = &s
+func (m *AppClientMutation) SetEncryptedSecret(b []byte) {
+	m.encrypted_secret = &b
 }
 
 // EncryptedSecret returns the value of the "encrypted_secret" field in the mutation.
-func (m *AppClientMutation) EncryptedSecret() (r string, exists bool) {
+func (m *AppClientMutation) EncryptedSecret() (r []byte, exists bool) {
 	v := m.encrypted_secret
 	if v == nil {
 		return
@@ -233,7 +233,7 @@ func (m *AppClientMutation) EncryptedSecret() (r string, exists bool) {
 // OldEncryptedSecret returns the old "encrypted_secret" field's value of the AppClient entity.
 // If the AppClient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AppClientMutation) OldEncryptedSecret(ctx context.Context) (v string, err error) {
+func (m *AppClientMutation) OldEncryptedSecret(ctx context.Context) (v []byte, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEncryptedSecret is only allowed on UpdateOne operations")
 	}
@@ -592,7 +592,7 @@ func (m *AppClientMutation) SetField(name string, value ent.Value) error {
 		m.SetClientID(v)
 		return nil
 	case appclient.FieldEncryptedSecret:
-		v, ok := value.(string)
+		v, ok := value.([]byte)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

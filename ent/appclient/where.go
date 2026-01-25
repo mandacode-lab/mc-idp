@@ -71,7 +71,7 @@ func ClientID(v string) predicate.AppClient {
 }
 
 // EncryptedSecret applies equality check predicate on the "encrypted_secret" field. It's identical to EncryptedSecretEQ.
-func EncryptedSecret(v string) predicate.AppClient {
+func EncryptedSecret(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldEncryptedSecret, v))
 }
 
@@ -161,68 +161,43 @@ func ClientIDContainsFold(v string) predicate.AppClient {
 }
 
 // EncryptedSecretEQ applies the EQ predicate on the "encrypted_secret" field.
-func EncryptedSecretEQ(v string) predicate.AppClient {
+func EncryptedSecretEQ(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldEncryptedSecret, v))
 }
 
 // EncryptedSecretNEQ applies the NEQ predicate on the "encrypted_secret" field.
-func EncryptedSecretNEQ(v string) predicate.AppClient {
+func EncryptedSecretNEQ(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldNEQ(FieldEncryptedSecret, v))
 }
 
 // EncryptedSecretIn applies the In predicate on the "encrypted_secret" field.
-func EncryptedSecretIn(vs ...string) predicate.AppClient {
+func EncryptedSecretIn(vs ...[]byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldIn(FieldEncryptedSecret, vs...))
 }
 
 // EncryptedSecretNotIn applies the NotIn predicate on the "encrypted_secret" field.
-func EncryptedSecretNotIn(vs ...string) predicate.AppClient {
+func EncryptedSecretNotIn(vs ...[]byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldNotIn(FieldEncryptedSecret, vs...))
 }
 
 // EncryptedSecretGT applies the GT predicate on the "encrypted_secret" field.
-func EncryptedSecretGT(v string) predicate.AppClient {
+func EncryptedSecretGT(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldGT(FieldEncryptedSecret, v))
 }
 
 // EncryptedSecretGTE applies the GTE predicate on the "encrypted_secret" field.
-func EncryptedSecretGTE(v string) predicate.AppClient {
+func EncryptedSecretGTE(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldGTE(FieldEncryptedSecret, v))
 }
 
 // EncryptedSecretLT applies the LT predicate on the "encrypted_secret" field.
-func EncryptedSecretLT(v string) predicate.AppClient {
+func EncryptedSecretLT(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldLT(FieldEncryptedSecret, v))
 }
 
 // EncryptedSecretLTE applies the LTE predicate on the "encrypted_secret" field.
-func EncryptedSecretLTE(v string) predicate.AppClient {
+func EncryptedSecretLTE(v []byte) predicate.AppClient {
 	return predicate.AppClient(sql.FieldLTE(FieldEncryptedSecret, v))
-}
-
-// EncryptedSecretContains applies the Contains predicate on the "encrypted_secret" field.
-func EncryptedSecretContains(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldContains(FieldEncryptedSecret, v))
-}
-
-// EncryptedSecretHasPrefix applies the HasPrefix predicate on the "encrypted_secret" field.
-func EncryptedSecretHasPrefix(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldHasPrefix(FieldEncryptedSecret, v))
-}
-
-// EncryptedSecretHasSuffix applies the HasSuffix predicate on the "encrypted_secret" field.
-func EncryptedSecretHasSuffix(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldHasSuffix(FieldEncryptedSecret, v))
-}
-
-// EncryptedSecretEqualFold applies the EqualFold predicate on the "encrypted_secret" field.
-func EncryptedSecretEqualFold(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldEqualFold(FieldEncryptedSecret, v))
-}
-
-// EncryptedSecretContainsFold applies the ContainsFold predicate on the "encrypted_secret" field.
-func EncryptedSecretContainsFold(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldContainsFold(FieldEncryptedSecret, v))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.

@@ -89,11 +89,6 @@ func ByClientID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClientID, opts...).ToFunc()
 }
 
-// ByEncryptedSecret orders the results by the encrypted_secret field.
-func ByEncryptedSecret(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEncryptedSecret, opts...).ToFunc()
-}
-
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
