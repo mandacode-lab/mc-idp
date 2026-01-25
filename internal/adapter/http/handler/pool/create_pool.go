@@ -35,10 +35,28 @@ func (h *CreatePoolHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	name, err := apppool.NewPoolName(req.Name)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	description, err := apppool.NewPoolDescription(req.Description)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	issuer, err := apppool.NewIssuer(req.Issuer)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
 	cmd := pool.CreatePoolCmd{
-		Name:        apppool.PoolName(req.Name),
-		Description: apppool.PoolDescription(req.Description),
-		Issuer:      apppool.Issuer(req.Issuer),
+		Name:        name,
+		Description: description,
+		Issuer:      issuer,
 	}
 
 	result, err := h.service.Execute(c.Request.Context(), cmd)

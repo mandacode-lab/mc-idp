@@ -127,20 +127,48 @@ func (a *AccessTokenService) Verify(signingKey tokenport.SigningKey, tokenStr st
 
 	audiences := make([]domain.Audience, len(claims.Audience))
 	for i, aud := range claims.Audience {
-		audiences[i] = domain.Audience(aud)
+		a, err := domain.NewAudience(aud)
+		if err != nil {
+			return nil, fmt.Errorf("invalid audience: %w", err)
+		}
+		audiences[i] = a
 	}
 
 	roles := make([]user.Role, len(claims.Roles))
 	for i, r := range claims.Roles {
-		roles[i] = user.Role(r)
+		role, err := user.NewRole(r)
+		if err != nil {
+			return nil, fmt.Errorf("invalid role: %w", err)
+		}
+		roles[i] = role
+	}
+
+	issuer, err := pool.NewIssuer(claims.Issuer)
+	if err != nil {
+		return nil, fmt.Errorf("invalid issuer: %w", err)
+	}
+
+	subject, err := user.NewSubject(claims.Subject)
+	if err != nil {
+		return nil, fmt.Errorf("invalid subject: %w", err)
+	}
+
+	poolID, err := pool.NewPoolID(claims.PoolID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool ID: %w", err)
+	}
+
+	clientID, err := client.NewClientID(claims.ClientID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid client ID: %w", err)
 	}
 
 	return &tokenport.AccessTokenClaims{
-		Issuer:   pool.Issuer(claims.Issuer),
+		Issuer:   issuer,
 		Audience: audiences,
-		Subject:  user.Subject(claims.Subject),
-		PoolID:   pool.PoolID(claims.PoolID),
-		ClientID: client.ClientID(claims.ClientID),
+		Subject:  subject,
+		PoolID:   poolID,
+		ClientID: clientID,
 		Roles:    roles,
 	}, nil
 }

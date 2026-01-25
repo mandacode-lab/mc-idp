@@ -49,8 +49,14 @@ func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*Cr
 	}
 
 	now := time.Now()
-	internalID := pool.PoolInternalID(internalIDStr)
-	poolID := pool.PoolID(poolIDStr)
+	internalID, err := pool.NewPoolInternalID(internalIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool internal ID", err)
+	}
+	poolID, err := pool.NewPoolID(poolIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool ID", err)
+	}
 
 	newPool := pool.NewPool(
 		internalID,

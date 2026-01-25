@@ -48,7 +48,10 @@ func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCP
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate provider internal ID", err)
 	}
-	internalID := provider.ProviderInternalID(internalIDStr)
+	internalID, err := provider.NewProviderInternalID(internalIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create provider internal ID", err)
+	}
 
 	// Generate ProviderID
 	providerIDStr, err := s.randGen.GenerateUUID()
@@ -57,7 +60,10 @@ func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCP
 	}
 
 	now := time.Now()
-	providerID := provider.ProviderID(providerIDStr)
+	providerID, err := provider.NewProviderID(providerIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create provider ID", err)
+	}
 
 	oidcProvider := provider.NewOIDCProvider(
 		cmd.IssuerURL,

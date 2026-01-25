@@ -23,14 +23,20 @@ func NewGetClientHandler(service client.GetClientService) *GetClientHandler {
 }
 
 func (h *GetClientHandler) Handle(c *gin.Context) {
-	clientID := c.Param("id")
-	if clientID == "" {
+	clientIDStr := c.Param("id")
+	if clientIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "client id is required"})
 		return
 	}
 
+	clientID, err := appclient.NewClientID(clientIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
 	cmd := client.GetClientCmd{
-		ClientID: appclient.ClientID(clientID),
+		ClientID: clientID,
 	}
 
 	result, err := h.service.Execute(c.Request.Context(), cmd)

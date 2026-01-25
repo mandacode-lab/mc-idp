@@ -13,7 +13,7 @@ func (r *Repository) Create(ctx context.Context, c *client.Client) error {
 	_, err := r.client.AppClient.Create().
 		SetID(c.ID().String()).
 		SetClientID(c.ClientID().String()).
-		SetEncryptedSecret(c.Secret().String()).
+		SetEncryptedSecret(c.Secret().Bytes()).
 		SetName(c.Name().String()).
 		SetAudiences(audiencesToStrings(c.Audiences())).
 		SetPoolID(c.PoolID().String()).
@@ -32,7 +32,7 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, c *client.Client)
 	_, err := entTx.AppClient.Create().
 		SetID(c.ID().String()).
 		SetClientID(c.ClientID().String()).
-		SetEncryptedSecret(c.Secret().String()).
+		SetEncryptedSecret(c.Secret().Bytes()).
 		SetName(c.Name().String()).
 		SetAudiences(audiencesToStrings(c.Audiences())).
 		SetPoolID(c.PoolID().String()).

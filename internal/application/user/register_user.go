@@ -81,14 +81,20 @@ func (s *registerUserService) Execute(ctx context.Context, cmd RegisterUserCmd) 
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate user ID", err)
 	}
-	userID := user.UserInternalID(userIDStr)
+	userID, err := user.NewUserInternalID(userIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create user ID", err)
+	}
 
 	// Generate Subject (auto-generated)
 	subjectStr, err := s.randGen.GenerateUUID()
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate subject", err)
 	}
-	subject := user.Subject(subjectStr)
+	subject, err := user.NewSubject(subjectStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create subject", err)
+	}
 
 	// Create new user with attributes from cmd
 	now := time.Now()

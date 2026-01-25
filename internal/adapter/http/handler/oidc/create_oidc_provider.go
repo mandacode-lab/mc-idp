@@ -38,18 +38,48 @@ func (h *CreateOIDCProviderHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	name, err := provider.NewProviderName(req.Name)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	issuerURL, err := provider.NewIssuerURL(req.IssuerURL)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	clientID, err := provider.NewClientID(req.ClientID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	clientSecret, err := provider.NewEncryptedClientSecret([]byte(req.ClientSecret))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	redirectURI, err := provider.NewRedirectURI(req.RedirectURI)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
 	// Convert scopes to domain type
 	scopes := make([]provider.Scope, len(req.Scopes))
 	for i, s := range req.Scopes {
-		scopes[i] = provider.Scope(s)
+		scopes[i] = provider.Scope(s) // Scope is a simple type alias
 	}
 
 	cmd := oidc.CreateOIDCProviderCmd{
-		Name:         provider.ProviderName(req.Name),
-		IssuerURL:    provider.IssuerURL(req.IssuerURL),
-		ClientID:     provider.ClientID(req.ClientID),
-		ClientSecret: provider.EncryptedClientSecret(req.ClientSecret),
-		RedirectURI:  provider.RedirectURI(req.RedirectURI),
+		Name:         name,
+		IssuerURL:    issuerURL,
+		ClientID:     clientID,
+		ClientSecret: clientSecret,
+		RedirectURI:  redirectURI,
 		Scopes:       scopes,
 	}
 

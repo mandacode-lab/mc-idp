@@ -24,9 +24,15 @@ func NewRemoveUserAttributeHandler(service user.RemoveUserAttributeService) *Rem
 }
 
 func (h *RemoveUserAttributeHandler) Handle(c *gin.Context) {
-	userID := c.Param("id")
-	if userID == "" {
+	userIDStr := c.Param("id")
+	if userIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "user id is required"})
+		return
+	}
+
+	userID, err := appuser.NewUserInternalID(userIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
 		return
 	}
 
@@ -36,9 +42,15 @@ func (h *RemoveUserAttributeHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	attributeID, err := appattr.NewAttributeInternalID(req.AttributeID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid attribute id"})
+		return
+	}
+
 	cmd := user.RemoveUserAttributeCmd{
-		UserID:      appuser.UserInternalID(userID),
-		AttributeID: appattr.AttributeInternalID(req.AttributeID),
+		UserID:      userID,
+		AttributeID: attributeID,
 	}
 
 	if err := h.service.Execute(c.Request.Context(), cmd); err != nil {

@@ -23,14 +23,20 @@ func NewGetAttributeHandler(service attr.GetAttributeService) *GetAttributeHandl
 }
 
 func (h *GetAttributeHandler) Handle(c *gin.Context) {
-	attributeID := c.Param("id")
-	if attributeID == "" {
+	attributeIDStr := c.Param("id")
+	if attributeIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "attribute id is required"})
 		return
 	}
 
+	attributeID, err := appattr.NewAttributeID(attributeIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid attribute id"})
+		return
+	}
+
 	cmd := attr.GetAttributeCmd{
-		AttributeID: appattr.AttributeID(attributeID),
+		AttributeID: attributeID,
 	}
 
 	result, err := h.service.Execute(c.Request.Context(), cmd)

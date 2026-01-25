@@ -16,8 +16,9 @@ func toDomain(e *ent.Provider) *provider.Provider {
 		o := e.Edges.Oidc
 		scopes := make([]provider.Scope, len(o.Scopes))
 		for i, s := range o.Scopes {
-			scopes[i] = provider.Scope(s)
+			scopes[i] = provider.Scope(s) // Scope is a simple type alias
 		}
+		// Data from DB is assumed valid, use direct type conversion
 		oidcProvider := provider.NewOIDCProvider(
 			provider.IssuerURL(o.IssuerURL),
 			provider.ClientID(o.ClientID),
@@ -54,7 +55,7 @@ func toDomainList(entities []*ent.Provider) []*provider.Provider {
 func scopesToStrings(scopes []provider.Scope) []string {
 	result := make([]string, len(scopes))
 	for i, s := range scopes {
-		result[i] = string(s)
+		result[i] = s.String()
 	}
 	return result
 }

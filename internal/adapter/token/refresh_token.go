@@ -104,8 +104,13 @@ func (r *RefreshTokenService) Verify(signingKey tokenport.SigningKey, tokenStr s
 		return nil, fmt.Errorf("invalid token")
 	}
 
+	subject, err := user.NewSubject(claims.Subject)
+	if err != nil {
+		return nil, fmt.Errorf("invalid subject: %w", err)
+	}
+
 	return &tokenport.RefreshTokenClaims{
-		Subject: user.Subject(claims.Subject),
+		Subject: subject,
 	}, nil
 }
 

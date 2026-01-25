@@ -12,7 +12,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
 	"github.com/mandacode-com/mandacode-idp/internal/port/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -147,7 +146,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Find or create user
-	userProvider, err := s.userProviderRepo.FindByProviderIDAndProviderUID(ctx, resolveResult.ProviderInternal, userprovider.ProviderUID(exResult.Subject))
+	userProvider, err := s.userProviderRepo.FindByProviderIDAndProviderUID(ctx, resolveResult.ProviderInternal, exResult.Subject)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find user provider", err)
 	}
@@ -176,7 +175,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 				tx,
 				authTx.PoolID,
 				authTx.ProviderID,
-				userprovider.ProviderUID(exResult.Subject),
+				exResult.Subject,
 				attrMap,
 			)
 			return err
@@ -221,7 +220,11 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	// Prepare audiences
 	audiences := make([]domain.Audience, len(accessPolicyView.TokenPolicy.Audiences()))
 	for i, a := range accessPolicyView.TokenPolicy.Audiences() {
-		audiences[i] = domain.Audience(a)
+		aud, err := domain.NewAudience(a.String())
+		if err != nil {
+			return nil, merr.New(merr.ErrInternalServerError, "invalid audience", err)
+		}
+		audiences[i] = aud
 	}
 
 	// Issue access token

@@ -21,5 +21,5 @@ func (r *Repository) FindByClientID(ctx context.Context, clientID client.ClientI
 		return nil, err
 	}
 
-	return toDomain(e), nil
+	return toDomain(e)
 }

@@ -22,5 +22,5 @@ func (r *Repository) FindByID(ctx context.Context, id user.UserInternalID) (*use
 		return nil, err
 	}
 
-	return toDomain(e), nil
+	return toDomain(e)
 }

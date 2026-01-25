@@ -11,7 +11,7 @@ import (
 // Find finds a signing key by key ID.
 func (r *Repository) Find(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error) {
 	e, err := r.client.SigningKey.Query().
-		Where(entsk.KeyID(string(keyID))).
+		Where(entsk.KeyID(keyID.String())).
 		Only(ctx)
 
 	if err != nil {
@@ -21,5 +21,5 @@ func (r *Repository) Find(ctx context.Context, keyID signingkey.KeyID) (*signing
 		return nil, err
 	}
 
-	return toDomain(e), nil
+	return toDomain(e)
 }
