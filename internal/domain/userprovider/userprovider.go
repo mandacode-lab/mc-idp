@@ -7,6 +7,12 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
+type ProviderUID string
+
+func (p ProviderUID) String() string {
+	return string(p)
+}
+
 type UserProvider struct {
 	userID      user.UserInternalID
 	providerID  provider.ProviderInternalID
