@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"errors"
 	"time"
 )
 
@@ -10,16 +11,37 @@ func (i ProviderInternalID) String() string {
 	return string(i)
 }
 
+func NewProviderInternalID(value string) (ProviderInternalID, error) {
+	if value == "" {
+		return "", errors.New("provider internal ID cannot be empty")
+	}
+	return ProviderInternalID(value), nil
+}
+
 type ProviderID string
 
 func (p ProviderID) String() string {
 	return string(p)
 }
 
+func NewProviderID(value string) (ProviderID, error) {
+	if value == "" {
+		return "", errors.New("provider ID cannot be empty")
+	}
+	return ProviderID(value), nil
+}
+
 type ProviderName string
 
 func (p ProviderName) String() string {
 	return string(p)
+}
+
+func NewProviderName(value string) (ProviderName, error) {
+	if value == "" {
+		return "", errors.New("provider name cannot be empty")
+	}
+	return ProviderName(value), nil
 }
 
 type AuthProviderType string
@@ -37,6 +59,20 @@ func (apt AuthProviderType) Values() []string {
 	return []string{
 		string(AuthProviderTypeOIDC),
 	}
+}
+
+func NewAuthProviderType(value string) (AuthProviderType, error) {
+	if value == "" {
+		return "", errors.New("auth provider type cannot be empty")
+	}
+	providerType := AuthProviderType(value)
+	validTypes := providerType.Values()
+	for _, validType := range validTypes {
+		if value == validType {
+			return providerType, nil
+		}
+	}
+	return "", errors.New("invalid auth provider type: " + value)
 }
 
 type Provider struct {

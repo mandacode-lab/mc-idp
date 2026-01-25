@@ -1,6 +1,7 @@
 package userprovider
 
 import (
+	"errors"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
@@ -11,6 +12,13 @@ type ProviderUID string
 
 func (p ProviderUID) String() string {
 	return string(p)
+}
+
+func NewProviderUID(value string) (ProviderUID, error) {
+	if value == "" {
+		return "", errors.New("provider UID cannot be empty")
+	}
+	return ProviderUID(value), nil
 }
 
 type UserProvider struct {

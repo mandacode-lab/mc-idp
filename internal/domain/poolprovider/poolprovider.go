@@ -1,6 +1,7 @@
 package poolprovider
 
 import (
+	"errors"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
@@ -12,6 +13,13 @@ type ProviderAttributeName string
 
 func (p ProviderAttributeName) String() string {
 	return string(p)
+}
+
+func NewProviderAttributeName(value string) (ProviderAttributeName, error) {
+	if value == "" {
+		return "", errors.New("provider attribute name cannot be empty")
+	}
+	return ProviderAttributeName(value), nil
 }
 
 type PoolProvider struct {

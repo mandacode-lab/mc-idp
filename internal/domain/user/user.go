@@ -1,6 +1,7 @@
 package user
 
 import (
+	"errors"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
@@ -52,14 +53,35 @@ func (i UserInternalID) String() string {
 	return string(i)
 }
 
+func NewUserInternalID(value string) (UserInternalID, error) {
+	if value == "" {
+		return "", errors.New("user internal ID cannot be empty")
+	}
+	return UserInternalID(value), nil
+}
+
 type Subject string
 
 func (s Subject) String() string {
 	return string(s)
 }
 
+func NewSubject(value string) (Subject, error) {
+	if value == "" {
+		return "", errors.New("subject cannot be empty")
+	}
+	return Subject(value), nil
+}
+
 type Role string
 
 func (r Role) String() string {
 	return string(r)
+}
+
+func NewRole(value string) (Role, error) {
+	if value == "" {
+		return "", errors.New("role cannot be empty")
+	}
+	return Role(value), nil
 }

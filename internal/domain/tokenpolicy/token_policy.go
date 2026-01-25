@@ -1,6 +1,8 @@
 package tokenpolicy
 
 import (
+	"errors"
+	"slices"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
@@ -13,16 +15,37 @@ func (i TokenPolicyInternalID) String() string {
 	return string(i)
 }
 
+func NewTokenPolicyInternalID(value string) (TokenPolicyInternalID, error) {
+	if value == "" {
+		return "", errors.New("token policy internal ID cannot be empty")
+	}
+	return TokenPolicyInternalID(value), nil
+}
+
 type TokenPolicyID string
 
 func (tp TokenPolicyID) String() string {
 	return string(tp)
 }
 
+func NewTokenPolicyID(value string) (TokenPolicyID, error) {
+	if value == "" {
+		return "", errors.New("token policy ID cannot be empty")
+	}
+	return TokenPolicyID(value), nil
+}
+
 type TokenPolicyName string
 
 func (tp TokenPolicyName) String() string {
 	return string(tp)
+}
+
+func NewTokenPolicyName(value string) (TokenPolicyName, error) {
+	if value == "" {
+		return "", errors.New("token policy name cannot be empty")
+	}
+	return TokenPolicyName(value), nil
 }
 
 type TokenType string
@@ -45,10 +68,28 @@ func (tt TokenType) Values() []string {
 	}
 }
 
+func NewTokenType(value string) (TokenType, error) {
+	if value == "" {
+		return "", errors.New("token type cannot be empty")
+	}
+	tokenType := TokenType(value)
+	if !slices.Contains(tokenType.Values(), value) {
+		return "", errors.New("invalid token type: " + value)
+	}
+	return tokenType, nil
+}
+
 type Audience string
 
 func (a Audience) String() string {
 	return string(a)
+}
+
+func NewAudience(value string) (Audience, error) {
+	if value == "" {
+		return "", errors.New("audience cannot be empty")
+	}
+	return Audience(value), nil
 }
 
 type TokenPolicy struct {
