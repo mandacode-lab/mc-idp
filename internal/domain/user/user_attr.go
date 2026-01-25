@@ -1,6 +1,7 @@
 package user
 
 import (
+	"errors"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
@@ -37,4 +38,11 @@ type AttributeValue string
 
 func (av AttributeValue) String() string {
 	return string(av)
+}
+
+func NewAttributeValue(value string) (AttributeValue, error) {
+	if value == "" {
+		return "", errors.New("attribute value cannot be empty")
+	}
+	return AttributeValue(value), nil
 }

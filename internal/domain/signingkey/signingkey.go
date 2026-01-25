@@ -12,10 +12,24 @@ func (i SigningKeyInternalID) String() string {
 	return string(i)
 }
 
+func NewSigningKeyInternalID(value string) (SigningKeyInternalID, error) {
+	if value == "" {
+		return "", errors.New("signing key internal ID cannot be empty")
+	}
+	return SigningKeyInternalID(value), nil
+}
+
 type KeyID string
 
 func (k KeyID) String() string {
 	return string(k)
+}
+
+func NewKeyID(value string) (KeyID, error) {
+	if value == "" {
+		return "", errors.New("key ID cannot be empty")
+	}
+	return KeyID(value), nil
 }
 
 // KeyAlgorithm represents supported JWT signing algorithms
@@ -45,6 +59,17 @@ func (a KeyAlgorithm) Validate() error {
 	return nil
 }
 
+func NewKeyAlgorithm(value string) (KeyAlgorithm, error) {
+	if value == "" {
+		return "", errors.New("key algorithm cannot be empty")
+	}
+	algorithm := KeyAlgorithm(value)
+	if err := algorithm.Validate(); err != nil {
+		return "", err
+	}
+	return algorithm, nil
+}
+
 type EncryptedSecret []byte
 
 // Bytes returns the encrypted secret as bytes
@@ -52,11 +77,25 @@ func (e EncryptedSecret) Bytes() []byte {
 	return []byte(e)
 }
 
+func NewEncryptedSecret(value []byte) (EncryptedSecret, error) {
+	if len(value) == 0 {
+		return nil, errors.New("encrypted secret cannot be empty")
+	}
+	return EncryptedSecret(value), nil
+}
+
 type PublicKey []byte
 
 // Bytes returns the public key as bytes
 func (p PublicKey) Bytes() []byte {
 	return []byte(p)
+}
+
+func NewPublicKey(value []byte) (PublicKey, error) {
+	if len(value) == 0 {
+		return nil, errors.New("public key cannot be empty")
+	}
+	return PublicKey(value), nil
 }
 
 // SigningKey represents a JWT signing key.

@@ -12,16 +12,37 @@ func (i AttributeInternalID) String() string {
 	return string(i)
 }
 
+func NewAttributeInternalID(value string) (AttributeInternalID, error) {
+	if value == "" {
+		return "", errors.New("attribute internal ID cannot be empty")
+	}
+	return AttributeInternalID(value), nil
+}
+
 type AttributeID string
 
 func (a AttributeID) String() string {
 	return string(a)
 }
 
+func NewAttributeID(value string) (AttributeID, error) {
+	if value == "" {
+		return "", errors.New("attribute ID cannot be empty")
+	}
+	return AttributeID(value), nil
+}
+
 type AttributeName string
 
 func (a AttributeName) String() string {
 	return string(a)
+}
+
+func NewAttributeName(value string) (AttributeName, error) {
+	if value == "" {
+		return "", errors.New("attribute name cannot be empty")
+	}
+	return AttributeName(value), nil
 }
 
 type AttributeDataType string
@@ -47,6 +68,17 @@ func (a AttributeDataType) Validate() error {
 		return errors.New("invalid attribute data type")
 	}
 	return nil
+}
+
+func NewAttributeDataType(value string) (AttributeDataType, error) {
+	if value == "" {
+		return "", errors.New("attribute data type cannot be empty")
+	}
+	dataType := AttributeDataType(value)
+	if err := dataType.Validate(); err != nil {
+		return "", err
+	}
+	return dataType, nil
 }
 
 type Attribute struct {

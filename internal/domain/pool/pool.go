@@ -1,6 +1,7 @@
 package pool
 
 import (
+	"errors"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
@@ -12,10 +13,24 @@ func (i PoolInternalID) String() string {
 	return string(i)
 }
 
+func NewPoolInternalID(value string) (PoolInternalID, error) {
+	if value == "" {
+		return "", errors.New("pool internal ID cannot be empty")
+	}
+	return PoolInternalID(value), nil
+}
+
 type PoolID string
 
 func (p PoolID) String() string {
 	return string(p)
+}
+
+func NewPoolID(value string) (PoolID, error) {
+	if value == "" {
+		return "", errors.New("pool ID cannot be empty")
+	}
+	return PoolID(value), nil
 }
 
 type PoolName string
@@ -24,16 +39,35 @@ func (p PoolName) String() string {
 	return string(p)
 }
 
+func NewPoolName(value string) (PoolName, error) {
+	if value == "" {
+		return "", errors.New("pool name cannot be empty")
+	}
+	return PoolName(value), nil
+}
+
 type PoolDescription string
 
 func (p PoolDescription) String() string {
 	return string(p)
 }
 
+func NewPoolDescription(value string) (PoolDescription, error) {
+	// Description can be empty
+	return PoolDescription(value), nil
+}
+
 type Issuer string
 
 func (i Issuer) String() string {
 	return string(i)
+}
+
+func NewIssuer(value string) (Issuer, error) {
+	if value == "" {
+		return "", errors.New("issuer cannot be empty")
+	}
+	return Issuer(value), nil
 }
 
 type Pool struct {

@@ -1,9 +1,20 @@
 package provider
 
+import (
+	"errors"
+)
+
 type IssuerURL string
 
 func (i IssuerURL) String() string {
 	return string(i)
+}
+
+func NewIssuerURL(value string) (IssuerURL, error) {
+	if value == "" {
+		return "", errors.New("issuer URL cannot be empty")
+	}
+	return IssuerURL(value), nil
 }
 
 type ClientID string
@@ -12,10 +23,24 @@ func (c ClientID) String() string {
 	return string(c)
 }
 
+func NewClientID(value string) (ClientID, error) {
+	if value == "" {
+		return "", errors.New("client ID cannot be empty")
+	}
+	return ClientID(value), nil
+}
+
 type EncryptedClientSecret []byte
 
 func (e EncryptedClientSecret) Bytes() []byte {
 	return []byte(e)
+}
+
+func NewEncryptedClientSecret(value []byte) (EncryptedClientSecret, error) {
+	if len(value) == 0 {
+		return nil, errors.New("encrypted client secret cannot be empty")
+	}
+	return EncryptedClientSecret(value), nil
 }
 
 type RedirectURI string
@@ -24,10 +49,24 @@ func (r RedirectURI) String() string {
 	return string(r)
 }
 
+func NewRedirectURI(value string) (RedirectURI, error) {
+	if value == "" {
+		return "", errors.New("redirect URI cannot be empty")
+	}
+	return RedirectURI(value), nil
+}
+
 type Scope string
 
 func (s Scope) String() string {
 	return string(s)
+}
+
+func NewScope(value string) (Scope, error) {
+	if value == "" {
+		return "", errors.New("scope cannot be empty")
+	}
+	return Scope(value), nil
 }
 
 type OIDCProvider struct {

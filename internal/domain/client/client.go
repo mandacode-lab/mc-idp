@@ -1,6 +1,7 @@
 package client
 
 import (
+	"errors"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
@@ -13,10 +14,24 @@ func (i ClientInternalID) String() string {
 	return string(i)
 }
 
+func NewClientInternalID(value string) (ClientInternalID, error) {
+	if value == "" {
+		return "", errors.New("client internal ID cannot be empty")
+	}
+	return ClientInternalID(value), nil
+}
+
 type ClientID string
 
 func (c ClientID) String() string {
 	return string(c)
+}
+
+func NewClientID(value string) (ClientID, error) {
+	if value == "" {
+		return "", errors.New("client ID cannot be empty")
+	}
+	return ClientID(value), nil
 }
 
 type ClientName string
@@ -25,10 +40,24 @@ func (c ClientName) String() string {
 	return string(c)
 }
 
+func NewClientName(value string) (ClientName, error) {
+	if value == "" {
+		return "", errors.New("client name cannot be empty")
+	}
+	return ClientName(value), nil
+}
+
 type EncryptedSecret string
 
 func (e EncryptedSecret) String() string {
 	return string(e)
+}
+
+func NewEncryptedSecret(value string) (EncryptedSecret, error) {
+	if value == "" {
+		return "", errors.New("encrypted secret cannot be empty")
+	}
+	return EncryptedSecret(value), nil
 }
 
 type Client struct {
