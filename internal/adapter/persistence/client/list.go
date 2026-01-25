@@ -15,7 +15,7 @@ func (r *Repository) List(ctx context.Context, opts repo.ListOptions, filter *re
 	// Apply filters
 	if filter != nil {
 		if filter.PoolID != nil {
-			query = query.Where(entclient.PoolID(string(*filter.PoolID)))
+			query = query.Where(entclient.PoolID((*filter.PoolID).String()))
 		}
 		if filter.NameContains != nil {
 			query = query.Where(entclient.NameContains(*filter.NameContains))
@@ -38,5 +38,5 @@ func (r *Repository) List(ctx context.Context, opts repo.ListOptions, filter *re
 		return nil, err
 	}
 
-	return toDomainList(entities), nil
+	return toDomainList(entities)
 }

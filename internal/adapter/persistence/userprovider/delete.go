@@ -13,8 +13,8 @@ import (
 func (r *Repository) Delete(ctx context.Context, userID user.UserInternalID, providerID provider.ProviderInternalID) error {
 	_, err := r.client.UserProvider.Delete().
 		Where(
-			entup.UserID(string(userID)),
-			entup.ProviderID(string(providerID)),
+			entup.UserID(userID.String()),
+			entup.ProviderID(providerID.String()),
 		).
 		Exec(ctx)
 
@@ -29,8 +29,8 @@ func (r *Repository) DeleteTx(ctx context.Context, tx repo.Tx, userID user.UserI
 
 	_, err := entTx.UserProvider.Delete().
 		Where(
-			entup.UserID(string(userID)),
-			entup.ProviderID(string(providerID)),
+			entup.UserID(userID.String()),
+			entup.ProviderID(providerID.String()),
 		).
 		Exec(ctx)
 
@@ -39,7 +39,7 @@ func (r *Repository) DeleteTx(ctx context.Context, tx repo.Tx, userID user.UserI
 
 func (r *Repository) DeleteByUserID(ctx context.Context, userID user.UserInternalID) error {
 	_, err := r.client.UserProvider.Delete().
-		Where(entup.UserID(string(userID))).
+		Where(entup.UserID(userID.String())).
 		Exec(ctx)
 
 	return err
@@ -52,7 +52,7 @@ func (r *Repository) DeleteByUserIDTx(ctx context.Context, tx repo.Tx, userID us
 	}
 
 	_, err := entTx.UserProvider.Delete().
-		Where(entup.UserID(string(userID))).
+		Where(entup.UserID(userID.String())).
 		Exec(ctx)
 
 	return err

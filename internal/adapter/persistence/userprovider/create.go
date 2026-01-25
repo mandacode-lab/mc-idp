@@ -10,9 +10,9 @@ import (
 
 func (r *Repository) Create(ctx context.Context, up *userprovider.UserProvider) error {
 	_, err := r.client.UserProvider.Create().
-		SetUserID(string(up.UserID())).
-		SetProviderID(string(up.ProviderID())).
-		SetProviderUID(string(up.ProviderUID())).
+		SetUserID(up.UserID().String()).
+		SetProviderID(up.ProviderID().String()).
+		SetProviderUID(up.ProviderUID().String()).
 		Save(ctx)
 
 	return err
@@ -25,9 +25,9 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, up *userprovider.
 	}
 
 	_, err := entTx.UserProvider.Create().
-		SetUserID(string(up.UserID())).
-		SetProviderID(string(up.ProviderID())).
-		SetProviderUID(string(up.ProviderUID())).
+		SetUserID(up.UserID().String()).
+		SetProviderID(up.ProviderID().String()).
+		SetProviderUID(up.ProviderUID().String()).
 		Save(ctx)
 
 	return err

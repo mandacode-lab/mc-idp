@@ -46,11 +46,40 @@ func (h *RegisterUserHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	// Convert PoolID
+	poolID, err := apppool.NewPoolID(req.PoolID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pool id"})
+		return
+	}
+
+	// Convert ProviderID
+	providerID, err := appprovider.NewProviderID(req.ProviderID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid provider id"})
+		return
+	}
+
+	// Convert ProviderUID
+	providerUID, err := appuserprovider.NewProviderUID(req.ProviderUID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid provider uid"})
+		return
+	}
+
 	// Convert request to command
 	attrs := make(map[appattr.AttributeInternalID]appuser.UserAttribute)
 	for _, v := range req.Attributes {
-		attrInternalID := appattr.AttributeInternalID(v.AttributeID)
-		attrValue := appuser.AttributeValue(v.Value)
+		attrInternalID, err := appattr.NewAttributeInternalID(v.AttributeID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid attribute id"})
+			return
+		}
+		attrValue, err := appuser.NewAttributeValue(v.Value)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid attribute value"})
+			return
+		}
 		attrs[attrInternalID] = appuser.NewUserAttribute(
 			attrInternalID,
 			attrValue,
@@ -60,9 +89,9 @@ func (h *RegisterUserHandler) Handle(c *gin.Context) {
 	}
 
 	cmd := user.RegisterUserCmd{
-		PoolID:      apppool.PoolID(req.PoolID),
-		ProviderID:  appprovider.ProviderID(req.ProviderID),
-		ProviderUID: appuserprovider.ProviderUID(req.ProviderUID),
+		PoolID:      poolID,
+		ProviderID:  providerID,
+		ProviderUID: providerUID,
 		Attributes:  attrs,
 	}
 

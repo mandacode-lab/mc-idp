@@ -50,7 +50,11 @@ func (h *ListUsersHandler) Handle(c *gin.Context) {
 	// Convert PoolID string to domain type
 	var poolID *apppool.PoolID
 	if query.PoolID != nil && *query.PoolID != "" {
-		pid := apppool.PoolID(*query.PoolID)
+		pid, err := apppool.NewPoolID(*query.PoolID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pool id"})
+			return
+		}
 		poolID = &pid
 	}
 

@@ -35,9 +35,21 @@ func (h *CreateAttributeHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	name, err := appattr.NewAttributeName(req.Name)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	dataType, err := appattr.NewAttributeDataType(req.DataType)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
 	cmd := attr.CreateAttributeCmd{
-		Name:     appattr.AttributeName(req.Name),
-		DataType: appattr.AttributeDataType(req.DataType),
+		Name:     name,
+		DataType: dataType,
 		System:   req.System,
 	}
 

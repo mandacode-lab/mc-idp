@@ -40,8 +40,13 @@ func NewVerifyClientService(
 var _ VerifyClientService = (*verifyClientService)(nil)
 
 func (s *verifyClientService) Execute(ctx context.Context, cmd VerifyClientCmd) (*VerifyClientResult, error) {
+	clientID, err := client.NewClientID(cmd.ClientID)
+	if err != nil {
+		return nil, merr.New(merr.ErrBadRequest, "invalid client ID", err)
+	}
+
 	// Find client by ClientID
-	c, err := s.clientRepo.FindByClientID(ctx, client.ClientID(cmd.ClientID))
+	c, err := s.clientRepo.FindByClientID(ctx, clientID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
 	}

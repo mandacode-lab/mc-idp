@@ -29,9 +29,15 @@ func NewUpdatePoolHandler(service pool.UpdatePoolService) *UpdatePoolHandler {
 }
 
 func (h *UpdatePoolHandler) Handle(c *gin.Context) {
-	poolID := c.Param("id")
-	if poolID == "" {
+	poolIDStr := c.Param("id")
+	if poolIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "pool id is required"})
+		return
+	}
+
+	poolID, err := apppool.NewPoolID(poolIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pool id"})
 		return
 	}
 
@@ -42,21 +48,33 @@ func (h *UpdatePoolHandler) Handle(c *gin.Context) {
 	}
 
 	cmd := pool.UpdatePoolCmd{
-		PoolID: apppool.PoolID(poolID),
+		PoolID: poolID,
 	}
 
 	if req.Name != nil {
-		name := apppool.PoolName(*req.Name)
+		name, err := apppool.NewPoolName(*req.Name)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pool name"})
+			return
+		}
 		cmd.Name = &name
 	}
 
 	if req.Description != nil {
-		desc := apppool.PoolDescription(*req.Description)
+		desc, err := apppool.NewPoolDescription(*req.Description)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pool description"})
+			return
+		}
 		cmd.Description = &desc
 	}
 
 	if req.Issuer != nil {
-		issuer := apppool.Issuer(*req.Issuer)
+		issuer, err := apppool.NewIssuer(*req.Issuer)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid issuer"})
+			return
+		}
 		cmd.Issuer = &issuer
 	}
 

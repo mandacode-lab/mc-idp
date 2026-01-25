@@ -18,11 +18,11 @@ func (r *Repository) FindByUserID(
 	filter *repo.UserProviderRepositoryListFilter,
 ) ([]*userprovider.UserProvider, error) {
 	query := r.client.UserProvider.Query().
-		Where(entup.UserID(string(userID)))
+		Where(entup.UserID(userID.String()))
 
 	if filter != nil {
 		if filter.ProviderID != nil {
-			query = query.Where(entup.ProviderID(string(*filter.ProviderID)))
+			query = query.Where(entup.ProviderID((*filter.ProviderID).String()))
 		}
 	}
 
@@ -50,8 +50,8 @@ func (r *Repository) FindByProviderIDAndProviderUID(
 ) (*userprovider.UserProvider, error) {
 	e, err := r.client.UserProvider.Query().
 		Where(
-			entup.ProviderID(string(providerID)),
-			entup.ProviderUID(string(providerUID)),
+			entup.ProviderID(providerID.String()),
+			entup.ProviderUID(providerUID.String()),
 		).
 		Only(ctx)
 

@@ -23,14 +23,20 @@ func NewGetProviderHandler(service provider.GetProviderService) *GetProviderHand
 }
 
 func (h *GetProviderHandler) Handle(c *gin.Context) {
-	providerID := c.Param("id")
-	if providerID == "" {
+	providerIDStr := c.Param("id")
+	if providerIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "provider id is required"})
 		return
 	}
 
+	providerID, err := appprovider.NewProviderID(providerIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid provider id"})
+		return
+	}
+
 	cmd := provider.GetProviderCmd{
-		ProviderID: appprovider.ProviderID(providerID),
+		ProviderID: providerID,
 	}
 
 	result, err := h.service.Execute(c.Request.Context(), cmd)

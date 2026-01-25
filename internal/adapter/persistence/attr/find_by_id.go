@@ -21,7 +21,7 @@ func (r *Repository) FindByID(ctx context.Context, id attr.AttributeID) (*attr.A
 		return nil, err
 	}
 
-	return toDomain(e), nil
+	return toDomain(e)
 }
 
 // FindByInternalID finds an attribute by internal ID.
@@ -37,5 +37,5 @@ func (r *Repository) FindByInternalID(ctx context.Context, internalID attr.Attri
 		return nil, err
 	}
 
-	return toDomain(e), nil
+	return toDomain(e)
 }

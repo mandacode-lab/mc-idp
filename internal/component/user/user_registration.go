@@ -67,14 +67,20 @@ func (c *UserRegistrationComponent) Register(
 	if err != nil {
 		return nil, err
 	}
-	userID := user.UserInternalID(userIDStr)
+	userID, err := user.NewUserInternalID(userIDStr)
+	if err != nil {
+		return nil, err
+	}
 
 	// Generate Subject
 	subjectStr, err := c.randGen.GenerateUUID()
 	if err != nil {
 		return nil, err
 	}
-	subject := user.Subject(subjectStr)
+	subject, err := user.NewSubject(subjectStr)
+	if err != nil {
+		return nil, err
+	}
 
 	// Create User
 	now := time.Now()

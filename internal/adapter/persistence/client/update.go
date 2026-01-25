@@ -11,7 +11,7 @@ import (
 // Update updates an existing client.
 func (r *Repository) Update(ctx context.Context, c *client.Client) error {
 	_, err := r.client.AppClient.UpdateOneID(c.ID().String()).
-		SetEncryptedSecret(c.Secret().String()).
+		SetEncryptedSecret(c.Secret().Bytes()).
 		SetName(c.Name().String()).
 		SetAudiences(audiencesToStrings(c.Audiences())).
 		SetPoolID(c.PoolID().String()).
@@ -28,7 +28,7 @@ func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, c *client.Client)
 	}
 
 	_, err := entTx.AppClient.UpdateOneID(c.ID().String()).
-		SetEncryptedSecret(c.Secret().String()).
+		SetEncryptedSecret(c.Secret().Bytes()).
 		SetName(c.Name().String()).
 		SetAudiences(audiencesToStrings(c.Audiences())).
 		SetPoolID(c.PoolID().String()).

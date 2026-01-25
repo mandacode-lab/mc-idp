@@ -54,7 +54,11 @@ func (h *ListProvidersHandler) Handle(c *gin.Context) {
 	}
 
 	if query.ProviderType != nil && *query.ProviderType != "" {
-		providerType := appprovider.AuthProviderType(*query.ProviderType)
+		providerType, err := appprovider.NewAuthProviderType(*query.ProviderType)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 		cmd.ProviderType = &providerType
 	}
 

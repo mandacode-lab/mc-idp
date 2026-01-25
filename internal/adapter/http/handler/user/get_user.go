@@ -23,14 +23,20 @@ func NewGetUserHandler(service user.GetUserService) *GetUserHandler {
 }
 
 func (h *GetUserHandler) Handle(c *gin.Context) {
-	userID := c.Param("id")
-	if userID == "" {
+	userIDStr := c.Param("id")
+	if userIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "user id is required"})
 		return
 	}
 
+	userID, err := appuser.NewUserInternalID(userIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
+		return
+	}
+
 	cmd := user.GetUserCmd{
-		UserID: appuser.UserInternalID(userID),
+		UserID: userID,
 	}
 
 	result, err := h.service.Execute(c.Request.Context(), cmd)

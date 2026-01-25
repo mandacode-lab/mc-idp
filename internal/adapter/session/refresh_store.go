@@ -91,19 +91,19 @@ type redisSession struct {
 func (s *RefreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]byte, error) {
 	audiences := make([]string, len(data.Audience))
 	for i, a := range data.Audience {
-		audiences[i] = string(a)
+		audiences[i] = a.String()
 	}
 
 	roles := make([]string, len(data.Roles))
 	for i, r := range data.Roles {
-		roles[i] = string(r)
+		roles[i] = r.String()
 	}
 
 	rs := &redisSession{
-		Issuer:   string(data.Issuer),
-		Subject:  string(data.Subject),
-		PoolID:   string(data.PoolID),
-		ClientID: string(data.ClientID),
+		Issuer:   data.Issuer.String(),
+		Subject:  data.Subject.String(),
+		PoolID:   data.PoolID.String(),
+		ClientID: data.ClientID.String(),
 		Audience: audiences,
 		Roles:    roles,
 		IssuedAt: data.IssuedAt.Unix(),
@@ -121,19 +121,47 @@ func (s *RefreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessi
 
 	audiences := make([]domain.Audience, len(rs.Audience))
 	for i, a := range rs.Audience {
-		audiences[i] = domain.Audience(a)
+		aud, err := domain.NewAudience(a)
+		if err != nil {
+			return nil, fmt.Errorf("invalid audience: %w", err)
+		}
+		audiences[i] = aud
 	}
 
 	roles := make([]user.Role, len(rs.Roles))
 	for i, r := range rs.Roles {
-		roles[i] = user.Role(r)
+		role, err := user.NewRole(r)
+		if err != nil {
+			return nil, fmt.Errorf("invalid role: %w", err)
+		}
+		roles[i] = role
+	}
+
+	issuer, err := pool.NewIssuer(rs.Issuer)
+	if err != nil {
+		return nil, fmt.Errorf("invalid issuer: %w", err)
+	}
+
+	subject, err := user.NewSubject(rs.Subject)
+	if err != nil {
+		return nil, fmt.Errorf("invalid subject: %w", err)
+	}
+
+	poolID, err := pool.NewPoolID(rs.PoolID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool ID: %w", err)
+	}
+
+	clientID, err := client.NewClientID(rs.ClientID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid client ID: %w", err)
 	}
 
 	return &sessionport.RefreshSessionData{
-		Issuer:   pool.Issuer(rs.Issuer),
-		Subject:  user.Subject(rs.Subject),
-		PoolID:   pool.PoolID(rs.PoolID),
-		ClientID: client.ClientID(rs.ClientID),
+		Issuer:   issuer,
+		Subject:  subject,
+		PoolID:   poolID,
+		ClientID: clientID,
 		Audience: audiences,
 		Roles:    roles,
 		IssuedAt: time.Unix(rs.IssuedAt, 0),

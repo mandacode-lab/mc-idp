@@ -19,14 +19,20 @@ func NewDeletePoolHandler(service pool.DeletePoolService) *DeletePoolHandler {
 }
 
 func (h *DeletePoolHandler) Handle(c *gin.Context) {
-	poolID := c.Param("id")
-	if poolID == "" {
+	poolIDStr := c.Param("id")
+	if poolIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "pool id is required"})
 		return
 	}
 
+	poolID, err := apppool.NewPoolID(poolIDStr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid pool id"})
+		return
+	}
+
 	cmd := pool.DeletePoolCmd{
-		PoolID: apppool.PoolID(poolID),
+		PoolID: poolID,
 	}
 
 	if err := h.service.Execute(c.Request.Context(), cmd); err != nil {

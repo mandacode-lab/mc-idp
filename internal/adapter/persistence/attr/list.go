@@ -41,5 +41,5 @@ func (r *Repository) List(ctx context.Context, opts repo.ListOptions, filter *re
 		return nil, err
 	}
 
-	return toDomainList(entities), nil
+	return toDomainList(entities)
 }

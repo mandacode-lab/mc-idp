@@ -37,7 +37,7 @@ func (s *JWKService) BuildJWK(signingKey tokenport.SigningKeyForJWK) (*tokenport
 
 	switch block.Type {
 	case "RSA PRIVATE KEY":
-		return s.buildRSAJWK(string(signingKey.KeyID), signingKey.Algorithm, block.Bytes)
+		return s.buildRSAJWK(signingKey.KeyID.String(), signingKey.Algorithm, block.Bytes)
 	default:
 		return nil, fmt.Errorf("unsupported PEM type: %s", block.Type)
 	}
@@ -53,7 +53,7 @@ func (s *JWKService) buildRSAJWK(keyID string, algorithm signingkey.KeyAlgorithm
 	return &tokenport.JWK{
 		Kty: "RSA",
 		Kid: keyID,
-		Alg: string(algorithm),
+		Alg: algorithm.String(),
 		Use: "sig",
 		N:   base64.RawURLEncoding.EncodeToString(key.N.Bytes()),
 		E:   base64.RawURLEncoding.EncodeToString(big.NewInt(int64(key.E)).Bytes()),

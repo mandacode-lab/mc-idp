@@ -60,7 +60,7 @@ func (p *Provider) ExchangeCode(ctx context.Context, input *portoidc.ExchangeCod
 
 	// Verify ID token
 	verifier := oidcProvider.Verifier(&oidc.Config{
-		ClientID: string(input.ClientID),
+		ClientID: input.ClientID.String(),
 	})
 
 	idToken, err := verifier.Verify(ctx, rawIDToken)
@@ -75,8 +75,13 @@ func (p *Provider) ExchangeCode(ctx context.Context, input *portoidc.ExchangeCod
 	}
 
 	// Build result
+	providerUID, err := userprovider.NewProviderUID(idToken.Subject)
+	if err != nil {
+		return nil, fmt.Errorf("invalid provider UID: %w", err)
+	}
+
 	result := &portoidc.ExchangeCodeResult{
-		Subject:     userprovider.ProviderUID(idToken.Subject),
+		Subject:     providerUID,
 		AccessToken: oauth2Token.AccessToken,
 		IDToken:     rawIDToken,
 		Claims:      claims,
@@ -92,7 +97,7 @@ func (p *Provider) ExchangeCode(ctx context.Context, input *portoidc.ExchangeCod
 func toStringSlice(scopes []provider.Scope) []string {
 	result := make([]string, len(scopes))
 	for i, s := range scopes {
-		result[i] = string(s)
+		result[i] = s.String()
 	}
 	return result
 }

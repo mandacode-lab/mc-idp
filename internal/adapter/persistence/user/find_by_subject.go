@@ -22,5 +22,5 @@ func (r *Repository) FindBySubject(ctx context.Context, subject user.Subject) (*
 		return nil, err
 	}
 
-	return toDomain(e), nil
+	return toDomain(e)
 }

@@ -54,7 +54,11 @@ func (h *ListAttributesHandler) Handle(c *gin.Context) {
 	}
 
 	if query.DataType != nil && *query.DataType != "" {
-		dataType := appattr.AttributeDataType(*query.DataType)
+		dataType, err := appattr.NewAttributeDataType(*query.DataType)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 		cmd.DataType = &dataType
 	}
 

@@ -59,7 +59,10 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
 	}
-	internalID := signingkey.SigningKeyInternalID(internalIDStr)
+	internalID, err := signingkey.NewSigningKeyInternalID(internalIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create signing key internal ID", err)
+	}
 
 	// Generate key pair (includes key ID, private key, and public key)
 	keyPair, err := s.keyGen.GenerateKeyPair(cmd.Algorithm)
@@ -74,10 +77,18 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt private key", err)
 	}
 
+	encSecret, err := signingkey.NewEncryptedSecret(encryptedSecret)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create encrypted secret", err)
+	}
+
 	// Prepare public key (nil for symmetric algorithms)
 	var publicKey *signingkey.PublicKey
 	if len(keyPair.PublicKey) > 0 {
-		pk := signingkey.PublicKey(keyPair.PublicKey)
+		pk, err := signingkey.NewPublicKey(keyPair.PublicKey)
+		if err != nil {
+			return nil, merr.New(merr.ErrInternalServerError, "failed to create public key", err)
+		}
 		publicKey = &pk
 	}
 
@@ -86,7 +97,7 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 		internalID,
 		keyPair.KeyID,
 		cmd.Algorithm,
-		signingkey.EncryptedSecret(encryptedSecret),
+		encSecret,
 		publicKey,
 		time.Now(),
 	)

@@ -47,14 +47,20 @@ func (s *createAttributeService) Execute(ctx context.Context, cmd CreateAttribut
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
 	}
-	internalID := attr.AttributeInternalID(internalIDStr)
+	internalID, err := attr.NewAttributeInternalID(internalIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create attribute internal ID", err)
+	}
 
 	// Generate AttributeID using ULID
 	attributeIDStr, err := s.randGen.GenerateULID()
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate attribute ID", err)
 	}
-	attributeID := attr.AttributeID(attributeIDStr)
+	attributeID, err := attr.NewAttributeID(attributeIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create attribute ID", err)
+	}
 
 	now := time.Now()
 	attribute := attr.NewAttribute(

@@ -17,7 +17,12 @@ func toDomain(e *ent.TokenPolicy) *tokenpolicy.TokenPolicy {
 
 	audiences := make([]tokenpolicy.Audience, len(e.Audiences))
 	for i, a := range e.Audiences {
-		audiences[i] = tokenpolicy.Audience(a)
+		aud, err := tokenpolicy.NewAudience(a)
+		if err != nil {
+			// This shouldn't happen if data is valid
+			aud = tokenpolicy.Audience(a)
+		}
+		audiences[i] = aud
 	}
 
 	return tokenpolicy.NewTokenPolicy(
@@ -46,7 +51,7 @@ func toDomainList(entities []*ent.TokenPolicy) []*tokenpolicy.TokenPolicy {
 func audiencesToStrings(audiences []tokenpolicy.Audience) []string {
 	result := make([]string, len(audiences))
 	for i, a := range audiences {
-		result[i] = string(a)
+		result[i] = a.String()
 	}
 	return result
 }

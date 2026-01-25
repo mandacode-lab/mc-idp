@@ -35,10 +35,10 @@ func NewPoolFromApplication(p apppool.PoolView) PoolView {
 
 func NewPoolFromDomain(p *pool.Pool) PoolView {
 	return PoolView{
-		ID:          string(p.PoolID()),
-		Name:        string(p.Name()),
-		Description: string(p.Description()),
-		Issuer:      string(p.Issuer()),
+		ID:          p.PoolID().String(),
+		Name:        p.Name().String(),
+		Description: p.Description().String(),
+		Issuer:      p.Issuer().String(),
 		CreatedAt:   p.CreatedAt(),
 		UpdatedAt:   p.UpdatedAt(),
 	}

@@ -70,6 +70,10 @@ func (a AttributeDataType) Validate() error {
 	return nil
 }
 
+func (a AttributeDataType) String() string {
+	return string(a)
+}
+
 func NewAttributeDataType(value string) (AttributeDataType, error) {
 	if value == "" {
 		return "", errors.New("attribute data type cannot be empty")

@@ -101,13 +101,33 @@ func (s *TransactionStore) deserialize(data []byte) (*authport.AuthTransaction, 
 		return nil, err
 	}
 
+	poolID, err := pool.NewPoolID(rtx.PoolID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool ID: %w", err)
+	}
+
+	providerID, err := provider.NewProviderID(rtx.ProviderID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid provider ID: %w", err)
+	}
+
+	clientID, err := client.NewClientID(rtx.ClientID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid client ID: %w", err)
+	}
+
+	redirectURI, err := provider.NewRedirectURI(rtx.RedirectURI)
+	if err != nil {
+		return nil, fmt.Errorf("invalid redirect URI: %w", err)
+	}
+
 	return &authport.AuthTransaction{
-		PoolID:       pool.PoolID(rtx.PoolID),
-		ProviderID:   provider.ProviderID(rtx.ProviderID),
-		ClientID:     client.ClientID(rtx.ClientID),
+		PoolID:       poolID,
+		ProviderID:   providerID,
+		ClientID:     clientID,
 		State:        rtx.State,
 		Nonce:        rtx.Nonce,
-		RedirectURI:  provider.RedirectURI(rtx.RedirectURI),
+		RedirectURI:  redirectURI,
 		CodeVerifier: rtx.CodeVerifier,
 	}, nil
 }

@@ -66,14 +66,20 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
 	}
-	internalID := client.ClientInternalID(internalIDStr)
+	internalID, err := client.NewClientInternalID(internalIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create client internal ID", err)
+	}
 
 	// Generate ClientID
 	clientIDStr, err := s.rand.GenerateRandomString(32)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate client ID", err)
 	}
-	clientID := client.ClientID(clientIDStr)
+	clientID, err := client.NewClientID(clientIDStr)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create client ID", err)
+	}
 
 	// Generate Secret
 	secretStr, err := s.rand.GenerateRandomString(64)
@@ -89,12 +95,17 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt secret", err)
 	}
 
+	encSecret, err := client.NewEncryptedSecret(encryptedSecret)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create encrypted secret", err)
+	}
+
 	// Create client
 	now := time.Now()
 	newClient := client.NewClient(
 		internalID,
 		clientID,
-		client.EncryptedSecret(encryptedSecret),
+		encSecret,
 		cmd.Name,
 		cmd.Audiences,
 		poolEntity.InternalID(),

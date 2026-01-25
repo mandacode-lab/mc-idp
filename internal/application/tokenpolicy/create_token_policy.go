@@ -53,8 +53,14 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 
 	now := time.Now()
 
-	internalID := tokenpolicy.TokenPolicyInternalID(ulid.Make().String())
-	policyID := tokenpolicy.TokenPolicyID(ulid.Make().String())
+	internalID, err := tokenpolicy.NewTokenPolicyInternalID(ulid.Make().String())
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create token policy internal ID", err)
+	}
+	policyID, err := tokenpolicy.NewTokenPolicyID(ulid.Make().String())
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to create token policy ID", err)
+	}
 
 	policy := tokenpolicy.NewTokenPolicy(
 		internalID,
