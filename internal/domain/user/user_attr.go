@@ -6,8 +6,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
-type AttributeValue string
-
 type UserAttribute struct {
 	attributeID attr.AttributeInternalID
 	value       AttributeValue
@@ -29,7 +27,14 @@ func NewUserAttribute(
 	}
 }
 
+// Getters
 func (ua UserAttribute) AttributeID() attr.AttributeInternalID { return ua.attributeID }
 func (ua UserAttribute) Value() AttributeValue                 { return ua.value }
 func (ua UserAttribute) CreatedAt() time.Time                  { return ua.createdAt }
 func (ua UserAttribute) UpdatedAt() time.Time                  { return ua.updatedAt }
+
+type AttributeValue string
+
+func (av AttributeValue) String() string {
+	return string(av)
+}

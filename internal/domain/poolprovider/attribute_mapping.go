@@ -4,12 +4,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
-type ProviderAttributeName string
-
-func (p ProviderAttributeName) String() string {
-	return string(p)
-}
-
 type AttributeMapping struct {
 	attributeID      attr.AttributeID
 	providerAttrName ProviderAttributeName

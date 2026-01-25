@@ -5,6 +5,23 @@ import (
 	"time"
 )
 
+// General provider actions
+func (p *Provider) UpdateOIDC(oidc OIDCProvider) {
+	p.oidc = &oidc
+	p.updatedAt = time.Now()
+}
+
+func (p *Provider) UpdateName(newName ProviderName) {
+	p.name = newName
+	p.updatedAt = time.Now()
+}
+
+func (p *Provider) UpdateEnabled(newEnabled bool) {
+	p.enabled = newEnabled
+	p.updatedAt = time.Now()
+}
+
+// OIDC-specific actions
 func (p *Provider) IsOIDC() bool {
 	return p.provider == AuthProviderTypeOIDC && p.oidc != nil
 }

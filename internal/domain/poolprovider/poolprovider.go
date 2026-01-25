@@ -8,6 +8,12 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
+type ProviderAttributeName string
+
+func (p ProviderAttributeName) String() string {
+	return string(p)
+}
+
 type PoolProvider struct {
 	poolID     pool.PoolInternalID
 	providerID provider.ProviderInternalID
