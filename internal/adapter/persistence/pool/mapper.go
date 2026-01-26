@@ -4,7 +4,6 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
@@ -12,22 +11,6 @@ import (
 func toDomain(e *ent.Pool) (*pool.Pool, error) {
 	if e == nil {
 		return nil, errors.New("pool entity is nil")
-	}
-
-	var attributes []pool.PoolAttribute
-	if e.Edges.Attributes != nil {
-		attributes = make([]pool.PoolAttribute, len(e.Edges.Attributes))
-		for i, pa := range e.Edges.Attributes {
-			attrID, err := attr.NewAttributeID(pa.AttributeID)
-			if err != nil {
-				return nil, err
-			}
-			attributes[i] = *pool.NewPoolAttribute(
-				attrID,
-				pa.Required,
-				pa.Mutable,
-			)
-		}
 	}
 
 	internalID, err := pool.NewPoolInternalID(e.ID)
@@ -60,7 +43,6 @@ func toDomain(e *ent.Pool) (*pool.Pool, error) {
 		poolID,
 		name,
 		description,
-		attributes,
 		issuer,
 		e.CreatedAt,
 		e.UpdatedAt,

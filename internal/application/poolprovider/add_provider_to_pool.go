@@ -12,10 +12,9 @@ import (
 )
 
 type AddProviderToPoolCmd struct {
-	PoolID            pool.PoolID
-	ProviderID        provider.ProviderID
-	Enabled           bool
-	AttributeMappings []*poolprovider.AttributeMapping
+	PoolID     pool.PoolID
+	ProviderID provider.ProviderID
+	Enabled    bool
 }
 
 type AddProviderToPoolResult struct {
@@ -84,7 +83,6 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 			poolEntity.InternalID(),
 			providerEntity.InternalID(),
 			cmd.Enabled,
-			cmd.AttributeMappings,
 			now,
 			now,
 		)

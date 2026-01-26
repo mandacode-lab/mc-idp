@@ -12,7 +12,7 @@ import (
 // Create creates a new pool provider.
 func (r *Repository) Create(ctx context.Context, pp *poolprovider.PoolProvider) error {
 	// Create pool provider
-	created, err := r.client.PoolProvider.Create().
+	_, err := r.client.PoolProvider.Create().
 		SetID(uuid.NewString()).
 		SetPoolID(pp.PoolID().String()).
 		SetProviderID(pp.ProviderID().String()).
@@ -20,18 +20,6 @@ func (r *Repository) Create(ctx context.Context, pp *poolprovider.PoolProvider) 
 		Save(ctx)
 	if err != nil {
 		return err
-	}
-
-	// Create attribute mappings
-	for attrID, mapping := range pp.Mappings() {
-		_, err = r.client.PoolProviderAttrMapping.Create().
-			SetPoolProviderID(created.ID).
-			SetAttributeID(attrID.String()).
-			SetProviderAttrName(mapping.ProviderAttrName().String()).
-			Save(ctx)
-		if err != nil {
-			return err
-		}
 	}
 
 	return nil
@@ -45,7 +33,7 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, pp *poolprovider.
 	}
 
 	// Create pool provider
-	created, err := entTx.PoolProvider.Create().
+	_, err := entTx.PoolProvider.Create().
 		SetID(uuid.NewString()).
 		SetPoolID(pp.PoolID().String()).
 		SetProviderID(pp.ProviderID().String()).
@@ -53,18 +41,6 @@ func (r *Repository) CreateTx(ctx context.Context, tx repo.Tx, pp *poolprovider.
 		Save(ctx)
 	if err != nil {
 		return err
-	}
-
-	// Create attribute mappings
-	for attrID, mapping := range pp.Mappings() {
-		_, err = entTx.PoolProviderAttrMapping.Create().
-			SetPoolProviderID(created.ID).
-			SetAttributeID(attrID.String()).
-			SetProviderAttrName(mapping.ProviderAttrName().String()).
-			Save(ctx)
-		if err != nil {
-			return err
-		}
 	}
 
 	return nil

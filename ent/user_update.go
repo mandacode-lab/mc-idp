@@ -15,7 +15,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
@@ -83,21 +82,6 @@ func (_u *UserUpdate) SetPool(v *Pool) *UserUpdate {
 	return _u.SetPoolID(v.ID)
 }
 
-// AddAttributeIDs adds the "attributes" edge to the UserAttribute entity by IDs.
-func (_u *UserUpdate) AddAttributeIDs(ids ...int64) *UserUpdate {
-	_u.mutation.AddAttributeIDs(ids...)
-	return _u
-}
-
-// AddAttributes adds the "attributes" edges to the UserAttribute entity.
-func (_u *UserUpdate) AddAttributes(v ...*UserAttribute) *UserUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAttributeIDs(ids...)
-}
-
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
 func (_u *UserUpdate) AddProviderIDs(ids ...int64) *UserUpdate {
 	_u.mutation.AddProviderIDs(ids...)
@@ -122,27 +106,6 @@ func (_u *UserUpdate) Mutation() *UserMutation {
 func (_u *UserUpdate) ClearPool() *UserUpdate {
 	_u.mutation.ClearPool()
 	return _u
-}
-
-// ClearAttributes clears all "attributes" edges to the UserAttribute entity.
-func (_u *UserUpdate) ClearAttributes() *UserUpdate {
-	_u.mutation.ClearAttributes()
-	return _u
-}
-
-// RemoveAttributeIDs removes the "attributes" edge to UserAttribute entities by IDs.
-func (_u *UserUpdate) RemoveAttributeIDs(ids ...int64) *UserUpdate {
-	_u.mutation.RemoveAttributeIDs(ids...)
-	return _u
-}
-
-// RemoveAttributes removes "attributes" edges to UserAttribute entities.
-func (_u *UserUpdate) RemoveAttributes(v ...*UserAttribute) *UserUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAttributeIDs(ids...)
 }
 
 // ClearProviders clears all "providers" edges to the UserProvider entity.
@@ -258,51 +221,6 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAttributesIDs(); len(nodes) > 0 && !_u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AttributesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -426,21 +344,6 @@ func (_u *UserUpdateOne) SetPool(v *Pool) *UserUpdateOne {
 	return _u.SetPoolID(v.ID)
 }
 
-// AddAttributeIDs adds the "attributes" edge to the UserAttribute entity by IDs.
-func (_u *UserUpdateOne) AddAttributeIDs(ids ...int64) *UserUpdateOne {
-	_u.mutation.AddAttributeIDs(ids...)
-	return _u
-}
-
-// AddAttributes adds the "attributes" edges to the UserAttribute entity.
-func (_u *UserUpdateOne) AddAttributes(v ...*UserAttribute) *UserUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAttributeIDs(ids...)
-}
-
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
 func (_u *UserUpdateOne) AddProviderIDs(ids ...int64) *UserUpdateOne {
 	_u.mutation.AddProviderIDs(ids...)
@@ -465,27 +368,6 @@ func (_u *UserUpdateOne) Mutation() *UserMutation {
 func (_u *UserUpdateOne) ClearPool() *UserUpdateOne {
 	_u.mutation.ClearPool()
 	return _u
-}
-
-// ClearAttributes clears all "attributes" edges to the UserAttribute entity.
-func (_u *UserUpdateOne) ClearAttributes() *UserUpdateOne {
-	_u.mutation.ClearAttributes()
-	return _u
-}
-
-// RemoveAttributeIDs removes the "attributes" edge to UserAttribute entities by IDs.
-func (_u *UserUpdateOne) RemoveAttributeIDs(ids ...int64) *UserUpdateOne {
-	_u.mutation.RemoveAttributeIDs(ids...)
-	return _u
-}
-
-// RemoveAttributes removes "attributes" edges to UserAttribute entities.
-func (_u *UserUpdateOne) RemoveAttributes(v ...*UserAttribute) *UserUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAttributeIDs(ids...)
 }
 
 // ClearProviders clears all "providers" edges to the UserProvider entity.
@@ -631,51 +513,6 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAttributesIDs(); len(nodes) > 0 && !_u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AttributesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

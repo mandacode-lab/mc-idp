@@ -10,8 +10,7 @@ import (
 
 // List lists pools with pagination and filtering.
 func (r *Repository) List(ctx context.Context, opts repo.ListOptions, filter *repo.PoolRepositoryListFilter) ([]*pool.Pool, error) {
-	query := r.client.Pool.Query().
-		WithAttributes()
+	query := r.client.Pool.Query()
 
 	// Apply filters
 	if filter != nil {

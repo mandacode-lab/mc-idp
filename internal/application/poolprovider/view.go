@@ -7,35 +7,20 @@ import (
 )
 
 type PoolProviderView struct {
-	PoolID            string
-	ProviderID        string
-	Enabled           bool
-	AttributeMappings []AttributeMappingView
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
-}
-
-type AttributeMappingView struct {
-	AttributeID      string
-	ProviderAttrName string
+	PoolID     string
+	ProviderID string
+	Enabled    bool
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
 }
 
 func NewPoolProviderFromDomain(pp *poolprovider.PoolProvider) PoolProviderView {
-	mappings := make([]AttributeMappingView, 0, len(pp.Mappings()))
-	for _, mapping := range pp.Mappings() {
-		mappings = append(mappings, AttributeMappingView{
-			AttributeID:      string(mapping.AttributeID()),
-			ProviderAttrName: string(mapping.ProviderAttrName()),
-		})
-	}
-
 	return PoolProviderView{
-		PoolID:            string(pp.PoolID()),
-		ProviderID:        string(pp.ProviderID()),
-		Enabled:           pp.Enabled(),
-		AttributeMappings: mappings,
-		CreatedAt:         pp.CreatedAt(),
-		UpdatedAt:         pp.UpdatedAt(),
+		PoolID:     string(pp.PoolID()),
+		ProviderID: string(pp.ProviderID()),
+		Enabled:    pp.Enabled(),
+		CreatedAt:  pp.CreatedAt(),
+		UpdatedAt:  pp.UpdatedAt(),
 	}
 }
 

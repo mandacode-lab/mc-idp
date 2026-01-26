@@ -356,29 +356,6 @@ func HasProviderWith(preds ...predicate.Provider) predicate.PoolProvider {
 	})
 }
 
-// HasAttributeMappings applies the HasEdge predicate on the "attribute_mappings" edge.
-func HasAttributeMappings() predicate.PoolProvider {
-	return predicate.PoolProvider(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, AttributeMappingsTable, AttributeMappingsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasAttributeMappingsWith applies the HasEdge predicate on the "attribute_mappings" edge with a given conditions (other predicates).
-func HasAttributeMappingsWith(preds ...predicate.PoolProviderAttrMapping) predicate.PoolProvider {
-	return predicate.PoolProvider(func(s *sql.Selector) {
-		step := newAttributeMappingsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.PoolProvider) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.AndPredicates(predicates...))

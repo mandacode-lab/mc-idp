@@ -45,7 +45,6 @@ func (PoolProvider) Edges() []ent.Edge {
 			Required().
 			Unique().
 			Immutable(),
-		edge.To("attribute_mappings", PoolProviderAttrMapping.Type),
 	}
 }
 

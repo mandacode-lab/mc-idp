@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
@@ -107,21 +106,6 @@ func (_u *PoolUpdate) SetUpdatedAt(v time.Time) *PoolUpdate {
 	return _u
 }
 
-// AddAttributeIDs adds the "attributes" edge to the PoolAttribute entity by IDs.
-func (_u *PoolUpdate) AddAttributeIDs(ids ...int64) *PoolUpdate {
-	_u.mutation.AddAttributeIDs(ids...)
-	return _u
-}
-
-// AddAttributes adds the "attributes" edges to the PoolAttribute entity.
-func (_u *PoolUpdate) AddAttributes(v ...*PoolAttribute) *PoolUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAttributeIDs(ids...)
-}
-
 // AddProviderIDs adds the "providers" edge to the PoolProvider entity by IDs.
 func (_u *PoolUpdate) AddProviderIDs(ids ...string) *PoolUpdate {
 	_u.mutation.AddProviderIDs(ids...)
@@ -185,27 +169,6 @@ func (_u *PoolUpdate) AddTokenPolicies(v ...*TokenPolicy) *PoolUpdate {
 // Mutation returns the PoolMutation object of the builder.
 func (_u *PoolUpdate) Mutation() *PoolMutation {
 	return _u.mutation
-}
-
-// ClearAttributes clears all "attributes" edges to the PoolAttribute entity.
-func (_u *PoolUpdate) ClearAttributes() *PoolUpdate {
-	_u.mutation.ClearAttributes()
-	return _u
-}
-
-// RemoveAttributeIDs removes the "attributes" edge to PoolAttribute entities by IDs.
-func (_u *PoolUpdate) RemoveAttributeIDs(ids ...int64) *PoolUpdate {
-	_u.mutation.RemoveAttributeIDs(ids...)
-	return _u
-}
-
-// RemoveAttributes removes "attributes" edges to PoolAttribute entities.
-func (_u *PoolUpdate) RemoveAttributes(v ...*PoolAttribute) *PoolUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAttributeIDs(ids...)
 }
 
 // ClearProviders clears all "providers" edges to the PoolProvider entity.
@@ -370,51 +333,6 @@ func (_u *PoolUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(pool.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAttributesIDs(); len(nodes) > 0 && !_u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AttributesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ProvidersCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -690,21 +608,6 @@ func (_u *PoolUpdateOne) SetUpdatedAt(v time.Time) *PoolUpdateOne {
 	return _u
 }
 
-// AddAttributeIDs adds the "attributes" edge to the PoolAttribute entity by IDs.
-func (_u *PoolUpdateOne) AddAttributeIDs(ids ...int64) *PoolUpdateOne {
-	_u.mutation.AddAttributeIDs(ids...)
-	return _u
-}
-
-// AddAttributes adds the "attributes" edges to the PoolAttribute entity.
-func (_u *PoolUpdateOne) AddAttributes(v ...*PoolAttribute) *PoolUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAttributeIDs(ids...)
-}
-
 // AddProviderIDs adds the "providers" edge to the PoolProvider entity by IDs.
 func (_u *PoolUpdateOne) AddProviderIDs(ids ...string) *PoolUpdateOne {
 	_u.mutation.AddProviderIDs(ids...)
@@ -768,27 +671,6 @@ func (_u *PoolUpdateOne) AddTokenPolicies(v ...*TokenPolicy) *PoolUpdateOne {
 // Mutation returns the PoolMutation object of the builder.
 func (_u *PoolUpdateOne) Mutation() *PoolMutation {
 	return _u.mutation
-}
-
-// ClearAttributes clears all "attributes" edges to the PoolAttribute entity.
-func (_u *PoolUpdateOne) ClearAttributes() *PoolUpdateOne {
-	_u.mutation.ClearAttributes()
-	return _u
-}
-
-// RemoveAttributeIDs removes the "attributes" edge to PoolAttribute entities by IDs.
-func (_u *PoolUpdateOne) RemoveAttributeIDs(ids ...int64) *PoolUpdateOne {
-	_u.mutation.RemoveAttributeIDs(ids...)
-	return _u
-}
-
-// RemoveAttributes removes "attributes" edges to PoolAttribute entities.
-func (_u *PoolUpdateOne) RemoveAttributes(v ...*PoolAttribute) *PoolUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAttributeIDs(ids...)
 }
 
 // ClearProviders clears all "providers" edges to the PoolProvider entity.
@@ -983,51 +865,6 @@ func (_u *PoolUpdateOne) sqlSave(ctx context.Context) (_node *Pool, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(pool.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAttributesIDs(); len(nodes) > 0 && !_u.mutation.AttributesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AttributesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ProvidersCleared() {
 		edge := &sqlgraph.EdgeSpec{

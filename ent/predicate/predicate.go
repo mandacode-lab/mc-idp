@@ -9,23 +9,14 @@ import (
 // AppClient is the predicate function for appclient builders.
 type AppClient func(*sql.Selector)
 
-// Attribute is the predicate function for attribute builders.
-type Attribute func(*sql.Selector)
-
 // OIDCProvider is the predicate function for oidcprovider builders.
 type OIDCProvider func(*sql.Selector)
 
 // Pool is the predicate function for pool builders.
 type Pool func(*sql.Selector)
 
-// PoolAttribute is the predicate function for poolattribute builders.
-type PoolAttribute func(*sql.Selector)
-
 // PoolProvider is the predicate function for poolprovider builders.
 type PoolProvider func(*sql.Selector)
-
-// PoolProviderAttrMapping is the predicate function for poolproviderattrmapping builders.
-type PoolProviderAttrMapping func(*sql.Selector)
 
 // Provider is the predicate function for entprovider builders.
 type Provider func(*sql.Selector)
@@ -38,9 +29,6 @@ type TokenPolicy func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
-
-// UserAttribute is the predicate function for userattribute builders.
-type UserAttribute func(*sql.Selector)
 
 // UserProvider is the predicate function for userprovider builders.
 type UserProvider func(*sql.Selector)

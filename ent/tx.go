@@ -14,18 +14,12 @@ type Tx struct {
 	config
 	// AppClient is the client for interacting with the AppClient builders.
 	AppClient *AppClientClient
-	// Attribute is the client for interacting with the Attribute builders.
-	Attribute *AttributeClient
 	// OIDCProvider is the client for interacting with the OIDCProvider builders.
 	OIDCProvider *OIDCProviderClient
 	// Pool is the client for interacting with the Pool builders.
 	Pool *PoolClient
-	// PoolAttribute is the client for interacting with the PoolAttribute builders.
-	PoolAttribute *PoolAttributeClient
 	// PoolProvider is the client for interacting with the PoolProvider builders.
 	PoolProvider *PoolProviderClient
-	// PoolProviderAttrMapping is the client for interacting with the PoolProviderAttrMapping builders.
-	PoolProviderAttrMapping *PoolProviderAttrMappingClient
 	// Provider is the client for interacting with the Provider builders.
 	Provider *ProviderClient
 	// SigningKey is the client for interacting with the SigningKey builders.
@@ -34,8 +28,6 @@ type Tx struct {
 	TokenPolicy *TokenPolicyClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
-	// UserAttribute is the client for interacting with the UserAttribute builders.
-	UserAttribute *UserAttributeClient
 	// UserProvider is the client for interacting with the UserProvider builders.
 	UserProvider *UserProviderClient
 
@@ -170,17 +162,13 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.AppClient = NewAppClientClient(tx.config)
-	tx.Attribute = NewAttributeClient(tx.config)
 	tx.OIDCProvider = NewOIDCProviderClient(tx.config)
 	tx.Pool = NewPoolClient(tx.config)
-	tx.PoolAttribute = NewPoolAttributeClient(tx.config)
 	tx.PoolProvider = NewPoolProviderClient(tx.config)
-	tx.PoolProviderAttrMapping = NewPoolProviderAttrMappingClient(tx.config)
 	tx.Provider = NewProviderClient(tx.config)
 	tx.SigningKey = NewSigningKeyClient(tx.config)
 	tx.TokenPolicy = NewTokenPolicyClient(tx.config)
 	tx.User = NewUserClient(tx.config)
-	tx.UserAttribute = NewUserAttributeClient(tx.config)
 	tx.UserProvider = NewUserProviderClient(tx.config)
 }
 

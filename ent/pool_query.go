@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
@@ -28,7 +27,6 @@ type PoolQuery struct {
 	order             []pool.OrderOption
 	inters            []Interceptor
 	predicates        []predicate.Pool
-	withAttributes    *PoolAttributeQuery
 	withProviders     *PoolProviderQuery
 	withClients       *AppClientQuery
 	withUsers         *UserQuery
@@ -67,28 +65,6 @@ func (_q *PoolQuery) Unique(unique bool) *PoolQuery {
 func (_q *PoolQuery) Order(o ...pool.OrderOption) *PoolQuery {
 	_q.order = append(_q.order, o...)
 	return _q
-}
-
-// QueryAttributes chains the current query on the "attributes" edge.
-func (_q *PoolQuery) QueryAttributes() *PoolAttributeQuery {
-	query := (&PoolAttributeClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldID, selector),
-			sqlgraph.To(poolattribute.Table, poolattribute.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, pool.AttributesTable, pool.AttributesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
 }
 
 // QueryProviders chains the current query on the "providers" edge.
@@ -371,7 +347,6 @@ func (_q *PoolQuery) Clone() *PoolQuery {
 		order:             append([]pool.OrderOption{}, _q.order...),
 		inters:            append([]Interceptor{}, _q.inters...),
 		predicates:        append([]predicate.Pool{}, _q.predicates...),
-		withAttributes:    _q.withAttributes.Clone(),
 		withProviders:     _q.withProviders.Clone(),
 		withClients:       _q.withClients.Clone(),
 		withUsers:         _q.withUsers.Clone(),
@@ -380,17 +355,6 @@ func (_q *PoolQuery) Clone() *PoolQuery {
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithAttributes tells the query-builder to eager-load the nodes that are connected to
-// the "attributes" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *PoolQuery) WithAttributes(opts ...func(*PoolAttributeQuery)) *PoolQuery {
-	query := (&PoolAttributeClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withAttributes = query
-	return _q
 }
 
 // WithProviders tells the query-builder to eager-load the nodes that are connected to
@@ -515,8 +479,7 @@ func (_q *PoolQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pool, e
 	var (
 		nodes       = []*Pool{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
-			_q.withAttributes != nil,
+		loadedTypes = [4]bool{
 			_q.withProviders != nil,
 			_q.withClients != nil,
 			_q.withUsers != nil,
@@ -540,13 +503,6 @@ func (_q *PoolQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pool, e
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
-	}
-	if query := _q.withAttributes; query != nil {
-		if err := _q.loadAttributes(ctx, query, nodes,
-			func(n *Pool) { n.Edges.Attributes = []*PoolAttribute{} },
-			func(n *Pool, e *PoolAttribute) { n.Edges.Attributes = append(n.Edges.Attributes, e) }); err != nil {
-			return nil, err
-		}
 	}
 	if query := _q.withProviders; query != nil {
 		if err := _q.loadProviders(ctx, query, nodes,
@@ -579,36 +535,6 @@ func (_q *PoolQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pool, e
 	return nodes, nil
 }
 
-func (_q *PoolQuery) loadAttributes(ctx context.Context, query *PoolAttributeQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *PoolAttribute)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[string]*Pool)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(poolattribute.FieldPoolID)
-	}
-	query.Where(predicate.PoolAttribute(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(pool.AttributesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.PoolID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 func (_q *PoolQuery) loadProviders(ctx context.Context, query *PoolProviderQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *PoolProvider)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Pool)

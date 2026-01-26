@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
@@ -78,21 +77,6 @@ func (_c *UserCreate) SetID(v string) *UserCreate {
 // SetPool sets the "pool" edge to the Pool entity.
 func (_c *UserCreate) SetPool(v *Pool) *UserCreate {
 	return _c.SetPoolID(v.ID)
-}
-
-// AddAttributeIDs adds the "attributes" edge to the UserAttribute entity by IDs.
-func (_c *UserCreate) AddAttributeIDs(ids ...int64) *UserCreate {
-	_c.mutation.AddAttributeIDs(ids...)
-	return _c
-}
-
-// AddAttributes adds the "attributes" edges to the UserAttribute entity.
-func (_c *UserCreate) AddAttributes(v ...*UserAttribute) *UserCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAttributeIDs(ids...)
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
@@ -246,22 +230,6 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.PoolID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AttributesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   user.AttributesTable,
-			Columns: []string{user.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ProvidersIDs(); len(nodes) > 0 {

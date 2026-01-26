@@ -4,7 +4,6 @@ import (
 	"errors"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
@@ -23,27 +22,6 @@ func toDomain(e *ent.User) (*user.User, error) {
 		}
 		roles[i] = role
 	}
-
-	attributes := make(map[attr.AttributeInternalID]user.UserAttribute)
-	if e.Edges.Attributes != nil {
-		for _, a := range e.Edges.Attributes {
-			attrID, err := attr.NewAttributeInternalID(a.AttributeID)
-			if err != nil {
-				return nil, err
-			}
-			attrValue, err := user.NewAttributeValue(a.Value)
-			if err != nil {
-				return nil, err
-			}
-			attributes[attrID] = user.NewUserAttribute(
-				attrID,
-				attrValue,
-				a.CreatedAt,
-				a.UpdatedAt,
-			)
-		}
-	}
-
 	internalID, err := user.NewUserInternalID(e.ID)
 	if err != nil {
 		return nil, err
@@ -64,7 +42,6 @@ func toDomain(e *ent.User) (*user.User, error) {
 		subject,
 		poolID,
 		roles,
-		attributes,
 		e.CreatedAt,
 		e.UpdatedAt,
 	), nil

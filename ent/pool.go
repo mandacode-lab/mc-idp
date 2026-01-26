@@ -37,8 +37,6 @@ type Pool struct {
 
 // PoolEdges holds the relations/edges for other nodes in the graph.
 type PoolEdges struct {
-	// Attributes holds the value of the attributes edge.
-	Attributes []*PoolAttribute `json:"attributes,omitempty"`
 	// Providers holds the value of the providers edge.
 	Providers []*PoolProvider `json:"providers,omitempty"`
 	// Clients holds the value of the clients edge.
@@ -49,22 +47,13 @@ type PoolEdges struct {
 	TokenPolicies []*TokenPolicy `json:"tokenPolicies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
-}
-
-// AttributesOrErr returns the Attributes value or an error if the edge
-// was not loaded in eager-loading.
-func (e PoolEdges) AttributesOrErr() ([]*PoolAttribute, error) {
-	if e.loadedTypes[0] {
-		return e.Attributes, nil
-	}
-	return nil, &NotLoadedError{edge: "attributes"}
+	loadedTypes [4]bool
 }
 
 // ProvidersOrErr returns the Providers value or an error if the edge
 // was not loaded in eager-loading.
 func (e PoolEdges) ProvidersOrErr() ([]*PoolProvider, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[0] {
 		return e.Providers, nil
 	}
 	return nil, &NotLoadedError{edge: "providers"}
@@ -73,7 +62,7 @@ func (e PoolEdges) ProvidersOrErr() ([]*PoolProvider, error) {
 // ClientsOrErr returns the Clients value or an error if the edge
 // was not loaded in eager-loading.
 func (e PoolEdges) ClientsOrErr() ([]*AppClient, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[1] {
 		return e.Clients, nil
 	}
 	return nil, &NotLoadedError{edge: "clients"}
@@ -82,7 +71,7 @@ func (e PoolEdges) ClientsOrErr() ([]*AppClient, error) {
 // UsersOrErr returns the Users value or an error if the edge
 // was not loaded in eager-loading.
 func (e PoolEdges) UsersOrErr() ([]*User, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[2] {
 		return e.Users, nil
 	}
 	return nil, &NotLoadedError{edge: "users"}
@@ -91,7 +80,7 @@ func (e PoolEdges) UsersOrErr() ([]*User, error) {
 // TokenPoliciesOrErr returns the TokenPolicies value or an error if the edge
 // was not loaded in eager-loading.
 func (e PoolEdges) TokenPoliciesOrErr() ([]*TokenPolicy, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[3] {
 		return e.TokenPolicies, nil
 	}
 	return nil, &NotLoadedError{edge: "tokenPolicies"}
@@ -174,11 +163,6 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *Pool) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
-}
-
-// QueryAttributes queries the "attributes" edge of the Pool entity.
-func (_m *Pool) QueryAttributes() *PoolAttributeQuery {
-	return NewPoolClient(_m.config).QueryAttributes(_m)
 }
 
 // QueryProviders queries the "providers" edge of the Pool entity.

@@ -13,12 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/attribute"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 
@@ -26,7 +23,6 @@ import (
 
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
@@ -88,19 +84,15 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			appclient.Table:               appclient.ValidColumn,
-			attribute.Table:               attribute.ValidColumn,
-			oidcprovider.Table:            oidcprovider.ValidColumn,
-			pool.Table:                    pool.ValidColumn,
-			poolattribute.Table:           poolattribute.ValidColumn,
-			poolprovider.Table:            poolprovider.ValidColumn,
-			poolproviderattrmapping.Table: poolproviderattrmapping.ValidColumn,
-			entprovider.Table:             entprovider.ValidColumn,
-			entsigningkey.Table:           entsigningkey.ValidColumn,
-			enttokenpolicy.Table:          enttokenpolicy.ValidColumn,
-			user.Table:                    user.ValidColumn,
-			userattribute.Table:           userattribute.ValidColumn,
-			userprovider.Table:            userprovider.ValidColumn,
+			appclient.Table:      appclient.ValidColumn,
+			oidcprovider.Table:   oidcprovider.ValidColumn,
+			pool.Table:           pool.ValidColumn,
+			poolprovider.Table:   poolprovider.ValidColumn,
+			entprovider.Table:    entprovider.ValidColumn,
+			entsigningkey.Table:  entsigningkey.ValidColumn,
+			enttokenpolicy.Table: enttokenpolicy.ValidColumn,
+			user.Table:           user.ValidColumn,
+			userprovider.Table:   userprovider.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

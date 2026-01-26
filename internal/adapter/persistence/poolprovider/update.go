@@ -4,7 +4,6 @@ import (
 	"context"
 
 	entpp "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	entppm "github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	enttx "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -29,26 +28,6 @@ func (r *Repository) Update(ctx context.Context, pp *poolprovider.PoolProvider) 
 		Save(ctx)
 	if err != nil {
 		return err
-	}
-
-	// Delete existing mappings
-	_, err = r.client.PoolProviderAttrMapping.Delete().
-		Where(entppm.PoolProviderID(e.ID)).
-		Exec(ctx)
-	if err != nil {
-		return err
-	}
-
-	// Create new mappings
-	for attrID, mapping := range pp.Mappings() {
-		_, err = r.client.PoolProviderAttrMapping.Create().
-			SetPoolProviderID(e.ID).
-			SetAttributeID(attrID.String()).
-			SetProviderAttrName(mapping.ProviderAttrName().String()).
-			Save(ctx)
-		if err != nil {
-			return err
-		}
 	}
 
 	return nil
@@ -78,26 +57,6 @@ func (r *Repository) UpdateTx(ctx context.Context, tx repo.Tx, pp *poolprovider.
 		Save(ctx)
 	if err != nil {
 		return err
-	}
-
-	// Delete existing mappings
-	_, err = entTx.PoolProviderAttrMapping.Delete().
-		Where(entppm.PoolProviderID(e.ID)).
-		Exec(ctx)
-	if err != nil {
-		return err
-	}
-
-	// Create new mappings
-	for attrID, mapping := range pp.Mappings() {
-		_, err = entTx.PoolProviderAttrMapping.Create().
-			SetPoolProviderID(e.ID).
-			SetAttributeID(attrID.String()).
-			SetProviderAttrName(mapping.ProviderAttrName().String()).
-			Save(ctx)
-		if err != nil {
-			return err
-		}
 	}
 
 	return nil

@@ -12,7 +12,6 @@ import (
 func (r *Repository) FindByID(ctx context.Context, id user.UserInternalID) (*user.User, error) {
 	e, err := r.client.User.Query().
 		Where(entuser.ID(id.String())).
-		WithAttributes().
 		Only(ctx)
 
 	if err != nil {

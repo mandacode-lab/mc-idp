@@ -45,23 +45,3 @@ func (c *PoolProviderValidatorComponent) Validate(
 
 	return nil
 }
-
-func (c *PoolProviderValidatorComponent) ValidateWithAttr(
-	ctx context.Context,
-	input ValidatePoolAndProviderInput,
-) (*repo.PoolProviderAttributeView, error) {
-	poolProviderAttrView, err := c.poolProviderRepo.FindByPoolAndProviderWithAttr(ctx, input.PoolInternalID, input.ProviderInternalID)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
-	}
-
-	if poolProviderAttrView == nil {
-		return nil, merr.New(merr.ErrNotFound, "pool provider not found", nil)
-	}
-
-	if !poolProviderAttrView.PoolProvider.Enabled() {
-		return nil, merr.New(merr.ErrBadRequest, "pool provider is disabled", nil)
-	}
-
-	return poolProviderAttrView, nil
-}

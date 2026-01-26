@@ -6,8 +6,6 @@ import (
 
 	"github.com/go-mandacode/merr"
 	"github.com/mandacode-com/mandacode-idp/internal/component/auth"
-	compmap "github.com/mandacode-com/mandacode-idp/internal/component/mapping"
-	usercomp "github.com/mandacode-com/mandacode-idp/internal/component/user"
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
@@ -40,13 +38,11 @@ type completeOIDCAuthService struct {
 	authSessionManager    *auth.AuthSessionManagerComponent
 	poolProviderResolver  *auth.PoolProviderResolverComponent
 	poolProviderValidator *auth.PoolProviderValidatorComponent
-	attributeMapper       *compmap.AttributeMapperComponent
 	userRepo              repo.UserRepository
 	userProviderRepo      repo.UserProviderRepository
 	tokenPolicyRepo       repo.TokenPolicyRepository
 	txManager             repo.TxManager
 	oidcProvider          oidc.OIDCProvider
-	userRegComp           *usercomp.UserRegistrationComponent
 	encryptor             encrypt.Encryptor
 	accessTokenIssuer     porttoken.AccessTokenIssuer
 	refreshTokenIssuer    porttoken.RefreshTokenIssuer
@@ -57,13 +53,11 @@ func NewCompleteOIDCAuthService(
 	authSessionManager *auth.AuthSessionManagerComponent,
 	poolProviderResolver *auth.PoolProviderResolverComponent,
 	poolProviderValidator *auth.PoolProviderValidatorComponent,
-	attributeMapper *compmap.AttributeMapperComponent,
 	userRepo repo.UserRepository,
 	userProviderRepo repo.UserProviderRepository,
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	txManager repo.TxManager,
 	oidcProvider oidc.OIDCProvider,
-	userRegComp *usercomp.UserRegistrationComponent,
 	encryptor encrypt.Encryptor,
 	accessTokenIssuer porttoken.AccessTokenIssuer,
 	refreshTokenIssuer porttoken.RefreshTokenIssuer,
@@ -73,13 +67,11 @@ func NewCompleteOIDCAuthService(
 		authSessionManager:    authSessionManager,
 		poolProviderResolver:  poolProviderResolver,
 		poolProviderValidator: poolProviderValidator,
-		attributeMapper:       attributeMapper,
 		userRepo:              userRepo,
 		userProviderRepo:      userProviderRepo,
 		tokenPolicyRepo:       tokenPolicyRepo,
 		txManager:             txManager,
 		oidcProvider:          oidcProvider,
-		userRegComp:           userRegComp,
 		encryptor:             encryptor,
 		accessTokenIssuer:     accessTokenIssuer,
 		refreshTokenIssuer:    refreshTokenIssuer,
@@ -116,8 +108,8 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		return nil, merr.New(merr.ErrBadRequest, "provider is not OIDC", nil)
 	}
 
-	// Validate pool provider with attributes
-	poolProviderAttrView, err := s.poolProviderValidator.ValidateWithAttr(ctx, auth.ValidatePoolAndProviderInput{
+	// Validate pool provider
+	err = s.poolProviderValidator.Validate(ctx, auth.ValidatePoolAndProviderInput{
 		PoolInternalID:     resolveResult.PoolInternal,
 		ProviderInternalID: resolveResult.ProviderInternal,
 	})
@@ -145,44 +137,22 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		return nil, merr.New(merr.ErrBadRequest, "failed to exchange code", err)
 	}
 
-	// Find or create user
+	// Find user provider
 	userProvider, err := s.userProviderRepo.FindByProviderIDAndProviderUID(ctx, resolveResult.ProviderInternal, exResult.Subject)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find user provider", err)
 	}
 
-	var usr *user.User
-	if userProvider != nil {
-		usr, err = s.userRepo.FindByID(ctx, userProvider.UserID())
-		if err != nil {
-			return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
-		}
-	} else {
-		// Map attributes from provider claims
-		attrMap, err := s.attributeMapper.Map(ctx, compmap.MapAttributesInput{
-			PoolProvider:     poolProviderAttrView.PoolProvider,
-			AttributeDetails: poolProviderAttrView.AttributeDetails,
-			ProviderClaims:   exResult.Claims,
-		})
-		if err != nil {
-			return nil, err
-		}
+	if userProvider == nil {
+		return nil, merr.New(merr.ErrNotFound, "user not found", nil)
+	}
 
-		// Register user within transaction
-		err = s.txManager.WithTx(ctx, func(tx repo.Tx) error {
-			usr, err = s.userRegComp.Register(
-				ctx,
-				tx,
-				authTx.PoolID,
-				authTx.ProviderID,
-				exResult.Subject,
-				attrMap,
-			)
-			return err
-		})
-		if err != nil {
-			return nil, merr.New(merr.ErrInternalServerError, "failed to register user", err)
-		}
+	usr, err := s.userRepo.FindByID(ctx, userProvider.UserID())
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
+	}
+	if usr == nil {
+		return nil, merr.New(merr.ErrNotFound, "user not found", nil)
 	}
 
 	// Get token policies

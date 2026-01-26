@@ -16,17 +16,13 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/attribute"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
@@ -37,18 +33,12 @@ type Client struct {
 	Schema *migrate.Schema
 	// AppClient is the client for interacting with the AppClient builders.
 	AppClient *AppClientClient
-	// Attribute is the client for interacting with the Attribute builders.
-	Attribute *AttributeClient
 	// OIDCProvider is the client for interacting with the OIDCProvider builders.
 	OIDCProvider *OIDCProviderClient
 	// Pool is the client for interacting with the Pool builders.
 	Pool *PoolClient
-	// PoolAttribute is the client for interacting with the PoolAttribute builders.
-	PoolAttribute *PoolAttributeClient
 	// PoolProvider is the client for interacting with the PoolProvider builders.
 	PoolProvider *PoolProviderClient
-	// PoolProviderAttrMapping is the client for interacting with the PoolProviderAttrMapping builders.
-	PoolProviderAttrMapping *PoolProviderAttrMappingClient
 	// Provider is the client for interacting with the Provider builders.
 	Provider *ProviderClient
 	// SigningKey is the client for interacting with the SigningKey builders.
@@ -57,8 +47,6 @@ type Client struct {
 	TokenPolicy *TokenPolicyClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
-	// UserAttribute is the client for interacting with the UserAttribute builders.
-	UserAttribute *UserAttributeClient
 	// UserProvider is the client for interacting with the UserProvider builders.
 	UserProvider *UserProviderClient
 }
@@ -73,17 +61,13 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AppClient = NewAppClientClient(c.config)
-	c.Attribute = NewAttributeClient(c.config)
 	c.OIDCProvider = NewOIDCProviderClient(c.config)
 	c.Pool = NewPoolClient(c.config)
-	c.PoolAttribute = NewPoolAttributeClient(c.config)
 	c.PoolProvider = NewPoolProviderClient(c.config)
-	c.PoolProviderAttrMapping = NewPoolProviderAttrMappingClient(c.config)
 	c.Provider = NewProviderClient(c.config)
 	c.SigningKey = NewSigningKeyClient(c.config)
 	c.TokenPolicy = NewTokenPolicyClient(c.config)
 	c.User = NewUserClient(c.config)
-	c.UserAttribute = NewUserAttributeClient(c.config)
 	c.UserProvider = NewUserProviderClient(c.config)
 }
 
@@ -175,21 +159,17 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                     ctx,
-		config:                  cfg,
-		AppClient:               NewAppClientClient(cfg),
-		Attribute:               NewAttributeClient(cfg),
-		OIDCProvider:            NewOIDCProviderClient(cfg),
-		Pool:                    NewPoolClient(cfg),
-		PoolAttribute:           NewPoolAttributeClient(cfg),
-		PoolProvider:            NewPoolProviderClient(cfg),
-		PoolProviderAttrMapping: NewPoolProviderAttrMappingClient(cfg),
-		Provider:                NewProviderClient(cfg),
-		SigningKey:              NewSigningKeyClient(cfg),
-		TokenPolicy:             NewTokenPolicyClient(cfg),
-		User:                    NewUserClient(cfg),
-		UserAttribute:           NewUserAttributeClient(cfg),
-		UserProvider:            NewUserProviderClient(cfg),
+		ctx:          ctx,
+		config:       cfg,
+		AppClient:    NewAppClientClient(cfg),
+		OIDCProvider: NewOIDCProviderClient(cfg),
+		Pool:         NewPoolClient(cfg),
+		PoolProvider: NewPoolProviderClient(cfg),
+		Provider:     NewProviderClient(cfg),
+		SigningKey:   NewSigningKeyClient(cfg),
+		TokenPolicy:  NewTokenPolicyClient(cfg),
+		User:         NewUserClient(cfg),
+		UserProvider: NewUserProviderClient(cfg),
 	}, nil
 }
 
@@ -207,21 +187,17 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                     ctx,
-		config:                  cfg,
-		AppClient:               NewAppClientClient(cfg),
-		Attribute:               NewAttributeClient(cfg),
-		OIDCProvider:            NewOIDCProviderClient(cfg),
-		Pool:                    NewPoolClient(cfg),
-		PoolAttribute:           NewPoolAttributeClient(cfg),
-		PoolProvider:            NewPoolProviderClient(cfg),
-		PoolProviderAttrMapping: NewPoolProviderAttrMappingClient(cfg),
-		Provider:                NewProviderClient(cfg),
-		SigningKey:              NewSigningKeyClient(cfg),
-		TokenPolicy:             NewTokenPolicyClient(cfg),
-		User:                    NewUserClient(cfg),
-		UserAttribute:           NewUserAttributeClient(cfg),
-		UserProvider:            NewUserProviderClient(cfg),
+		ctx:          ctx,
+		config:       cfg,
+		AppClient:    NewAppClientClient(cfg),
+		OIDCProvider: NewOIDCProviderClient(cfg),
+		Pool:         NewPoolClient(cfg),
+		PoolProvider: NewPoolProviderClient(cfg),
+		Provider:     NewProviderClient(cfg),
+		SigningKey:   NewSigningKeyClient(cfg),
+		TokenPolicy:  NewTokenPolicyClient(cfg),
+		User:         NewUserClient(cfg),
+		UserProvider: NewUserProviderClient(cfg),
 	}, nil
 }
 
@@ -251,9 +227,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AppClient, c.Attribute, c.OIDCProvider, c.Pool, c.PoolAttribute,
-		c.PoolProvider, c.PoolProviderAttrMapping, c.Provider, c.SigningKey,
-		c.TokenPolicy, c.User, c.UserAttribute, c.UserProvider,
+		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Provider, c.SigningKey,
+		c.TokenPolicy, c.User, c.UserProvider,
 	} {
 		n.Use(hooks...)
 	}
@@ -263,9 +238,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AppClient, c.Attribute, c.OIDCProvider, c.Pool, c.PoolAttribute,
-		c.PoolProvider, c.PoolProviderAttrMapping, c.Provider, c.SigningKey,
-		c.TokenPolicy, c.User, c.UserAttribute, c.UserProvider,
+		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Provider, c.SigningKey,
+		c.TokenPolicy, c.User, c.UserProvider,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -276,18 +250,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AppClientMutation:
 		return c.AppClient.mutate(ctx, m)
-	case *AttributeMutation:
-		return c.Attribute.mutate(ctx, m)
 	case *OIDCProviderMutation:
 		return c.OIDCProvider.mutate(ctx, m)
 	case *PoolMutation:
 		return c.Pool.mutate(ctx, m)
-	case *PoolAttributeMutation:
-		return c.PoolAttribute.mutate(ctx, m)
 	case *PoolProviderMutation:
 		return c.PoolProvider.mutate(ctx, m)
-	case *PoolProviderAttrMappingMutation:
-		return c.PoolProviderAttrMapping.mutate(ctx, m)
 	case *ProviderMutation:
 		return c.Provider.mutate(ctx, m)
 	case *SigningKeyMutation:
@@ -296,8 +264,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.TokenPolicy.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
-	case *UserAttributeMutation:
-		return c.UserAttribute.mutate(ctx, m)
 	case *UserProviderMutation:
 		return c.UserProvider.mutate(ctx, m)
 	default:
@@ -451,187 +417,6 @@ func (c *AppClientClient) mutate(ctx context.Context, m *AppClientMutation) (Val
 		return (&AppClientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AppClient mutation op: %q", m.Op())
-	}
-}
-
-// AttributeClient is a client for the Attribute schema.
-type AttributeClient struct {
-	config
-}
-
-// NewAttributeClient returns a client for the Attribute from the given config.
-func NewAttributeClient(c config) *AttributeClient {
-	return &AttributeClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `attribute.Hooks(f(g(h())))`.
-func (c *AttributeClient) Use(hooks ...Hook) {
-	c.hooks.Attribute = append(c.hooks.Attribute, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `attribute.Intercept(f(g(h())))`.
-func (c *AttributeClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Attribute = append(c.inters.Attribute, interceptors...)
-}
-
-// Create returns a builder for creating a Attribute entity.
-func (c *AttributeClient) Create() *AttributeCreate {
-	mutation := newAttributeMutation(c.config, OpCreate)
-	return &AttributeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of Attribute entities.
-func (c *AttributeClient) CreateBulk(builders ...*AttributeCreate) *AttributeCreateBulk {
-	return &AttributeCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AttributeClient) MapCreateBulk(slice any, setFunc func(*AttributeCreate, int)) *AttributeCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AttributeCreateBulk{err: fmt.Errorf("calling to AttributeClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AttributeCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AttributeCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for Attribute.
-func (c *AttributeClient) Update() *AttributeUpdate {
-	mutation := newAttributeMutation(c.config, OpUpdate)
-	return &AttributeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AttributeClient) UpdateOne(_m *Attribute) *AttributeUpdateOne {
-	mutation := newAttributeMutation(c.config, OpUpdateOne, withAttribute(_m))
-	return &AttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AttributeClient) UpdateOneID(id string) *AttributeUpdateOne {
-	mutation := newAttributeMutation(c.config, OpUpdateOne, withAttributeID(id))
-	return &AttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for Attribute.
-func (c *AttributeClient) Delete() *AttributeDelete {
-	mutation := newAttributeMutation(c.config, OpDelete)
-	return &AttributeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AttributeClient) DeleteOne(_m *Attribute) *AttributeDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AttributeClient) DeleteOneID(id string) *AttributeDeleteOne {
-	builder := c.Delete().Where(attribute.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AttributeDeleteOne{builder}
-}
-
-// Query returns a query builder for Attribute.
-func (c *AttributeClient) Query() *AttributeQuery {
-	return &AttributeQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAttribute},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a Attribute entity by its id.
-func (c *AttributeClient) Get(ctx context.Context, id string) (*Attribute, error) {
-	return c.Query().Where(attribute.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AttributeClient) GetX(ctx context.Context, id string) *Attribute {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryPoolAttributes queries the pool_attributes edge of a Attribute.
-func (c *AttributeClient) QueryPoolAttributes(_m *Attribute) *PoolAttributeQuery {
-	query := (&PoolAttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(attribute.Table, attribute.FieldID, id),
-			sqlgraph.To(poolattribute.Table, poolattribute.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, attribute.PoolAttributesTable, attribute.PoolAttributesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryUserAttributes queries the user_attributes edge of a Attribute.
-func (c *AttributeClient) QueryUserAttributes(_m *Attribute) *UserAttributeQuery {
-	query := (&UserAttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(attribute.Table, attribute.FieldID, id),
-			sqlgraph.To(userattribute.Table, userattribute.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, attribute.UserAttributesTable, attribute.UserAttributesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryPoolProviderMappings queries the pool_provider_mappings edge of a Attribute.
-func (c *AttributeClient) QueryPoolProviderMappings(_m *Attribute) *PoolProviderAttrMappingQuery {
-	query := (&PoolProviderAttrMappingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(attribute.Table, attribute.FieldID, id),
-			sqlgraph.To(poolproviderattrmapping.Table, poolproviderattrmapping.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, attribute.PoolProviderMappingsTable, attribute.PoolProviderMappingsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *AttributeClient) Hooks() []Hook {
-	return c.hooks.Attribute
-}
-
-// Interceptors returns the client interceptors.
-func (c *AttributeClient) Interceptors() []Interceptor {
-	return c.inters.Attribute
-}
-
-func (c *AttributeClient) mutate(ctx context.Context, m *AttributeMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AttributeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AttributeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AttributeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown Attribute mutation op: %q", m.Op())
 	}
 }
 
@@ -892,22 +677,6 @@ func (c *PoolClient) GetX(ctx context.Context, id string) *Pool {
 	return obj
 }
 
-// QueryAttributes queries the attributes edge of a Pool.
-func (c *PoolClient) QueryAttributes(_m *Pool) *PoolAttributeQuery {
-	query := (&PoolAttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(pool.Table, pool.FieldID, id),
-			sqlgraph.To(poolattribute.Table, poolattribute.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, pool.AttributesTable, pool.AttributesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryProviders queries the providers edge of a Pool.
 func (c *PoolClient) QueryProviders(_m *Pool) *PoolProviderQuery {
 	query := (&PoolProviderClient{config: c.config}).Query()
@@ -994,171 +763,6 @@ func (c *PoolClient) mutate(ctx context.Context, m *PoolMutation) (Value, error)
 		return (&PoolDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Pool mutation op: %q", m.Op())
-	}
-}
-
-// PoolAttributeClient is a client for the PoolAttribute schema.
-type PoolAttributeClient struct {
-	config
-}
-
-// NewPoolAttributeClient returns a client for the PoolAttribute from the given config.
-func NewPoolAttributeClient(c config) *PoolAttributeClient {
-	return &PoolAttributeClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `poolattribute.Hooks(f(g(h())))`.
-func (c *PoolAttributeClient) Use(hooks ...Hook) {
-	c.hooks.PoolAttribute = append(c.hooks.PoolAttribute, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `poolattribute.Intercept(f(g(h())))`.
-func (c *PoolAttributeClient) Intercept(interceptors ...Interceptor) {
-	c.inters.PoolAttribute = append(c.inters.PoolAttribute, interceptors...)
-}
-
-// Create returns a builder for creating a PoolAttribute entity.
-func (c *PoolAttributeClient) Create() *PoolAttributeCreate {
-	mutation := newPoolAttributeMutation(c.config, OpCreate)
-	return &PoolAttributeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of PoolAttribute entities.
-func (c *PoolAttributeClient) CreateBulk(builders ...*PoolAttributeCreate) *PoolAttributeCreateBulk {
-	return &PoolAttributeCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *PoolAttributeClient) MapCreateBulk(slice any, setFunc func(*PoolAttributeCreate, int)) *PoolAttributeCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &PoolAttributeCreateBulk{err: fmt.Errorf("calling to PoolAttributeClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*PoolAttributeCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &PoolAttributeCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for PoolAttribute.
-func (c *PoolAttributeClient) Update() *PoolAttributeUpdate {
-	mutation := newPoolAttributeMutation(c.config, OpUpdate)
-	return &PoolAttributeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *PoolAttributeClient) UpdateOne(_m *PoolAttribute) *PoolAttributeUpdateOne {
-	mutation := newPoolAttributeMutation(c.config, OpUpdateOne, withPoolAttribute(_m))
-	return &PoolAttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *PoolAttributeClient) UpdateOneID(id int64) *PoolAttributeUpdateOne {
-	mutation := newPoolAttributeMutation(c.config, OpUpdateOne, withPoolAttributeID(id))
-	return &PoolAttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for PoolAttribute.
-func (c *PoolAttributeClient) Delete() *PoolAttributeDelete {
-	mutation := newPoolAttributeMutation(c.config, OpDelete)
-	return &PoolAttributeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *PoolAttributeClient) DeleteOne(_m *PoolAttribute) *PoolAttributeDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PoolAttributeClient) DeleteOneID(id int64) *PoolAttributeDeleteOne {
-	builder := c.Delete().Where(poolattribute.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &PoolAttributeDeleteOne{builder}
-}
-
-// Query returns a query builder for PoolAttribute.
-func (c *PoolAttributeClient) Query() *PoolAttributeQuery {
-	return &PoolAttributeQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypePoolAttribute},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a PoolAttribute entity by its id.
-func (c *PoolAttributeClient) Get(ctx context.Context, id int64) (*PoolAttribute, error) {
-	return c.Query().Where(poolattribute.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *PoolAttributeClient) GetX(ctx context.Context, id int64) *PoolAttribute {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryPool queries the pool edge of a PoolAttribute.
-func (c *PoolAttributeClient) QueryPool(_m *PoolAttribute) *PoolQuery {
-	query := (&PoolClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(poolattribute.Table, poolattribute.FieldID, id),
-			sqlgraph.To(pool.Table, pool.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolattribute.PoolTable, poolattribute.PoolColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAttribute queries the attribute edge of a PoolAttribute.
-func (c *PoolAttributeClient) QueryAttribute(_m *PoolAttribute) *AttributeQuery {
-	query := (&AttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(poolattribute.Table, poolattribute.FieldID, id),
-			sqlgraph.To(attribute.Table, attribute.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolattribute.AttributeTable, poolattribute.AttributeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *PoolAttributeClient) Hooks() []Hook {
-	return c.hooks.PoolAttribute
-}
-
-// Interceptors returns the client interceptors.
-func (c *PoolAttributeClient) Interceptors() []Interceptor {
-	return c.inters.PoolAttribute
-}
-
-func (c *PoolAttributeClient) mutate(ctx context.Context, m *PoolAttributeMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&PoolAttributeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&PoolAttributeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&PoolAttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&PoolAttributeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown PoolAttribute mutation op: %q", m.Op())
 	}
 }
 
@@ -1302,22 +906,6 @@ func (c *PoolProviderClient) QueryProvider(_m *PoolProvider) *ProviderQuery {
 	return query
 }
 
-// QueryAttributeMappings queries the attribute_mappings edge of a PoolProvider.
-func (c *PoolProviderClient) QueryAttributeMappings(_m *PoolProvider) *PoolProviderAttrMappingQuery {
-	query := (&PoolProviderAttrMappingClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(poolprovider.Table, poolprovider.FieldID, id),
-			sqlgraph.To(poolproviderattrmapping.Table, poolproviderattrmapping.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, poolprovider.AttributeMappingsTable, poolprovider.AttributeMappingsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // Hooks returns the client hooks.
 func (c *PoolProviderClient) Hooks() []Hook {
 	return c.hooks.PoolProvider
@@ -1340,171 +928,6 @@ func (c *PoolProviderClient) mutate(ctx context.Context, m *PoolProviderMutation
 		return (&PoolProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown PoolProvider mutation op: %q", m.Op())
-	}
-}
-
-// PoolProviderAttrMappingClient is a client for the PoolProviderAttrMapping schema.
-type PoolProviderAttrMappingClient struct {
-	config
-}
-
-// NewPoolProviderAttrMappingClient returns a client for the PoolProviderAttrMapping from the given config.
-func NewPoolProviderAttrMappingClient(c config) *PoolProviderAttrMappingClient {
-	return &PoolProviderAttrMappingClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `poolproviderattrmapping.Hooks(f(g(h())))`.
-func (c *PoolProviderAttrMappingClient) Use(hooks ...Hook) {
-	c.hooks.PoolProviderAttrMapping = append(c.hooks.PoolProviderAttrMapping, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `poolproviderattrmapping.Intercept(f(g(h())))`.
-func (c *PoolProviderAttrMappingClient) Intercept(interceptors ...Interceptor) {
-	c.inters.PoolProviderAttrMapping = append(c.inters.PoolProviderAttrMapping, interceptors...)
-}
-
-// Create returns a builder for creating a PoolProviderAttrMapping entity.
-func (c *PoolProviderAttrMappingClient) Create() *PoolProviderAttrMappingCreate {
-	mutation := newPoolProviderAttrMappingMutation(c.config, OpCreate)
-	return &PoolProviderAttrMappingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of PoolProviderAttrMapping entities.
-func (c *PoolProviderAttrMappingClient) CreateBulk(builders ...*PoolProviderAttrMappingCreate) *PoolProviderAttrMappingCreateBulk {
-	return &PoolProviderAttrMappingCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *PoolProviderAttrMappingClient) MapCreateBulk(slice any, setFunc func(*PoolProviderAttrMappingCreate, int)) *PoolProviderAttrMappingCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &PoolProviderAttrMappingCreateBulk{err: fmt.Errorf("calling to PoolProviderAttrMappingClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*PoolProviderAttrMappingCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &PoolProviderAttrMappingCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for PoolProviderAttrMapping.
-func (c *PoolProviderAttrMappingClient) Update() *PoolProviderAttrMappingUpdate {
-	mutation := newPoolProviderAttrMappingMutation(c.config, OpUpdate)
-	return &PoolProviderAttrMappingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *PoolProviderAttrMappingClient) UpdateOne(_m *PoolProviderAttrMapping) *PoolProviderAttrMappingUpdateOne {
-	mutation := newPoolProviderAttrMappingMutation(c.config, OpUpdateOne, withPoolProviderAttrMapping(_m))
-	return &PoolProviderAttrMappingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *PoolProviderAttrMappingClient) UpdateOneID(id int64) *PoolProviderAttrMappingUpdateOne {
-	mutation := newPoolProviderAttrMappingMutation(c.config, OpUpdateOne, withPoolProviderAttrMappingID(id))
-	return &PoolProviderAttrMappingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for PoolProviderAttrMapping.
-func (c *PoolProviderAttrMappingClient) Delete() *PoolProviderAttrMappingDelete {
-	mutation := newPoolProviderAttrMappingMutation(c.config, OpDelete)
-	return &PoolProviderAttrMappingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *PoolProviderAttrMappingClient) DeleteOne(_m *PoolProviderAttrMapping) *PoolProviderAttrMappingDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PoolProviderAttrMappingClient) DeleteOneID(id int64) *PoolProviderAttrMappingDeleteOne {
-	builder := c.Delete().Where(poolproviderattrmapping.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &PoolProviderAttrMappingDeleteOne{builder}
-}
-
-// Query returns a query builder for PoolProviderAttrMapping.
-func (c *PoolProviderAttrMappingClient) Query() *PoolProviderAttrMappingQuery {
-	return &PoolProviderAttrMappingQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypePoolProviderAttrMapping},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a PoolProviderAttrMapping entity by its id.
-func (c *PoolProviderAttrMappingClient) Get(ctx context.Context, id int64) (*PoolProviderAttrMapping, error) {
-	return c.Query().Where(poolproviderattrmapping.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *PoolProviderAttrMappingClient) GetX(ctx context.Context, id int64) *PoolProviderAttrMapping {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryPoolProvider queries the pool_provider edge of a PoolProviderAttrMapping.
-func (c *PoolProviderAttrMappingClient) QueryPoolProvider(_m *PoolProviderAttrMapping) *PoolProviderQuery {
-	query := (&PoolProviderClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(poolproviderattrmapping.Table, poolproviderattrmapping.FieldID, id),
-			sqlgraph.To(poolprovider.Table, poolprovider.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolproviderattrmapping.PoolProviderTable, poolproviderattrmapping.PoolProviderColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAttribute queries the attribute edge of a PoolProviderAttrMapping.
-func (c *PoolProviderAttrMappingClient) QueryAttribute(_m *PoolProviderAttrMapping) *AttributeQuery {
-	query := (&AttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(poolproviderattrmapping.Table, poolproviderattrmapping.FieldID, id),
-			sqlgraph.To(attribute.Table, attribute.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolproviderattrmapping.AttributeTable, poolproviderattrmapping.AttributeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *PoolProviderAttrMappingClient) Hooks() []Hook {
-	return c.hooks.PoolProviderAttrMapping
-}
-
-// Interceptors returns the client interceptors.
-func (c *PoolProviderAttrMappingClient) Interceptors() []Interceptor {
-	return c.inters.PoolProviderAttrMapping
-}
-
-func (c *PoolProviderAttrMappingClient) mutate(ctx context.Context, m *PoolProviderAttrMappingMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&PoolProviderAttrMappingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&PoolProviderAttrMappingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&PoolProviderAttrMappingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&PoolProviderAttrMappingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown PoolProviderAttrMapping mutation op: %q", m.Op())
 	}
 }
 
@@ -2127,22 +1550,6 @@ func (c *UserClient) QueryPool(_m *User) *PoolQuery {
 	return query
 }
 
-// QueryAttributes queries the attributes edge of a User.
-func (c *UserClient) QueryAttributes(_m *User) *UserAttributeQuery {
-	query := (&UserAttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(userattribute.Table, userattribute.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, user.AttributesTable, user.AttributesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryProviders queries the providers edge of a User.
 func (c *UserClient) QueryProviders(_m *User) *UserProviderQuery {
 	query := (&UserProviderClient{config: c.config}).Query()
@@ -2181,171 +1588,6 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 		return (&UserDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown User mutation op: %q", m.Op())
-	}
-}
-
-// UserAttributeClient is a client for the UserAttribute schema.
-type UserAttributeClient struct {
-	config
-}
-
-// NewUserAttributeClient returns a client for the UserAttribute from the given config.
-func NewUserAttributeClient(c config) *UserAttributeClient {
-	return &UserAttributeClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `userattribute.Hooks(f(g(h())))`.
-func (c *UserAttributeClient) Use(hooks ...Hook) {
-	c.hooks.UserAttribute = append(c.hooks.UserAttribute, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `userattribute.Intercept(f(g(h())))`.
-func (c *UserAttributeClient) Intercept(interceptors ...Interceptor) {
-	c.inters.UserAttribute = append(c.inters.UserAttribute, interceptors...)
-}
-
-// Create returns a builder for creating a UserAttribute entity.
-func (c *UserAttributeClient) Create() *UserAttributeCreate {
-	mutation := newUserAttributeMutation(c.config, OpCreate)
-	return &UserAttributeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of UserAttribute entities.
-func (c *UserAttributeClient) CreateBulk(builders ...*UserAttributeCreate) *UserAttributeCreateBulk {
-	return &UserAttributeCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *UserAttributeClient) MapCreateBulk(slice any, setFunc func(*UserAttributeCreate, int)) *UserAttributeCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &UserAttributeCreateBulk{err: fmt.Errorf("calling to UserAttributeClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*UserAttributeCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &UserAttributeCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for UserAttribute.
-func (c *UserAttributeClient) Update() *UserAttributeUpdate {
-	mutation := newUserAttributeMutation(c.config, OpUpdate)
-	return &UserAttributeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *UserAttributeClient) UpdateOne(_m *UserAttribute) *UserAttributeUpdateOne {
-	mutation := newUserAttributeMutation(c.config, OpUpdateOne, withUserAttribute(_m))
-	return &UserAttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *UserAttributeClient) UpdateOneID(id int64) *UserAttributeUpdateOne {
-	mutation := newUserAttributeMutation(c.config, OpUpdateOne, withUserAttributeID(id))
-	return &UserAttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for UserAttribute.
-func (c *UserAttributeClient) Delete() *UserAttributeDelete {
-	mutation := newUserAttributeMutation(c.config, OpDelete)
-	return &UserAttributeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *UserAttributeClient) DeleteOne(_m *UserAttribute) *UserAttributeDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *UserAttributeClient) DeleteOneID(id int64) *UserAttributeDeleteOne {
-	builder := c.Delete().Where(userattribute.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &UserAttributeDeleteOne{builder}
-}
-
-// Query returns a query builder for UserAttribute.
-func (c *UserAttributeClient) Query() *UserAttributeQuery {
-	return &UserAttributeQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeUserAttribute},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a UserAttribute entity by its id.
-func (c *UserAttributeClient) Get(ctx context.Context, id int64) (*UserAttribute, error) {
-	return c.Query().Where(userattribute.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *UserAttributeClient) GetX(ctx context.Context, id int64) *UserAttribute {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryUser queries the user edge of a UserAttribute.
-func (c *UserAttributeClient) QueryUser(_m *UserAttribute) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(userattribute.Table, userattribute.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, userattribute.UserTable, userattribute.UserColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAttribute queries the attribute edge of a UserAttribute.
-func (c *UserAttributeClient) QueryAttribute(_m *UserAttribute) *AttributeQuery {
-	query := (&AttributeClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(userattribute.Table, userattribute.FieldID, id),
-			sqlgraph.To(attribute.Table, attribute.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, userattribute.AttributeTable, userattribute.AttributeColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *UserAttributeClient) Hooks() []Hook {
-	return c.hooks.UserAttribute
-}
-
-// Interceptors returns the client interceptors.
-func (c *UserAttributeClient) Interceptors() []Interceptor {
-	return c.inters.UserAttribute
-}
-
-func (c *UserAttributeClient) mutate(ctx context.Context, m *UserAttributeMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&UserAttributeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&UserAttributeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&UserAttributeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&UserAttributeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown UserAttribute mutation op: %q", m.Op())
 	}
 }
 
@@ -2517,13 +1759,11 @@ func (c *UserProviderClient) mutate(ctx context.Context, m *UserProviderMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AppClient, Attribute, OIDCProvider, Pool, PoolAttribute, PoolProvider,
-		PoolProviderAttrMapping, Provider, SigningKey, TokenPolicy, User,
-		UserAttribute, UserProvider []ent.Hook
+		AppClient, OIDCProvider, Pool, PoolProvider, Provider, SigningKey, TokenPolicy,
+		User, UserProvider []ent.Hook
 	}
 	inters struct {
-		AppClient, Attribute, OIDCProvider, Pool, PoolAttribute, PoolProvider,
-		PoolProviderAttrMapping, Provider, SigningKey, TokenPolicy, User,
-		UserAttribute, UserProvider []ent.Interceptor
+		AppClient, OIDCProvider, Pool, PoolProvider, Provider, SigningKey, TokenPolicy,
+		User, UserProvider []ent.Interceptor
 	}
 )

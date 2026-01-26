@@ -3,7 +3,6 @@ package user
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
@@ -36,46 +35,4 @@ func NewUserSliceFromDomain(users []*user.User) []UserView {
 		views[i] = NewUserFromDomain(u)
 	}
 	return views
-}
-
-type UserAttributeView struct {
-	AttributeID   string
-	AttributeName string
-	DataType      string
-	Value         []byte
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-}
-
-type UserProfileView struct {
-	UserView
-	Attributes map[string]UserAttributeView
-}
-
-// NewUserAttributeViewFromDomain creates a UserAttributeView from domain entities.
-func NewUserAttributeViewFromDomain(ua user.UserAttribute, a attr.Attribute) UserAttributeView {
-	return UserAttributeView{
-		AttributeID:   a.AttributeID().String(),
-		AttributeName: a.Name().String(),
-		DataType:      a.DataType().String(),
-		Value:         []byte(ua.Value().String()),
-		CreatedAt:     ua.CreatedAt(),
-		UpdatedAt:     ua.UpdatedAt(),
-	}
-}
-
-// NewUserProfileFromDomain creates a UserProfileView from domain entities.
-func NewUserProfileFromDomain(u *user.User, attributes map[attr.AttributeInternalID]attr.Attribute) UserProfileView {
-	attrs := make(map[string]UserAttributeView)
-	for internalID, userAttr := range u.Attributes() {
-		if attribute, exists := attributes[internalID]; exists {
-			key := attribute.AttributeID().String()
-			attrs[key] = NewUserAttributeViewFromDomain(userAttr, attribute)
-		}
-	}
-
-	return UserProfileView{
-		UserView:   NewUserFromDomain(u),
-		Attributes: attrs,
-	}
 }

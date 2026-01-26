@@ -26,8 +26,6 @@ const (
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
-	// EdgeAttributes holds the string denoting the attributes edge name in mutations.
-	EdgeAttributes = "attributes"
 	// EdgeProviders holds the string denoting the providers edge name in mutations.
 	EdgeProviders = "providers"
 	// EdgeClients holds the string denoting the clients edge name in mutations.
@@ -38,13 +36,6 @@ const (
 	EdgeTokenPolicies = "tokenPolicies"
 	// Table holds the table name of the pool in the database.
 	Table = "pools"
-	// AttributesTable is the table that holds the attributes relation/edge.
-	AttributesTable = "pool_attributes"
-	// AttributesInverseTable is the table name for the PoolAttribute entity.
-	// It exists in this package in order to avoid circular dependency with the "poolattribute" package.
-	AttributesInverseTable = "pool_attributes"
-	// AttributesColumn is the table column denoting the attributes relation/edge.
-	AttributesColumn = "pool_id"
 	// ProvidersTable is the table that holds the providers relation/edge.
 	ProvidersTable = "pool_providers"
 	// ProvidersInverseTable is the table name for the PoolProvider entity.
@@ -147,20 +138,6 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
-// ByAttributesCount orders the results by attributes count.
-func ByAttributesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAttributesStep(), opts...)
-	}
-}
-
-// ByAttributes orders the results by attributes terms.
-func ByAttributes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAttributesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByProvidersCount orders the results by providers count.
 func ByProvidersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -215,13 +192,6 @@ func ByTokenPolicies(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newTokenPoliciesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
-}
-func newAttributesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AttributesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AttributesTable, AttributesColumn),
-	)
 }
 func newProvidersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(

@@ -6,18 +6,14 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/attribute"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	"github.com/mandacode-com/mandacode-idp/ent/schema"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
@@ -45,30 +41,6 @@ func init() {
 	appclient.DefaultUpdatedAt = appclientDescUpdatedAt.Default.(func() time.Time)
 	// appclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	appclient.UpdateDefaultUpdatedAt = appclientDescUpdatedAt.UpdateDefault.(func() time.Time)
-	attributeFields := schema.Attribute{}.Fields()
-	_ = attributeFields
-	// attributeDescAttributeID is the schema descriptor for attribute_id field.
-	attributeDescAttributeID := attributeFields[1].Descriptor()
-	// attribute.AttributeIDValidator is a validator for the "attribute_id" field. It is called by the builders before save.
-	attribute.AttributeIDValidator = attributeDescAttributeID.Validators[0].(func(string) error)
-	// attributeDescName is the schema descriptor for name field.
-	attributeDescName := attributeFields[2].Descriptor()
-	// attribute.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	attribute.NameValidator = attributeDescName.Validators[0].(func(string) error)
-	// attributeDescSystem is the schema descriptor for system field.
-	attributeDescSystem := attributeFields[4].Descriptor()
-	// attribute.DefaultSystem holds the default value on creation for the system field.
-	attribute.DefaultSystem = attributeDescSystem.Default.(bool)
-	// attributeDescCreatedAt is the schema descriptor for created_at field.
-	attributeDescCreatedAt := attributeFields[5].Descriptor()
-	// attribute.DefaultCreatedAt holds the default value on creation for the created_at field.
-	attribute.DefaultCreatedAt = attributeDescCreatedAt.Default.(func() time.Time)
-	// attributeDescUpdatedAt is the schema descriptor for updated_at field.
-	attributeDescUpdatedAt := attributeFields[6].Descriptor()
-	// attribute.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	attribute.DefaultUpdatedAt = attributeDescUpdatedAt.Default.(func() time.Time)
-	// attribute.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	attribute.UpdateDefaultUpdatedAt = attributeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	oidcproviderFields := schema.OIDCProvider{}.Fields()
 	_ = oidcproviderFields
 	// oidcproviderDescProviderID is the schema descriptor for provider_id field.
@@ -107,16 +79,6 @@ func init() {
 	pool.DefaultUpdatedAt = poolDescUpdatedAt.Default.(func() time.Time)
 	// pool.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	pool.UpdateDefaultUpdatedAt = poolDescUpdatedAt.UpdateDefault.(func() time.Time)
-	poolattributeFields := schema.PoolAttribute{}.Fields()
-	_ = poolattributeFields
-	// poolattributeDescRequired is the schema descriptor for required field.
-	poolattributeDescRequired := poolattributeFields[2].Descriptor()
-	// poolattribute.DefaultRequired holds the default value on creation for the required field.
-	poolattribute.DefaultRequired = poolattributeDescRequired.Default.(bool)
-	// poolattributeDescMutable is the schema descriptor for mutable field.
-	poolattributeDescMutable := poolattributeFields[3].Descriptor()
-	// poolattribute.DefaultMutable holds the default value on creation for the mutable field.
-	poolattribute.DefaultMutable = poolattributeDescMutable.Default.(bool)
 	poolproviderFields := schema.PoolProvider{}.Fields()
 	_ = poolproviderFields
 	// poolproviderDescEnabled is the schema descriptor for enabled field.
@@ -133,12 +95,6 @@ func init() {
 	poolprovider.DefaultUpdatedAt = poolproviderDescUpdatedAt.Default.(func() time.Time)
 	// poolprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	poolprovider.UpdateDefaultUpdatedAt = poolproviderDescUpdatedAt.UpdateDefault.(func() time.Time)
-	poolproviderattrmappingFields := schema.PoolProviderAttrMapping{}.Fields()
-	_ = poolproviderattrmappingFields
-	// poolproviderattrmappingDescProviderAttrName is the schema descriptor for provider_attr_name field.
-	poolproviderattrmappingDescProviderAttrName := poolproviderattrmappingFields[2].Descriptor()
-	// poolproviderattrmapping.ProviderAttrNameValidator is a validator for the "provider_attr_name" field. It is called by the builders before save.
-	poolproviderattrmapping.ProviderAttrNameValidator = poolproviderattrmappingDescProviderAttrName.Validators[0].(func(string) error)
 	entproviderFields := schema.Provider{}.Fields()
 	_ = entproviderFields
 	// entproviderDescProviderID is the schema descriptor for provider_id field.
@@ -205,18 +161,6 @@ func init() {
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
-	userattributeFields := schema.UserAttribute{}.Fields()
-	_ = userattributeFields
-	// userattributeDescCreatedAt is the schema descriptor for created_at field.
-	userattributeDescCreatedAt := userattributeFields[3].Descriptor()
-	// userattribute.DefaultCreatedAt holds the default value on creation for the created_at field.
-	userattribute.DefaultCreatedAt = userattributeDescCreatedAt.Default.(func() time.Time)
-	// userattributeDescUpdatedAt is the schema descriptor for updated_at field.
-	userattributeDescUpdatedAt := userattributeFields[4].Descriptor()
-	// userattribute.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	userattribute.DefaultUpdatedAt = userattributeDescUpdatedAt.Default.(func() time.Time)
-	// userattribute.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	userattribute.UpdateDefaultUpdatedAt = userattributeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	userproviderFields := schema.UserProvider{}.Fields()
 	_ = userproviderFields
 	// userproviderDescProviderUID is the schema descriptor for provider_uid field.
