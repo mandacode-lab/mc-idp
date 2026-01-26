@@ -14,7 +14,7 @@ type TokenPolicyRepositoryListFilter struct {
 }
 
 type TokenPolicySigningKeyView struct {
-	TokenPolicy       tokenpolicy.TokenPolicy
+	TokenPolicy       *tokenpolicy.TokenPolicy
 	CurrentSigningKey *signingkey.SigningKey
 }
 
