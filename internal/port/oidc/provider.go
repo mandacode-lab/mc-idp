@@ -5,7 +5,7 @@ import (
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
 type ExchangeCodeInput struct {
@@ -19,7 +19,7 @@ type ExchangeCodeInput struct {
 }
 
 type ExchangeCodeResult struct {
-	Subject      userprovider.ProviderUID
+	Subject      user.ProviderUID
 	AccessToken  string
 	RefreshToken *string
 	IDToken      string
