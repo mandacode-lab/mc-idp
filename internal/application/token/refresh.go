@@ -26,26 +26,26 @@ type RefreshTokenService interface {
 }
 
 type refreshTokenService struct {
-	tokenPolicyRepo     repo.TokenPolicyRepository
-	encryptor           encrypt.Encryptor
-	accessTokenService  porttoken.AccessTokenService
-	refreshTokenService porttoken.RefreshTokenService
-	refreshTokenStore   session.RefreshTokenStore
+	tokenPolicyRepo    repo.TokenPolicyRepository
+	encryptor          encrypt.Encryptor
+	accessTokenIssuer  porttoken.AccessTokenIssuer
+	refreshTokenIssuer porttoken.RefreshTokenIssuer
+	refreshTokenStore  session.RefreshTokenStore
 }
 
 func NewRefreshTokenService(
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	encryptor encrypt.Encryptor,
-	accessTokenSvc porttoken.AccessTokenService,
-	refreshTokenSvc porttoken.RefreshTokenService,
+	accessTokenIssuer porttoken.AccessTokenIssuer,
+	refreshTokenIssuer porttoken.RefreshTokenIssuer,
 	refreshTokenStore session.RefreshTokenStore,
 ) RefreshTokenService {
 	return &refreshTokenService{
-		tokenPolicyRepo:     tokenPolicyRepo,
-		encryptor:           encryptor,
-		accessTokenService:  accessTokenSvc,
-		refreshTokenService: refreshTokenSvc,
-		refreshTokenStore:   refreshTokenStore,
+		tokenPolicyRepo:    tokenPolicyRepo,
+		encryptor:          encryptor,
+		accessTokenIssuer:  accessTokenIssuer,
+		refreshTokenIssuer: refreshTokenIssuer,
+		refreshTokenStore:  refreshTokenStore,
 	}
 }
 
@@ -94,7 +94,8 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 
 	// Issue access token
-	accessSigningKey := porttoken.SigningKey{
+	accessSigningKey := porttoken.ResolvedSigningKey{
+		KeyID:     accessPolicyView.CurrentSigningKey.KID(),
 		Algorithm: accessPolicyView.CurrentSigningKey.Algorithm(),
 		Secret:    accessSecret,
 	}
@@ -106,26 +107,21 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		PoolID:   sessionData.PoolID,
 		Roles:    sessionData.Roles,
 	}
-	accessPolicy := porttoken.TokenPolicy{
-		TTL: accessPolicyView.TokenPolicy.Duration(),
-	}
-	accessToken, err := s.accessTokenService.Issue(accessSigningKey, accessClaims, accessPolicy)
+	accessToken, err := s.accessTokenIssuer.Issue(accessClaims, accessPolicyView.TokenPolicy, accessSigningKey)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
 	}
 
 	// Issue refresh token
-	refreshSigningKey := porttoken.SigningKey{
+	refreshSigningKey := porttoken.ResolvedSigningKey{
+		KeyID:     refreshPolicyView.CurrentSigningKey.KID(),
 		Algorithm: refreshPolicyView.CurrentSigningKey.Algorithm(),
 		Secret:    refreshSecret,
 	}
 	refreshClaims := porttoken.RefreshTokenClaims{
 		Subject: sessionData.Subject,
 	}
-	refreshPolicy := porttoken.TokenPolicy{
-		TTL: refreshPolicyView.TokenPolicy.Duration(),
-	}
-	newRefreshToken, err := s.refreshTokenService.Issue(refreshSigningKey, refreshClaims, refreshPolicy)
+	newRefreshToken, err := s.refreshTokenIssuer.Issue(refreshClaims, refreshPolicyView.TokenPolicy, refreshSigningKey)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
 	}
