@@ -5,12 +5,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/mandacode-com/mandacode-idp/internal/application/pool"
-	apppool "github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	dompoll "github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
 type CreatePoolRequest struct {
 	Name        string `json:"name" binding:"required"`
-	Description string `json:"description" binding:"required"`
+	Description string `json:"description"`
 	Issuer      string `json:"issuer" binding:"required"`
 }
 
@@ -35,21 +35,21 @@ func (h *CreatePoolHandler) Handle(c *gin.Context) {
 		return
 	}
 
-	name, err := apppool.NewPoolName(req.Name)
+	name, err := dompoll.NewPoolName(req.Name)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid name"})
 		return
 	}
 
-	description, err := apppool.NewPoolDescription(req.Description)
+	description, err := dompoll.NewPoolDescription(req.Description)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid description"})
 		return
 	}
 
-	issuer, err := apppool.NewIssuer(req.Issuer)
+	issuer, err := dompoll.NewIssuer(req.Issuer)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid issuer"})
 		return
 	}
 
