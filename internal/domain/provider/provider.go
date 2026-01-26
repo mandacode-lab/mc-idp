@@ -2,18 +2,61 @@ package provider
 
 import (
 	"errors"
+	"slices"
 	"time"
 )
 
-type ProviderInternalID string
-
-func (i ProviderInternalID) String() string {
-	return string(i)
+type Provider struct {
+	id         *ProviderInternalID
+	providerID ProviderID
+	name       ProviderName
+	provider   AuthProviderType
+	enabled    bool
+	oidc       *OIDCProvider
+	createdAt  time.Time
+	updatedAt  time.Time
 }
 
-func NewProviderInternalID(value string) (ProviderInternalID, error) {
-	if value == "" {
-		return "", errors.New("provider internal ID cannot be empty")
+func NewProvider(
+	id *ProviderInternalID,
+	providerID ProviderID,
+	name ProviderName,
+	provider AuthProviderType,
+	enabled bool,
+	oidc *OIDCProvider,
+	createdAt time.Time,
+	updatedAt time.Time,
+) *Provider {
+	return &Provider{
+		id:         id,
+		providerID: providerID,
+		name:       name,
+		provider:   provider,
+		enabled:    enabled,
+		oidc:       oidc,
+		createdAt:  createdAt,
+		updatedAt:  updatedAt,
+	}
+}
+
+func (p *Provider) ID() *ProviderInternalID    { return p.id }
+func (p *Provider) ProviderID() ProviderID     { return p.providerID }
+func (p *Provider) Name() ProviderName         { return p.name }
+func (p *Provider) Provider() AuthProviderType { return p.provider }
+func (p *Provider) Enabled() bool              { return p.enabled }
+func (p *Provider) OIDC() *OIDCProvider        { return p.oidc }
+func (p *Provider) CreatedAt() time.Time       { return p.createdAt }
+func (p *Provider) UpdatedAt() time.Time       { return p.updatedAt }
+
+type ProviderInternalID int64
+
+func (i ProviderInternalID) Int64() int64 {
+	return int64(i)
+}
+
+func NewProviderInternalID(value int64) (ProviderInternalID, error) {
+	if value <= 0 {
+		return 0, errors.New("provider internal ID must be positive")
 	}
 	return ProviderInternalID(value), nil
 }
@@ -51,8 +94,8 @@ func (apt AuthProviderType) String() string {
 }
 
 const (
-	// AuthProviderTypeUserpass AuthProviderType = "USERPASS"
 	AuthProviderTypeOIDC AuthProviderType = "OIDC"
+	// AuthProviderTypeUserpass AuthProviderType = "USERPASS"
 )
 
 func (apt AuthProviderType) Values() []string {
@@ -67,52 +110,8 @@ func NewAuthProviderType(value string) (AuthProviderType, error) {
 	}
 	providerType := AuthProviderType(value)
 	validTypes := providerType.Values()
-	for _, validType := range validTypes {
-		if value == validType {
-			return providerType, nil
-		}
+	if slices.Contains(validTypes, value) {
+		return providerType, nil
 	}
 	return "", errors.New("invalid auth provider type: " + value)
 }
-
-type Provider struct {
-	id         ProviderInternalID
-	providerID ProviderID
-	name       ProviderName
-	provider   AuthProviderType
-	enabled    bool
-	oidc       *OIDCProvider
-	createdAt  time.Time
-	updatedAt  time.Time
-}
-
-func NewProvider(
-	internalID ProviderInternalID,
-	providerID ProviderID,
-	name ProviderName,
-	provider AuthProviderType,
-	enabled bool,
-	oidc *OIDCProvider,
-	createdAt time.Time,
-	updatedAt time.Time,
-) *Provider {
-	return &Provider{
-		id:         internalID,
-		providerID: providerID,
-		name:       name,
-		provider:   provider,
-		enabled:    enabled,
-		oidc:       oidc,
-		createdAt:  createdAt,
-		updatedAt:  updatedAt,
-	}
-}
-
-func (p *Provider) InternalID() ProviderInternalID { return p.id }
-func (p *Provider) ProviderID() ProviderID         { return p.providerID }
-func (p *Provider) Name() ProviderName             { return p.name }
-func (p *Provider) Provider() AuthProviderType     { return p.provider }
-func (p *Provider) Enabled() bool                  { return p.enabled }
-func (p *Provider) OIDC() *OIDCProvider            { return p.oidc }
-func (p *Provider) CreatedAt() time.Time           { return p.createdAt }
-func (p *Provider) UpdatedAt() time.Time           { return p.updatedAt }

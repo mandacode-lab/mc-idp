@@ -9,15 +9,65 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 )
 
-type TokenPolicyInternalID string
-
-func (i TokenPolicyInternalID) String() string {
-	return string(i)
+type TokenPolicy struct {
+	id           *TokenPolicyInternalID
+	policyID     TokenPolicyID
+	name         TokenPolicyName
+	poolID       pool.PoolInternalID
+	tokenType    TokenType
+	audiences    []Audience
+	duration     time.Duration
+	currentKeyID signingkey.KeyID
+	createdAt    time.Time
+	updatedAt    time.Time
 }
 
-func NewTokenPolicyInternalID(value string) (TokenPolicyInternalID, error) {
-	if value == "" {
-		return "", errors.New("token policy internal ID cannot be empty")
+func NewTokenPolicy(
+	id *TokenPolicyInternalID,
+	policyID TokenPolicyID,
+	poolID pool.PoolInternalID,
+	name TokenPolicyName,
+	tokenType TokenType,
+	audiences []Audience,
+	duration time.Duration,
+	createdAt time.Time,
+	updatedAt time.Time,
+) *TokenPolicy {
+	return &TokenPolicy{
+		id:        id,
+		policyID:  policyID,
+		poolID:    poolID,
+		name:      name,
+		tokenType: tokenType,
+		audiences: audiences,
+		duration:  duration,
+		createdAt: createdAt,
+		updatedAt: updatedAt,
+	}
+}
+
+// Getters
+func (p *TokenPolicy) ID() *TokenPolicyInternalID     { return p.id }
+func (p *TokenPolicy) PolicyID() TokenPolicyID        { return p.policyID }
+func (p *TokenPolicy) Name() TokenPolicyName          { return p.name }
+func (p *TokenPolicy) PoolID() pool.PoolInternalID    { return p.poolID }
+func (p *TokenPolicy) TokenType() TokenType           { return p.tokenType }
+func (p *TokenPolicy) Audiences() []Audience          { return p.audiences }
+func (p *TokenPolicy) Duration() time.Duration        { return p.duration }
+func (p *TokenPolicy) CurrentKeyID() signingkey.KeyID { return p.currentKeyID }
+func (p *TokenPolicy) CreatedAt() time.Time           { return p.createdAt }
+func (p *TokenPolicy) UpdatedAt() time.Time           { return p.updatedAt }
+
+// Types
+type TokenPolicyInternalID int64
+
+func (i TokenPolicyInternalID) Int64() int64 {
+	return int64(i)
+}
+
+func NewTokenPolicyInternalID(value int64) (TokenPolicyInternalID, error) {
+	if value <= 0 {
+		return 0, errors.New("token policy internal ID must be positive")
 	}
 	return TokenPolicyInternalID(value), nil
 }
@@ -91,52 +141,3 @@ func NewAudience(value string) (Audience, error) {
 	}
 	return Audience(value), nil
 }
-
-type TokenPolicy struct {
-	id           TokenPolicyInternalID
-	policyID     TokenPolicyID
-	name         TokenPolicyName
-	poolID       pool.PoolInternalID
-	tokenType    TokenType
-	audiences    []Audience
-	duration     time.Duration
-	currentKeyID signingkey.KeyID
-	createdAt    time.Time
-	updatedAt    time.Time
-}
-
-func NewTokenPolicy(
-	internalID TokenPolicyInternalID,
-	policyID TokenPolicyID,
-	poolID pool.PoolInternalID,
-	name TokenPolicyName,
-	tokenType TokenType,
-	audiences []Audience,
-	duration time.Duration,
-	createdAt time.Time,
-	updatedAt time.Time,
-) *TokenPolicy {
-	return &TokenPolicy{
-		id:        internalID,
-		policyID:  policyID,
-		poolID:    poolID,
-		name:      name,
-		tokenType: tokenType,
-		audiences: audiences,
-		duration:  duration,
-		createdAt: createdAt,
-		updatedAt: updatedAt,
-	}
-}
-
-// Getters
-func (p *TokenPolicy) InternalID() TokenPolicyInternalID { return p.id }
-func (p *TokenPolicy) PolicyID() TokenPolicyID           { return p.policyID }
-func (p *TokenPolicy) Name() TokenPolicyName             { return p.name }
-func (p *TokenPolicy) PoolID() pool.PoolInternalID       { return p.poolID }
-func (p *TokenPolicy) TokenType() TokenType              { return p.tokenType }
-func (p *TokenPolicy) Audiences() []Audience             { return p.audiences }
-func (p *TokenPolicy) Duration() time.Duration           { return p.duration }
-func (p *TokenPolicy) CurrentKeyID() signingkey.KeyID    { return p.currentKeyID }
-func (p *TokenPolicy) CreatedAt() time.Time              { return p.createdAt }
-func (p *TokenPolicy) UpdatedAt() time.Time              { return p.updatedAt }

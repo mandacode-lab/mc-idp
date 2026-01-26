@@ -5,15 +5,53 @@ import (
 	"time"
 )
 
-type PoolInternalID string
-
-func (i PoolInternalID) String() string {
-	return string(i)
+type Pool struct {
+	id          *PoolInternalID
+	poolID      PoolID
+	name        PoolName
+	description PoolDescription
+	issuer      Issuer
+	createdAt   time.Time
+	updatedAt   time.Time
 }
 
-func NewPoolInternalID(value string) (PoolInternalID, error) {
-	if value == "" {
-		return "", errors.New("pool internal ID cannot be empty")
+func NewPool(
+	internalID *PoolInternalID,
+	poolID PoolID,
+	name PoolName,
+	description PoolDescription,
+	issuer Issuer,
+	createdAt time.Time,
+	updatedAt time.Time,
+) *Pool {
+	return &Pool{
+		id:          internalID,
+		poolID:      poolID,
+		name:        name,
+		description: description,
+		issuer:      issuer,
+		createdAt:   createdAt,
+		updatedAt:   updatedAt,
+	}
+}
+
+func (p *Pool) InternalID() *PoolInternalID  { return p.id }
+func (p *Pool) PoolID() PoolID               { return p.poolID }
+func (p *Pool) Name() PoolName               { return p.name }
+func (p *Pool) Description() PoolDescription { return p.description }
+func (p *Pool) Issuer() Issuer               { return p.issuer }
+func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
+func (p *Pool) UpdatedAt() time.Time         { return p.updatedAt }
+
+type PoolInternalID int64
+
+func (i PoolInternalID) Int64() int64 {
+	return int64(i)
+}
+
+func NewPoolInternalID(value int64) (PoolInternalID, error) {
+	if value <= 0 {
+		return 0, errors.New("pool internal ID must be positive")
 	}
 	return PoolInternalID(value), nil
 }
@@ -67,41 +105,3 @@ func NewIssuer(value string) (Issuer, error) {
 	}
 	return Issuer(value), nil
 }
-
-type Pool struct {
-	id          PoolInternalID
-	poolID      PoolID
-	name        PoolName
-	description PoolDescription
-	issuer      Issuer
-	createdAt   time.Time
-	updatedAt   time.Time
-}
-
-func NewPool(
-	internalID PoolInternalID,
-	poolID PoolID,
-	name PoolName,
-	description PoolDescription,
-	issuer Issuer,
-	createdAt time.Time,
-	updatedAt time.Time,
-) *Pool {
-	return &Pool{
-		id:          internalID,
-		poolID:      poolID,
-		name:        name,
-		description: description,
-		issuer:      issuer,
-		createdAt:   createdAt,
-		updatedAt:   updatedAt,
-	}
-}
-
-func (p *Pool) InternalID() PoolInternalID   { return p.id }
-func (p *Pool) PoolID() PoolID               { return p.poolID }
-func (p *Pool) Name() PoolName               { return p.name }
-func (p *Pool) Description() PoolDescription { return p.description }
-func (p *Pool) Issuer() Issuer               { return p.issuer }
-func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
-func (p *Pool) UpdatedAt() time.Time         { return p.updatedAt }

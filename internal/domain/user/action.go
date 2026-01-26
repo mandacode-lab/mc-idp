@@ -1,6 +1,7 @@
 package user
 
 import (
+	"slices"
 	"time"
 )
 
@@ -20,10 +21,5 @@ func (u *User) RemoveRole(role Role) {
 }
 
 func (u *User) HasRole(role Role) bool {
-	for _, r := range u.roles {
-		if r == role {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(u.roles, role)
 }
