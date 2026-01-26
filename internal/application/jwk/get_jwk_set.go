@@ -76,7 +76,7 @@ func (s *getJWKSetService) buildAndCacheJWKSet(ctx context.Context, poolID pool.
 	log := s.logger.WithContext(ctx)
 
 	// Get all token policies with signing keys for this pool
-	policyViews, err := s.tokenPolicyRepo.FindViewsByPoolID(ctx, poolID)
+	policyViews, err := s.tokenPolicyRepo.FindFullByPoolID(ctx, poolID)
 	if err != nil {
 		log.Error("failed to find token policies", logger.String("pool_id", poolID.String()), logger.Err(err))
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policies", err)
