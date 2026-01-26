@@ -10,8 +10,8 @@ import (
 )
 
 type SetUserAttributeCmd struct {
-	UserID      user.UserInternalID
-	AttributeID attr.AttributeInternalID
+	Subject     user.Subject
+	AttributeID attr.AttributeID
 	Value       user.AttributeValue
 }
 
@@ -21,18 +21,32 @@ type SetUserAttributeService interface {
 
 type setUserAttributeService struct {
 	userRepo repo.UserRepository
+	attrRepo repo.AttributeRepository
 }
 
 var _ SetUserAttributeService = (*setUserAttributeService)(nil)
 
-func NewSetUserAttributeService(userRepo repo.UserRepository) *setUserAttributeService {
+func NewSetUserAttributeService(
+	userRepo repo.UserRepository,
+	attrRepo repo.AttributeRepository,
+) *setUserAttributeService {
 	return &setUserAttributeService{
 		userRepo: userRepo,
+		attrRepo: attrRepo,
 	}
 }
 
 func (s *setUserAttributeService) Execute(ctx context.Context, cmd SetUserAttributeCmd) error {
-	u, err := s.userRepo.FindByID(ctx, cmd.UserID)
+	// Find attribute to get internal ID
+	attribute, err := s.attrRepo.FindByID(ctx, cmd.AttributeID)
+	if err != nil {
+		return merr.New(merr.ErrInternalServerError, "failed to find attribute", err)
+	}
+	if attribute == nil {
+		return merr.New(merr.ErrNotFound, "attribute not found", nil)
+	}
+
+	u, err := s.userRepo.FindBySubject(ctx, cmd.Subject)
 	if err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to find user", err)
 	}
@@ -41,7 +55,7 @@ func (s *setUserAttributeService) Execute(ctx context.Context, cmd SetUserAttrib
 		return merr.New(merr.ErrNotFound, "user not found", nil)
 	}
 
-	u.SetAttribute(cmd.AttributeID, cmd.Value)
+	u.SetAttribute(attribute.InternalID(), cmd.Value)
 
 	if err := s.userRepo.Update(ctx, u); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to update user", err)

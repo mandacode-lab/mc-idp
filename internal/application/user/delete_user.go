@@ -9,7 +9,7 @@ import (
 )
 
 type DeleteUserCmd struct {
-	UserID user.UserInternalID
+	Subject user.Subject
 }
 
 type DeleteUserService interface {
@@ -29,7 +29,7 @@ func NewDeleteUserService(userRepo repo.UserRepository) DeleteUserService {
 }
 
 func (s *deleteUserService) Execute(ctx context.Context, cmd DeleteUserCmd) error {
-	if err := s.userRepo.Delete(ctx, cmd.UserID); err != nil {
+	if err := s.userRepo.DeleteBySubject(ctx, cmd.Subject); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to delete user", err)
 	}
 

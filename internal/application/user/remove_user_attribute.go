@@ -10,8 +10,8 @@ import (
 )
 
 type RemoveUserAttributeCmd struct {
-	UserID      user.UserInternalID
-	AttributeID attr.AttributeInternalID
+	Subject     user.Subject
+	AttributeID attr.AttributeID
 }
 
 type RemoveUserAttributeService interface {
@@ -20,18 +20,32 @@ type RemoveUserAttributeService interface {
 
 type removeUserAttributeService struct {
 	userRepo repo.UserRepository
+	attrRepo repo.AttributeRepository
 }
 
 var _ RemoveUserAttributeService = (*removeUserAttributeService)(nil)
 
-func NewRemoveUserAttributeService(userRepo repo.UserRepository) RemoveUserAttributeService {
+func NewRemoveUserAttributeService(
+	userRepo repo.UserRepository,
+	attrRepo repo.AttributeRepository,
+) RemoveUserAttributeService {
 	return &removeUserAttributeService{
 		userRepo: userRepo,
+		attrRepo: attrRepo,
 	}
 }
 
 func (s *removeUserAttributeService) Execute(ctx context.Context, cmd RemoveUserAttributeCmd) error {
-	u, err := s.userRepo.FindByID(ctx, cmd.UserID)
+	// Find attribute to get internal ID
+	attribute, err := s.attrRepo.FindByID(ctx, cmd.AttributeID)
+	if err != nil {
+		return merr.New(merr.ErrInternalServerError, "failed to find attribute", err)
+	}
+	if attribute == nil {
+		return merr.New(merr.ErrNotFound, "attribute not found", nil)
+	}
+
+	u, err := s.userRepo.FindBySubject(ctx, cmd.Subject)
 	if err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to find user", err)
 	}
@@ -40,7 +54,7 @@ func (s *removeUserAttributeService) Execute(ctx context.Context, cmd RemoveUser
 		return merr.New(merr.ErrNotFound, "user not found", nil)
 	}
 
-	u.RemoveAttribute(cmd.AttributeID)
+	u.RemoveAttribute(attribute.InternalID())
 
 	if err := s.userRepo.Update(ctx, u); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to update user", err)
