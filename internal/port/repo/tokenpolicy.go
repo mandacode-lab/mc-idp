@@ -13,7 +13,7 @@ type TokenPolicyRepositoryListFilter struct {
 	TokenType *tokenpolicy.TokenType
 }
 
-type TokenPolicySigningKeyView struct {
+type FullTokenPolicy struct {
 	TokenPolicy       *tokenpolicy.TokenPolicy
 	CurrentSigningKey *signingkey.SigningKey
 }
@@ -28,7 +28,7 @@ type TokenPolicyRepository interface {
 	DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error
 	FindByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*tokenpolicy.TokenPolicy, error)
 	FindByPoolID(ctx context.Context, poolID pool.PoolID, opts ListOptions, filter *TokenPolicyRepositoryListFilter) ([]*tokenpolicy.TokenPolicy, error)
-	FindViewByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*TokenPolicySigningKeyView, error)
-	FindViewsByPoolID(ctx context.Context, poolID pool.PoolID) (map[tokenpolicy.TokenType]*TokenPolicySigningKeyView, error)
-	FindViewByPoolIDAndType(ctx context.Context, poolID pool.PoolID, tokenType tokenpolicy.TokenType) (*TokenPolicySigningKeyView, error)
+	FindFullByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*FullTokenPolicy, error)
+	FindFullByPoolID(ctx context.Context, poolID pool.PoolID) (map[tokenpolicy.TokenType]*FullTokenPolicy, error)
+	FindFullByPoolIDAndType(ctx context.Context, poolID pool.PoolID, tokenType tokenpolicy.TokenType) (*FullTokenPolicy, error)
 }
