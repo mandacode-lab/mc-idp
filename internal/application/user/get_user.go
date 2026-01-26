@@ -9,7 +9,7 @@ import (
 )
 
 type GetUserCmd struct {
-	UserID user.UserInternalID
+	Subject user.Subject
 }
 
 type GetUserResult struct {
@@ -33,7 +33,7 @@ func NewGetUserService(userRepo repo.UserRepository) GetUserService {
 }
 
 func (s *getUserService) Execute(ctx context.Context, cmd GetUserCmd) (*GetUserResult, error) {
-	u, err := s.userRepo.FindByID(ctx, cmd.UserID)
+	u, err := s.userRepo.FindBySubject(ctx, cmd.Subject)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
 	}
