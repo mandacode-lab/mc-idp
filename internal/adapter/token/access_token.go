@@ -1,8 +1,6 @@
 package token
 
 import (
-	"crypto/x509"
-	"encoding/pem"
 	"fmt"
 	"time"
 
@@ -10,13 +8,10 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	tokenport "github.com/mandacode-com/mandacode-idp/internal/port/token"
 )
-
-// AccessTokenService implements tokenport.AccessTokenService.
-type AccessTokenService struct{}
 
 type accessTokenClaims struct {
 	PoolID   string   `json:"pid"`
@@ -25,8 +20,18 @@ type accessTokenClaims struct {
 	jwt.RegisteredClaims
 }
 
-// Issue implements [token.AccessTokenService].
-func (a *AccessTokenService) Issue(signingKey tokenport.SigningKey, claims tokenport.AccessTokenClaims, policy tokenport.TokenPolicy) (string, error) {
+// AccessTokenIssuer implements tokenport.AccessTokenIssuer.
+type AccessTokenIssuer struct{}
+
+func NewAccessTokenIssuer() *AccessTokenIssuer {
+	return &AccessTokenIssuer{}
+}
+
+func (a *AccessTokenIssuer) Issue(
+	claims tokenport.AccessTokenClaims,
+	policy *tokenpolicy.TokenPolicy,
+	key tokenport.ResolvedSigningKey,
+) (string, error) {
 	now := time.Now()
 
 	audiences := make([]string, len(claims.Audience))
@@ -48,40 +53,24 @@ func (a *AccessTokenService) Issue(signingKey tokenport.SigningKey, claims token
 			Subject:   claims.Subject.String(),
 			Audience:  audiences,
 			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(policy.TTL)),
+			ExpiresAt: jwt.NewNumericDate(now.Add(policy.Duration())),
 		},
 	}
 
-	signingMethod, err := convertAlgorithmToMethod(signingKey.Algorithm)
+	signingMethod, err := algorithmToSigningMethod(key.Algorithm)
 	if err != nil {
 		return "", err
 	}
-	var key any
 
-	block, _ := pem.Decode(func() []byte {
-		data, err := signingKey.Secret.Bytes()
-		if err != nil {
-			return nil
-		}
-		return data
-	}())
-	if block == nil {
-		return "", fmt.Errorf("failed to decode PEM block")
-	}
-
-	switch signingKey.Algorithm {
-	case signingkey.AlgorithmRS256, signingkey.AlgorithmRS384, signingkey.AlgorithmRS512:
-		privateKey, err := x509.ParsePKCS1PrivateKey(block.Bytes)
-		if err != nil {
-			return "", fmt.Errorf("failed to parse RSA private key: %w", err)
-		}
-		key = privateKey
-	default:
-		return "", fmt.Errorf("unsupported signing algorithm: %s", signingKey.Algorithm)
+	privateKey, err := parsePrivateKey(key.Secret, key.Algorithm)
+	if err != nil {
+		return "", err
 	}
 
 	token := jwt.NewWithClaims(signingMethod, jwtClaims)
-	signedToken, err := token.SignedString(key)
+	token.Header["kid"] = key.KeyID.String()
+
+	signedToken, err := token.SignedString(privateKey)
 	if err != nil {
 		return "", fmt.Errorf("failed to sign token: %w", err)
 	}
@@ -89,34 +78,27 @@ func (a *AccessTokenService) Issue(signingKey tokenport.SigningKey, claims token
 	return signedToken, nil
 }
 
-// Verify implements [token.AccessTokenService].
-func (a *AccessTokenService) Verify(signingKey tokenport.SigningKey, tokenStr string) (*tokenport.AccessTokenClaims, error) {
-	block, _ := pem.Decode(func() []byte {
-		data, err := signingKey.Secret.Bytes()
-		if err != nil {
-			return nil
-		}
-		return data
-	}())
-	if block == nil {
-		return nil, fmt.Errorf("failed to decode PEM block")
-	}
+var _ tokenport.AccessTokenIssuer = (*AccessTokenIssuer)(nil)
 
-	var key any
-	switch signingKey.Algorithm {
-	case signingkey.AlgorithmRS256, signingkey.AlgorithmRS384, signingkey.AlgorithmRS512:
-		privateKey, err := x509.ParsePKCS1PrivateKey(block.Bytes)
-		if err != nil {
-			return nil, fmt.Errorf("failed to parse RSA private key: %w", err)
-		}
-		key = &privateKey.PublicKey
-	default:
-		return nil, fmt.Errorf("unsupported signing algorithm: %s", signingKey.Algorithm)
+// AccessTokenVerifier implements tokenport.AccessTokenVerifier.
+type AccessTokenVerifier struct{}
+
+func NewAccessTokenVerifier() *AccessTokenVerifier {
+	return &AccessTokenVerifier{}
+}
+
+func (a *AccessTokenVerifier) Verify(
+	tokenStr string,
+	key tokenport.VerificationKey,
+) (*tokenport.AccessTokenClaims, error) {
+	publicKey, err := parsePublicKey(key.Key, key.Algorithm)
+	if err != nil {
+		return nil, err
 	}
 
 	claims := &accessTokenClaims{}
 	token, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (any, error) {
-		return key, nil
+		return publicKey, nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse token: %w", err)
@@ -125,6 +107,12 @@ func (a *AccessTokenService) Verify(signingKey tokenport.SigningKey, tokenStr st
 		return nil, fmt.Errorf("invalid token")
 	}
 
+	return convertAccessTokenClaims(claims)
+}
+
+var _ tokenport.AccessTokenVerifier = (*AccessTokenVerifier)(nil)
+
+func convertAccessTokenClaims(claims *accessTokenClaims) (*tokenport.AccessTokenClaims, error) {
 	audiences := make([]domain.Audience, len(claims.Audience))
 	for i, aud := range claims.Audience {
 		a, err := domain.NewAudience(aud)
@@ -172,11 +160,3 @@ func (a *AccessTokenService) Verify(signingKey tokenport.SigningKey, tokenStr st
 		Roles:    roles,
 	}, nil
 }
-
-// NewAccessTokenService creates a new access token service.
-func NewAccessTokenService() *AccessTokenService {
-	return &AccessTokenService{}
-}
-
-// Ensure AccessTokenService implements tokenport.AccessTokenService.
-var _ tokenport.AccessTokenService = (*AccessTokenService)(nil)
