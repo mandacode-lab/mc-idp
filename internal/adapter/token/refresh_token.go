@@ -1,66 +1,55 @@
 package token
 
 import (
-	"crypto/x509"
-	"encoding/pem"
 	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	tokenport "github.com/mandacode-com/mandacode-idp/internal/port/token"
 )
-
-// RefreshTokenService implements tokenport.RefreshTokenService.
-type RefreshTokenService struct{}
 
 type refreshTokenClaims struct {
 	jwt.RegisteredClaims
 }
 
-// Issue implements [token.RefreshTokenService].
-func (r *RefreshTokenService) Issue(signingKey tokenport.SigningKey, claims tokenport.RefreshTokenClaims, policy tokenport.TokenPolicy) (string, error) {
+// RefreshTokenIssuer implements tokenport.RefreshTokenIssuer.
+type RefreshTokenIssuer struct{}
+
+func NewRefreshTokenIssuer() *RefreshTokenIssuer {
+	return &RefreshTokenIssuer{}
+}
+
+func (r *RefreshTokenIssuer) Issue(
+	claims tokenport.RefreshTokenClaims,
+	policy *tokenpolicy.TokenPolicy,
+	key tokenport.ResolvedSigningKey,
+) (string, error) {
 	now := time.Now()
 
 	jwtClaims := refreshTokenClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   claims.Subject.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
-			ExpiresAt: jwt.NewNumericDate(now.Add(policy.TTL)),
+			ExpiresAt: jwt.NewNumericDate(now.Add(policy.Duration())),
 		},
 	}
 
-	signingMethod, err := convertAlgorithmToMethod(signingKey.Algorithm)
+	signingMethod, err := algorithmToSigningMethod(key.Algorithm)
 	if err != nil {
 		return "", err
 	}
 
-	block, _ := pem.Decode(func() []byte {
-		data, err := signingKey.Secret.Bytes()
-		if err != nil {
-			return nil
-		}
-		return data
-	}())
-	if block == nil {
-		return "", fmt.Errorf("failed to decode PEM block")
-	}
-
-	var key any
-	switch signingKey.Algorithm {
-	case signingkey.AlgorithmRS256, signingkey.AlgorithmRS384, signingkey.AlgorithmRS512:
-		privateKey, err := x509.ParsePKCS1PrivateKey(block.Bytes)
-		if err != nil {
-			return "", fmt.Errorf("failed to parse RSA private key: %w", err)
-		}
-		key = privateKey
-	default:
-		return "", fmt.Errorf("unsupported signing algorithm: %s", signingKey.Algorithm)
+	privateKey, err := parsePrivateKey(key.Secret, key.Algorithm)
+	if err != nil {
+		return "", err
 	}
 
 	token := jwt.NewWithClaims(signingMethod, jwtClaims)
-	signedToken, err := token.SignedString(key)
+	token.Header["kid"] = key.KeyID.String()
+
+	signedToken, err := token.SignedString(privateKey)
 	if err != nil {
 		return "", fmt.Errorf("failed to sign token: %w", err)
 	}
@@ -68,34 +57,27 @@ func (r *RefreshTokenService) Issue(signingKey tokenport.SigningKey, claims toke
 	return signedToken, nil
 }
 
-// Verify implements [token.RefreshTokenService].
-func (r *RefreshTokenService) Verify(signingKey tokenport.SigningKey, tokenStr string) (*tokenport.RefreshTokenClaims, error) {
-	block, _ := pem.Decode(func() []byte {
-		data, err := signingKey.Secret.Bytes()
-		if err != nil {
-			return nil
-		}
-		return data
-	}())
-	if block == nil {
-		return nil, fmt.Errorf("failed to decode PEM block")
-	}
+var _ tokenport.RefreshTokenIssuer = (*RefreshTokenIssuer)(nil)
 
-	var key any
-	switch signingKey.Algorithm {
-	case signingkey.AlgorithmRS256, signingkey.AlgorithmRS384, signingkey.AlgorithmRS512:
-		privateKey, err := x509.ParsePKCS1PrivateKey(block.Bytes)
-		if err != nil {
-			return nil, fmt.Errorf("failed to parse RSA private key: %w", err)
-		}
-		key = &privateKey.PublicKey
-	default:
-		return nil, fmt.Errorf("unsupported signing algorithm: %s", signingKey.Algorithm)
+// RefreshTokenVerifier implements tokenport.RefreshTokenVerifier.
+type RefreshTokenVerifier struct{}
+
+func NewRefreshTokenVerifier() *RefreshTokenVerifier {
+	return &RefreshTokenVerifier{}
+}
+
+func (r *RefreshTokenVerifier) Verify(
+	tokenStr string,
+	key tokenport.VerificationKey,
+) (*tokenport.RefreshTokenClaims, error) {
+	publicKey, err := parsePublicKey(key.Key, key.Algorithm)
+	if err != nil {
+		return nil, err
 	}
 
 	claims := &refreshTokenClaims{}
 	token, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (any, error) {
-		return key, nil
+		return publicKey, nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse token: %w", err)
@@ -114,10 +96,4 @@ func (r *RefreshTokenService) Verify(signingKey tokenport.SigningKey, tokenStr s
 	}, nil
 }
 
-// NewRefreshTokenService creates a new refresh token service.
-func NewRefreshTokenService() *RefreshTokenService {
-	return &RefreshTokenService{}
-}
-
-// Ensure RefreshTokenService implements tokenport.RefreshTokenService.
-var _ tokenport.RefreshTokenService = (*RefreshTokenService)(nil)
+var _ tokenport.RefreshTokenVerifier = (*RefreshTokenVerifier)(nil)
