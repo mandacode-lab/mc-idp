@@ -6,7 +6,7 @@ import (
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/userprovider"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	portoidc "github.com/mandacode-com/mandacode-idp/internal/port/oidc"
 	"golang.org/x/oauth2"
 )
@@ -75,7 +75,7 @@ func (p *Provider) ExchangeCode(ctx context.Context, input *portoidc.ExchangeCod
 	}
 
 	// Build result
-	providerUID, err := userprovider.NewProviderUID(idToken.Subject)
+	providerUID, err := user.NewProviderUID(idToken.Subject)
 	if err != nil {
 		return nil, fmt.Errorf("invalid provider UID: %w", err)
 	}
