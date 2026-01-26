@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
@@ -25,12 +26,6 @@ type UserCreate struct {
 // SetSubject sets the "subject" field.
 func (_c *UserCreate) SetSubject(v string) *UserCreate {
 	_c.mutation.SetSubject(v)
-	return _c
-}
-
-// SetPoolID sets the "pool_id" field.
-func (_c *UserCreate) SetPoolID(v string) *UserCreate {
-	_c.mutation.SetPoolID(v)
 	return _c
 }
 
@@ -68,15 +63,34 @@ func (_c *UserCreate) SetNillableUpdatedAt(v *time.Time) *UserCreate {
 	return _c
 }
 
-// SetID sets the "id" field.
-func (_c *UserCreate) SetID(v string) *UserCreate {
-	_c.mutation.SetID(v)
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_c *UserCreate) SetPoolID(id int64) *UserCreate {
+	_c.mutation.SetPoolID(id)
 	return _c
 }
 
 // SetPool sets the "pool" edge to the Pool entity.
 func (_c *UserCreate) SetPool(v *Pool) *UserCreate {
 	return _c.SetPoolID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_c *UserCreate) SetProfileID(id int64) *UserCreate {
+	_c.mutation.SetProfileID(id)
+	return _c
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_c *UserCreate) SetNillableProfileID(id *int64) *UserCreate {
+	if id != nil {
+		_c = _c.SetProfileID(*id)
+	}
+	return _c
+}
+
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_c *UserCreate) SetProfile(v *Profile) *UserCreate {
+	return _c.SetProfileID(v.ID)
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
@@ -149,9 +163,6 @@ func (_c *UserCreate) check() error {
 			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "User.subject": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.PoolID(); !ok {
-		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "User.pool_id"`)}
-	}
 	if _, ok := _c.mutation.Roles(); !ok {
 		return &ValidationError{Name: "roles", err: errors.New(`ent: missing required field "User.roles"`)}
 	}
@@ -178,13 +189,8 @@ func (_c *UserCreate) sqlSave(ctx context.Context) (*User, error) {
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(string); ok {
-			_node.ID = id
-		} else {
-			return nil, fmt.Errorf("unexpected User.ID type: %T", _spec.ID.Value)
-		}
-	}
+	id := _spec.ID.Value.(int64)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -193,12 +199,8 @@ func (_c *UserCreate) sqlSave(ctx context.Context) (*User, error) {
 func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	var (
 		_node = &User{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(user.Table, sqlgraph.NewFieldSpec(user.FieldID, field.TypeString))
+		_spec = sqlgraph.NewCreateSpec(user.Table, sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64))
 	)
-	if id, ok := _c.mutation.ID(); ok {
-		_node.ID = id
-		_spec.ID.Value = id
-	}
 	if value, ok := _c.mutation.Subject(); ok {
 		_spec.SetField(user.FieldSubject, field.TypeString, value)
 		_node.Subject = value
@@ -223,13 +225,29 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.PoolID = nodes[0]
+		_node.pool_users = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ProvidersIDs(); len(nodes) > 0 {
@@ -296,6 +314,10 @@ func (_c *UserCreateBulk) Save(ctx context.Context) ([]*User, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
+				}
 				mutation.done = true
 				return nodes[i], nil
 			})

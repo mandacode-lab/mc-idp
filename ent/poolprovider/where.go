@@ -11,67 +11,57 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id string) predicate.PoolProvider {
+func ID(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id string) predicate.PoolProvider {
+func IDEQ(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id string) predicate.PoolProvider {
+func IDNEQ(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...string) predicate.PoolProvider {
+func IDIn(ids ...int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...string) predicate.PoolProvider {
+func IDNotIn(ids ...int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id string) predicate.PoolProvider {
+func IDGT(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id string) predicate.PoolProvider {
+func IDGTE(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id string) predicate.PoolProvider {
+func IDLT(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id string) predicate.PoolProvider {
+func IDLTE(id int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldLTE(FieldID, id))
 }
 
-// IDEqualFold applies the EqualFold predicate on the ID field.
-func IDEqualFold(id string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldEqualFold(FieldID, id))
-}
-
-// IDContainsFold applies the ContainsFold predicate on the ID field.
-func IDContainsFold(id string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldContainsFold(FieldID, id))
-}
-
 // PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
-func PoolID(v string) predicate.PoolProvider {
+func PoolID(v int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldEQ(FieldPoolID, v))
 }
 
 // ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v string) predicate.PoolProvider {
+func ProviderID(v int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
@@ -91,133 +81,43 @@ func UpdatedAt(v time.Time) predicate.PoolProvider {
 }
 
 // PoolIDEQ applies the EQ predicate on the "pool_id" field.
-func PoolIDEQ(v string) predicate.PoolProvider {
+func PoolIDEQ(v int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldEQ(FieldPoolID, v))
 }
 
 // PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
-func PoolIDNEQ(v string) predicate.PoolProvider {
+func PoolIDNEQ(v int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldNEQ(FieldPoolID, v))
 }
 
 // PoolIDIn applies the In predicate on the "pool_id" field.
-func PoolIDIn(vs ...string) predicate.PoolProvider {
+func PoolIDIn(vs ...int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldIn(FieldPoolID, vs...))
 }
 
 // PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
-func PoolIDNotIn(vs ...string) predicate.PoolProvider {
+func PoolIDNotIn(vs ...int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldNotIn(FieldPoolID, vs...))
 }
 
-// PoolIDGT applies the GT predicate on the "pool_id" field.
-func PoolIDGT(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldGT(FieldPoolID, v))
-}
-
-// PoolIDGTE applies the GTE predicate on the "pool_id" field.
-func PoolIDGTE(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldGTE(FieldPoolID, v))
-}
-
-// PoolIDLT applies the LT predicate on the "pool_id" field.
-func PoolIDLT(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldLT(FieldPoolID, v))
-}
-
-// PoolIDLTE applies the LTE predicate on the "pool_id" field.
-func PoolIDLTE(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldLTE(FieldPoolID, v))
-}
-
-// PoolIDContains applies the Contains predicate on the "pool_id" field.
-func PoolIDContains(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldContains(FieldPoolID, v))
-}
-
-// PoolIDHasPrefix applies the HasPrefix predicate on the "pool_id" field.
-func PoolIDHasPrefix(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldHasPrefix(FieldPoolID, v))
-}
-
-// PoolIDHasSuffix applies the HasSuffix predicate on the "pool_id" field.
-func PoolIDHasSuffix(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldHasSuffix(FieldPoolID, v))
-}
-
-// PoolIDEqualFold applies the EqualFold predicate on the "pool_id" field.
-func PoolIDEqualFold(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldEqualFold(FieldPoolID, v))
-}
-
-// PoolIDContainsFold applies the ContainsFold predicate on the "pool_id" field.
-func PoolIDContainsFold(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldContainsFold(FieldPoolID, v))
-}
-
 // ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v string) predicate.PoolProvider {
+func ProviderIDEQ(v int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
 // ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v string) predicate.PoolProvider {
+func ProviderIDNEQ(v int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldNEQ(FieldProviderID, v))
 }
 
 // ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...string) predicate.PoolProvider {
+func ProviderIDIn(vs ...int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldIn(FieldProviderID, vs...))
 }
 
 // ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...string) predicate.PoolProvider {
+func ProviderIDNotIn(vs ...int64) predicate.PoolProvider {
 	return predicate.PoolProvider(sql.FieldNotIn(FieldProviderID, vs...))
-}
-
-// ProviderIDGT applies the GT predicate on the "provider_id" field.
-func ProviderIDGT(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldGT(FieldProviderID, v))
-}
-
-// ProviderIDGTE applies the GTE predicate on the "provider_id" field.
-func ProviderIDGTE(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldGTE(FieldProviderID, v))
-}
-
-// ProviderIDLT applies the LT predicate on the "provider_id" field.
-func ProviderIDLT(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldLT(FieldProviderID, v))
-}
-
-// ProviderIDLTE applies the LTE predicate on the "provider_id" field.
-func ProviderIDLTE(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldLTE(FieldProviderID, v))
-}
-
-// ProviderIDContains applies the Contains predicate on the "provider_id" field.
-func ProviderIDContains(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldContains(FieldProviderID, v))
-}
-
-// ProviderIDHasPrefix applies the HasPrefix predicate on the "provider_id" field.
-func ProviderIDHasPrefix(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldHasPrefix(FieldProviderID, v))
-}
-
-// ProviderIDHasSuffix applies the HasSuffix predicate on the "provider_id" field.
-func ProviderIDHasSuffix(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldHasSuffix(FieldProviderID, v))
-}
-
-// ProviderIDEqualFold applies the EqualFold predicate on the "provider_id" field.
-func ProviderIDEqualFold(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldEqualFold(FieldProviderID, v))
-}
-
-// ProviderIDContainsFold applies the ContainsFold predicate on the "provider_id" field.
-func ProviderIDContainsFold(v string) predicate.PoolProvider {
-	return predicate.PoolProvider(sql.FieldContainsFold(FieldProviderID, v))
 }
 
 // EnabledEQ applies the EQ predicate on the "enabled" field.

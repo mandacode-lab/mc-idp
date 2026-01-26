@@ -334,7 +334,7 @@ func (_q *UserProviderQuery) WithProvider(opts ...func(*ProviderQuery)) *UserPro
 // Example:
 //
 //	var v []struct {
-//		UserID string `json:"user_id,omitempty"`
+//		UserID int64 `json:"user_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
@@ -357,7 +357,7 @@ func (_q *UserProviderQuery) GroupBy(field string, fields ...string) *UserProvid
 // Example:
 //
 //	var v []struct {
-//		UserID string `json:"user_id,omitempty"`
+//		UserID int64 `json:"user_id,omitempty"`
 //	}
 //
 //	client.UserProvider.Query().
@@ -445,8 +445,8 @@ func (_q *UserProviderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 }
 
 func (_q *UserProviderQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*UserProvider, init func(*UserProvider), assign func(*UserProvider, *User)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*UserProvider)
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*UserProvider)
 	for i := range nodes {
 		fk := nodes[i].UserID
 		if _, ok := nodeids[fk]; !ok {
@@ -474,8 +474,8 @@ func (_q *UserProviderQuery) loadUser(ctx context.Context, query *UserQuery, nod
 	return nil
 }
 func (_q *UserProviderQuery) loadProvider(ctx context.Context, query *ProviderQuery, nodes []*UserProvider, init func(*UserProvider), assign func(*UserProvider, *Provider)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*UserProvider)
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*UserProvider)
 	for i := range nodes {
 		fk := nodes[i].ProviderID
 		if _, ok := nodeids[fk]; !ok {

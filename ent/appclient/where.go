@@ -11,58 +11,48 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id string) predicate.AppClient {
+func ID(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id string) predicate.AppClient {
+func IDEQ(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id string) predicate.AppClient {
+func IDNEQ(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...string) predicate.AppClient {
+func IDIn(ids ...int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...string) predicate.AppClient {
+func IDNotIn(ids ...int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id string) predicate.AppClient {
+func IDGT(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id string) predicate.AppClient {
+func IDGTE(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id string) predicate.AppClient {
+func IDLT(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id string) predicate.AppClient {
+func IDLTE(id int64) predicate.AppClient {
 	return predicate.AppClient(sql.FieldLTE(FieldID, id))
-}
-
-// IDEqualFold applies the EqualFold predicate on the ID field.
-func IDEqualFold(id string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldEqualFold(FieldID, id))
-}
-
-// IDContainsFold applies the ContainsFold predicate on the ID field.
-func IDContainsFold(id string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldContainsFold(FieldID, id))
 }
 
 // ClientID applies equality check predicate on the "client_id" field. It's identical to ClientIDEQ.
@@ -78,11 +68,6 @@ func EncryptedSecret(v []byte) predicate.AppClient {
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldName, v))
-}
-
-// PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
-func PoolID(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldEQ(FieldPoolID, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -263,71 +248,6 @@ func NameEqualFold(v string) predicate.AppClient {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.AppClient {
 	return predicate.AppClient(sql.FieldContainsFold(FieldName, v))
-}
-
-// PoolIDEQ applies the EQ predicate on the "pool_id" field.
-func PoolIDEQ(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldEQ(FieldPoolID, v))
-}
-
-// PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
-func PoolIDNEQ(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldNEQ(FieldPoolID, v))
-}
-
-// PoolIDIn applies the In predicate on the "pool_id" field.
-func PoolIDIn(vs ...string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldIn(FieldPoolID, vs...))
-}
-
-// PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
-func PoolIDNotIn(vs ...string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldNotIn(FieldPoolID, vs...))
-}
-
-// PoolIDGT applies the GT predicate on the "pool_id" field.
-func PoolIDGT(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldGT(FieldPoolID, v))
-}
-
-// PoolIDGTE applies the GTE predicate on the "pool_id" field.
-func PoolIDGTE(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldGTE(FieldPoolID, v))
-}
-
-// PoolIDLT applies the LT predicate on the "pool_id" field.
-func PoolIDLT(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldLT(FieldPoolID, v))
-}
-
-// PoolIDLTE applies the LTE predicate on the "pool_id" field.
-func PoolIDLTE(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldLTE(FieldPoolID, v))
-}
-
-// PoolIDContains applies the Contains predicate on the "pool_id" field.
-func PoolIDContains(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldContains(FieldPoolID, v))
-}
-
-// PoolIDHasPrefix applies the HasPrefix predicate on the "pool_id" field.
-func PoolIDHasPrefix(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldHasPrefix(FieldPoolID, v))
-}
-
-// PoolIDHasSuffix applies the HasSuffix predicate on the "pool_id" field.
-func PoolIDHasSuffix(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldHasSuffix(FieldPoolID, v))
-}
-
-// PoolIDEqualFold applies the EqualFold predicate on the "pool_id" field.
-func PoolIDEqualFold(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldEqualFold(FieldPoolID, v))
-}
-
-// PoolIDContainsFold applies the ContainsFold predicate on the "pool_id" field.
-func PoolIDContainsFold(v string) predicate.AppClient {
-	return predicate.AppClient(sql.FieldContainsFold(FieldPoolID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

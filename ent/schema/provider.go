@@ -18,7 +18,6 @@ type Provider struct {
 // Fields of the Provider.
 func (Provider) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("id"),
 		field.String("provider_id").
 			NotEmpty().
 			Immutable().

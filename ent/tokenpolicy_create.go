@@ -29,15 +29,15 @@ func (_c *TokenPolicyCreate) SetPolicyID(v string) *TokenPolicyCreate {
 	return _c
 }
 
-// SetName sets the "name" field.
-func (_c *TokenPolicyCreate) SetName(v string) *TokenPolicyCreate {
-	_c.mutation.SetName(v)
+// SetPoolID sets the "pool_id" field.
+func (_c *TokenPolicyCreate) SetPoolID(v int64) *TokenPolicyCreate {
+	_c.mutation.SetPoolID(v)
 	return _c
 }
 
-// SetPoolID sets the "pool_id" field.
-func (_c *TokenPolicyCreate) SetPoolID(v string) *TokenPolicyCreate {
-	_c.mutation.SetPoolID(v)
+// SetName sets the "name" field.
+func (_c *TokenPolicyCreate) SetName(v string) *TokenPolicyCreate {
+	_c.mutation.SetName(v)
 	return _c
 }
 
@@ -60,13 +60,13 @@ func (_c *TokenPolicyCreate) SetDuration(v int64) *TokenPolicyCreate {
 }
 
 // SetCurrentKeyID sets the "current_key_id" field.
-func (_c *TokenPolicyCreate) SetCurrentKeyID(v string) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetCurrentKeyID(v int64) *TokenPolicyCreate {
 	_c.mutation.SetCurrentKeyID(v)
 	return _c
 }
 
 // SetNillableCurrentKeyID sets the "current_key_id" field if the given value is not nil.
-func (_c *TokenPolicyCreate) SetNillableCurrentKeyID(v *string) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetNillableCurrentKeyID(v *int64) *TokenPolicyCreate {
 	if v != nil {
 		_c.SetCurrentKeyID(*v)
 	}
@@ -101,25 +101,19 @@ func (_c *TokenPolicyCreate) SetNillableUpdatedAt(v *time.Time) *TokenPolicyCrea
 	return _c
 }
 
-// SetID sets the "id" field.
-func (_c *TokenPolicyCreate) SetID(v string) *TokenPolicyCreate {
-	_c.mutation.SetID(v)
-	return _c
-}
-
 // SetPool sets the "pool" edge to the Pool entity.
 func (_c *TokenPolicyCreate) SetPool(v *Pool) *TokenPolicyCreate {
 	return _c.SetPoolID(v.ID)
 }
 
 // SetCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID.
-func (_c *TokenPolicyCreate) SetCurrentSigningKeyID(id string) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetCurrentSigningKeyID(id int64) *TokenPolicyCreate {
 	_c.mutation.SetCurrentSigningKeyID(id)
 	return _c
 }
 
 // SetNillableCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID if the given value is not nil.
-func (_c *TokenPolicyCreate) SetNillableCurrentSigningKeyID(id *string) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetNillableCurrentSigningKeyID(id *int64) *TokenPolicyCreate {
 	if id != nil {
 		_c = _c.SetCurrentSigningKeyID(*id)
 	}
@@ -186,11 +180,11 @@ func (_c *TokenPolicyCreate) check() error {
 			return &ValidationError{Name: "policy_id", err: fmt.Errorf(`ent: validator failed for field "TokenPolicy.policy_id": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Name(); !ok {
-		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "TokenPolicy.name"`)}
-	}
 	if _, ok := _c.mutation.PoolID(); !ok {
 		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "TokenPolicy.pool_id"`)}
+	}
+	if _, ok := _c.mutation.Name(); !ok {
+		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "TokenPolicy.name"`)}
 	}
 	if _, ok := _c.mutation.TokenType(); !ok {
 		return &ValidationError{Name: "token_type", err: errors.New(`ent: missing required field "TokenPolicy.token_type"`)}
@@ -229,13 +223,8 @@ func (_c *TokenPolicyCreate) sqlSave(ctx context.Context) (*TokenPolicy, error) 
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(string); ok {
-			_node.ID = id
-		} else {
-			return nil, fmt.Errorf("unexpected TokenPolicy.ID type: %T", _spec.ID.Value)
-		}
-	}
+	id := _spec.ID.Value.(int64)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -244,12 +233,8 @@ func (_c *TokenPolicyCreate) sqlSave(ctx context.Context) (*TokenPolicy, error) 
 func (_c *TokenPolicyCreate) createSpec() (*TokenPolicy, *sqlgraph.CreateSpec) {
 	var (
 		_node = &TokenPolicy{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(enttokenpolicy.Table, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeString))
+		_spec = sqlgraph.NewCreateSpec(enttokenpolicy.Table, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64))
 	)
-	if id, ok := _c.mutation.ID(); ok {
-		_node.ID = id
-		_spec.ID.Value = id
-	}
 	if value, ok := _c.mutation.PolicyID(); ok {
 		_spec.SetField(enttokenpolicy.FieldPolicyID, field.TypeString, value)
 		_node.PolicyID = value
@@ -286,7 +271,7 @@ func (_c *TokenPolicyCreate) createSpec() (*TokenPolicy, *sqlgraph.CreateSpec) {
 			Columns: []string{enttokenpolicy.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -303,7 +288,7 @@ func (_c *TokenPolicyCreate) createSpec() (*TokenPolicy, *sqlgraph.CreateSpec) {
 			Columns: []string{enttokenpolicy.CurrentSigningKeyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -360,6 +345,10 @@ func (_c *TokenPolicyCreateBulk) Save(ctx context.Context) ([]*TokenPolicy, erro
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
+				}
 				mutation.done = true
 				return nodes[i], nil
 			})

@@ -24,6 +24,7 @@ type AppClientQuery struct {
 	inters     []Interceptor
 	predicates []predicate.AppClient
 	withPool   *PoolQuery
+	withFKs    bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -106,8 +107,8 @@ func (_q *AppClientQuery) FirstX(ctx context.Context) *AppClient {
 
 // FirstID returns the first AppClient ID from the query.
 // Returns a *NotFoundError when no AppClient ID was found.
-func (_q *AppClientQuery) FirstID(ctx context.Context) (id string, err error) {
-	var ids []string
+func (_q *AppClientQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -119,7 +120,7 @@ func (_q *AppClientQuery) FirstID(ctx context.Context) (id string, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *AppClientQuery) FirstIDX(ctx context.Context) string {
+func (_q *AppClientQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -157,8 +158,8 @@ func (_q *AppClientQuery) OnlyX(ctx context.Context) *AppClient {
 // OnlyID is like Only, but returns the only AppClient ID in the query.
 // Returns a *NotSingularError when more than one AppClient ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *AppClientQuery) OnlyID(ctx context.Context) (id string, err error) {
-	var ids []string
+func (_q *AppClientQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -174,7 +175,7 @@ func (_q *AppClientQuery) OnlyID(ctx context.Context) (id string, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *AppClientQuery) OnlyIDX(ctx context.Context) string {
+func (_q *AppClientQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -202,7 +203,7 @@ func (_q *AppClientQuery) AllX(ctx context.Context) []*AppClient {
 }
 
 // IDs executes the query and returns a list of AppClient IDs.
-func (_q *AppClientQuery) IDs(ctx context.Context) (ids []string, err error) {
+func (_q *AppClientQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -214,7 +215,7 @@ func (_q *AppClientQuery) IDs(ctx context.Context) (ids []string, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *AppClientQuery) IDsX(ctx context.Context) []string {
+func (_q *AppClientQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -369,11 +370,18 @@ func (_q *AppClientQuery) prepareQuery(ctx context.Context) error {
 func (_q *AppClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AppClient, error) {
 	var (
 		nodes       = []*AppClient{}
+		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withPool != nil,
 		}
 	)
+	if _q.withPool != nil {
+		withFKs = true
+	}
+	if withFKs {
+		_spec.Node.Columns = append(_spec.Node.Columns, appclient.ForeignKeys...)
+	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*AppClient).scanValues(nil, columns)
 	}
@@ -402,10 +410,13 @@ func (_q *AppClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ap
 }
 
 func (_q *AppClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*AppClient, init func(*AppClient), assign func(*AppClient, *Pool)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*AppClient)
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*AppClient)
 	for i := range nodes {
-		fk := nodes[i].PoolID
+		if nodes[i].pool_clients == nil {
+			continue
+		}
+		fk := *nodes[i].pool_clients
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -422,7 +433,7 @@ func (_q *AppClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes 
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pool_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "pool_clients" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -441,7 +452,7 @@ func (_q *AppClientQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *AppClientQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
+	_spec := sqlgraph.NewQuerySpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -455,9 +466,6 @@ func (_q *AppClientQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != appclient.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withPool != nil {
-			_spec.Node.AddColumnOnce(appclient.FieldPoolID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

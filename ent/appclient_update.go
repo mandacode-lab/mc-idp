@@ -62,20 +62,6 @@ func (_u *AppClientUpdate) AppendAudiences(v []string) *AppClientUpdate {
 	return _u
 }
 
-// SetPoolID sets the "pool_id" field.
-func (_u *AppClientUpdate) SetPoolID(v string) *AppClientUpdate {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *AppClientUpdate) SetNillablePoolID(v *string) *AppClientUpdate {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
-	return _u
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (_u *AppClientUpdate) SetCreatedAt(v time.Time) *AppClientUpdate {
 	_u.mutation.SetCreatedAt(v)
@@ -93,6 +79,12 @@ func (_u *AppClientUpdate) SetNillableCreatedAt(v *time.Time) *AppClientUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AppClientUpdate) SetUpdatedAt(v time.Time) *AppClientUpdate {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_u *AppClientUpdate) SetPoolID(id int64) *AppClientUpdate {
+	_u.mutation.SetPoolID(id)
 	return _u
 }
 
@@ -165,7 +157,7 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -201,7 +193,7 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -214,7 +206,7 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -274,20 +266,6 @@ func (_u *AppClientUpdateOne) AppendAudiences(v []string) *AppClientUpdateOne {
 	return _u
 }
 
-// SetPoolID sets the "pool_id" field.
-func (_u *AppClientUpdateOne) SetPoolID(v string) *AppClientUpdateOne {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *AppClientUpdateOne) SetNillablePoolID(v *string) *AppClientUpdateOne {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
-	return _u
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (_u *AppClientUpdateOne) SetCreatedAt(v time.Time) *AppClientUpdateOne {
 	_u.mutation.SetCreatedAt(v)
@@ -305,6 +283,12 @@ func (_u *AppClientUpdateOne) SetNillableCreatedAt(v *time.Time) *AppClientUpdat
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AppClientUpdateOne) SetUpdatedAt(v time.Time) *AppClientUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_u *AppClientUpdateOne) SetPoolID(id int64) *AppClientUpdateOne {
+	_u.mutation.SetPoolID(id)
 	return _u
 }
 
@@ -390,7 +374,7 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "AppClient.id" for update`)}
@@ -443,7 +427,7 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -456,7 +440,7 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

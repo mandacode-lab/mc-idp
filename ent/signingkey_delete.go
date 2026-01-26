@@ -41,7 +41,7 @@ func (_d *SigningKeyDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *SigningKeyDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(entsigningkey.Table, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeString))
+	_spec := sqlgraph.NewDeleteSpec(entsigningkey.Table, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

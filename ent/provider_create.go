@@ -84,21 +84,15 @@ func (_c *ProviderCreate) SetNillableUpdatedAt(v *time.Time) *ProviderCreate {
 	return _c
 }
 
-// SetID sets the "id" field.
-func (_c *ProviderCreate) SetID(v string) *ProviderCreate {
-	_c.mutation.SetID(v)
-	return _c
-}
-
 // AddPoolProviderIDs adds the "pool_providers" edge to the PoolProvider entity by IDs.
-func (_c *ProviderCreate) AddPoolProviderIDs(ids ...string) *ProviderCreate {
+func (_c *ProviderCreate) AddPoolProviderIDs(ids ...int64) *ProviderCreate {
 	_c.mutation.AddPoolProviderIDs(ids...)
 	return _c
 }
 
 // AddPoolProviders adds the "pool_providers" edges to the PoolProvider entity.
 func (_c *ProviderCreate) AddPoolProviders(v ...*PoolProvider) *ProviderCreate {
-	ids := make([]string, len(v))
+	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -237,13 +231,8 @@ func (_c *ProviderCreate) sqlSave(ctx context.Context) (*Provider, error) {
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(string); ok {
-			_node.ID = id
-		} else {
-			return nil, fmt.Errorf("unexpected Provider.ID type: %T", _spec.ID.Value)
-		}
-	}
+	id := _spec.ID.Value.(int64)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -252,12 +241,8 @@ func (_c *ProviderCreate) sqlSave(ctx context.Context) (*Provider, error) {
 func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Provider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(entprovider.Table, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString))
+		_spec = sqlgraph.NewCreateSpec(entprovider.Table, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64))
 	)
-	if id, ok := _c.mutation.ID(); ok {
-		_node.ID = id
-		_spec.ID.Value = id
-	}
 	if value, ok := _c.mutation.ProviderID(); ok {
 		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
 		_node.ProviderID = value
@@ -290,7 +275,7 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -378,6 +363,10 @@ func (_c *ProviderCreateBulk) Save(ctx context.Context) ([]*Provider, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
+				}
 				mutation.done = true
 				return nodes[i], nil
 			})

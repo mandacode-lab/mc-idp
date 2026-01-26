@@ -56,12 +56,12 @@ func IDLTE(id int64) predicate.UserProvider {
 }
 
 // UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.
-func UserID(v string) predicate.UserProvider {
+func UserID(v int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldUserID, v))
 }
 
 // ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v string) predicate.UserProvider {
+func ProviderID(v int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
@@ -76,133 +76,43 @@ func CreatedAt(v time.Time) predicate.UserProvider {
 }
 
 // UserIDEQ applies the EQ predicate on the "user_id" field.
-func UserIDEQ(v string) predicate.UserProvider {
+func UserIDEQ(v int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldUserID, v))
 }
 
 // UserIDNEQ applies the NEQ predicate on the "user_id" field.
-func UserIDNEQ(v string) predicate.UserProvider {
+func UserIDNEQ(v int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNEQ(FieldUserID, v))
 }
 
 // UserIDIn applies the In predicate on the "user_id" field.
-func UserIDIn(vs ...string) predicate.UserProvider {
+func UserIDIn(vs ...int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldIn(FieldUserID, vs...))
 }
 
 // UserIDNotIn applies the NotIn predicate on the "user_id" field.
-func UserIDNotIn(vs ...string) predicate.UserProvider {
+func UserIDNotIn(vs ...int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNotIn(FieldUserID, vs...))
 }
 
-// UserIDGT applies the GT predicate on the "user_id" field.
-func UserIDGT(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldGT(FieldUserID, v))
-}
-
-// UserIDGTE applies the GTE predicate on the "user_id" field.
-func UserIDGTE(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldGTE(FieldUserID, v))
-}
-
-// UserIDLT applies the LT predicate on the "user_id" field.
-func UserIDLT(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldLT(FieldUserID, v))
-}
-
-// UserIDLTE applies the LTE predicate on the "user_id" field.
-func UserIDLTE(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldLTE(FieldUserID, v))
-}
-
-// UserIDContains applies the Contains predicate on the "user_id" field.
-func UserIDContains(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldContains(FieldUserID, v))
-}
-
-// UserIDHasPrefix applies the HasPrefix predicate on the "user_id" field.
-func UserIDHasPrefix(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldHasPrefix(FieldUserID, v))
-}
-
-// UserIDHasSuffix applies the HasSuffix predicate on the "user_id" field.
-func UserIDHasSuffix(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldHasSuffix(FieldUserID, v))
-}
-
-// UserIDEqualFold applies the EqualFold predicate on the "user_id" field.
-func UserIDEqualFold(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldEqualFold(FieldUserID, v))
-}
-
-// UserIDContainsFold applies the ContainsFold predicate on the "user_id" field.
-func UserIDContainsFold(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldContainsFold(FieldUserID, v))
-}
-
 // ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v string) predicate.UserProvider {
+func ProviderIDEQ(v int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
 // ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v string) predicate.UserProvider {
+func ProviderIDNEQ(v int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNEQ(FieldProviderID, v))
 }
 
 // ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...string) predicate.UserProvider {
+func ProviderIDIn(vs ...int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldIn(FieldProviderID, vs...))
 }
 
 // ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...string) predicate.UserProvider {
+func ProviderIDNotIn(vs ...int64) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNotIn(FieldProviderID, vs...))
-}
-
-// ProviderIDGT applies the GT predicate on the "provider_id" field.
-func ProviderIDGT(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldGT(FieldProviderID, v))
-}
-
-// ProviderIDGTE applies the GTE predicate on the "provider_id" field.
-func ProviderIDGTE(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldGTE(FieldProviderID, v))
-}
-
-// ProviderIDLT applies the LT predicate on the "provider_id" field.
-func ProviderIDLT(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldLT(FieldProviderID, v))
-}
-
-// ProviderIDLTE applies the LTE predicate on the "provider_id" field.
-func ProviderIDLTE(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldLTE(FieldProviderID, v))
-}
-
-// ProviderIDContains applies the Contains predicate on the "provider_id" field.
-func ProviderIDContains(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldContains(FieldProviderID, v))
-}
-
-// ProviderIDHasPrefix applies the HasPrefix predicate on the "provider_id" field.
-func ProviderIDHasPrefix(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldHasPrefix(FieldProviderID, v))
-}
-
-// ProviderIDHasSuffix applies the HasSuffix predicate on the "provider_id" field.
-func ProviderIDHasSuffix(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldHasSuffix(FieldProviderID, v))
-}
-
-// ProviderIDEqualFold applies the EqualFold predicate on the "provider_id" field.
-func ProviderIDEqualFold(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldEqualFold(FieldProviderID, v))
-}
-
-// ProviderIDContainsFold applies the ContainsFold predicate on the "provider_id" field.
-func ProviderIDContainsFold(v string) predicate.UserProvider {
-	return predicate.UserProvider(sql.FieldContainsFold(FieldProviderID, v))
 }
 
 // ProviderUIDEQ applies the EQ predicate on the "provider_uid" field.
