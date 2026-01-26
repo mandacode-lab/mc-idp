@@ -61,16 +61,6 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
 	}
 
-	// Generate InternalID using ULID
-	internalIDStr, err := s.rand.GenerateULID()
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
-	}
-	internalID, err := client.NewClientInternalID(internalIDStr)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create client internal ID", err)
-	}
-
 	// Generate ClientID
 	clientIDStr, err := s.rand.GenerateRandomString(32)
 	if err != nil {
@@ -103,23 +93,24 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	// Create client
 	now := time.Now()
 	newClient := client.NewClient(
-		internalID,
+		nil,
 		clientID,
 		encSecret,
 		cmd.Name,
 		cmd.Audiences,
-		poolEntity.InternalID(),
+		*poolEntity.InternalID(), // dereference pointer
 		now,
 		now,
 	)
 
-	if err := s.clientRepo.Create(ctx, newClient); err != nil {
+	createdClient, err := s.clientRepo.Create(ctx, newClient)
+	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to create client", err)
 	}
 
 	// Prepare result
 	return &CreateClientResult{
-		Client:    NewClientFromDomain(newClient),
+		Client:    NewClientFromDomain(createdClient),
 		RawSecret: secretBytes,
 	}, nil
 }

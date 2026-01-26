@@ -1,6 +1,7 @@
 package client
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
@@ -22,7 +23,7 @@ func NewClientFromDomain(c *client.Client) ClientView {
 	}
 
 	return ClientView{
-		PoolID:    string(c.PoolID()),
+		PoolID:    fmt.Sprintf("%d", c.PoolID()),
 		Name:      string(c.Name()),
 		ClientID:  string(c.ClientID()),
 		Audiences: audiences,
