@@ -14,8 +14,8 @@ type SigningKeyRepositoryListFilter struct {
 }
 
 type SigningKeyRepository interface {
-	Create(ctx context.Context, key *signingkey.SigningKey) error
-	CreateTx(ctx context.Context, tx Tx, key *signingkey.SigningKey) error
+	Create(ctx context.Context, key *signingkey.SigningKey) (*signingkey.SigningKey, error)
+	CreateTx(ctx context.Context, tx Tx, key *signingkey.SigningKey) (*signingkey.SigningKey, error)
 	Update(ctx context.Context, key signingkey.SigningKey) error
 	UpdateTx(ctx context.Context, tx Tx, key signingkey.SigningKey) error
 	Delete(ctx context.Context, keyID signingkey.KeyID) error

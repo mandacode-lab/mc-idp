@@ -19,8 +19,8 @@ type FullTokenPolicy struct {
 }
 
 type TokenPolicyRepository interface {
-	Create(ctx context.Context, tp *tokenpolicy.TokenPolicy) error
-	CreateTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) error
+	Create(ctx context.Context, tp *tokenpolicy.TokenPolicy) (*tokenpolicy.TokenPolicy, error)
+	CreateTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) (*tokenpolicy.TokenPolicy, error)
 	Update(ctx context.Context, tp *tokenpolicy.TokenPolicy) error
 	UpdateTx(ctx context.Context, tx Tx, tp *tokenpolicy.TokenPolicy) error
 	Delete(ctx context.Context, id tokenpolicy.TokenPolicyID) error
