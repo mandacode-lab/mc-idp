@@ -19,20 +19,20 @@ func NewDeleteUserHandler(service user.DeleteUserService) *DeleteUserHandler {
 }
 
 func (h *DeleteUserHandler) Handle(c *gin.Context) {
-	userIDStr := c.Param("id")
+	userIDStr := c.Param("user_id")
 	if userIDStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "user id is required"})
 		return
 	}
 
-	userID, err := appuser.NewUserInternalID(userIDStr)
+	subject, err := appuser.NewSubject(userIDStr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
 		return
 	}
 
 	cmd := user.DeleteUserCmd{
-		UserID: userID,
+		Subject: subject,
 	}
 
 	if err := h.service.Execute(c.Request.Context(), cmd); err != nil {

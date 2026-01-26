@@ -11,7 +11,7 @@ import (
 type ListUsersQuery struct {
 	SubjectContains *string `form:"subject_contains"`
 	PoolID          *string `form:"pool_id"`
-	Limit           *int    `form:"limit" binding:"omitempty,min=1"`
+	Limit           *int    `form:"limit" binding:"omitempty,min=1,max=100"`
 	Offset          *int    `form:"offset" binding:"omitempty,min=0"`
 }
 
