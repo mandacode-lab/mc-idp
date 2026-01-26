@@ -49,8 +49,7 @@ func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*
 		if p == nil {
 			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
 		}
-		id := p.InternalID()
-		internalPoolID = &id
+		internalPoolID = p.InternalID() // already returns a pointer
 	}
 
 	clients, err := s.clientRepo.List(ctx, repo.ListOptions{
