@@ -10,7 +10,7 @@ import (
 )
 
 type UpdateClientCmd struct {
-	ID        client.ClientInternalID
+	ID        client.ClientID
 	Name      *client.ClientName
 	Audiences *[]domain.Audience
 }
@@ -32,7 +32,7 @@ func NewUpdateClientService(clientRepo repo.ClientRepository) UpdateClientServic
 var _ UpdateClientService = (*updateClientService)(nil)
 
 func (s *updateClientService) Execute(ctx context.Context, cmd UpdateClientCmd) error {
-	c, err := s.clientRepo.FindByID(ctx, cmd.ID)
+	c, err := s.clientRepo.FindByClientID(ctx, cmd.ID)
 	if err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to find client", err)
 	}

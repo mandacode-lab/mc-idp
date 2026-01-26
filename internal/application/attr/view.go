@@ -17,9 +17,9 @@ type AttributeView struct {
 
 func NewAttributeFromDomain(a *attr.Attribute) AttributeView {
 	return AttributeView{
-		ID:        string(a.AttributeID()),
-		Name:      string(a.Name()),
-		DataType:  string(a.DataType()),
+		ID:        a.AttributeID().String(),
+		Name:      a.Name().String(),
+		DataType:  a.DataType().String(),
 		System:    a.System(),
 		CreatedAt: a.CreatedAt(),
 		UpdatedAt: a.UpdatedAt(),
