@@ -12,7 +12,6 @@ import (
 func (r *Repository) FindByID(ctx context.Context, id pool.PoolInternalID) (*pool.Pool, error) {
 	e, err := r.client.Pool.Query().
 		Where(entpool.ID(id.String())).
-		WithAttributes().
 		Only(ctx)
 
 	if err != nil {
@@ -29,7 +28,6 @@ func (r *Repository) FindByID(ctx context.Context, id pool.PoolInternalID) (*poo
 func (r *Repository) FindByPoolID(ctx context.Context, poolID pool.PoolID) (*pool.Pool, error) {
 	e, err := r.client.Pool.Query().
 		Where(entpool.PoolID(poolID.String())).
-		WithAttributes().
 		Only(ctx)
 
 	if err != nil {

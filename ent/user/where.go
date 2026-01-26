@@ -318,29 +318,6 @@ func HasPoolWith(preds ...predicate.Pool) predicate.User {
 	})
 }
 
-// HasAttributes applies the HasEdge predicate on the "attributes" edge.
-func HasAttributes() predicate.User {
-	return predicate.User(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, AttributesTable, AttributesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasAttributesWith applies the HasEdge predicate on the "attributes" edge with a given conditions (other predicates).
-func HasAttributesWith(preds ...predicate.UserAttribute) predicate.User {
-	return predicate.User(func(s *sql.Selector) {
-		step := newAttributesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasProviders applies the HasEdge predicate on the "providers" edge.
 func HasProviders() predicate.User {
 	return predicate.User(func(s *sql.Selector) {

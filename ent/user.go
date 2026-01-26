@@ -39,13 +39,11 @@ type User struct {
 type UserEdges struct {
 	// Pool holds the value of the pool edge.
 	Pool *Pool `json:"pool,omitempty"`
-	// Attributes holds the value of the attributes edge.
-	Attributes []*UserAttribute `json:"attributes,omitempty"`
 	// Providers holds the value of the providers edge.
 	Providers []*UserProvider `json:"providers,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [2]bool
 }
 
 // PoolOrErr returns the Pool value or an error if the edge
@@ -59,19 +57,10 @@ func (e UserEdges) PoolOrErr() (*Pool, error) {
 	return nil, &NotLoadedError{edge: "pool"}
 }
 
-// AttributesOrErr returns the Attributes value or an error if the edge
-// was not loaded in eager-loading.
-func (e UserEdges) AttributesOrErr() ([]*UserAttribute, error) {
-	if e.loadedTypes[1] {
-		return e.Attributes, nil
-	}
-	return nil, &NotLoadedError{edge: "attributes"}
-}
-
 // ProvidersOrErr returns the Providers value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) ProvidersOrErr() ([]*UserProvider, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[1] {
 		return e.Providers, nil
 	}
 	return nil, &NotLoadedError{edge: "providers"}
@@ -157,11 +146,6 @@ func (_m *User) Value(name string) (ent.Value, error) {
 // QueryPool queries the "pool" edge of the User entity.
 func (_m *User) QueryPool() *PoolQuery {
 	return NewUserClient(_m.config).QueryPool(_m)
-}
-
-// QueryAttributes queries the "attributes" edge of the User entity.
-func (_m *User) QueryAttributes() *UserAttributeQuery {
-	return NewUserClient(_m.config).QueryAttributes(_m)
 }
 
 // QueryProviders queries the "providers" edge of the User entity.

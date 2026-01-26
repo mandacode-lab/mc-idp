@@ -2,29 +2,28 @@ package user
 
 import (
 	"time"
-
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 )
 
-func (u *User) SetAttribute(attributeID attr.AttributeInternalID, value AttributeValue) {
-	now := time.Now()
-	attr := NewUserAttribute(attributeID, value, now, now)
-	u.attributes[attributeID] = attr
-	u.updatedAt = now
-}
-
-func (u *User) RemoveAttribute(attributeID attr.AttributeInternalID) {
-	delete(u.attributes, attributeID)
+func (u *User) AddRole(role Role) {
+	u.roles = append(u.roles, role)
 	u.updatedAt = time.Now()
 }
 
-func (u *User) GetAttribute(attributeID attr.AttributeInternalID) *UserAttribute {
-	if attr, exists := u.attributes[attributeID]; exists {
-		return &attr
+func (u *User) RemoveRole(role Role) {
+	for i, r := range u.roles {
+		if r == role {
+			u.roles = append(u.roles[:i], u.roles[i+1:]...)
+			break
+		}
 	}
-	return nil
+	u.updatedAt = time.Now()
 }
 
-func (u *User) GetAttributes() map[attr.AttributeInternalID]UserAttribute {
-	return u.attributes
+func (u *User) HasRole(role Role) bool {
+	for _, r := range u.roles {
+		if r == role {
+			return true
+		}
+	}
+	return false
 }

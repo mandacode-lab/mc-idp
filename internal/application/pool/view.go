@@ -6,12 +6,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
-type PoolAttributeView struct {
-	AttributeID string
-	Required    bool
-	Mutable     bool
-}
-
 type PoolView struct {
 	ID          string
 	Name        string
@@ -19,22 +13,6 @@ type PoolView struct {
 	Issuer      string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
-}
-
-func NewPoolAttributeFromDomain(pa *pool.PoolAttribute) PoolAttributeView {
-	return PoolAttributeView{
-		AttributeID: string(pa.AttributeID()),
-		Required:    pa.Required(),
-		Mutable:     pa.Mutable(),
-	}
-}
-
-func NewPoolAttributeSliceFromDomain(attrs []*pool.PoolAttribute) []PoolAttributeView {
-	views := make([]PoolAttributeView, len(attrs))
-	for i, attr := range attrs {
-		views[i] = NewPoolAttributeFromDomain(attr)
-	}
-	return views
 }
 
 func NewPoolFromDomain(p *pool.Pool) PoolView {

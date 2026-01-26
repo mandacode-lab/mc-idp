@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolattribute"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
@@ -97,21 +96,6 @@ func (_c *PoolCreate) SetNillableUpdatedAt(v *time.Time) *PoolCreate {
 func (_c *PoolCreate) SetID(v string) *PoolCreate {
 	_c.mutation.SetID(v)
 	return _c
-}
-
-// AddAttributeIDs adds the "attributes" edge to the PoolAttribute entity by IDs.
-func (_c *PoolCreate) AddAttributeIDs(ids ...int64) *PoolCreate {
-	_c.mutation.AddAttributeIDs(ids...)
-	return _c
-}
-
-// AddAttributes adds the "attributes" edges to the PoolAttribute entity.
-func (_c *PoolCreate) AddAttributes(v ...*PoolAttribute) *PoolCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAttributeIDs(ids...)
 }
 
 // AddProviderIDs adds the "providers" edge to the PoolProvider entity by IDs.
@@ -301,22 +285,6 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(pool.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
-	}
-	if nodes := _c.mutation.AttributesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   pool.AttributesTable,
-			Columns: []string{pool.AttributesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolattribute.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ProvidersIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

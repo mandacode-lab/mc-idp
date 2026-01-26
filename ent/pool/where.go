@@ -455,29 +455,6 @@ func UpdatedAtLTE(v time.Time) predicate.Pool {
 	return predicate.Pool(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// HasAttributes applies the HasEdge predicate on the "attributes" edge.
-func HasAttributes() predicate.Pool {
-	return predicate.Pool(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, AttributesTable, AttributesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasAttributesWith applies the HasEdge predicate on the "attributes" edge with a given conditions (other predicates).
-func HasAttributesWith(preds ...predicate.PoolAttribute) predicate.Pool {
-	return predicate.Pool(func(s *sql.Selector) {
-		step := newAttributesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasProviders applies the HasEdge predicate on the "providers" edge.
 func HasProviders() predicate.Pool {
 	return predicate.Pool(func(s *sql.Selector) {

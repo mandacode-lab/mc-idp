@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
 
@@ -83,21 +82,6 @@ func (_u *PoolProviderUpdate) SetPool(v *Pool) *PoolProviderUpdate {
 	return _u.SetPoolID(v.ID)
 }
 
-// AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_u *PoolProviderUpdate) AddAttributeMappingIDs(ids ...int64) *PoolProviderUpdate {
-	_u.mutation.AddAttributeMappingIDs(ids...)
-	return _u
-}
-
-// AddAttributeMappings adds the "attribute_mappings" edges to the PoolProviderAttrMapping entity.
-func (_u *PoolProviderUpdate) AddAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAttributeMappingIDs(ids...)
-}
-
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_u *PoolProviderUpdate) Mutation() *PoolProviderMutation {
 	return _u.mutation
@@ -107,27 +91,6 @@ func (_u *PoolProviderUpdate) Mutation() *PoolProviderMutation {
 func (_u *PoolProviderUpdate) ClearPool() *PoolProviderUpdate {
 	_u.mutation.ClearPool()
 	return _u
-}
-
-// ClearAttributeMappings clears all "attribute_mappings" edges to the PoolProviderAttrMapping entity.
-func (_u *PoolProviderUpdate) ClearAttributeMappings() *PoolProviderUpdate {
-	_u.mutation.ClearAttributeMappings()
-	return _u
-}
-
-// RemoveAttributeMappingIDs removes the "attribute_mappings" edge to PoolProviderAttrMapping entities by IDs.
-func (_u *PoolProviderUpdate) RemoveAttributeMappingIDs(ids ...int64) *PoolProviderUpdate {
-	_u.mutation.RemoveAttributeMappingIDs(ids...)
-	return _u
-}
-
-// RemoveAttributeMappings removes "attribute_mappings" edges to PoolProviderAttrMapping entities.
-func (_u *PoolProviderUpdate) RemoveAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAttributeMappingIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -227,51 +190,6 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.AttributeMappingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAttributeMappingsIDs(); len(nodes) > 0 && !_u.mutation.AttributeMappingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AttributeMappingsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{poolprovider.Label}
@@ -345,21 +263,6 @@ func (_u *PoolProviderUpdateOne) SetPool(v *Pool) *PoolProviderUpdateOne {
 	return _u.SetPoolID(v.ID)
 }
 
-// AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_u *PoolProviderUpdateOne) AddAttributeMappingIDs(ids ...int64) *PoolProviderUpdateOne {
-	_u.mutation.AddAttributeMappingIDs(ids...)
-	return _u
-}
-
-// AddAttributeMappings adds the "attribute_mappings" edges to the PoolProviderAttrMapping entity.
-func (_u *PoolProviderUpdateOne) AddAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAttributeMappingIDs(ids...)
-}
-
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_u *PoolProviderUpdateOne) Mutation() *PoolProviderMutation {
 	return _u.mutation
@@ -369,27 +272,6 @@ func (_u *PoolProviderUpdateOne) Mutation() *PoolProviderMutation {
 func (_u *PoolProviderUpdateOne) ClearPool() *PoolProviderUpdateOne {
 	_u.mutation.ClearPool()
 	return _u
-}
-
-// ClearAttributeMappings clears all "attribute_mappings" edges to the PoolProviderAttrMapping entity.
-func (_u *PoolProviderUpdateOne) ClearAttributeMappings() *PoolProviderUpdateOne {
-	_u.mutation.ClearAttributeMappings()
-	return _u
-}
-
-// RemoveAttributeMappingIDs removes the "attribute_mappings" edge to PoolProviderAttrMapping entities by IDs.
-func (_u *PoolProviderUpdateOne) RemoveAttributeMappingIDs(ids ...int64) *PoolProviderUpdateOne {
-	_u.mutation.RemoveAttributeMappingIDs(ids...)
-	return _u
-}
-
-// RemoveAttributeMappings removes "attribute_mappings" edges to PoolProviderAttrMapping entities.
-func (_u *PoolProviderUpdateOne) RemoveAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAttributeMappingIDs(ids...)
 }
 
 // Where appends a list predicates to the PoolProviderUpdate builder.
@@ -512,51 +394,6 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AttributeMappingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAttributeMappingsIDs(); len(nodes) > 0 && !_u.mutation.AttributeMappingsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AttributeMappingsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

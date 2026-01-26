@@ -21,18 +21,6 @@ func (f AppClientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AppClientMutation", m)
 }
 
-// The AttributeFunc type is an adapter to allow the use of ordinary
-// function as Attribute mutator.
-type AttributeFunc func(context.Context, *ent.AttributeMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AttributeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AttributeMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AttributeMutation", m)
-}
-
 // The OIDCProviderFunc type is an adapter to allow the use of ordinary
 // function as OIDCProvider mutator.
 type OIDCProviderFunc func(context.Context, *ent.OIDCProviderMutation) (ent.Value, error)
@@ -57,18 +45,6 @@ func (f PoolFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolMutation", m)
 }
 
-// The PoolAttributeFunc type is an adapter to allow the use of ordinary
-// function as PoolAttribute mutator.
-type PoolAttributeFunc func(context.Context, *ent.PoolAttributeMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f PoolAttributeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.PoolAttributeMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolAttributeMutation", m)
-}
-
 // The PoolProviderFunc type is an adapter to allow the use of ordinary
 // function as PoolProvider mutator.
 type PoolProviderFunc func(context.Context, *ent.PoolProviderMutation) (ent.Value, error)
@@ -79,18 +55,6 @@ func (f PoolProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolProviderMutation", m)
-}
-
-// The PoolProviderAttrMappingFunc type is an adapter to allow the use of ordinary
-// function as PoolProviderAttrMapping mutator.
-type PoolProviderAttrMappingFunc func(context.Context, *ent.PoolProviderAttrMappingMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f PoolProviderAttrMappingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.PoolProviderAttrMappingMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolProviderAttrMappingMutation", m)
 }
 
 // The ProviderFunc type is an adapter to allow the use of ordinary
@@ -139,18 +103,6 @@ func (f UserFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserMutation", m)
-}
-
-// The UserAttributeFunc type is an adapter to allow the use of ordinary
-// function as UserAttribute mutator.
-type UserAttributeFunc func(context.Context, *ent.UserAttributeMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f UserAttributeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.UserAttributeMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserAttributeMutation", m)
 }
 
 // The UserProviderFunc type is an adapter to allow the use of ordinary

@@ -40,29 +40,6 @@ var (
 			},
 		},
 	}
-	// AttributesColumns holds the columns for the "attributes" table.
-	AttributesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString},
-		{Name: "attribute_id", Type: field.TypeString, Unique: true},
-		{Name: "name", Type: field.TypeString},
-		{Name: "data_type", Type: field.TypeEnum, Enums: []string{"STRING", "INT", "FLOAT", "BOOLEAN"}},
-		{Name: "system", Type: field.TypeBool, Default: false},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-	}
-	// AttributesTable holds the schema information for the "attributes" table.
-	AttributesTable = &schema.Table{
-		Name:       "attributes",
-		Columns:    AttributesColumns,
-		PrimaryKey: []*schema.Column{AttributesColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "attribute_attribute_id",
-				Unique:  true,
-				Columns: []*schema.Column{AttributesColumns[1]},
-			},
-		},
-	}
 	// OidcProvidersColumns holds the columns for the "oidc_providers" table.
 	OidcProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -122,41 +99,6 @@ var (
 			},
 		},
 	}
-	// PoolAttributesColumns holds the columns for the "pool_attributes" table.
-	PoolAttributesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "required", Type: field.TypeBool, Default: false},
-		{Name: "mutable", Type: field.TypeBool, Default: false},
-		{Name: "attribute_id", Type: field.TypeString},
-		{Name: "pool_id", Type: field.TypeString},
-	}
-	// PoolAttributesTable holds the schema information for the "pool_attributes" table.
-	PoolAttributesTable = &schema.Table{
-		Name:       "pool_attributes",
-		Columns:    PoolAttributesColumns,
-		PrimaryKey: []*schema.Column{PoolAttributesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "pool_attributes_attributes_pool_attributes",
-				Columns:    []*schema.Column{PoolAttributesColumns[3]},
-				RefColumns: []*schema.Column{AttributesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "pool_attributes_pools_attributes",
-				Columns:    []*schema.Column{PoolAttributesColumns[4]},
-				RefColumns: []*schema.Column{PoolsColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "poolattribute_pool_id_attribute_id",
-				Unique:  true,
-				Columns: []*schema.Column{PoolAttributesColumns[4], PoolAttributesColumns[3]},
-			},
-		},
-	}
 	// PoolProvidersColumns holds the columns for the "pool_providers" table.
 	PoolProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -190,40 +132,6 @@ var (
 				Name:    "poolprovider_pool_id_provider_id",
 				Unique:  true,
 				Columns: []*schema.Column{PoolProvidersColumns[4], PoolProvidersColumns[5]},
-			},
-		},
-	}
-	// PoolProviderAttrMappingsColumns holds the columns for the "pool_provider_attr_mappings" table.
-	PoolProviderAttrMappingsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "provider_attr_name", Type: field.TypeString},
-		{Name: "attribute_id", Type: field.TypeString},
-		{Name: "pool_provider_id", Type: field.TypeString},
-	}
-	// PoolProviderAttrMappingsTable holds the schema information for the "pool_provider_attr_mappings" table.
-	PoolProviderAttrMappingsTable = &schema.Table{
-		Name:       "pool_provider_attr_mappings",
-		Columns:    PoolProviderAttrMappingsColumns,
-		PrimaryKey: []*schema.Column{PoolProviderAttrMappingsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "pool_provider_attr_mappings_attributes_pool_provider_mappings",
-				Columns:    []*schema.Column{PoolProviderAttrMappingsColumns[2]},
-				RefColumns: []*schema.Column{AttributesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "pool_provider_attr_mappings_pool_providers_attribute_mappings",
-				Columns:    []*schema.Column{PoolProviderAttrMappingsColumns[3]},
-				RefColumns: []*schema.Column{PoolProvidersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "poolproviderattrmapping_pool_provider_id_attribute_id",
-				Unique:  true,
-				Columns: []*schema.Column{PoolProviderAttrMappingsColumns[3], PoolProviderAttrMappingsColumns[2]},
 			},
 		},
 	}
@@ -352,42 +260,6 @@ var (
 			},
 		},
 	}
-	// UserAttributesColumns holds the columns for the "user_attributes" table.
-	UserAttributesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "value", Type: field.TypeString},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "attribute_id", Type: field.TypeString},
-		{Name: "user_id", Type: field.TypeString},
-	}
-	// UserAttributesTable holds the schema information for the "user_attributes" table.
-	UserAttributesTable = &schema.Table{
-		Name:       "user_attributes",
-		Columns:    UserAttributesColumns,
-		PrimaryKey: []*schema.Column{UserAttributesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "user_attributes_attributes_user_attributes",
-				Columns:    []*schema.Column{UserAttributesColumns[4]},
-				RefColumns: []*schema.Column{AttributesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "user_attributes_users_attributes",
-				Columns:    []*schema.Column{UserAttributesColumns[5]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "userattribute_user_id_attribute_id",
-				Unique:  true,
-				Columns: []*schema.Column{UserAttributesColumns[5], UserAttributesColumns[4]},
-			},
-		},
-	}
 	// UserProvidersColumns holds the columns for the "user_providers" table.
 	UserProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -431,17 +303,13 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AppClientsTable,
-		AttributesTable,
 		OidcProvidersTable,
 		PoolsTable,
-		PoolAttributesTable,
 		PoolProvidersTable,
-		PoolProviderAttrMappingsTable,
 		ProvidersTable,
 		SigningKeysTable,
 		TokenPoliciesTable,
 		UsersTable,
-		UserAttributesTable,
 		UserProvidersTable,
 	}
 )
@@ -449,17 +317,11 @@ var (
 func init() {
 	AppClientsTable.ForeignKeys[0].RefTable = PoolsTable
 	OidcProvidersTable.ForeignKeys[0].RefTable = ProvidersTable
-	PoolAttributesTable.ForeignKeys[0].RefTable = AttributesTable
-	PoolAttributesTable.ForeignKeys[1].RefTable = PoolsTable
 	PoolProvidersTable.ForeignKeys[0].RefTable = PoolsTable
 	PoolProvidersTable.ForeignKeys[1].RefTable = ProvidersTable
-	PoolProviderAttrMappingsTable.ForeignKeys[0].RefTable = AttributesTable
-	PoolProviderAttrMappingsTable.ForeignKeys[1].RefTable = PoolProvidersTable
 	TokenPoliciesTable.ForeignKeys[0].RefTable = PoolsTable
 	TokenPoliciesTable.ForeignKeys[1].RefTable = SigningKeysTable
 	UsersTable.ForeignKeys[0].RefTable = PoolsTable
-	UserAttributesTable.ForeignKeys[0].RefTable = AttributesTable
-	UserAttributesTable.ForeignKeys[1].RefTable = UsersTable
 	UserProvidersTable.ForeignKeys[0].RefTable = ProvidersTable
 	UserProvidersTable.ForeignKeys[1].RefTable = UsersTable
 }

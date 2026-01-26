@@ -29,7 +29,10 @@ type createPoolService struct {
 	randGen  rand.Generator
 }
 
-func NewCreatePoolService(poolRepo repo.PoolRepository, randGen rand.Generator) CreatePoolService {
+func NewCreatePoolService(
+	poolRepo repo.PoolRepository,
+	randGen rand.Generator,
+) CreatePoolService {
 	return &createPoolService{
 		poolRepo: poolRepo,
 		randGen:  randGen,
@@ -39,31 +42,26 @@ func NewCreatePoolService(poolRepo repo.PoolRepository, randGen rand.Generator) 
 var _ CreatePoolService = (*createPoolService)(nil)
 
 func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*CreatePoolResult, error) {
+	// Generate IDs
 	internalIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
 	}
+
 	poolIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate pool ID", err)
 	}
 
 	now := time.Now()
-	internalID, err := pool.NewPoolInternalID(internalIDStr)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool internal ID", err)
-	}
-	poolID, err := pool.NewPoolID(poolIDStr)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool ID", err)
-	}
+	internalID := pool.PoolInternalID(internalIDStr)
+	publicID := pool.PoolID(poolIDStr)
 
 	newPool := pool.NewPool(
 		internalID,
-		poolID,
+		publicID,
 		cmd.Name,
 		cmd.Description,
-		[]pool.PoolAttribute{}, // attributes
 		cmd.Issuer,
 		now,
 		now,

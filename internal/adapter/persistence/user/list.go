@@ -10,8 +10,7 @@ import (
 
 // List lists users with pagination and filtering.
 func (r *Repository) List(ctx context.Context, opts repo.ListOptions, filter *repo.UserRepositoryListFilter) ([]*user.User, error) {
-	query := r.client.User.Query().
-		WithAttributes()
+	query := r.client.User.Query()
 
 	// Apply filters
 	if filter != nil {

@@ -40,7 +40,6 @@ func (User) Edges() []ent.Edge {
 			Field("pool_id").
 			Required().
 			Unique(),
-		edge.To("attributes", UserAttribute.Type),
 		edge.To("providers", UserProvider.Type),
 	}
 }

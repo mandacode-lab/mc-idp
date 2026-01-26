@@ -26,8 +26,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// EdgePool holds the string denoting the pool edge name in mutations.
 	EdgePool = "pool"
-	// EdgeAttributes holds the string denoting the attributes edge name in mutations.
-	EdgeAttributes = "attributes"
 	// EdgeProviders holds the string denoting the providers edge name in mutations.
 	EdgeProviders = "providers"
 	// Table holds the table name of the user in the database.
@@ -39,13 +37,6 @@ const (
 	PoolInverseTable = "pools"
 	// PoolColumn is the table column denoting the pool relation/edge.
 	PoolColumn = "pool_id"
-	// AttributesTable is the table that holds the attributes relation/edge.
-	AttributesTable = "user_attributes"
-	// AttributesInverseTable is the table name for the UserAttribute entity.
-	// It exists in this package in order to avoid circular dependency with the "userattribute" package.
-	AttributesInverseTable = "user_attributes"
-	// AttributesColumn is the table column denoting the attributes relation/edge.
-	AttributesColumn = "user_id"
 	// ProvidersTable is the table that holds the providers relation/edge.
 	ProvidersTable = "user_providers"
 	// ProvidersInverseTable is the table name for the UserProvider entity.
@@ -121,20 +112,6 @@ func ByPoolField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByAttributesCount orders the results by attributes count.
-func ByAttributesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAttributesStep(), opts...)
-	}
-}
-
-// ByAttributes orders the results by attributes terms.
-func ByAttributes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAttributesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByProvidersCount orders the results by providers count.
 func ByProvidersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -153,13 +130,6 @@ func newPoolStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PoolInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, PoolTable, PoolColumn),
-	)
-}
-func newAttributesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AttributesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AttributesTable, AttributesColumn),
 	)
 }
 func newProvidersStep() *sqlgraph.Step {

@@ -39,7 +39,6 @@ func (Pool) Fields() []ent.Field {
 // Edges of the Pool.
 func (Pool) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("attributes", PoolAttribute.Type),
 		edge.To("providers", PoolProvider.Type),
 		edge.To("clients", AppClient.Type),
 		edge.To("users", User.Type),

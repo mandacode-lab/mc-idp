@@ -41,11 +41,9 @@ type PoolProviderEdges struct {
 	Pool *Pool `json:"pool,omitempty"`
 	// Provider holds the value of the provider edge.
 	Provider *Provider `json:"provider,omitempty"`
-	// AttributeMappings holds the value of the attribute_mappings edge.
-	AttributeMappings []*PoolProviderAttrMapping `json:"attribute_mappings,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [2]bool
 }
 
 // PoolOrErr returns the Pool value or an error if the edge
@@ -68,15 +66,6 @@ func (e PoolProviderEdges) ProviderOrErr() (*Provider, error) {
 		return nil, &NotFoundError{label: entprovider.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider"}
-}
-
-// AttributeMappingsOrErr returns the AttributeMappings value or an error if the edge
-// was not loaded in eager-loading.
-func (e PoolProviderEdges) AttributeMappingsOrErr() ([]*PoolProviderAttrMapping, error) {
-	if e.loadedTypes[2] {
-		return e.AttributeMappings, nil
-	}
-	return nil, &NotLoadedError{edge: "attribute_mappings"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -162,11 +151,6 @@ func (_m *PoolProvider) QueryPool() *PoolQuery {
 // QueryProvider queries the "provider" edge of the PoolProvider entity.
 func (_m *PoolProvider) QueryProvider() *ProviderQuery {
 	return NewPoolProviderClient(_m.config).QueryProvider(_m)
-}
-
-// QueryAttributeMappings queries the "attribute_mappings" edge of the PoolProvider entity.
-func (_m *PoolProvider) QueryAttributeMappings() *PoolProviderAttrMappingQuery {
-	return NewPoolProviderClient(_m.config).QueryAttributeMappings(_m)
 }
 
 // Update returns a builder for updating this PoolProvider.

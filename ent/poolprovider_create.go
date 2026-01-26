@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolproviderattrmapping"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 )
 
@@ -91,21 +90,6 @@ func (_c *PoolProviderCreate) SetPool(v *Pool) *PoolProviderCreate {
 // SetProvider sets the "provider" edge to the Provider entity.
 func (_c *PoolProviderCreate) SetProvider(v *Provider) *PoolProviderCreate {
 	return _c.SetProviderID(v.ID)
-}
-
-// AddAttributeMappingIDs adds the "attribute_mappings" edge to the PoolProviderAttrMapping entity by IDs.
-func (_c *PoolProviderCreate) AddAttributeMappingIDs(ids ...int64) *PoolProviderCreate {
-	_c.mutation.AddAttributeMappingIDs(ids...)
-	return _c
-}
-
-// AddAttributeMappings adds the "attribute_mappings" edges to the PoolProviderAttrMapping entity.
-func (_c *PoolProviderCreate) AddAttributeMappings(v ...*PoolProviderAttrMapping) *PoolProviderCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAttributeMappingIDs(ids...)
 }
 
 // Mutation returns the PoolProviderMutation object of the builder.
@@ -259,22 +243,6 @@ func (_c *PoolProviderCreate) createSpec() (*PoolProvider, *sqlgraph.CreateSpec)
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ProviderID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AttributeMappingsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   poolprovider.AttributeMappingsTable,
-			Columns: []string{poolprovider.AttributeMappingsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolproviderattrmapping.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

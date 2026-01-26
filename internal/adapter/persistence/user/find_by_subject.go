@@ -12,7 +12,6 @@ import (
 func (r *Repository) FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error) {
 	e, err := r.client.User.Query().
 		Where(entuser.Subject(subject.String())).
-		WithAttributes().
 		Only(ctx)
 
 	if err != nil {

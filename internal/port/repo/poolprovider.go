@@ -3,17 +3,10 @@ package repo
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/attr"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
-
-// PoolProviderAttributeView includes pool provider with its attribute definitions for validation
-type PoolProviderAttributeView struct {
-	PoolProvider     *poolprovider.PoolProvider
-	AttributeDetails map[attr.AttributeID]*attr.Attribute
-}
 
 type PoolProviderRepositoryListFilter struct {
 	PoolID     *pool.PoolInternalID
@@ -30,5 +23,4 @@ type PoolProviderRepository interface {
 	DeleteTx(ctx context.Context, tx Tx, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) error
 	FindByPoolID(ctx context.Context, poolID pool.PoolInternalID, opts ListOptions, filter *PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error)
 	FindByPoolAndProvider(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) (*poolprovider.PoolProvider, error)
-	FindByPoolAndProviderWithAttr(ctx context.Context, poolID pool.PoolInternalID, providerID provider.ProviderInternalID) (*PoolProviderAttributeView, error)
 }

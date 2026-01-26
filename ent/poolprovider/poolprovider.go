@@ -28,8 +28,6 @@ const (
 	EdgePool = "pool"
 	// EdgeProvider holds the string denoting the provider edge name in mutations.
 	EdgeProvider = "provider"
-	// EdgeAttributeMappings holds the string denoting the attribute_mappings edge name in mutations.
-	EdgeAttributeMappings = "attribute_mappings"
 	// Table holds the table name of the poolprovider in the database.
 	Table = "pool_providers"
 	// PoolTable is the table that holds the pool relation/edge.
@@ -46,13 +44,6 @@ const (
 	ProviderInverseTable = "providers"
 	// ProviderColumn is the table column denoting the provider relation/edge.
 	ProviderColumn = "provider_id"
-	// AttributeMappingsTable is the table that holds the attribute_mappings relation/edge.
-	AttributeMappingsTable = "pool_provider_attr_mappings"
-	// AttributeMappingsInverseTable is the table name for the PoolProviderAttrMapping entity.
-	// It exists in this package in order to avoid circular dependency with the "poolproviderattrmapping" package.
-	AttributeMappingsInverseTable = "pool_provider_attr_mappings"
-	// AttributeMappingsColumn is the table column denoting the attribute_mappings relation/edge.
-	AttributeMappingsColumn = "pool_provider_id"
 )
 
 // Columns holds all SQL columns for poolprovider fields.
@@ -132,20 +123,6 @@ func ByProviderField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newProviderStep(), sql.OrderByField(field, opts...))
 	}
 }
-
-// ByAttributeMappingsCount orders the results by attribute_mappings count.
-func ByAttributeMappingsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAttributeMappingsStep(), opts...)
-	}
-}
-
-// ByAttributeMappings orders the results by attribute_mappings terms.
-func ByAttributeMappings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAttributeMappingsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newPoolStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -158,12 +135,5 @@ func newProviderStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ProviderInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, ProviderTable, ProviderColumn),
-	)
-}
-func newAttributeMappingsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AttributeMappingsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AttributeMappingsTable, AttributeMappingsColumn),
 	)
 }
