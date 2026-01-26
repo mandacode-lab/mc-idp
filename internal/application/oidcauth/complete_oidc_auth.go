@@ -48,8 +48,8 @@ type completeOIDCAuthService struct {
 	oidcProvider          oidc.OIDCProvider
 	userRegComp           *usercomp.UserRegistrationComponent
 	encryptor             encrypt.Encryptor
-	accessTokenService    porttoken.AccessTokenService
-	refreshTokenService   porttoken.RefreshTokenService
+	accessTokenIssuer     porttoken.AccessTokenIssuer
+	refreshTokenIssuer    porttoken.RefreshTokenIssuer
 	refreshTokenStore     session.RefreshTokenStore
 }
 
@@ -65,8 +65,8 @@ func NewCompleteOIDCAuthService(
 	oidcProvider oidc.OIDCProvider,
 	userRegComp *usercomp.UserRegistrationComponent,
 	encryptor encrypt.Encryptor,
-	accessTokenService porttoken.AccessTokenService,
-	refreshTokenService porttoken.RefreshTokenService,
+	accessTokenIssuer porttoken.AccessTokenIssuer,
+	refreshTokenIssuer porttoken.RefreshTokenIssuer,
 	refreshTokenStore session.RefreshTokenStore,
 ) CompleteOIDCAuthService {
 	return &completeOIDCAuthService{
@@ -81,8 +81,8 @@ func NewCompleteOIDCAuthService(
 		oidcProvider:          oidcProvider,
 		userRegComp:           userRegComp,
 		encryptor:             encryptor,
-		accessTokenService:    accessTokenService,
-		refreshTokenService:   refreshTokenService,
+		accessTokenIssuer:     accessTokenIssuer,
+		refreshTokenIssuer:    refreshTokenIssuer,
 		refreshTokenStore:     refreshTokenStore,
 	}
 }
@@ -228,7 +228,8 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Issue access token
-	accessSigningKey := porttoken.SigningKey{
+	accessSigningKey := porttoken.ResolvedSigningKey{
+		KeyID:     accessPolicyView.CurrentSigningKey.KID(),
 		Algorithm: accessPolicyView.CurrentSigningKey.Algorithm(),
 		Secret:    accessSecret,
 	}
@@ -240,26 +241,21 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		PoolID:   authTx.PoolID,
 		Roles:    []user.Role{},
 	}
-	accessPolicy := porttoken.TokenPolicy{
-		TTL: accessPolicyView.TokenPolicy.Duration(),
-	}
-	accessToken, err := s.accessTokenService.Issue(accessSigningKey, accessClaims, accessPolicy)
+	accessToken, err := s.accessTokenIssuer.Issue(accessClaims, accessPolicyView.TokenPolicy, accessSigningKey)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
 	}
 
 	// Issue refresh token
-	refreshSigningKey := porttoken.SigningKey{
+	refreshSigningKey := porttoken.ResolvedSigningKey{
+		KeyID:     refreshPolicyView.CurrentSigningKey.KID(),
 		Algorithm: refreshPolicyView.CurrentSigningKey.Algorithm(),
 		Secret:    refreshSecret,
 	}
 	refreshClaims := porttoken.RefreshTokenClaims{
 		Subject: usr.Subject(),
 	}
-	refreshPolicy := porttoken.TokenPolicy{
-		TTL: refreshPolicyView.TokenPolicy.Duration(),
-	}
-	refreshToken, err := s.refreshTokenService.Issue(refreshSigningKey, refreshClaims, refreshPolicy)
+	refreshToken, err := s.refreshTokenIssuer.Issue(refreshClaims, refreshPolicyView.TokenPolicy, refreshSigningKey)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
 	}
