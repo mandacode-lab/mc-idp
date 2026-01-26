@@ -8,7 +8,7 @@ import (
 )
 
 type Profile struct {
-	internalID    ProfileInternalID
+	id            *ProfileInternalID
 	userID        user.UserInternalID
 	username      Username
 	email         *Email
@@ -17,13 +17,12 @@ type Profile struct {
 	fullName      *FullName
 	bio           *Bio
 	avatarURL     *AvatarURL
-	customAttrs   map[CustomAttributeKey]CustomAttributeValue
 	createdAt     time.Time
 	updatedAt     time.Time
 }
 
 func NewProfile(
-	internalID ProfileInternalID,
+	id *ProfileInternalID,
 	userID user.UserInternalID,
 	username Username,
 	email *Email,
@@ -32,12 +31,11 @@ func NewProfile(
 	fullName *FullName,
 	bio *Bio,
 	avatarURL *AvatarURL,
-	customAttrs map[CustomAttributeKey]CustomAttributeValue,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *Profile {
 	return &Profile{
-		internalID:    internalID,
+		id:            id,
 		userID:        userID,
 		username:      username,
 		email:         email,
@@ -46,29 +44,36 @@ func NewProfile(
 		fullName:      fullName,
 		bio:           bio,
 		avatarURL:     avatarURL,
-		customAttrs:   customAttrs,
 		createdAt:     createdAt,
 		updatedAt:     updatedAt,
 	}
 }
 
 // Getters
-func (p *Profile) InternalID() ProfileInternalID { return p.internalID }
-func (p *Profile) UserID() user.UserInternalID   { return p.userID }
-func (p *Profile) Username() Username            { return p.username }
-func (p *Profile) Email() *Email                 { return p.email }
-func (p *Profile) EmailVerified() bool           { return p.emailVerified }
-func (p *Profile) Nickname() *Nickname           { return p.nickname }
-func (p *Profile) FullName() *FullName           { return p.fullName }
-func (p *Profile) Bio() *Bio                     { return p.bio }
-func (p *Profile) AvatarURL() *AvatarURL         { return p.avatarURL }
-func (p *Profile) CustomAttributes() map[CustomAttributeKey]CustomAttributeValue {
-	return p.customAttrs
-}
-func (p *Profile) CreatedAt() time.Time { return p.createdAt }
-func (p *Profile) UpdatedAt() time.Time { return p.updatedAt }
+func (p *Profile) ID() *ProfileInternalID      { return p.id }
+func (p *Profile) UserID() user.UserInternalID { return p.userID }
+func (p *Profile) Username() Username          { return p.username }
+func (p *Profile) Email() *Email               { return p.email }
+func (p *Profile) EmailVerified() bool         { return p.emailVerified }
+func (p *Profile) Nickname() *Nickname         { return p.nickname }
+func (p *Profile) FullName() *FullName         { return p.fullName }
+func (p *Profile) Bio() *Bio                   { return p.bio }
+func (p *Profile) AvatarURL() *AvatarURL       { return p.avatarURL }
+func (p *Profile) CreatedAt() time.Time        { return p.createdAt }
+func (p *Profile) UpdatedAt() time.Time        { return p.updatedAt }
 
 type ProfileInternalID int64
+
+func (i ProfileInternalID) Int64() int64 {
+	return int64(i)
+}
+
+func NewProfileInternalID(value int64) (ProfileInternalID, error) {
+	if value <= 0 {
+		return 0, errors.New("profile internal ID must be positive")
+	}
+	return ProfileInternalID(value), nil
+}
 
 type Username string
 
@@ -122,22 +127,4 @@ func NewAvatarURL(url string) (AvatarURL, error) {
 		return "", errors.New("avatar URL cannot be empty")
 	}
 	return AvatarURL(url), nil
-}
-
-type CustomAttributeKey string
-
-func NewCustomAttributeKey(key string) (CustomAttributeKey, error) {
-	if key == "" {
-		return "", errors.New("custom attribute key cannot be empty")
-	}
-	return CustomAttributeKey(key), nil
-}
-
-type CustomAttributeValue string
-
-func NewCustomAttributeValue(value string) (CustomAttributeValue, error) {
-	if value == "" {
-		return "", errors.New("custom attribute value cannot be empty")
-	}
-	return CustomAttributeValue(value), nil
 }

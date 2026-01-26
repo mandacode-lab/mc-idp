@@ -8,24 +8,26 @@ import (
 )
 
 type User struct {
-	id        UserInternalID
+	id        *UserInternalID
 	subject   Subject
 	poolID    pool.PoolInternalID
 	roles     []Role
+	providers []UserProvider
 	createdAt time.Time
 	updatedAt time.Time
 }
 
 func NewUser(
-	internalID UserInternalID,
+	id *UserInternalID,
 	subject Subject,
 	poolID pool.PoolInternalID,
 	roles []Role,
+	providers []UserProvider,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *User {
 	return &User{
-		id:        internalID,
+		id:        id,
 		subject:   subject,
 		poolID:    poolID,
 		roles:     roles,
@@ -35,22 +37,23 @@ func NewUser(
 }
 
 // Getters
-func (u *User) InternalID() UserInternalID  { return u.id }
+func (u *User) ID() *UserInternalID         { return u.id }
 func (u *User) Subject() Subject            { return u.subject }
 func (u *User) PoolID() pool.PoolInternalID { return u.poolID }
 func (u *User) Roles() []Role               { return u.roles }
+func (u *User) Providers() []UserProvider   { return u.providers }
 func (u *User) CreatedAt() time.Time        { return u.createdAt }
 func (u *User) UpdatedAt() time.Time        { return u.updatedAt }
 
-type UserInternalID string
+type UserInternalID int64
 
-func (i UserInternalID) String() string {
-	return string(i)
+func (i UserInternalID) Int64() int64 {
+	return int64(i)
 }
 
-func NewUserInternalID(value string) (UserInternalID, error) {
-	if value == "" {
-		return "", errors.New("user internal ID cannot be empty")
+func NewUserInternalID(value int64) (UserInternalID, error) {
+	if value <= 0 {
+		return 0, errors.New("user internal ID must be positive")
 	}
 	return UserInternalID(value), nil
 }

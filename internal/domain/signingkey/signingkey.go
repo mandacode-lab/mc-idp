@@ -6,15 +6,51 @@ import (
 	"time"
 )
 
-type SigningKeyInternalID string
-
-func (i SigningKeyInternalID) String() string {
-	return string(i)
+// SigningKey represents a JWT signing key.
+type SigningKey struct {
+	id        *SigningKeyInternalID
+	kid       KeyID
+	algorithm KeyAlgorithm
+	secret    EncryptedSecret
+	public    *PublicKey
+	createdAt time.Time
 }
 
-func NewSigningKeyInternalID(value string) (SigningKeyInternalID, error) {
-	if value == "" {
-		return "", errors.New("signing key internal ID cannot be empty")
+func NewSigningKey(
+	id *SigningKeyInternalID,
+	kid KeyID,
+	algorithm KeyAlgorithm,
+	secret EncryptedSecret,
+	public *PublicKey,
+	createdAt time.Time,
+) *SigningKey {
+	return &SigningKey{
+		id:        id,
+		kid:       kid,
+		algorithm: algorithm,
+		secret:    secret,
+		public:    public,
+		createdAt: createdAt,
+	}
+}
+
+// Getters
+func (s *SigningKey) ID() *SigningKeyInternalID { return s.id }
+func (s *SigningKey) KID() KeyID                { return s.kid }
+func (s *SigningKey) Algorithm() KeyAlgorithm   { return s.algorithm }
+func (s *SigningKey) Secret() EncryptedSecret   { return s.secret }
+func (s *SigningKey) Public() *PublicKey        { return s.public }
+func (s *SigningKey) CreatedAt() time.Time      { return s.createdAt }
+
+type SigningKeyInternalID int64
+
+func (i SigningKeyInternalID) Int64() int64 {
+	return int64(i)
+}
+
+func NewSigningKeyInternalID(value int64) (SigningKeyInternalID, error) {
+	if value <= 0 {
+		return 0, errors.New("signing key internal ID must be positive")
 	}
 	return SigningKeyInternalID(value), nil
 }
@@ -97,39 +133,3 @@ func NewPublicKey(value []byte) (PublicKey, error) {
 	}
 	return PublicKey(value), nil
 }
-
-// SigningKey represents a JWT signing key.
-type SigningKey struct {
-	id        SigningKeyInternalID
-	kid       KeyID
-	algorithm KeyAlgorithm
-	secret    EncryptedSecret
-	public    *PublicKey
-	createdAt time.Time
-}
-
-func NewSigningKey(
-	internalID SigningKeyInternalID,
-	kid KeyID,
-	algorithm KeyAlgorithm,
-	secret EncryptedSecret,
-	public *PublicKey,
-	createdAt time.Time,
-) *SigningKey {
-	return &SigningKey{
-		id:        internalID,
-		kid:       kid,
-		algorithm: algorithm,
-		secret:    secret,
-		public:    public,
-		createdAt: createdAt,
-	}
-}
-
-// Getters
-func (s *SigningKey) InternalID() SigningKeyInternalID { return s.id }
-func (s *SigningKey) KID() KeyID                       { return s.kid }
-func (s *SigningKey) Algorithm() KeyAlgorithm          { return s.algorithm }
-func (s *SigningKey) Secret() EncryptedSecret          { return s.secret }
-func (s *SigningKey) Public() *PublicKey               { return s.public }
-func (s *SigningKey) CreatedAt() time.Time             { return s.createdAt }
