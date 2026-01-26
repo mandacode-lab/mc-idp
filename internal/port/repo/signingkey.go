@@ -20,5 +20,6 @@ type SigningKeyRepository interface {
 	UpdateTx(ctx context.Context, tx Tx, key signingkey.SigningKey) error
 	Delete(ctx context.Context, keyID signingkey.KeyID) error
 	DeleteTx(ctx context.Context, tx Tx, keyID signingkey.KeyID) error
-	Find(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error)
+	FindByID(ctx context.Context, id signingkey.SigningKeyInternalID) (*signingkey.SigningKey, error)
+	FindByKeyID(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error)
 }

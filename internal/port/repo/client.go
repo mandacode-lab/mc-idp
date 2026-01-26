@@ -13,8 +13,8 @@ type ClientRepositoryListFilter struct {
 }
 
 type ClientRepository interface {
-	Create(ctx context.Context, c *client.Client) error
-	CreateTx(ctx context.Context, tx Tx, c *client.Client) error
+	Create(ctx context.Context, c *client.Client) (*client.Client, error)
+	CreateTx(ctx context.Context, tx Tx, c *client.Client) (*client.Client, error)
 	Update(ctx context.Context, c *client.Client) error
 	UpdateTx(ctx context.Context, tx Tx, c *client.Client) error
 	Delete(ctx context.Context, clientID client.ClientID) error
