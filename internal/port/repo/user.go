@@ -14,8 +14,8 @@ type UserRepositoryListFilter struct {
 }
 
 type UserRepository interface {
-	Create(ctx context.Context, u *user.User) error
-	CreateTx(ctx context.Context, tx Tx, u *user.User) error
+	Create(ctx context.Context, u *user.User) (*user.User, error)
+	CreateTx(ctx context.Context, tx Tx, u *user.User) (*user.User, error)
 	Update(ctx context.Context, u *user.User) error
 	UpdateTx(ctx context.Context, tx Tx, u *user.User) error
 	Delete(ctx context.Context, subject user.Subject) error
