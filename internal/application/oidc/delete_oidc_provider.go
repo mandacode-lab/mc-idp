@@ -29,16 +29,7 @@ func NewDeleteOIDCProviderService(providerRepo repo.ProviderRepository) DeleteOI
 var _ DeleteOIDCProviderService = (*deleteOIDCProviderService)(nil)
 
 func (s *deleteOIDCProviderService) Execute(ctx context.Context, cmd DeleteOIDCProviderCmd) error {
-	// Find provider by public ID to get internal ID
-	provider, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
-	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find provider", err)
-	}
-	if provider == nil {
-		return merr.New(merr.ErrNotFound, "provider not found", nil)
-	}
-
-	if err := s.providerRepo.Delete(ctx, provider.InternalID()); err != nil {
+	if err := s.providerRepo.Delete(ctx, cmd.ProviderID); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to delete provider", err)
 	}
 	return nil
