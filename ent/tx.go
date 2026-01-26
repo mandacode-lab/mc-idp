@@ -20,6 +20,8 @@ type Tx struct {
 	Pool *PoolClient
 	// PoolProvider is the client for interacting with the PoolProvider builders.
 	PoolProvider *PoolProviderClient
+	// Profile is the client for interacting with the Profile builders.
+	Profile *ProfileClient
 	// Provider is the client for interacting with the Provider builders.
 	Provider *ProviderClient
 	// SigningKey is the client for interacting with the SigningKey builders.
@@ -165,6 +167,7 @@ func (tx *Tx) init() {
 	tx.OIDCProvider = NewOIDCProviderClient(tx.config)
 	tx.Pool = NewPoolClient(tx.config)
 	tx.PoolProvider = NewPoolProviderClient(tx.config)
+	tx.Profile = NewProfileClient(tx.config)
 	tx.Provider = NewProviderClient(tx.config)
 	tx.SigningKey = NewSigningKeyClient(tx.config)
 	tx.TokenPolicy = NewTokenPolicyClient(tx.config)

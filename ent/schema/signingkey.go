@@ -18,7 +18,6 @@ type SigningKey struct {
 // Fields of the SigningKey.
 func (SigningKey) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("id"),
 		field.String("key_id").
 			NotEmpty().
 			Immutable().

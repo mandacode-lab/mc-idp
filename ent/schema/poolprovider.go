@@ -17,9 +17,9 @@ type PoolProvider struct {
 // Fields of the PoolProvider.
 func (PoolProvider) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("id"),
-		field.String("pool_id"),
-		field.String("provider_id").
+		field.Int64("pool_id").
+			Immutable(),
+		field.Int64("provider_id").
 			Immutable(),
 		field.Bool("enabled").
 			Default(true),
@@ -36,14 +36,15 @@ func (PoolProvider) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("pool", Pool.Type).
 			Ref("providers").
-			Field("pool_id").
 			Required().
-			Unique(),
+			Field("pool_id").
+			Unique().
+			Immutable(),
 		edge.From("provider", Provider.Type).
 			Ref("pool_providers").
-			Field("provider_id").
 			Required().
 			Unique().
+			Field("provider_id").
 			Immutable(),
 	}
 }

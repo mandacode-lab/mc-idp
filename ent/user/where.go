@@ -11,68 +11,53 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id string) predicate.User {
+func ID(id int64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id string) predicate.User {
+func IDEQ(id int64) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id string) predicate.User {
+func IDNEQ(id int64) predicate.User {
 	return predicate.User(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...string) predicate.User {
+func IDIn(ids ...int64) predicate.User {
 	return predicate.User(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...string) predicate.User {
+func IDNotIn(ids ...int64) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id string) predicate.User {
+func IDGT(id int64) predicate.User {
 	return predicate.User(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id string) predicate.User {
+func IDGTE(id int64) predicate.User {
 	return predicate.User(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id string) predicate.User {
+func IDLT(id int64) predicate.User {
 	return predicate.User(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id string) predicate.User {
+func IDLTE(id int64) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldID, id))
-}
-
-// IDEqualFold applies the EqualFold predicate on the ID field.
-func IDEqualFold(id string) predicate.User {
-	return predicate.User(sql.FieldEqualFold(FieldID, id))
-}
-
-// IDContainsFold applies the ContainsFold predicate on the ID field.
-func IDContainsFold(id string) predicate.User {
-	return predicate.User(sql.FieldContainsFold(FieldID, id))
 }
 
 // Subject applies equality check predicate on the "subject" field. It's identical to SubjectEQ.
 func Subject(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldSubject, v))
-}
-
-// PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
-func PoolID(v string) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldPoolID, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -148,71 +133,6 @@ func SubjectEqualFold(v string) predicate.User {
 // SubjectContainsFold applies the ContainsFold predicate on the "subject" field.
 func SubjectContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldSubject, v))
-}
-
-// PoolIDEQ applies the EQ predicate on the "pool_id" field.
-func PoolIDEQ(v string) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldPoolID, v))
-}
-
-// PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
-func PoolIDNEQ(v string) predicate.User {
-	return predicate.User(sql.FieldNEQ(FieldPoolID, v))
-}
-
-// PoolIDIn applies the In predicate on the "pool_id" field.
-func PoolIDIn(vs ...string) predicate.User {
-	return predicate.User(sql.FieldIn(FieldPoolID, vs...))
-}
-
-// PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
-func PoolIDNotIn(vs ...string) predicate.User {
-	return predicate.User(sql.FieldNotIn(FieldPoolID, vs...))
-}
-
-// PoolIDGT applies the GT predicate on the "pool_id" field.
-func PoolIDGT(v string) predicate.User {
-	return predicate.User(sql.FieldGT(FieldPoolID, v))
-}
-
-// PoolIDGTE applies the GTE predicate on the "pool_id" field.
-func PoolIDGTE(v string) predicate.User {
-	return predicate.User(sql.FieldGTE(FieldPoolID, v))
-}
-
-// PoolIDLT applies the LT predicate on the "pool_id" field.
-func PoolIDLT(v string) predicate.User {
-	return predicate.User(sql.FieldLT(FieldPoolID, v))
-}
-
-// PoolIDLTE applies the LTE predicate on the "pool_id" field.
-func PoolIDLTE(v string) predicate.User {
-	return predicate.User(sql.FieldLTE(FieldPoolID, v))
-}
-
-// PoolIDContains applies the Contains predicate on the "pool_id" field.
-func PoolIDContains(v string) predicate.User {
-	return predicate.User(sql.FieldContains(FieldPoolID, v))
-}
-
-// PoolIDHasPrefix applies the HasPrefix predicate on the "pool_id" field.
-func PoolIDHasPrefix(v string) predicate.User {
-	return predicate.User(sql.FieldHasPrefix(FieldPoolID, v))
-}
-
-// PoolIDHasSuffix applies the HasSuffix predicate on the "pool_id" field.
-func PoolIDHasSuffix(v string) predicate.User {
-	return predicate.User(sql.FieldHasSuffix(FieldPoolID, v))
-}
-
-// PoolIDEqualFold applies the EqualFold predicate on the "pool_id" field.
-func PoolIDEqualFold(v string) predicate.User {
-	return predicate.User(sql.FieldEqualFold(FieldPoolID, v))
-}
-
-// PoolIDContainsFold applies the ContainsFold predicate on the "pool_id" field.
-func PoolIDContainsFold(v string) predicate.User {
-	return predicate.User(sql.FieldContainsFold(FieldPoolID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -310,6 +230,29 @@ func HasPool() predicate.User {
 func HasPoolWith(preds ...predicate.Pool) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newPoolStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasProfile applies the HasEdge predicate on the "profile" edge.
+func HasProfile() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, ProfileTable, ProfileColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasProfileWith applies the HasEdge predicate on the "profile" edge with a given conditions (other predicates).
+func HasProfileWith(preds ...predicate.Profile) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newProfileStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -20,9 +20,9 @@ type UserProvider struct {
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
 	// UserID holds the value of the "user_id" field.
-	UserID string `json:"user_id,omitempty"`
+	UserID int64 `json:"user_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
-	ProviderID string `json:"provider_id,omitempty"`
+	ProviderID int64 `json:"provider_id,omitempty"`
 	// ProviderUID holds the value of the "provider_uid" field.
 	ProviderUID string `json:"provider_uid,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -71,9 +71,9 @@ func (*UserProvider) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case userprovider.FieldID:
+		case userprovider.FieldID, userprovider.FieldUserID, userprovider.FieldProviderID:
 			values[i] = new(sql.NullInt64)
-		case userprovider.FieldUserID, userprovider.FieldProviderID, userprovider.FieldProviderUID:
+		case userprovider.FieldProviderUID:
 			values[i] = new(sql.NullString)
 		case userprovider.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -99,16 +99,16 @@ func (_m *UserProvider) assignValues(columns []string, values []any) error {
 			}
 			_m.ID = int64(value.Int64)
 		case userprovider.FieldUserID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field user_id", values[i])
 			} else if value.Valid {
-				_m.UserID = value.String
+				_m.UserID = value.Int64
 			}
 		case userprovider.FieldProviderID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
-				_m.ProviderID = value.String
+				_m.ProviderID = value.Int64
 			}
 		case userprovider.FieldProviderUID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -169,10 +169,10 @@ func (_m *UserProvider) String() string {
 	builder.WriteString("UserProvider(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("user_id=")
-	builder.WriteString(_m.UserID)
+	builder.WriteString(fmt.Sprintf("%v", _m.UserID))
 	builder.WriteString(", ")
 	builder.WriteString("provider_id=")
-	builder.WriteString(_m.ProviderID)
+	builder.WriteString(fmt.Sprintf("%v", _m.ProviderID))
 	builder.WriteString(", ")
 	builder.WriteString("provider_uid=")
 	builder.WriteString(_m.ProviderUID)

@@ -20,13 +20,13 @@ import (
 type TokenPolicy struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID string `json:"id,omitempty"`
+	ID int64 `json:"id,omitempty"`
 	// PolicyID holds the value of the "policy_id" field.
 	PolicyID string `json:"policy_id,omitempty"`
+	// PoolID holds the value of the "pool_id" field.
+	PoolID int64 `json:"pool_id,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
-	// PoolID holds the value of the "pool_id" field.
-	PoolID string `json:"pool_id,omitempty"`
 	// TokenType holds the value of the "token_type" field.
 	TokenType tokenpolicy.TokenType `json:"token_type,omitempty"`
 	// Audiences holds the value of the "audiences" field.
@@ -34,7 +34,7 @@ type TokenPolicy struct {
 	// Token duration in nanoseconds
 	Duration int64 `json:"duration,omitempty"`
 	// CurrentKeyID holds the value of the "current_key_id" field.
-	CurrentKeyID *string `json:"current_key_id,omitempty"`
+	CurrentKeyID *int64 `json:"current_key_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -85,9 +85,9 @@ func (*TokenPolicy) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case enttokenpolicy.FieldAudiences:
 			values[i] = new([]byte)
-		case enttokenpolicy.FieldDuration:
+		case enttokenpolicy.FieldID, enttokenpolicy.FieldPoolID, enttokenpolicy.FieldDuration, enttokenpolicy.FieldCurrentKeyID:
 			values[i] = new(sql.NullInt64)
-		case enttokenpolicy.FieldID, enttokenpolicy.FieldPolicyID, enttokenpolicy.FieldName, enttokenpolicy.FieldPoolID, enttokenpolicy.FieldTokenType, enttokenpolicy.FieldCurrentKeyID:
+		case enttokenpolicy.FieldPolicyID, enttokenpolicy.FieldName, enttokenpolicy.FieldTokenType:
 			values[i] = new(sql.NullString)
 		case enttokenpolicy.FieldCreatedAt, enttokenpolicy.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -107,28 +107,28 @@ func (_m *TokenPolicy) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case enttokenpolicy.FieldID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field id", values[i])
-			} else if value.Valid {
-				_m.ID = value.String
+			value, ok := values[i].(*sql.NullInt64)
+			if !ok {
+				return fmt.Errorf("unexpected type %T for field id", value)
 			}
+			_m.ID = int64(value.Int64)
 		case enttokenpolicy.FieldPolicyID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field policy_id", values[i])
 			} else if value.Valid {
 				_m.PolicyID = value.String
 			}
+		case enttokenpolicy.FieldPoolID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
+			} else if value.Valid {
+				_m.PoolID = value.Int64
+			}
 		case enttokenpolicy.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
-			}
-		case enttokenpolicy.FieldPoolID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
-			} else if value.Valid {
-				_m.PoolID = value.String
 			}
 		case enttokenpolicy.FieldTokenType:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -151,11 +151,11 @@ func (_m *TokenPolicy) assignValues(columns []string, values []any) error {
 				_m.Duration = value.Int64
 			}
 		case enttokenpolicy.FieldCurrentKeyID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field current_key_id", values[i])
 			} else if value.Valid {
-				_m.CurrentKeyID = new(string)
-				*_m.CurrentKeyID = value.String
+				_m.CurrentKeyID = new(int64)
+				*_m.CurrentKeyID = value.Int64
 			}
 		case enttokenpolicy.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -218,11 +218,11 @@ func (_m *TokenPolicy) String() string {
 	builder.WriteString("policy_id=")
 	builder.WriteString(_m.PolicyID)
 	builder.WriteString(", ")
+	builder.WriteString("pool_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PoolID))
+	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
-	builder.WriteString(", ")
-	builder.WriteString("pool_id=")
-	builder.WriteString(_m.PoolID)
 	builder.WriteString(", ")
 	builder.WriteString("token_type=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TokenType))
@@ -235,7 +235,7 @@ func (_m *TokenPolicy) String() string {
 	builder.WriteString(", ")
 	if v := _m.CurrentKeyID; v != nil {
 		builder.WriteString("current_key_id=")
-		builder.WriteString(*v)
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")

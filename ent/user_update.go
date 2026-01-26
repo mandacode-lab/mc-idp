@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
@@ -28,20 +29,6 @@ type UserUpdate struct {
 // Where appends a list predicates to the UserUpdate builder.
 func (_u *UserUpdate) Where(ps ...predicate.User) *UserUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetPoolID sets the "pool_id" field.
-func (_u *UserUpdate) SetPoolID(v string) *UserUpdate {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillablePoolID(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
 	return _u
 }
 
@@ -77,9 +64,34 @@ func (_u *UserUpdate) SetUpdatedAt(v time.Time) *UserUpdate {
 	return _u
 }
 
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_u *UserUpdate) SetPoolID(id int64) *UserUpdate {
+	_u.mutation.SetPoolID(id)
+	return _u
+}
+
 // SetPool sets the "pool" edge to the Pool entity.
 func (_u *UserUpdate) SetPool(v *Pool) *UserUpdate {
 	return _u.SetPoolID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_u *UserUpdate) SetProfileID(id int64) *UserUpdate {
+	_u.mutation.SetProfileID(id)
+	return _u
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_u *UserUpdate) SetNillableProfileID(id *int64) *UserUpdate {
+	if id != nil {
+		_u = _u.SetProfileID(*id)
+	}
+	return _u
+}
+
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_u *UserUpdate) SetProfile(v *Profile) *UserUpdate {
+	return _u.SetProfileID(v.ID)
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
@@ -105,6 +117,12 @@ func (_u *UserUpdate) Mutation() *UserMutation {
 // ClearPool clears the "pool" edge to the Pool entity.
 func (_u *UserUpdate) ClearPool() *UserUpdate {
 	_u.mutation.ClearPool()
+	return _u
+}
+
+// ClearProfile clears the "profile" edge to the Profile entity.
+func (_u *UserUpdate) ClearProfile() *UserUpdate {
+	_u.mutation.ClearProfile()
 	return _u
 }
 
@@ -177,7 +195,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -207,7 +225,7 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -220,7 +238,36 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProfileCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -293,20 +340,6 @@ type UserUpdateOne struct {
 	mutation *UserMutation
 }
 
-// SetPoolID sets the "pool_id" field.
-func (_u *UserUpdateOne) SetPoolID(v string) *UserUpdateOne {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillablePoolID(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
-	return _u
-}
-
 // SetRoles sets the "roles" field.
 func (_u *UserUpdateOne) SetRoles(v []string) *UserUpdateOne {
 	_u.mutation.SetRoles(v)
@@ -339,9 +372,34 @@ func (_u *UserUpdateOne) SetUpdatedAt(v time.Time) *UserUpdateOne {
 	return _u
 }
 
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_u *UserUpdateOne) SetPoolID(id int64) *UserUpdateOne {
+	_u.mutation.SetPoolID(id)
+	return _u
+}
+
 // SetPool sets the "pool" edge to the Pool entity.
 func (_u *UserUpdateOne) SetPool(v *Pool) *UserUpdateOne {
 	return _u.SetPoolID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_u *UserUpdateOne) SetProfileID(id int64) *UserUpdateOne {
+	_u.mutation.SetProfileID(id)
+	return _u
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableProfileID(id *int64) *UserUpdateOne {
+	if id != nil {
+		_u = _u.SetProfileID(*id)
+	}
+	return _u
+}
+
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_u *UserUpdateOne) SetProfile(v *Profile) *UserUpdateOne {
+	return _u.SetProfileID(v.ID)
 }
 
 // AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
@@ -367,6 +425,12 @@ func (_u *UserUpdateOne) Mutation() *UserMutation {
 // ClearPool clears the "pool" edge to the Pool entity.
 func (_u *UserUpdateOne) ClearPool() *UserUpdateOne {
 	_u.mutation.ClearPool()
+	return _u
+}
+
+// ClearProfile clears the "profile" edge to the Profile entity.
+func (_u *UserUpdateOne) ClearProfile() *UserUpdateOne {
+	_u.mutation.ClearProfile()
 	return _u
 }
 
@@ -452,7 +516,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "User.id" for update`)}
@@ -499,7 +563,7 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -512,7 +576,36 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProfileCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

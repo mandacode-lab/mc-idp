@@ -53,11 +53,6 @@ func IDLTE(id int64) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldLTE(FieldID, id))
 }
 
-// ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldEQ(FieldProviderID, v))
-}
-
 // IssuerURL applies equality check predicate on the "issuer_url" field. It's identical to IssuerURLEQ.
 func IssuerURL(v string) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldIssuerURL, v))
@@ -76,71 +71,6 @@ func EncryptedClientSecret(v []byte) predicate.OIDCProvider {
 // RedirectURI applies equality check predicate on the "redirect_uri" field. It's identical to RedirectURIEQ.
 func RedirectURI(v string) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldRedirectURI, v))
-}
-
-// ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldEQ(FieldProviderID, v))
-}
-
-// ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldNEQ(FieldProviderID, v))
-}
-
-// ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldIn(FieldProviderID, vs...))
-}
-
-// ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldNotIn(FieldProviderID, vs...))
-}
-
-// ProviderIDGT applies the GT predicate on the "provider_id" field.
-func ProviderIDGT(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldGT(FieldProviderID, v))
-}
-
-// ProviderIDGTE applies the GTE predicate on the "provider_id" field.
-func ProviderIDGTE(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldGTE(FieldProviderID, v))
-}
-
-// ProviderIDLT applies the LT predicate on the "provider_id" field.
-func ProviderIDLT(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldLT(FieldProviderID, v))
-}
-
-// ProviderIDLTE applies the LTE predicate on the "provider_id" field.
-func ProviderIDLTE(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldLTE(FieldProviderID, v))
-}
-
-// ProviderIDContains applies the Contains predicate on the "provider_id" field.
-func ProviderIDContains(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldContains(FieldProviderID, v))
-}
-
-// ProviderIDHasPrefix applies the HasPrefix predicate on the "provider_id" field.
-func ProviderIDHasPrefix(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldHasPrefix(FieldProviderID, v))
-}
-
-// ProviderIDHasSuffix applies the HasSuffix predicate on the "provider_id" field.
-func ProviderIDHasSuffix(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldHasSuffix(FieldProviderID, v))
-}
-
-// ProviderIDEqualFold applies the EqualFold predicate on the "provider_id" field.
-func ProviderIDEqualFold(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldEqualFold(FieldProviderID, v))
-}
-
-// ProviderIDContainsFold applies the ContainsFold predicate on the "provider_id" field.
-func ProviderIDContainsFold(v string) predicate.OIDCProvider {
-	return predicate.OIDCProvider(sql.FieldContainsFold(FieldProviderID, v))
 }
 
 // IssuerURLEQ applies the EQ predicate on the "issuer_url" field.

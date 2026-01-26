@@ -16,8 +16,6 @@ const (
 	FieldID = "id"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
-	// FieldPoolID holds the string denoting the pool_id field in the database.
-	FieldPoolID = "pool_id"
 	// FieldRoles holds the string denoting the roles field in the database.
 	FieldRoles = "roles"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -26,6 +24,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// EdgePool holds the string denoting the pool edge name in mutations.
 	EdgePool = "pool"
+	// EdgeProfile holds the string denoting the profile edge name in mutations.
+	EdgeProfile = "profile"
 	// EdgeProviders holds the string denoting the providers edge name in mutations.
 	EdgeProviders = "providers"
 	// Table holds the table name of the user in the database.
@@ -36,7 +36,14 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "pool" package.
 	PoolInverseTable = "pools"
 	// PoolColumn is the table column denoting the pool relation/edge.
-	PoolColumn = "pool_id"
+	PoolColumn = "pool_users"
+	// ProfileTable is the table that holds the profile relation/edge.
+	ProfileTable = "profiles"
+	// ProfileInverseTable is the table name for the Profile entity.
+	// It exists in this package in order to avoid circular dependency with the "profile" package.
+	ProfileInverseTable = "profiles"
+	// ProfileColumn is the table column denoting the profile relation/edge.
+	ProfileColumn = "user_profile"
 	// ProvidersTable is the table that holds the providers relation/edge.
 	ProvidersTable = "user_providers"
 	// ProvidersInverseTable is the table name for the UserProvider entity.
@@ -50,16 +57,26 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldSubject,
-	FieldPoolID,
 	FieldRoles,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+}
+
+// ForeignKeys holds the SQL foreign-keys that are owned by the "users"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"pool_users",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -90,11 +107,6 @@ func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
 }
 
-// ByPoolID orders the results by the pool_id field.
-func ByPoolID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPoolID, opts...).ToFunc()
-}
-
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -109,6 +121,13 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 func ByPoolField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newPoolStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByProfileField orders the results by profile field.
+func ByProfileField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newProfileStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -130,6 +149,13 @@ func newPoolStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PoolInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, PoolTable, PoolColumn),
+	)
+}
+func newProfileStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ProfileInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, ProfileTable, ProfileColumn),
 	)
 }
 func newProvidersStep() *sqlgraph.Step {

@@ -17,12 +17,10 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("id"),
 		field.String("subject").
 			NotEmpty().
 			Immutable().
 			Unique(),
-		field.String("pool_id"),
 		field.Strings("roles"),
 		field.Time("created_at").
 			Default(time.Now),
@@ -37,8 +35,9 @@ func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("pool", Pool.Type).
 			Ref("users").
-			Field("pool_id").
 			Required().
+			Unique(),
+		edge.To("profile", Profile.Type).
 			Unique(),
 		edge.To("providers", UserProvider.Type),
 	}

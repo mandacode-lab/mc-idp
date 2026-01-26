@@ -17,7 +17,6 @@ type AppClient struct {
 // Fields of the AppClient.
 func (AppClient) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("id"),
 		field.String("client_id").
 			NotEmpty().
 			Immutable().
@@ -28,7 +27,6 @@ func (AppClient) Fields() []ent.Field {
 		field.String("name").
 			NotEmpty(),
 		field.Strings("audiences"),
-		field.String("pool_id"),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -42,7 +40,6 @@ func (AppClient) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("pool", Pool.Type).
 			Ref("clients").
-			Field("pool_id").
 			Required().
 			Unique(),
 	}

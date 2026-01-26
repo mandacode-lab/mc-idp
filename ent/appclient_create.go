@@ -45,12 +45,6 @@ func (_c *AppClientCreate) SetAudiences(v []string) *AppClientCreate {
 	return _c
 }
 
-// SetPoolID sets the "pool_id" field.
-func (_c *AppClientCreate) SetPoolID(v string) *AppClientCreate {
-	_c.mutation.SetPoolID(v)
-	return _c
-}
-
 // SetCreatedAt sets the "created_at" field.
 func (_c *AppClientCreate) SetCreatedAt(v time.Time) *AppClientCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -79,9 +73,9 @@ func (_c *AppClientCreate) SetNillableUpdatedAt(v *time.Time) *AppClientCreate {
 	return _c
 }
 
-// SetID sets the "id" field.
-func (_c *AppClientCreate) SetID(v string) *AppClientCreate {
-	_c.mutation.SetID(v)
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_c *AppClientCreate) SetPoolID(id int64) *AppClientCreate {
+	_c.mutation.SetPoolID(id)
 	return _c
 }
 
@@ -159,9 +153,6 @@ func (_c *AppClientCreate) check() error {
 	if _, ok := _c.mutation.Audiences(); !ok {
 		return &ValidationError{Name: "audiences", err: errors.New(`ent: missing required field "AppClient.audiences"`)}
 	}
-	if _, ok := _c.mutation.PoolID(); !ok {
-		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "AppClient.pool_id"`)}
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AppClient.created_at"`)}
 	}
@@ -185,13 +176,8 @@ func (_c *AppClientCreate) sqlSave(ctx context.Context) (*AppClient, error) {
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(string); ok {
-			_node.ID = id
-		} else {
-			return nil, fmt.Errorf("unexpected AppClient.ID type: %T", _spec.ID.Value)
-		}
-	}
+	id := _spec.ID.Value.(int64)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -200,12 +186,8 @@ func (_c *AppClientCreate) sqlSave(ctx context.Context) (*AppClient, error) {
 func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 	var (
 		_node = &AppClient{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeString))
+		_spec = sqlgraph.NewCreateSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
 	)
-	if id, ok := _c.mutation.ID(); ok {
-		_node.ID = id
-		_spec.ID.Value = id
-	}
 	if value, ok := _c.mutation.ClientID(); ok {
 		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 		_node.ClientID = value
@@ -238,13 +220,13 @@ func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.PoolID = nodes[0]
+		_node.pool_clients = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -295,6 +277,10 @@ func (_c *AppClientCreateBulk) Save(ctx context.Context) ([]*AppClient, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
+				if specs[i].ID.Value != nil {
+					id := specs[i].ID.Value.(int64)
+					nodes[i].ID = int64(id)
+				}
 				mutation.done = true
 				return nodes[i], nil
 			})

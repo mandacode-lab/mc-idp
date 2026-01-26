@@ -16,6 +16,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 
@@ -88,6 +89,7 @@ func checkColumn(t, c string) error {
 			oidcprovider.Table:   oidcprovider.ValidColumn,
 			pool.Table:           pool.ValidColumn,
 			poolprovider.Table:   poolprovider.ValidColumn,
+			profile.Table:        profile.ValidColumn,
 			entprovider.Table:    entprovider.ValidColumn,
 			entsigningkey.Table:  entsigningkey.ValidColumn,
 			enttokenpolicy.Table: enttokenpolicy.ValidColumn,

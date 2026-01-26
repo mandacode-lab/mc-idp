@@ -23,13 +23,13 @@ type UserProviderCreate struct {
 }
 
 // SetUserID sets the "user_id" field.
-func (_c *UserProviderCreate) SetUserID(v string) *UserProviderCreate {
+func (_c *UserProviderCreate) SetUserID(v int64) *UserProviderCreate {
 	_c.mutation.SetUserID(v)
 	return _c
 }
 
 // SetProviderID sets the "provider_id" field.
-func (_c *UserProviderCreate) SetProviderID(v string) *UserProviderCreate {
+func (_c *UserProviderCreate) SetProviderID(v int64) *UserProviderCreate {
 	_c.mutation.SetProviderID(v)
 	return _c
 }
@@ -172,7 +172,7 @@ func (_c *UserProviderCreate) createSpec() (*UserProvider, *sqlgraph.CreateSpec)
 			Columns: []string{userprovider.UserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -189,7 +189,7 @@ func (_c *UserProviderCreate) createSpec() (*UserProvider, *sqlgraph.CreateSpec)
 			Columns: []string{userprovider.ProviderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeString),
+				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

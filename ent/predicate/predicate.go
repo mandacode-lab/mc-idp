@@ -18,6 +18,9 @@ type Pool func(*sql.Selector)
 // PoolProvider is the predicate function for poolprovider builders.
 type PoolProvider func(*sql.Selector)
 
+// Profile is the predicate function for profile builders.
+type Profile func(*sql.Selector)
+
 // Provider is the predicate function for entprovider builders.
 type Provider func(*sql.Selector)
 

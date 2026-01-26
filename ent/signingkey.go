@@ -17,7 +17,7 @@ import (
 type SigningKey struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID string `json:"id,omitempty"`
+	ID int64 `json:"id,omitempty"`
 	// KeyID holds the value of the "key_id" field.
 	KeyID string `json:"key_id,omitempty"`
 	// Algorithm holds the value of the "algorithm" field.
@@ -59,7 +59,9 @@ func (*SigningKey) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entsigningkey.FieldEncryptedSecret, entsigningkey.FieldPublicKey:
 			values[i] = new([]byte)
-		case entsigningkey.FieldID, entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm:
+		case entsigningkey.FieldID:
+			values[i] = new(sql.NullInt64)
+		case entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm:
 			values[i] = new(sql.NullString)
 		case entsigningkey.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -79,11 +81,11 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case entsigningkey.FieldID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field id", values[i])
-			} else if value.Valid {
-				_m.ID = value.String
+			value, ok := values[i].(*sql.NullInt64)
+			if !ok {
+				return fmt.Errorf("unexpected type %T for field id", value)
 			}
+			_m.ID = int64(value.Int64)
 		case entsigningkey.FieldKeyID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field key_id", values[i])

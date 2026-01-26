@@ -11,7 +11,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
@@ -26,20 +25,6 @@ type PoolProviderUpdate struct {
 // Where appends a list predicates to the PoolProviderUpdate builder.
 func (_u *PoolProviderUpdate) Where(ps ...predicate.PoolProvider) *PoolProviderUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetPoolID sets the "pool_id" field.
-func (_u *PoolProviderUpdate) SetPoolID(v string) *PoolProviderUpdate {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *PoolProviderUpdate) SetNillablePoolID(v *string) *PoolProviderUpdate {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
 	return _u
 }
 
@@ -77,20 +62,9 @@ func (_u *PoolProviderUpdate) SetUpdatedAt(v time.Time) *PoolProviderUpdate {
 	return _u
 }
 
-// SetPool sets the "pool" edge to the Pool entity.
-func (_u *PoolProviderUpdate) SetPool(v *Pool) *PoolProviderUpdate {
-	return _u.SetPoolID(v.ID)
-}
-
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_u *PoolProviderUpdate) Mutation() *PoolProviderMutation {
 	return _u.mutation
-}
-
-// ClearPool clears the "pool" edge to the Pool entity.
-func (_u *PoolProviderUpdate) ClearPool() *PoolProviderUpdate {
-	_u.mutation.ClearPool()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -144,7 +118,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -160,35 +134,6 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(poolprovider.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.PoolCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.PoolTable,
-			Columns: []string{poolprovider.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.PoolIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.PoolTable,
-			Columns: []string{poolprovider.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -208,20 +153,6 @@ type PoolProviderUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *PoolProviderMutation
-}
-
-// SetPoolID sets the "pool_id" field.
-func (_u *PoolProviderUpdateOne) SetPoolID(v string) *PoolProviderUpdateOne {
-	_u.mutation.SetPoolID(v)
-	return _u
-}
-
-// SetNillablePoolID sets the "pool_id" field if the given value is not nil.
-func (_u *PoolProviderUpdateOne) SetNillablePoolID(v *string) *PoolProviderUpdateOne {
-	if v != nil {
-		_u.SetPoolID(*v)
-	}
-	return _u
 }
 
 // SetEnabled sets the "enabled" field.
@@ -258,20 +189,9 @@ func (_u *PoolProviderUpdateOne) SetUpdatedAt(v time.Time) *PoolProviderUpdateOn
 	return _u
 }
 
-// SetPool sets the "pool" edge to the Pool entity.
-func (_u *PoolProviderUpdateOne) SetPool(v *Pool) *PoolProviderUpdateOne {
-	return _u.SetPoolID(v.ID)
-}
-
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_u *PoolProviderUpdateOne) Mutation() *PoolProviderMutation {
 	return _u.mutation
-}
-
-// ClearPool clears the "pool" edge to the Pool entity.
-func (_u *PoolProviderUpdateOne) ClearPool() *PoolProviderUpdateOne {
-	_u.mutation.ClearPool()
-	return _u
 }
 
 // Where appends a list predicates to the PoolProviderUpdate builder.
@@ -338,7 +258,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeString))
+	_spec := sqlgraph.NewUpdateSpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "PoolProvider.id" for update`)}
@@ -371,35 +291,6 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(poolprovider.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.PoolCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.PoolTable,
-			Columns: []string{poolprovider.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.PoolIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   poolprovider.PoolTable,
-			Columns: []string{poolprovider.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &PoolProvider{config: _u.config}
 	_spec.Assign = _node.assignValues

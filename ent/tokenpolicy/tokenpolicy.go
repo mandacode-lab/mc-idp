@@ -18,10 +18,10 @@ const (
 	FieldID = "id"
 	// FieldPolicyID holds the string denoting the policy_id field in the database.
 	FieldPolicyID = "policy_id"
-	// FieldName holds the string denoting the name field in the database.
-	FieldName = "name"
 	// FieldPoolID holds the string denoting the pool_id field in the database.
 	FieldPoolID = "pool_id"
+	// FieldName holds the string denoting the name field in the database.
+	FieldName = "name"
 	// FieldTokenType holds the string denoting the token_type field in the database.
 	FieldTokenType = "token_type"
 	// FieldAudiences holds the string denoting the audiences field in the database.
@@ -60,8 +60,8 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldPolicyID,
-	FieldName,
 	FieldPoolID,
+	FieldName,
 	FieldTokenType,
 	FieldAudiences,
 	FieldDuration,
@@ -114,14 +114,14 @@ func ByPolicyID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPolicyID, opts...).ToFunc()
 }
 
-// ByName orders the results by the name field.
-func ByName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldName, opts...).ToFunc()
-}
-
 // ByPoolID orders the results by the pool_id field.
 func ByPoolID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPoolID, opts...).ToFunc()
+}
+
+// ByName orders the results by the name field.
+func ByName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
 // ByTokenType orders the results by the token_type field.

@@ -19,6 +19,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
@@ -39,6 +40,8 @@ type Client struct {
 	Pool *PoolClient
 	// PoolProvider is the client for interacting with the PoolProvider builders.
 	PoolProvider *PoolProviderClient
+	// Profile is the client for interacting with the Profile builders.
+	Profile *ProfileClient
 	// Provider is the client for interacting with the Provider builders.
 	Provider *ProviderClient
 	// SigningKey is the client for interacting with the SigningKey builders.
@@ -64,6 +67,7 @@ func (c *Client) init() {
 	c.OIDCProvider = NewOIDCProviderClient(c.config)
 	c.Pool = NewPoolClient(c.config)
 	c.PoolProvider = NewPoolProviderClient(c.config)
+	c.Profile = NewProfileClient(c.config)
 	c.Provider = NewProviderClient(c.config)
 	c.SigningKey = NewSigningKeyClient(c.config)
 	c.TokenPolicy = NewTokenPolicyClient(c.config)
@@ -165,6 +169,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		OIDCProvider: NewOIDCProviderClient(cfg),
 		Pool:         NewPoolClient(cfg),
 		PoolProvider: NewPoolProviderClient(cfg),
+		Profile:      NewProfileClient(cfg),
 		Provider:     NewProviderClient(cfg),
 		SigningKey:   NewSigningKeyClient(cfg),
 		TokenPolicy:  NewTokenPolicyClient(cfg),
@@ -193,6 +198,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		OIDCProvider: NewOIDCProviderClient(cfg),
 		Pool:         NewPoolClient(cfg),
 		PoolProvider: NewPoolProviderClient(cfg),
+		Profile:      NewProfileClient(cfg),
 		Provider:     NewProviderClient(cfg),
 		SigningKey:   NewSigningKeyClient(cfg),
 		TokenPolicy:  NewTokenPolicyClient(cfg),
@@ -227,8 +233,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Provider, c.SigningKey,
-		c.TokenPolicy, c.User, c.UserProvider,
+		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Profile, c.Provider,
+		c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
 	} {
 		n.Use(hooks...)
 	}
@@ -238,8 +244,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Provider, c.SigningKey,
-		c.TokenPolicy, c.User, c.UserProvider,
+		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Profile, c.Provider,
+		c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -256,6 +262,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Pool.mutate(ctx, m)
 	case *PoolProviderMutation:
 		return c.PoolProvider.mutate(ctx, m)
+	case *ProfileMutation:
+		return c.Profile.mutate(ctx, m)
 	case *ProviderMutation:
 		return c.Provider.mutate(ctx, m)
 	case *SigningKeyMutation:
@@ -332,7 +340,7 @@ func (c *AppClientClient) UpdateOne(_m *AppClient) *AppClientUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AppClientClient) UpdateOneID(id string) *AppClientUpdateOne {
+func (c *AppClientClient) UpdateOneID(id int64) *AppClientUpdateOne {
 	mutation := newAppClientMutation(c.config, OpUpdateOne, withAppClientID(id))
 	return &AppClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -349,7 +357,7 @@ func (c *AppClientClient) DeleteOne(_m *AppClient) *AppClientDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AppClientClient) DeleteOneID(id string) *AppClientDeleteOne {
+func (c *AppClientClient) DeleteOneID(id int64) *AppClientDeleteOne {
 	builder := c.Delete().Where(appclient.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -366,12 +374,12 @@ func (c *AppClientClient) Query() *AppClientQuery {
 }
 
 // Get returns a AppClient entity by its id.
-func (c *AppClientClient) Get(ctx context.Context, id string) (*AppClient, error) {
+func (c *AppClientClient) Get(ctx context.Context, id int64) (*AppClient, error) {
 	return c.Query().Where(appclient.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AppClientClient) GetX(ctx context.Context, id string) *AppClient {
+func (c *AppClientClient) GetX(ctx context.Context, id int64) *AppClient {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -630,7 +638,7 @@ func (c *PoolClient) UpdateOne(_m *Pool) *PoolUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *PoolClient) UpdateOneID(id string) *PoolUpdateOne {
+func (c *PoolClient) UpdateOneID(id int64) *PoolUpdateOne {
 	mutation := newPoolMutation(c.config, OpUpdateOne, withPoolID(id))
 	return &PoolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -647,7 +655,7 @@ func (c *PoolClient) DeleteOne(_m *Pool) *PoolDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PoolClient) DeleteOneID(id string) *PoolDeleteOne {
+func (c *PoolClient) DeleteOneID(id int64) *PoolDeleteOne {
 	builder := c.Delete().Where(pool.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -664,12 +672,12 @@ func (c *PoolClient) Query() *PoolQuery {
 }
 
 // Get returns a Pool entity by its id.
-func (c *PoolClient) Get(ctx context.Context, id string) (*Pool, error) {
+func (c *PoolClient) Get(ctx context.Context, id int64) (*Pool, error) {
 	return c.Query().Where(pool.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *PoolClient) GetX(ctx context.Context, id string) *Pool {
+func (c *PoolClient) GetX(ctx context.Context, id int64) *Pool {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -827,7 +835,7 @@ func (c *PoolProviderClient) UpdateOne(_m *PoolProvider) *PoolProviderUpdateOne 
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *PoolProviderClient) UpdateOneID(id string) *PoolProviderUpdateOne {
+func (c *PoolProviderClient) UpdateOneID(id int64) *PoolProviderUpdateOne {
 	mutation := newPoolProviderMutation(c.config, OpUpdateOne, withPoolProviderID(id))
 	return &PoolProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -844,7 +852,7 @@ func (c *PoolProviderClient) DeleteOne(_m *PoolProvider) *PoolProviderDeleteOne 
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PoolProviderClient) DeleteOneID(id string) *PoolProviderDeleteOne {
+func (c *PoolProviderClient) DeleteOneID(id int64) *PoolProviderDeleteOne {
 	builder := c.Delete().Where(poolprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -861,12 +869,12 @@ func (c *PoolProviderClient) Query() *PoolProviderQuery {
 }
 
 // Get returns a PoolProvider entity by its id.
-func (c *PoolProviderClient) Get(ctx context.Context, id string) (*PoolProvider, error) {
+func (c *PoolProviderClient) Get(ctx context.Context, id int64) (*PoolProvider, error) {
 	return c.Query().Where(poolprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *PoolProviderClient) GetX(ctx context.Context, id string) *PoolProvider {
+func (c *PoolProviderClient) GetX(ctx context.Context, id int64) *PoolProvider {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -931,6 +939,155 @@ func (c *PoolProviderClient) mutate(ctx context.Context, m *PoolProviderMutation
 	}
 }
 
+// ProfileClient is a client for the Profile schema.
+type ProfileClient struct {
+	config
+}
+
+// NewProfileClient returns a client for the Profile from the given config.
+func NewProfileClient(c config) *ProfileClient {
+	return &ProfileClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `profile.Hooks(f(g(h())))`.
+func (c *ProfileClient) Use(hooks ...Hook) {
+	c.hooks.Profile = append(c.hooks.Profile, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `profile.Intercept(f(g(h())))`.
+func (c *ProfileClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Profile = append(c.inters.Profile, interceptors...)
+}
+
+// Create returns a builder for creating a Profile entity.
+func (c *ProfileClient) Create() *ProfileCreate {
+	mutation := newProfileMutation(c.config, OpCreate)
+	return &ProfileCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Profile entities.
+func (c *ProfileClient) CreateBulk(builders ...*ProfileCreate) *ProfileCreateBulk {
+	return &ProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ProfileClient) MapCreateBulk(slice any, setFunc func(*ProfileCreate, int)) *ProfileCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ProfileCreateBulk{err: fmt.Errorf("calling to ProfileClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ProfileCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Profile.
+func (c *ProfileClient) Update() *ProfileUpdate {
+	mutation := newProfileMutation(c.config, OpUpdate)
+	return &ProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ProfileClient) UpdateOne(_m *Profile) *ProfileUpdateOne {
+	mutation := newProfileMutation(c.config, OpUpdateOne, withProfile(_m))
+	return &ProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ProfileClient) UpdateOneID(id int64) *ProfileUpdateOne {
+	mutation := newProfileMutation(c.config, OpUpdateOne, withProfileID(id))
+	return &ProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Profile.
+func (c *ProfileClient) Delete() *ProfileDelete {
+	mutation := newProfileMutation(c.config, OpDelete)
+	return &ProfileDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ProfileClient) DeleteOne(_m *Profile) *ProfileDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ProfileClient) DeleteOneID(id int64) *ProfileDeleteOne {
+	builder := c.Delete().Where(profile.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ProfileDeleteOne{builder}
+}
+
+// Query returns a query builder for Profile.
+func (c *ProfileClient) Query() *ProfileQuery {
+	return &ProfileQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeProfile},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Profile entity by its id.
+func (c *ProfileClient) Get(ctx context.Context, id int64) (*Profile, error) {
+	return c.Query().Where(profile.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ProfileClient) GetX(ctx context.Context, id int64) *Profile {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a Profile.
+func (c *ProfileClient) QueryUser(_m *Profile) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(profile.Table, profile.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, profile.UserTable, profile.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ProfileClient) Hooks() []Hook {
+	return c.hooks.Profile
+}
+
+// Interceptors returns the client interceptors.
+func (c *ProfileClient) Interceptors() []Interceptor {
+	return c.inters.Profile
+}
+
+func (c *ProfileClient) mutate(ctx context.Context, m *ProfileMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ProfileCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ProfileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Profile mutation op: %q", m.Op())
+	}
+}
+
 // ProviderClient is a client for the Provider schema.
 type ProviderClient struct {
 	config
@@ -992,7 +1149,7 @@ func (c *ProviderClient) UpdateOne(_m *Provider) *ProviderUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *ProviderClient) UpdateOneID(id string) *ProviderUpdateOne {
+func (c *ProviderClient) UpdateOneID(id int64) *ProviderUpdateOne {
 	mutation := newProviderMutation(c.config, OpUpdateOne, withProviderID(id))
 	return &ProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1009,7 +1166,7 @@ func (c *ProviderClient) DeleteOne(_m *Provider) *ProviderDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *ProviderClient) DeleteOneID(id string) *ProviderDeleteOne {
+func (c *ProviderClient) DeleteOneID(id int64) *ProviderDeleteOne {
 	builder := c.Delete().Where(entprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1026,12 +1183,12 @@ func (c *ProviderClient) Query() *ProviderQuery {
 }
 
 // Get returns a Provider entity by its id.
-func (c *ProviderClient) Get(ctx context.Context, id string) (*Provider, error) {
+func (c *ProviderClient) Get(ctx context.Context, id int64) (*Provider, error) {
 	return c.Query().Where(entprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *ProviderClient) GetX(ctx context.Context, id string) *Provider {
+func (c *ProviderClient) GetX(ctx context.Context, id int64) *Provider {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1173,7 +1330,7 @@ func (c *SigningKeyClient) UpdateOne(_m *SigningKey) *SigningKeyUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *SigningKeyClient) UpdateOneID(id string) *SigningKeyUpdateOne {
+func (c *SigningKeyClient) UpdateOneID(id int64) *SigningKeyUpdateOne {
 	mutation := newSigningKeyMutation(c.config, OpUpdateOne, withSigningKeyID(id))
 	return &SigningKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1190,7 +1347,7 @@ func (c *SigningKeyClient) DeleteOne(_m *SigningKey) *SigningKeyDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *SigningKeyClient) DeleteOneID(id string) *SigningKeyDeleteOne {
+func (c *SigningKeyClient) DeleteOneID(id int64) *SigningKeyDeleteOne {
 	builder := c.Delete().Where(entsigningkey.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1207,12 +1364,12 @@ func (c *SigningKeyClient) Query() *SigningKeyQuery {
 }
 
 // Get returns a SigningKey entity by its id.
-func (c *SigningKeyClient) Get(ctx context.Context, id string) (*SigningKey, error) {
+func (c *SigningKeyClient) Get(ctx context.Context, id int64) (*SigningKey, error) {
 	return c.Query().Where(entsigningkey.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *SigningKeyClient) GetX(ctx context.Context, id string) *SigningKey {
+func (c *SigningKeyClient) GetX(ctx context.Context, id int64) *SigningKey {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1322,7 +1479,7 @@ func (c *TokenPolicyClient) UpdateOne(_m *TokenPolicy) *TokenPolicyUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *TokenPolicyClient) UpdateOneID(id string) *TokenPolicyUpdateOne {
+func (c *TokenPolicyClient) UpdateOneID(id int64) *TokenPolicyUpdateOne {
 	mutation := newTokenPolicyMutation(c.config, OpUpdateOne, withTokenPolicyID(id))
 	return &TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1339,7 +1496,7 @@ func (c *TokenPolicyClient) DeleteOne(_m *TokenPolicy) *TokenPolicyDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *TokenPolicyClient) DeleteOneID(id string) *TokenPolicyDeleteOne {
+func (c *TokenPolicyClient) DeleteOneID(id int64) *TokenPolicyDeleteOne {
 	builder := c.Delete().Where(enttokenpolicy.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1356,12 +1513,12 @@ func (c *TokenPolicyClient) Query() *TokenPolicyQuery {
 }
 
 // Get returns a TokenPolicy entity by its id.
-func (c *TokenPolicyClient) Get(ctx context.Context, id string) (*TokenPolicy, error) {
+func (c *TokenPolicyClient) Get(ctx context.Context, id int64) (*TokenPolicy, error) {
 	return c.Query().Where(enttokenpolicy.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *TokenPolicyClient) GetX(ctx context.Context, id string) *TokenPolicy {
+func (c *TokenPolicyClient) GetX(ctx context.Context, id int64) *TokenPolicy {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1487,7 +1644,7 @@ func (c *UserClient) UpdateOne(_m *User) *UserUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *UserClient) UpdateOneID(id string) *UserUpdateOne {
+func (c *UserClient) UpdateOneID(id int64) *UserUpdateOne {
 	mutation := newUserMutation(c.config, OpUpdateOne, withUserID(id))
 	return &UserUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1504,7 +1661,7 @@ func (c *UserClient) DeleteOne(_m *User) *UserDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *UserClient) DeleteOneID(id string) *UserDeleteOne {
+func (c *UserClient) DeleteOneID(id int64) *UserDeleteOne {
 	builder := c.Delete().Where(user.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1521,12 +1678,12 @@ func (c *UserClient) Query() *UserQuery {
 }
 
 // Get returns a User entity by its id.
-func (c *UserClient) Get(ctx context.Context, id string) (*User, error) {
+func (c *UserClient) Get(ctx context.Context, id int64) (*User, error) {
 	return c.Query().Where(user.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *UserClient) GetX(ctx context.Context, id string) *User {
+func (c *UserClient) GetX(ctx context.Context, id int64) *User {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1543,6 +1700,22 @@ func (c *UserClient) QueryPool(_m *User) *PoolQuery {
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(pool.Table, pool.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, user.PoolTable, user.PoolColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProfile queries the profile edge of a User.
+func (c *UserClient) QueryProfile(_m *User) *ProfileQuery {
+	query := (&ProfileClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(profile.Table, profile.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, user.ProfileTable, user.ProfileColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1759,11 +1932,11 @@ func (c *UserProviderClient) mutate(ctx context.Context, m *UserProviderMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AppClient, OIDCProvider, Pool, PoolProvider, Provider, SigningKey, TokenPolicy,
-		User, UserProvider []ent.Hook
+		AppClient, OIDCProvider, Pool, PoolProvider, Profile, Provider, SigningKey,
+		TokenPolicy, User, UserProvider []ent.Hook
 	}
 	inters struct {
-		AppClient, OIDCProvider, Pool, PoolProvider, Provider, SigningKey, TokenPolicy,
-		User, UserProvider []ent.Interceptor
+		AppClient, OIDCProvider, Pool, PoolProvider, Profile, Provider, SigningKey,
+		TokenPolicy, User, UserProvider []ent.Interceptor
 	}
 )

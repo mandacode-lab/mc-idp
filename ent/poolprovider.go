@@ -18,11 +18,11 @@ import (
 type PoolProvider struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID string `json:"id,omitempty"`
+	ID int64 `json:"id,omitempty"`
 	// PoolID holds the value of the "pool_id" field.
-	PoolID string `json:"pool_id,omitempty"`
+	PoolID int64 `json:"pool_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
-	ProviderID string `json:"provider_id,omitempty"`
+	ProviderID int64 `json:"provider_id,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -76,7 +76,7 @@ func (*PoolProvider) scanValues(columns []string) ([]any, error) {
 		case poolprovider.FieldEnabled:
 			values[i] = new(sql.NullBool)
 		case poolprovider.FieldID, poolprovider.FieldPoolID, poolprovider.FieldProviderID:
-			values[i] = new(sql.NullString)
+			values[i] = new(sql.NullInt64)
 		case poolprovider.FieldCreatedAt, poolprovider.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
@@ -95,22 +95,22 @@ func (_m *PoolProvider) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case poolprovider.FieldID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field id", values[i])
-			} else if value.Valid {
-				_m.ID = value.String
+			value, ok := values[i].(*sql.NullInt64)
+			if !ok {
+				return fmt.Errorf("unexpected type %T for field id", value)
 			}
+			_m.ID = int64(value.Int64)
 		case poolprovider.FieldPoolID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
 			} else if value.Valid {
-				_m.PoolID = value.String
+				_m.PoolID = value.Int64
 			}
 		case poolprovider.FieldProviderID:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
-				_m.ProviderID = value.String
+				_m.ProviderID = value.Int64
 			}
 		case poolprovider.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -177,10 +177,10 @@ func (_m *PoolProvider) String() string {
 	builder.WriteString("PoolProvider(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("pool_id=")
-	builder.WriteString(_m.PoolID)
+	builder.WriteString(fmt.Sprintf("%v", _m.PoolID))
 	builder.WriteString(", ")
 	builder.WriteString("provider_id=")
-	builder.WriteString(_m.ProviderID)
+	builder.WriteString(fmt.Sprintf("%v", _m.ProviderID))
 	builder.WriteString(", ")
 	builder.WriteString("enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Enabled))

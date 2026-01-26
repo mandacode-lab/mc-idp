@@ -49,7 +49,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "oidcprovider" package.
 	OidcInverseTable = "oidc_providers"
 	// OidcColumn is the table column denoting the oidc relation/edge.
-	OidcColumn = "provider_id"
+	OidcColumn = "provider_oidc"
 	// UserProvidersTable is the table that holds the user_providers relation/edge.
 	UserProvidersTable = "user_providers"
 	// UserProvidersInverseTable is the table name for the UserProvider entity.

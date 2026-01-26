@@ -12,8 +12,6 @@ const (
 	Label = "oidc_provider"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldProviderID holds the string denoting the provider_id field in the database.
-	FieldProviderID = "provider_id"
 	// FieldIssuerURL holds the string denoting the issuer_url field in the database.
 	FieldIssuerURL = "issuer_url"
 	// FieldClientID holds the string denoting the client_id field in the database.
@@ -34,18 +32,23 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "entprovider" package.
 	ProviderInverseTable = "providers"
 	// ProviderColumn is the table column denoting the provider relation/edge.
-	ProviderColumn = "provider_id"
+	ProviderColumn = "provider_oidc"
 )
 
 // Columns holds all SQL columns for oidcprovider fields.
 var Columns = []string{
 	FieldID,
-	FieldProviderID,
 	FieldIssuerURL,
 	FieldClientID,
 	FieldEncryptedClientSecret,
 	FieldRedirectURI,
 	FieldScopes,
+}
+
+// ForeignKeys holds the SQL foreign-keys that are owned by the "oidc_providers"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"provider_oidc",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -55,12 +58,15 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
+			return true
+		}
+	}
 	return false
 }
 
 var (
-	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
-	ProviderIDValidator func(string) error
 	// IssuerURLValidator is a validator for the "issuer_url" field. It is called by the builders before save.
 	IssuerURLValidator func(string) error
 	// ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
@@ -75,11 +81,6 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByProviderID orders the results by the provider_id field.
-func ByProviderID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderID, opts...).ToFunc()
 }
 
 // ByIssuerURL orders the results by the issuer_url field.

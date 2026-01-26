@@ -17,8 +17,9 @@ type UserProvider struct {
 // Fields of the UserProvider.
 func (UserProvider) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("user_id"),
-		field.String("provider_id").
+		field.Int64("user_id").
+			Immutable(),
+		field.Int64("provider_id").
 			Immutable(),
 		field.String("provider_uid").
 			NotEmpty(),
@@ -32,14 +33,15 @@ func (UserProvider) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("user", User.Type).
 			Ref("providers").
-			Field("user_id").
-			Required().
-			Unique(),
-		edge.From("provider", Provider.Type).
-			Ref("user_providers").
-			Field("provider_id").
 			Required().
 			Unique().
+			Field("user_id").
+			Immutable(),
+		edge.From("provider", Provider.Type).
+			Ref("user_providers").
+			Required().
+			Unique().
+			Field("provider_id").
 			Immutable(),
 	}
 }

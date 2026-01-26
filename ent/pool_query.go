@@ -179,8 +179,8 @@ func (_q *PoolQuery) FirstX(ctx context.Context) *Pool {
 
 // FirstID returns the first Pool ID from the query.
 // Returns a *NotFoundError when no Pool ID was found.
-func (_q *PoolQuery) FirstID(ctx context.Context) (id string, err error) {
-	var ids []string
+func (_q *PoolQuery) FirstID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -192,7 +192,7 @@ func (_q *PoolQuery) FirstID(ctx context.Context) (id string, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *PoolQuery) FirstIDX(ctx context.Context) string {
+func (_q *PoolQuery) FirstIDX(ctx context.Context) int64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -230,8 +230,8 @@ func (_q *PoolQuery) OnlyX(ctx context.Context) *Pool {
 // OnlyID is like Only, but returns the only Pool ID in the query.
 // Returns a *NotSingularError when more than one Pool ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *PoolQuery) OnlyID(ctx context.Context) (id string, err error) {
-	var ids []string
+func (_q *PoolQuery) OnlyID(ctx context.Context) (id int64, err error) {
+	var ids []int64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -247,7 +247,7 @@ func (_q *PoolQuery) OnlyID(ctx context.Context) (id string, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *PoolQuery) OnlyIDX(ctx context.Context) string {
+func (_q *PoolQuery) OnlyIDX(ctx context.Context) int64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -275,7 +275,7 @@ func (_q *PoolQuery) AllX(ctx context.Context) []*Pool {
 }
 
 // IDs executes the query and returns a list of Pool IDs.
-func (_q *PoolQuery) IDs(ctx context.Context) (ids []string, err error) {
+func (_q *PoolQuery) IDs(ctx context.Context) (ids []int64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -287,7 +287,7 @@ func (_q *PoolQuery) IDs(ctx context.Context) (ids []string, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *PoolQuery) IDsX(ctx context.Context) []string {
+func (_q *PoolQuery) IDsX(ctx context.Context) []int64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -537,7 +537,7 @@ func (_q *PoolQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pool, e
 
 func (_q *PoolQuery) loadProviders(ctx context.Context, query *PoolProviderQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *PoolProvider)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[string]*Pool)
+	nodeids := make(map[int64]*Pool)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -567,7 +567,7 @@ func (_q *PoolQuery) loadProviders(ctx context.Context, query *PoolProviderQuery
 }
 func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *AppClient)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[string]*Pool)
+	nodeids := make(map[int64]*Pool)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -575,9 +575,7 @@ func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nod
 			init(nodes[i])
 		}
 	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(appclient.FieldPoolID)
-	}
+	query.withFKs = true
 	query.Where(predicate.AppClient(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(pool.ClientsColumn), fks...))
 	}))
@@ -586,10 +584,13 @@ func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nod
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.PoolID
-		node, ok := nodeids[fk]
+		fk := n.pool_clients
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "pool_clients" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_id" returned %v for node %v`, fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_clients" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -597,7 +598,7 @@ func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nod
 }
 func (_q *PoolQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *User)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[string]*Pool)
+	nodeids := make(map[int64]*Pool)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -605,9 +606,7 @@ func (_q *PoolQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*P
 			init(nodes[i])
 		}
 	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(user.FieldPoolID)
-	}
+	query.withFKs = true
 	query.Where(predicate.User(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(pool.UsersColumn), fks...))
 	}))
@@ -616,10 +615,13 @@ func (_q *PoolQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*P
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.PoolID
-		node, ok := nodeids[fk]
+		fk := n.pool_users
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "pool_users" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_id" returned %v for node %v`, fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_users" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -627,7 +629,7 @@ func (_q *PoolQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*P
 }
 func (_q *PoolQuery) loadTokenPolicies(ctx context.Context, query *TokenPolicyQuery, nodes []*Pool, init func(*Pool), assign func(*Pool, *TokenPolicy)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[string]*Pool)
+	nodeids := make(map[int64]*Pool)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -666,7 +668,7 @@ func (_q *PoolQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PoolQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(pool.Table, pool.Columns, sqlgraph.NewFieldSpec(pool.FieldID, field.TypeString))
+	_spec := sqlgraph.NewQuerySpec(pool.Table, pool.Columns, sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
