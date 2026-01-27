@@ -9,8 +9,8 @@ import (
 )
 
 type PoolProviderRepositoryListFilter struct {
-	PoolID     *pool.PoolInternalID
-	ProviderID *provider.ProviderInternalID
+	PoolID     *pool.PoolID
+	ProviderID *provider.ProviderID
 	Enabled    *bool
 }
 

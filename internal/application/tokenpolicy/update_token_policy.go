@@ -68,7 +68,7 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 
 	// Verify signing key exists if provided
 	if cmd.KeyID != nil {
-		key, err := s.signingKeyRepo.Find(ctx, *cmd.KeyID)
+		key, err := s.signingKeyRepo.FindByKeyID(ctx, *cmd.KeyID)
 		if err != nil {
 			log.Error("failed to find signing key", logger.String("key_id", cmd.KeyID.String()), logger.Err(err))
 			return merr.New(merr.ErrInternalServerError, "failed to find signing key", err)
@@ -102,11 +102,11 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 	if cmd.KeyID != nil {
 		poolEntity, err := s.poolRepo.FindByID(ctx, policy.PoolID())
 		if err != nil {
-			log.Error("failed to find pool", logger.String("pool_internal_id", policy.PoolID().String()), logger.Err(err))
+			log.Error("failed to find pool", logger.Err(err))
 			return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 		}
 		if poolEntity == nil {
-			log.Warn("pool not found", logger.String("pool_internal_id", policy.PoolID().String()))
+			log.Warn("pool not found")
 			return merr.New(merr.ErrNotFound, "pool not found", nil)
 		}
 

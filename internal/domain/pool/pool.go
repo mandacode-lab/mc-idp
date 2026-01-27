@@ -35,7 +35,7 @@ func NewPool(
 	}
 }
 
-func (p *Pool) InternalID() *PoolInternalID  { return p.id }
+func (p *Pool) ID() *PoolInternalID          { return p.id }
 func (p *Pool) PoolID() PoolID               { return p.poolID }
 func (p *Pool) Name() PoolName               { return p.name }
 func (p *Pool) Description() PoolDescription { return p.description }

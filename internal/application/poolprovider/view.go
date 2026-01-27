@@ -1,23 +1,30 @@
 package poolprovider
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
 )
 
 type PoolProviderView struct {
-	PoolID     string
-	ProviderID string
-	Enabled    bool
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	PoolID     string    `json:"pool_id"`
+	ProviderID string    `json:"provider_id"`
+	Enabled    bool      `json:"enabled"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+}
+
+type ProfileMappingView struct {
+	ProfileField  string `json:"profile_field"`
+	ProviderClaim string `json:"provider_claim"`
+	IsRequired    bool   `json:"is_required"`
 }
 
 func NewPoolProviderFromDomain(pp *poolprovider.PoolProvider) PoolProviderView {
 	return PoolProviderView{
-		PoolID:     string(pp.PoolID()),
-		ProviderID: string(pp.ProviderID()),
+		PoolID:     fmt.Sprintf("%d", pp.PoolID()),
+		ProviderID: fmt.Sprintf("%d", pp.ProviderID()),
 		Enabled:    pp.Enabled(),
 		CreatedAt:  pp.CreatedAt(),
 		UpdatedAt:  pp.UpdatedAt(),

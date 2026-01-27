@@ -42,23 +42,17 @@ func NewCreatePoolService(
 var _ CreatePoolService = (*createPoolService)(nil)
 
 func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*CreatePoolResult, error) {
-	// Generate IDs
-	internalIDStr, err := s.randGen.GenerateUUID()
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
-	}
-
+	// Generate PoolID
 	poolIDStr, err := s.randGen.GenerateUUID()
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to generate pool ID", err)
 	}
 
 	now := time.Now()
-	internalID := pool.PoolInternalID(internalIDStr)
 	publicID := pool.PoolID(poolIDStr)
 
 	newPool := pool.NewPool(
-		internalID,
+		nil, // InternalID will be assigned by database
 		publicID,
 		cmd.Name,
 		cmd.Description,
@@ -67,11 +61,12 @@ func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*Cr
 		now,
 	)
 
-	if err := s.poolRepo.Create(ctx, newPool); err != nil {
+	createdPool, err := s.poolRepo.Create(ctx, newPool)
+	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool", err)
 	}
 
 	return &CreatePoolResult{
-		Pool: NewPoolFromDomain(newPool),
+		Pool: NewPoolFromDomain(createdPool),
 	}, nil
 }

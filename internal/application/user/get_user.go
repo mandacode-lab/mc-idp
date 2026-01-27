@@ -33,16 +33,16 @@ func NewGetUserService(userRepo repo.UserRepository) GetUserService {
 }
 
 func (s *getUserService) Execute(ctx context.Context, cmd GetUserCmd) (*GetUserResult, error) {
-	u, err := s.userRepo.FindBySubject(ctx, cmd.Subject)
+	fullUser, err := s.userRepo.FindFullBySubject(ctx, cmd.Subject)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
 	}
 
-	if u == nil {
+	if fullUser == nil {
 		return nil, merr.New(merr.ErrNotFound, "user not found", nil)
 	}
 
 	return &GetUserResult{
-		User: NewUserFromDomain(u),
+		User: NewUserFromDomain(fullUser.User, fullUser.Pool),
 	}, nil
 }

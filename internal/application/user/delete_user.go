@@ -29,7 +29,7 @@ func NewDeleteUserService(userRepo repo.UserRepository) DeleteUserService {
 }
 
 func (s *deleteUserService) Execute(ctx context.Context, cmd DeleteUserCmd) error {
-	if err := s.userRepo.DeleteBySubject(ctx, cmd.Subject); err != nil {
+	if err := s.userRepo.Delete(ctx, cmd.Subject); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to delete user", err)
 	}
 

@@ -69,7 +69,7 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 	var createdPoolProvider *poolprovider.PoolProvider
 
 	err = s.txManager.WithTx(ctx, func(tx repo.Tx) error {
-		existing, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, poolEntity.InternalID(), providerEntity.InternalID())
+		existing, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, *poolEntity.ID(), *providerEntity.ID())
 		if err != nil {
 			return merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
 		}
@@ -80,8 +80,8 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 
 		now := time.Now()
 		newPoolProvider := poolprovider.NewPoolProvider(
-			poolEntity.InternalID(),
-			providerEntity.InternalID(),
+			*poolEntity.ID(),
+			*providerEntity.ID(),
 			cmd.Enabled,
 			now,
 			now,

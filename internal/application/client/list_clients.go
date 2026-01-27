@@ -39,32 +39,32 @@ func NewListClientsService(clientRepo repo.ClientRepository, poolRepo repo.PoolR
 var _ ListClientsService = (*listClientsService)(nil)
 
 func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*ListClientsResult, error) {
-	// Convert PoolID to InternalPoolID if provided
-	var internalPoolID *pool.PoolInternalID
-	if cmd.PoolID != nil {
-		p, err := s.poolRepo.FindByPoolID(ctx, *cmd.PoolID)
-		if err != nil {
-			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
-		}
-		if p == nil {
-			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
-		}
-		internalPoolID = p.InternalID() // already returns a pointer
-	}
-
 	clients, err := s.clientRepo.List(ctx, repo.ListOptions{
 		Limit:  cmd.Limit,
 		Offset: cmd.Offset,
 	}, &repo.ClientRepositoryListFilter{
-		PoolID:       internalPoolID,
+		PoolID:       cmd.PoolID, // Use public PoolID directly
 		NameContains: cmd.NameContains,
 	})
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to list clients", err)
 	}
 
+	// Fetch pools for each client
+	pools := make([]*pool.Pool, len(clients))
+	for i, c := range clients {
+		p, err := s.poolRepo.FindByID(ctx, c.PoolID())
+		if err != nil {
+			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		}
+		if p == nil {
+			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+		}
+		pools[i] = p
+	}
+
 	return &ListClientsResult{
-		Clients: NewClientSliceFromDomain(clients),
+		Clients: NewClientSliceFromDomain(clients, pools),
 		Total:   len(clients),
 	}, nil
 }

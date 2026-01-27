@@ -77,7 +77,7 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	}
 
 	// Verify signing key exists
-	key, err := s.signingKeyRepo.Find(ctx, cmd.KeyID)
+	key, err := s.signingKeyRepo.FindByKeyID(ctx, cmd.KeyID)
 	if err != nil {
 		log.Error("failed to find signing key", logger.String("key_id", cmd.KeyID.String()), logger.Err(err))
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find signing key", err)
@@ -89,11 +89,6 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 
 	now := time.Now()
 
-	internalID, err := tokenpolicy.NewTokenPolicyInternalID(ulid.Make().String())
-	if err != nil {
-		log.Error("failed to create token policy internal ID", logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create token policy internal ID", err)
-	}
 	policyID, err := tokenpolicy.NewTokenPolicyID(ulid.Make().String())
 	if err != nil {
 		log.Error("failed to create token policy ID", logger.Err(err))
@@ -101,9 +96,9 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	}
 
 	policy := tokenpolicy.NewTokenPolicy(
-		internalID,
+		nil,
 		policyID,
-		poolEntity.InternalID(),
+		*poolEntity.ID(),
 		cmd.Name,
 		cmd.TokenType,
 		cmd.Audiences,
@@ -115,7 +110,8 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	// Assign signing key
 	policy.SetCurrentKeyID(cmd.KeyID)
 
-	if err := s.tokenPolicyRepo.Create(ctx, policy); err != nil {
+	createdPolicy, err := s.tokenPolicyRepo.Create(ctx, policy)
+	if err != nil {
 		log.Error("failed to create token policy", logger.String("pool_id", cmd.PoolID.String()), logger.Err(err))
 		return nil, merr.New(merr.ErrInternalServerError, "failed to create token policy", err)
 	}
@@ -126,11 +122,11 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	}
 
 	log.Info("token policy created",
-		logger.String("policy_id", policyID.String()),
+		logger.String("policy_id", createdPolicy.PolicyID().String()),
 		logger.String("pool_id", poolEntity.PoolID().String()),
 	)
 
 	return &CreateTokenPolicyResult{
-		PolicyID: policyID,
+		PolicyID: createdPolicy.PolicyID(),
 	}, nil
 }

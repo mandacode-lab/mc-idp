@@ -98,7 +98,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 		encSecret,
 		cmd.Name,
 		cmd.Audiences,
-		*poolEntity.InternalID(), // dereference pointer
+		*poolEntity.ID(), // dereference pointer
 		now,
 		now,
 	)
@@ -110,7 +110,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 
 	// Prepare result
 	return &CreateClientResult{
-		Client:    NewClientFromDomain(createdClient),
+		Client:    NewClientFromDomain(createdClient, poolEntity),
 		RawSecret: secretBytes,
 	}, nil
 }

@@ -8,7 +8,7 @@ import (
 )
 
 type SigningKeyRepositoryListFilter struct {
-	PoolID *pool.PoolInternalID
+	PoolID *pool.PoolID
 	Active *bool
 	KeyID  *signingkey.KeyID
 }

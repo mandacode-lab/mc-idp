@@ -10,7 +10,12 @@ import (
 
 type UserRepositoryListFilter struct {
 	SubjectContains *string
-	PoolID          *pool.PoolInternalID
+	PoolID          *pool.PoolID
+}
+
+type FullUser struct {
+	User *user.User
+	Pool *pool.Pool
 }
 
 type UserRepository interface {
@@ -23,5 +28,7 @@ type UserRepository interface {
 	List(ctx context.Context, opts ListOptions, filter *UserRepositoryListFilter) ([]*user.User, error)
 	FindByID(ctx context.Context, id user.UserInternalID) (*user.User, error)
 	FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error)
+	FindFullByID(ctx context.Context, id user.UserInternalID) (*FullUser, error)
+	FindFullBySubject(ctx context.Context, subject user.Subject) (*FullUser, error)
 	FindByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderInternalID, providerUID user.ProviderUID) (*user.User, error)
 }

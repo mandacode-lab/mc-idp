@@ -54,16 +54,6 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 		return nil, merr.New(merr.ErrBadRequest, "invalid algorithm", err)
 	}
 
-	// Generate internal ID
-	internalIDStr, err := s.rand.GenerateULID()
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate internal ID", err)
-	}
-	internalID, err := signingkey.NewSigningKeyInternalID(internalIDStr)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create signing key internal ID", err)
-	}
-
 	// Generate key pair (includes key ID, private key, and public key)
 	keyPair, err := s.keyGen.GenerateKeyPair(cmd.Algorithm)
 	if err != nil {
@@ -94,7 +84,7 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 
 	// Create signing key entity
 	newSigningKey := signingkey.NewSigningKey(
-		internalID,
+		nil, // InternalID will be assigned by database
 		keyPair.KeyID,
 		cmd.Algorithm,
 		encSecret,
@@ -103,11 +93,12 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	)
 
 	// Save to repository
-	if err := s.signingKeyRepo.Create(ctx, newSigningKey); err != nil {
+	createdKey, err := s.signingKeyRepo.Create(ctx, newSigningKey)
+	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to create signing key", err)
 	}
 
 	return &CreateSigningKeyResult{
-		KeyID: keyPair.KeyID,
+		KeyID: createdKey.KID(),
 	}, nil
 }

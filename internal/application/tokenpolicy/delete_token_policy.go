@@ -61,11 +61,9 @@ func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenP
 	// Get pool to get PoolID
 	poolEntity, err := s.poolRepo.FindByID(ctx, policy.PoolID())
 	if err != nil {
-		log.Error("failed to find pool", logger.String("pool_internal_id", policy.PoolID().String()), logger.Err(err))
 		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 	}
 	if poolEntity == nil {
-		log.Warn("pool not found", logger.String("pool_internal_id", policy.PoolID().String()))
 		return merr.New(merr.ErrNotFound, "pool not found", nil)
 	}
 
