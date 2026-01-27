@@ -10,12 +10,13 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
-	"github.com/google/uuid"
+	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
+	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
 // UserUpdate is the builder for updating User entities.
@@ -31,58 +32,28 @@ func (_u *UserUpdate) Where(ps ...predicate.User) *UserUpdate {
 	return _u
 }
 
-// SetPublicID sets the "public_id" field.
-func (_u *UserUpdate) SetPublicID(v uuid.UUID) *UserUpdate {
-	_u.mutation.SetPublicID(v)
+// SetRoles sets the "roles" field.
+func (_u *UserUpdate) SetRoles(v []string) *UserUpdate {
+	_u.mutation.SetRoles(v)
 	return _u
 }
 
-// SetNillablePublicID sets the "public_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillablePublicID(v *uuid.UUID) *UserUpdate {
+// AppendRoles appends value to the "roles" field.
+func (_u *UserUpdate) AppendRoles(v []string) *UserUpdate {
+	_u.mutation.AppendRoles(v)
+	return _u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_u *UserUpdate) SetCreatedAt(v time.Time) *UserUpdate {
+	_u.mutation.SetCreatedAt(v)
+	return _u
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableCreatedAt(v *time.Time) *UserUpdate {
 	if v != nil {
-		_u.SetPublicID(*v)
-	}
-	return _u
-}
-
-// SetServiceID sets the "service_id" field.
-func (_u *UserUpdate) SetServiceID(v string) *UserUpdate {
-	_u.mutation.SetServiceID(v)
-	return _u
-}
-
-// SetNillableServiceID sets the "service_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableServiceID(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetServiceID(*v)
-	}
-	return _u
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *UserUpdate) SetProviderID(v string) *UserUpdate {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableProviderID(v *string) *UserUpdate {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
-	return _u
-}
-
-// SetProvider sets the "provider" field.
-func (_u *UserUpdate) SetProvider(v vo.Provider) *UserUpdate {
-	_u.mutation.SetProvider(v)
-	return _u
-}
-
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableProvider(v *vo.Provider) *UserUpdate {
-	if v != nil {
-		_u.SetProvider(*v)
+		_u.SetCreatedAt(*v)
 	}
 	return _u
 }
@@ -93,23 +64,49 @@ func (_u *UserUpdate) SetUpdatedAt(v time.Time) *UserUpdate {
 	return _u
 }
 
-// SetUserInfoID sets the "user_info" edge to the UserInfo entity by ID.
-func (_u *UserUpdate) SetUserInfoID(id int64) *UserUpdate {
-	_u.mutation.SetUserInfoID(id)
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_u *UserUpdate) SetPoolID(id int64) *UserUpdate {
+	_u.mutation.SetPoolID(id)
 	return _u
 }
 
-// SetNillableUserInfoID sets the "user_info" edge to the UserInfo entity by ID if the given value is not nil.
-func (_u *UserUpdate) SetNillableUserInfoID(id *int64) *UserUpdate {
+// SetPool sets the "pool" edge to the Pool entity.
+func (_u *UserUpdate) SetPool(v *Pool) *UserUpdate {
+	return _u.SetPoolID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_u *UserUpdate) SetProfileID(id int64) *UserUpdate {
+	_u.mutation.SetProfileID(id)
+	return _u
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_u *UserUpdate) SetNillableProfileID(id *int64) *UserUpdate {
 	if id != nil {
-		_u = _u.SetUserInfoID(*id)
+		_u = _u.SetProfileID(*id)
 	}
 	return _u
 }
 
-// SetUserInfo sets the "user_info" edge to the UserInfo entity.
-func (_u *UserUpdate) SetUserInfo(v *UserInfo) *UserUpdate {
-	return _u.SetUserInfoID(v.ID)
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_u *UserUpdate) SetProfile(v *Profile) *UserUpdate {
+	return _u.SetProfileID(v.ID)
+}
+
+// AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
+func (_u *UserUpdate) AddProviderIDs(ids ...int64) *UserUpdate {
+	_u.mutation.AddProviderIDs(ids...)
+	return _u
+}
+
+// AddProviders adds the "providers" edges to the UserProvider entity.
+func (_u *UserUpdate) AddProviders(v ...*UserProvider) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddProviderIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -117,10 +114,37 @@ func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
 }
 
-// ClearUserInfo clears the "user_info" edge to the UserInfo entity.
-func (_u *UserUpdate) ClearUserInfo() *UserUpdate {
-	_u.mutation.ClearUserInfo()
+// ClearPool clears the "pool" edge to the Pool entity.
+func (_u *UserUpdate) ClearPool() *UserUpdate {
+	_u.mutation.ClearPool()
 	return _u
+}
+
+// ClearProfile clears the "profile" edge to the Profile entity.
+func (_u *UserUpdate) ClearProfile() *UserUpdate {
+	_u.mutation.ClearProfile()
+	return _u
+}
+
+// ClearProviders clears all "providers" edges to the UserProvider entity.
+func (_u *UserUpdate) ClearProviders() *UserUpdate {
+	_u.mutation.ClearProviders()
+	return _u
+}
+
+// RemoveProviderIDs removes the "providers" edge to UserProvider entities by IDs.
+func (_u *UserUpdate) RemoveProviderIDs(ids ...int64) *UserUpdate {
+	_u.mutation.RemoveProviderIDs(ids...)
+	return _u
+}
+
+// RemoveProviders removes "providers" edges to UserProvider entities.
+func (_u *UserUpdate) RemoveProviders(v ...*UserProvider) *UserUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveProviderIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -161,20 +185,8 @@ func (_u *UserUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdate) check() error {
-	if v, ok := _u.mutation.ServiceID(); ok {
-		if err := user.ServiceIDValidator(v); err != nil {
-			return &ValidationError{Name: "service_id", err: fmt.Errorf(`ent: validator failed for field "User.service_id": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ProviderID(); ok {
-		if err := user.ProviderIDValidator(v); err != nil {
-			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "User.provider_id": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Provider(); ok {
-		if err := user.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "User.provider": %w`, err)}
-		}
+	if _u.mutation.PoolCleared() && len(_u.mutation.PoolIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "User.pool"`)
 	}
 	return nil
 }
@@ -191,43 +203,116 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.PublicID(); ok {
-		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
+	if value, ok := _u.mutation.Roles(); ok {
+		_spec.SetField(user.FieldRoles, field.TypeJSON, value)
 	}
-	if value, ok := _u.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeString, value)
+	if value, ok := _u.mutation.AppendedRoles(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, user.FieldRoles, value)
+		})
 	}
-	if value, ok := _u.mutation.ProviderID(); ok {
-		_spec.SetField(user.FieldProviderID, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Provider(); ok {
-		_spec.SetField(user.FieldProvider, field.TypeEnum, value)
+	if value, ok := _u.mutation.CreatedAt(); ok {
+		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(user.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.UserInfoCleared() {
+	if _u.mutation.PoolCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   user.UserInfoTable,
-			Columns: []string{user.UserInfoColumn},
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   user.PoolTable,
+			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userinfo.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.UserInfoIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.PoolIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   user.PoolTable,
+			Columns: []string{user.PoolColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProfileCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
 			Inverse: false,
-			Table:   user.UserInfoTable,
-			Columns: []string{user.UserInfoColumn},
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userinfo.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProvidersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedProvidersIDs(); len(nodes) > 0 && !_u.mutation.ProvidersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProvidersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -255,58 +340,28 @@ type UserUpdateOne struct {
 	mutation *UserMutation
 }
 
-// SetPublicID sets the "public_id" field.
-func (_u *UserUpdateOne) SetPublicID(v uuid.UUID) *UserUpdateOne {
-	_u.mutation.SetPublicID(v)
+// SetRoles sets the "roles" field.
+func (_u *UserUpdateOne) SetRoles(v []string) *UserUpdateOne {
+	_u.mutation.SetRoles(v)
 	return _u
 }
 
-// SetNillablePublicID sets the "public_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillablePublicID(v *uuid.UUID) *UserUpdateOne {
+// AppendRoles appends value to the "roles" field.
+func (_u *UserUpdateOne) AppendRoles(v []string) *UserUpdateOne {
+	_u.mutation.AppendRoles(v)
+	return _u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (_u *UserUpdateOne) SetCreatedAt(v time.Time) *UserUpdateOne {
+	_u.mutation.SetCreatedAt(v)
+	return _u
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableCreatedAt(v *time.Time) *UserUpdateOne {
 	if v != nil {
-		_u.SetPublicID(*v)
-	}
-	return _u
-}
-
-// SetServiceID sets the "service_id" field.
-func (_u *UserUpdateOne) SetServiceID(v string) *UserUpdateOne {
-	_u.mutation.SetServiceID(v)
-	return _u
-}
-
-// SetNillableServiceID sets the "service_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableServiceID(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetServiceID(*v)
-	}
-	return _u
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_u *UserUpdateOne) SetProviderID(v string) *UserUpdateOne {
-	_u.mutation.SetProviderID(v)
-	return _u
-}
-
-// SetNillableProviderID sets the "provider_id" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableProviderID(v *string) *UserUpdateOne {
-	if v != nil {
-		_u.SetProviderID(*v)
-	}
-	return _u
-}
-
-// SetProvider sets the "provider" field.
-func (_u *UserUpdateOne) SetProvider(v vo.Provider) *UserUpdateOne {
-	_u.mutation.SetProvider(v)
-	return _u
-}
-
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableProvider(v *vo.Provider) *UserUpdateOne {
-	if v != nil {
-		_u.SetProvider(*v)
+		_u.SetCreatedAt(*v)
 	}
 	return _u
 }
@@ -317,23 +372,49 @@ func (_u *UserUpdateOne) SetUpdatedAt(v time.Time) *UserUpdateOne {
 	return _u
 }
 
-// SetUserInfoID sets the "user_info" edge to the UserInfo entity by ID.
-func (_u *UserUpdateOne) SetUserInfoID(id int64) *UserUpdateOne {
-	_u.mutation.SetUserInfoID(id)
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_u *UserUpdateOne) SetPoolID(id int64) *UserUpdateOne {
+	_u.mutation.SetPoolID(id)
 	return _u
 }
 
-// SetNillableUserInfoID sets the "user_info" edge to the UserInfo entity by ID if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableUserInfoID(id *int64) *UserUpdateOne {
+// SetPool sets the "pool" edge to the Pool entity.
+func (_u *UserUpdateOne) SetPool(v *Pool) *UserUpdateOne {
+	return _u.SetPoolID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_u *UserUpdateOne) SetProfileID(id int64) *UserUpdateOne {
+	_u.mutation.SetProfileID(id)
+	return _u
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableProfileID(id *int64) *UserUpdateOne {
 	if id != nil {
-		_u = _u.SetUserInfoID(*id)
+		_u = _u.SetProfileID(*id)
 	}
 	return _u
 }
 
-// SetUserInfo sets the "user_info" edge to the UserInfo entity.
-func (_u *UserUpdateOne) SetUserInfo(v *UserInfo) *UserUpdateOne {
-	return _u.SetUserInfoID(v.ID)
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_u *UserUpdateOne) SetProfile(v *Profile) *UserUpdateOne {
+	return _u.SetProfileID(v.ID)
+}
+
+// AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
+func (_u *UserUpdateOne) AddProviderIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.AddProviderIDs(ids...)
+	return _u
+}
+
+// AddProviders adds the "providers" edges to the UserProvider entity.
+func (_u *UserUpdateOne) AddProviders(v ...*UserProvider) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddProviderIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -341,10 +422,37 @@ func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
 }
 
-// ClearUserInfo clears the "user_info" edge to the UserInfo entity.
-func (_u *UserUpdateOne) ClearUserInfo() *UserUpdateOne {
-	_u.mutation.ClearUserInfo()
+// ClearPool clears the "pool" edge to the Pool entity.
+func (_u *UserUpdateOne) ClearPool() *UserUpdateOne {
+	_u.mutation.ClearPool()
 	return _u
+}
+
+// ClearProfile clears the "profile" edge to the Profile entity.
+func (_u *UserUpdateOne) ClearProfile() *UserUpdateOne {
+	_u.mutation.ClearProfile()
+	return _u
+}
+
+// ClearProviders clears all "providers" edges to the UserProvider entity.
+func (_u *UserUpdateOne) ClearProviders() *UserUpdateOne {
+	_u.mutation.ClearProviders()
+	return _u
+}
+
+// RemoveProviderIDs removes the "providers" edge to UserProvider entities by IDs.
+func (_u *UserUpdateOne) RemoveProviderIDs(ids ...int64) *UserUpdateOne {
+	_u.mutation.RemoveProviderIDs(ids...)
+	return _u
+}
+
+// RemoveProviders removes "providers" edges to UserProvider entities.
+func (_u *UserUpdateOne) RemoveProviders(v ...*UserProvider) *UserUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveProviderIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -398,20 +506,8 @@ func (_u *UserUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *UserUpdateOne) check() error {
-	if v, ok := _u.mutation.ServiceID(); ok {
-		if err := user.ServiceIDValidator(v); err != nil {
-			return &ValidationError{Name: "service_id", err: fmt.Errorf(`ent: validator failed for field "User.service_id": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ProviderID(); ok {
-		if err := user.ProviderIDValidator(v); err != nil {
-			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "User.provider_id": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Provider(); ok {
-		if err := user.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "User.provider": %w`, err)}
-		}
+	if _u.mutation.PoolCleared() && len(_u.mutation.PoolIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "User.pool"`)
 	}
 	return nil
 }
@@ -445,43 +541,116 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			}
 		}
 	}
-	if value, ok := _u.mutation.PublicID(); ok {
-		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
+	if value, ok := _u.mutation.Roles(); ok {
+		_spec.SetField(user.FieldRoles, field.TypeJSON, value)
 	}
-	if value, ok := _u.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeString, value)
+	if value, ok := _u.mutation.AppendedRoles(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, user.FieldRoles, value)
+		})
 	}
-	if value, ok := _u.mutation.ProviderID(); ok {
-		_spec.SetField(user.FieldProviderID, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Provider(); ok {
-		_spec.SetField(user.FieldProvider, field.TypeEnum, value)
+	if value, ok := _u.mutation.CreatedAt(); ok {
+		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(user.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.UserInfoCleared() {
+	if _u.mutation.PoolCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   user.UserInfoTable,
-			Columns: []string{user.UserInfoColumn},
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   user.PoolTable,
+			Columns: []string{user.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userinfo.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.UserInfoIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.PoolIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   user.PoolTable,
+			Columns: []string{user.PoolColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProfileCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
 			Inverse: false,
-			Table:   user.UserInfoTable,
-			Columns: []string{user.UserInfoColumn},
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userinfo.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProvidersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedProvidersIDs(); len(nodes) > 0 && !_u.mutation.ProvidersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProvidersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

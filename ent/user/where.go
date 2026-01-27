@@ -7,9 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/google/uuid"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // ID filters vertices based on their ID field.
@@ -57,19 +55,9 @@ func IDLTE(id int64) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldID, id))
 }
 
-// PublicID applies equality check predicate on the "public_id" field. It's identical to PublicIDEQ.
-func PublicID(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldPublicID, v))
-}
-
-// ServiceID applies equality check predicate on the "service_id" field. It's identical to ServiceIDEQ.
-func ServiceID(v string) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldServiceID, v))
-}
-
-// ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v string) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldProviderID, v))
+// Subject applies equality check predicate on the "subject" field. It's identical to SubjectEQ.
+func Subject(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldSubject, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -82,204 +70,69 @@ func UpdatedAt(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
-// PublicIDEQ applies the EQ predicate on the "public_id" field.
-func PublicIDEQ(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldPublicID, v))
+// SubjectEQ applies the EQ predicate on the "subject" field.
+func SubjectEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldSubject, v))
 }
 
-// PublicIDNEQ applies the NEQ predicate on the "public_id" field.
-func PublicIDNEQ(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldNEQ(FieldPublicID, v))
+// SubjectNEQ applies the NEQ predicate on the "subject" field.
+func SubjectNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldSubject, v))
 }
 
-// PublicIDIn applies the In predicate on the "public_id" field.
-func PublicIDIn(vs ...uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldIn(FieldPublicID, vs...))
+// SubjectIn applies the In predicate on the "subject" field.
+func SubjectIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldSubject, vs...))
 }
 
-// PublicIDNotIn applies the NotIn predicate on the "public_id" field.
-func PublicIDNotIn(vs ...uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldNotIn(FieldPublicID, vs...))
+// SubjectNotIn applies the NotIn predicate on the "subject" field.
+func SubjectNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldSubject, vs...))
 }
 
-// PublicIDGT applies the GT predicate on the "public_id" field.
-func PublicIDGT(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldGT(FieldPublicID, v))
+// SubjectGT applies the GT predicate on the "subject" field.
+func SubjectGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldSubject, v))
 }
 
-// PublicIDGTE applies the GTE predicate on the "public_id" field.
-func PublicIDGTE(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldGTE(FieldPublicID, v))
+// SubjectGTE applies the GTE predicate on the "subject" field.
+func SubjectGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldSubject, v))
 }
 
-// PublicIDLT applies the LT predicate on the "public_id" field.
-func PublicIDLT(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldLT(FieldPublicID, v))
+// SubjectLT applies the LT predicate on the "subject" field.
+func SubjectLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldSubject, v))
 }
 
-// PublicIDLTE applies the LTE predicate on the "public_id" field.
-func PublicIDLTE(v uuid.UUID) predicate.User {
-	return predicate.User(sql.FieldLTE(FieldPublicID, v))
+// SubjectLTE applies the LTE predicate on the "subject" field.
+func SubjectLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldSubject, v))
 }
 
-// ServiceIDEQ applies the EQ predicate on the "service_id" field.
-func ServiceIDEQ(v string) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldServiceID, v))
+// SubjectContains applies the Contains predicate on the "subject" field.
+func SubjectContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldSubject, v))
 }
 
-// ServiceIDNEQ applies the NEQ predicate on the "service_id" field.
-func ServiceIDNEQ(v string) predicate.User {
-	return predicate.User(sql.FieldNEQ(FieldServiceID, v))
+// SubjectHasPrefix applies the HasPrefix predicate on the "subject" field.
+func SubjectHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldSubject, v))
 }
 
-// ServiceIDIn applies the In predicate on the "service_id" field.
-func ServiceIDIn(vs ...string) predicate.User {
-	return predicate.User(sql.FieldIn(FieldServiceID, vs...))
+// SubjectHasSuffix applies the HasSuffix predicate on the "subject" field.
+func SubjectHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldSubject, v))
 }
 
-// ServiceIDNotIn applies the NotIn predicate on the "service_id" field.
-func ServiceIDNotIn(vs ...string) predicate.User {
-	return predicate.User(sql.FieldNotIn(FieldServiceID, vs...))
+// SubjectEqualFold applies the EqualFold predicate on the "subject" field.
+func SubjectEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldSubject, v))
 }
 
-// ServiceIDGT applies the GT predicate on the "service_id" field.
-func ServiceIDGT(v string) predicate.User {
-	return predicate.User(sql.FieldGT(FieldServiceID, v))
-}
-
-// ServiceIDGTE applies the GTE predicate on the "service_id" field.
-func ServiceIDGTE(v string) predicate.User {
-	return predicate.User(sql.FieldGTE(FieldServiceID, v))
-}
-
-// ServiceIDLT applies the LT predicate on the "service_id" field.
-func ServiceIDLT(v string) predicate.User {
-	return predicate.User(sql.FieldLT(FieldServiceID, v))
-}
-
-// ServiceIDLTE applies the LTE predicate on the "service_id" field.
-func ServiceIDLTE(v string) predicate.User {
-	return predicate.User(sql.FieldLTE(FieldServiceID, v))
-}
-
-// ServiceIDContains applies the Contains predicate on the "service_id" field.
-func ServiceIDContains(v string) predicate.User {
-	return predicate.User(sql.FieldContains(FieldServiceID, v))
-}
-
-// ServiceIDHasPrefix applies the HasPrefix predicate on the "service_id" field.
-func ServiceIDHasPrefix(v string) predicate.User {
-	return predicate.User(sql.FieldHasPrefix(FieldServiceID, v))
-}
-
-// ServiceIDHasSuffix applies the HasSuffix predicate on the "service_id" field.
-func ServiceIDHasSuffix(v string) predicate.User {
-	return predicate.User(sql.FieldHasSuffix(FieldServiceID, v))
-}
-
-// ServiceIDEqualFold applies the EqualFold predicate on the "service_id" field.
-func ServiceIDEqualFold(v string) predicate.User {
-	return predicate.User(sql.FieldEqualFold(FieldServiceID, v))
-}
-
-// ServiceIDContainsFold applies the ContainsFold predicate on the "service_id" field.
-func ServiceIDContainsFold(v string) predicate.User {
-	return predicate.User(sql.FieldContainsFold(FieldServiceID, v))
-}
-
-// ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v string) predicate.User {
-	return predicate.User(sql.FieldEQ(FieldProviderID, v))
-}
-
-// ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v string) predicate.User {
-	return predicate.User(sql.FieldNEQ(FieldProviderID, v))
-}
-
-// ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...string) predicate.User {
-	return predicate.User(sql.FieldIn(FieldProviderID, vs...))
-}
-
-// ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...string) predicate.User {
-	return predicate.User(sql.FieldNotIn(FieldProviderID, vs...))
-}
-
-// ProviderIDGT applies the GT predicate on the "provider_id" field.
-func ProviderIDGT(v string) predicate.User {
-	return predicate.User(sql.FieldGT(FieldProviderID, v))
-}
-
-// ProviderIDGTE applies the GTE predicate on the "provider_id" field.
-func ProviderIDGTE(v string) predicate.User {
-	return predicate.User(sql.FieldGTE(FieldProviderID, v))
-}
-
-// ProviderIDLT applies the LT predicate on the "provider_id" field.
-func ProviderIDLT(v string) predicate.User {
-	return predicate.User(sql.FieldLT(FieldProviderID, v))
-}
-
-// ProviderIDLTE applies the LTE predicate on the "provider_id" field.
-func ProviderIDLTE(v string) predicate.User {
-	return predicate.User(sql.FieldLTE(FieldProviderID, v))
-}
-
-// ProviderIDContains applies the Contains predicate on the "provider_id" field.
-func ProviderIDContains(v string) predicate.User {
-	return predicate.User(sql.FieldContains(FieldProviderID, v))
-}
-
-// ProviderIDHasPrefix applies the HasPrefix predicate on the "provider_id" field.
-func ProviderIDHasPrefix(v string) predicate.User {
-	return predicate.User(sql.FieldHasPrefix(FieldProviderID, v))
-}
-
-// ProviderIDHasSuffix applies the HasSuffix predicate on the "provider_id" field.
-func ProviderIDHasSuffix(v string) predicate.User {
-	return predicate.User(sql.FieldHasSuffix(FieldProviderID, v))
-}
-
-// ProviderIDEqualFold applies the EqualFold predicate on the "provider_id" field.
-func ProviderIDEqualFold(v string) predicate.User {
-	return predicate.User(sql.FieldEqualFold(FieldProviderID, v))
-}
-
-// ProviderIDContainsFold applies the ContainsFold predicate on the "provider_id" field.
-func ProviderIDContainsFold(v string) predicate.User {
-	return predicate.User(sql.FieldContainsFold(FieldProviderID, v))
-}
-
-// ProviderEQ applies the EQ predicate on the "provider" field.
-func ProviderEQ(v vo.Provider) predicate.User {
-	vc := v
-	return predicate.User(sql.FieldEQ(FieldProvider, vc))
-}
-
-// ProviderNEQ applies the NEQ predicate on the "provider" field.
-func ProviderNEQ(v vo.Provider) predicate.User {
-	vc := v
-	return predicate.User(sql.FieldNEQ(FieldProvider, vc))
-}
-
-// ProviderIn applies the In predicate on the "provider" field.
-func ProviderIn(vs ...vo.Provider) predicate.User {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.User(sql.FieldIn(FieldProvider, v...))
-}
-
-// ProviderNotIn applies the NotIn predicate on the "provider" field.
-func ProviderNotIn(vs ...vo.Provider) predicate.User {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.User(sql.FieldNotIn(FieldProvider, v...))
+// SubjectContainsFold applies the ContainsFold predicate on the "subject" field.
+func SubjectContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldSubject, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -362,21 +215,67 @@ func UpdatedAtLTE(v time.Time) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// HasUserInfo applies the HasEdge predicate on the "user_info" edge.
-func HasUserInfo() predicate.User {
+// HasPool applies the HasEdge predicate on the "pool" edge.
+func HasPool() predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, UserInfoTable, UserInfoColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, PoolTable, PoolColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasUserInfoWith applies the HasEdge predicate on the "user_info" edge with a given conditions (other predicates).
-func HasUserInfoWith(preds ...predicate.UserInfo) predicate.User {
+// HasPoolWith applies the HasEdge predicate on the "pool" edge with a given conditions (other predicates).
+func HasPoolWith(preds ...predicate.Pool) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
-		step := newUserInfoStep()
+		step := newPoolStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasProfile applies the HasEdge predicate on the "profile" edge.
+func HasProfile() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, ProfileTable, ProfileColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasProfileWith applies the HasEdge predicate on the "profile" edge with a given conditions (other predicates).
+func HasProfileWith(preds ...predicate.Profile) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newProfileStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasProviders applies the HasEdge predicate on the "providers" edge.
+func HasProviders() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ProvidersTable, ProvidersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasProvidersWith applies the HasEdge predicate on the "providers" edge with a given conditions (other predicates).
+func HasProvidersWith(preds ...predicate.UserProvider) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newProvidersStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

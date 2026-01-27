@@ -8,89 +8,370 @@ import (
 )
 
 var (
-	// OauthClientsColumns holds the columns for the "oauth_clients" table.
-	OauthClientsColumns = []*schema.Column{
+	// AppClientsColumns holds the columns for the "app_clients" table.
+	AppClientsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "public_id", Type: field.TypeUUID, Unique: true},
-		{Name: "ssam_client_id", Type: field.TypeString},
-		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
-		{Name: "oauth_client_id", Type: field.TypeString},
-		{Name: "oauth_secret_encrypted", Type: field.TypeString},
-		{Name: "oauth_secret_nonce", Type: field.TypeString},
-		{Name: "encryption_key_version", Type: field.TypeString, Default: "default"},
-		{Name: "redirect_uri", Type: field.TypeString, Nullable: true},
-		{Name: "scopes", Type: field.TypeJSON, Nullable: true},
+		{Name: "client_id", Type: field.TypeString, Unique: true},
+		{Name: "encrypted_secret", Type: field.TypeBytes},
+		{Name: "name", Type: field.TypeString},
+		{Name: "audiences", Type: field.TypeJSON},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_clients", Type: field.TypeInt64},
+	}
+	// AppClientsTable holds the schema information for the "app_clients" table.
+	AppClientsTable = &schema.Table{
+		Name:       "app_clients",
+		Columns:    AppClientsColumns,
+		PrimaryKey: []*schema.Column{AppClientsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "app_clients_pools_clients",
+				Columns:    []*schema.Column{AppClientsColumns[7]},
+				RefColumns: []*schema.Column{PoolsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "appclient_client_id",
+				Unique:  true,
+				Columns: []*schema.Column{AppClientsColumns[1]},
+			},
+		},
+	}
+	// ClaimDefinitionsColumns holds the columns for the "claim_definitions" table.
+	ClaimDefinitionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "claim_key", Type: field.TypeString},
+		{Name: "claim_target", Type: field.TypeEnum, Enums: []string{"USERNAME", "EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM"}},
+		{Name: "required", Type: field.TypeBool, Default: false},
+		{Name: "claim_format", Type: field.TypeEnum, Enums: []string{"STRING", "BOOL", "INTEGER"}},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_provider_claim_definitions", Type: field.TypeInt64},
+	}
+	// ClaimDefinitionsTable holds the schema information for the "claim_definitions" table.
+	ClaimDefinitionsTable = &schema.Table{
+		Name:       "claim_definitions",
+		Columns:    ClaimDefinitionsColumns,
+		PrimaryKey: []*schema.Column{ClaimDefinitionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "claim_definitions_pool_providers_claim_definitions",
+				Columns:    []*schema.Column{ClaimDefinitionsColumns[7]},
+				RefColumns: []*schema.Column{PoolProvidersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// OidcProvidersColumns holds the columns for the "oidc_providers" table.
+	OidcProvidersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "issuer_url", Type: field.TypeString},
+		{Name: "client_id", Type: field.TypeString},
+		{Name: "encrypted_client_secret", Type: field.TypeBytes},
+		{Name: "redirect_uri", Type: field.TypeString},
+		{Name: "scopes", Type: field.TypeJSON},
+		{Name: "provider_oidc", Type: field.TypeInt64, Unique: true},
+	}
+	// OidcProvidersTable holds the schema information for the "oidc_providers" table.
+	OidcProvidersTable = &schema.Table{
+		Name:       "oidc_providers",
+		Columns:    OidcProvidersColumns,
+		PrimaryKey: []*schema.Column{OidcProvidersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "oidc_providers_providers_oidc",
+				Columns:    []*schema.Column{OidcProvidersColumns[6]},
+				RefColumns: []*schema.Column{ProvidersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// PoolsColumns holds the columns for the "pools" table.
+	PoolsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "pool_id", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "description", Type: field.TypeString, Nullable: true},
+		{Name: "issuer", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
-	// OauthClientsTable holds the schema information for the "oauth_clients" table.
-	OauthClientsTable = &schema.Table{
-		Name:       "oauth_clients",
-		Columns:    OauthClientsColumns,
-		PrimaryKey: []*schema.Column{OauthClientsColumns[0]},
+	// PoolsTable holds the schema information for the "pools" table.
+	PoolsTable = &schema.Table{
+		Name:       "pools",
+		Columns:    PoolsColumns,
+		PrimaryKey: []*schema.Column{PoolsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "oauthclient_ssam_client_id_provider",
+				Name:    "pool_pool_id",
 				Unique:  true,
-				Columns: []*schema.Column{OauthClientsColumns[2], OauthClientsColumns[3]},
+				Columns: []*schema.Column{PoolsColumns[1]},
+			},
+			{
+				Name:    "pool_name",
+				Unique:  true,
+				Columns: []*schema.Column{PoolsColumns[2]},
+			},
+		},
+	}
+	// PoolProvidersColumns holds the columns for the "pool_providers" table.
+	PoolProvidersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_id", Type: field.TypeInt64},
+		{Name: "provider_id", Type: field.TypeInt64},
+	}
+	// PoolProvidersTable holds the schema information for the "pool_providers" table.
+	PoolProvidersTable = &schema.Table{
+		Name:       "pool_providers",
+		Columns:    PoolProvidersColumns,
+		PrimaryKey: []*schema.Column{PoolProvidersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "pool_providers_pools_providers",
+				Columns:    []*schema.Column{PoolProvidersColumns[4]},
+				RefColumns: []*schema.Column{PoolsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "pool_providers_providers_pool_providers",
+				Columns:    []*schema.Column{PoolProvidersColumns[5]},
+				RefColumns: []*schema.Column{ProvidersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "poolprovider_pool_id_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{PoolProvidersColumns[4], PoolProvidersColumns[5]},
+			},
+		},
+	}
+	// ProfilesColumns holds the columns for the "profiles" table.
+	ProfilesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "username", Type: field.TypeString},
+		{Name: "email", Type: field.TypeString, Nullable: true},
+		{Name: "email_verified", Type: field.TypeBool, Default: false},
+		{Name: "nickname", Type: field.TypeString, Nullable: true},
+		{Name: "full_name", Type: field.TypeString, Nullable: true},
+		{Name: "bio", Type: field.TypeString, Nullable: true},
+		{Name: "avatar_url", Type: field.TypeString, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "user_profile", Type: field.TypeInt64, Unique: true},
+	}
+	// ProfilesTable holds the schema information for the "profiles" table.
+	ProfilesTable = &schema.Table{
+		Name:       "profiles",
+		Columns:    ProfilesColumns,
+		PrimaryKey: []*schema.Column{ProfilesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "profiles_users_profile",
+				Columns:    []*schema.Column{ProfilesColumns[10]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// ProvidersColumns holds the columns for the "providers" table.
+	ProvidersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "provider_id", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "provider_type", Type: field.TypeEnum, Enums: []string{"OIDC"}},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// ProvidersTable holds the schema information for the "providers" table.
+	ProvidersTable = &schema.Table{
+		Name:       "providers",
+		Columns:    ProvidersColumns,
+		PrimaryKey: []*schema.Column{ProvidersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "provider_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{ProvidersColumns[1]},
+			},
+			{
+				Name:    "provider_name",
+				Unique:  true,
+				Columns: []*schema.Column{ProvidersColumns[2]},
+			},
+		},
+	}
+	// SigningKeysColumns holds the columns for the "signing_keys" table.
+	SigningKeysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "key_id", Type: field.TypeString, Unique: true},
+		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512"}},
+		{Name: "encrypted_secret", Type: field.TypeBytes},
+		{Name: "public_key", Type: field.TypeBytes, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// SigningKeysTable holds the schema information for the "signing_keys" table.
+	SigningKeysTable = &schema.Table{
+		Name:       "signing_keys",
+		Columns:    SigningKeysColumns,
+		PrimaryKey: []*schema.Column{SigningKeysColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "signingkey_key_id",
+				Unique:  true,
+				Columns: []*schema.Column{SigningKeysColumns[1]},
+			},
+		},
+	}
+	// TokenPoliciesColumns holds the columns for the "token_policies" table.
+	TokenPoliciesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "policy_id", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "token_type", Type: field.TypeEnum, Enums: []string{"ACCESS", "ID", "REFRESH"}},
+		{Name: "audiences", Type: field.TypeJSON},
+		{Name: "duration", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_id", Type: field.TypeInt64},
+		{Name: "current_key_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// TokenPoliciesTable holds the schema information for the "token_policies" table.
+	TokenPoliciesTable = &schema.Table{
+		Name:       "token_policies",
+		Columns:    TokenPoliciesColumns,
+		PrimaryKey: []*schema.Column{TokenPoliciesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "token_policies_pools_tokenPolicies",
+				Columns:    []*schema.Column{TokenPoliciesColumns[8]},
+				RefColumns: []*schema.Column{PoolsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "token_policies_signing_keys_tokenPolicies",
+				Columns:    []*schema.Column{TokenPoliciesColumns[9]},
+				RefColumns: []*schema.Column{SigningKeysColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "tokenpolicy_pool_id",
+				Unique:  false,
+				Columns: []*schema.Column{TokenPoliciesColumns[8]},
+			},
+			{
+				Name:    "tokenpolicy_pool_id_token_type",
+				Unique:  true,
+				Columns: []*schema.Column{TokenPoliciesColumns[8], TokenPoliciesColumns[3]},
 			},
 		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "public_id", Type: field.TypeUUID, Unique: true},
-		{Name: "service_id", Type: field.TypeString},
-		{Name: "provider_id", Type: field.TypeString},
-		{Name: "provider", Type: field.TypeEnum, Enums: []string{"google", "apple", "naver", "kakao", "mandacode"}},
+		{Name: "subject", Type: field.TypeString, Unique: true},
+		{Name: "roles", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_users", Type: field.TypeInt64},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{
 		Name:       "users",
 		Columns:    UsersColumns,
 		PrimaryKey: []*schema.Column{UsersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "users_pools_users",
+				Columns:    []*schema.Column{UsersColumns[5]},
+				RefColumns: []*schema.Column{PoolsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "user_service_id_provider_provider_id",
+				Name:    "user_subject",
 				Unique:  true,
-				Columns: []*schema.Column{UsersColumns[2], UsersColumns[4], UsersColumns[3]},
+				Columns: []*schema.Column{UsersColumns[1]},
 			},
 		},
 	}
-	// UserInfosColumns holds the columns for the "user_infos" table.
-	UserInfosColumns = []*schema.Column{
+	// UserProvidersColumns holds the columns for the "user_providers" table.
+	UserProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "nickname", Type: field.TypeString},
-		{Name: "email", Type: field.TypeString},
-		{Name: "raw_data", Type: field.TypeBytes, Nullable: true},
+		{Name: "provider_uid", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "user_user_info", Type: field.TypeInt64, Unique: true},
+		{Name: "provider_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64},
 	}
-	// UserInfosTable holds the schema information for the "user_infos" table.
-	UserInfosTable = &schema.Table{
-		Name:       "user_infos",
-		Columns:    UserInfosColumns,
-		PrimaryKey: []*schema.Column{UserInfosColumns[0]},
+	// UserProvidersTable holds the schema information for the "user_providers" table.
+	UserProvidersTable = &schema.Table{
+		Name:       "user_providers",
+		Columns:    UserProvidersColumns,
+		PrimaryKey: []*schema.Column{UserProvidersColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "user_infos_users_user_info",
-				Columns:    []*schema.Column{UserInfosColumns[6]},
+				Symbol:     "user_providers_providers_user_providers",
+				Columns:    []*schema.Column{UserProvidersColumns[3]},
+				RefColumns: []*schema.Column{ProvidersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "user_providers_users_providers",
+				Columns:    []*schema.Column{UserProvidersColumns[4]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userprovider_user_id_provider_id",
+				Unique:  true,
+				Columns: []*schema.Column{UserProvidersColumns[4], UserProvidersColumns[3]},
+			},
+			{
+				Name:    "userprovider_provider_id_provider_uid",
+				Unique:  true,
+				Columns: []*schema.Column{UserProvidersColumns[3], UserProvidersColumns[1]},
 			},
 		},
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
-		OauthClientsTable,
+		AppClientsTable,
+		ClaimDefinitionsTable,
+		OidcProvidersTable,
+		PoolsTable,
+		PoolProvidersTable,
+		ProfilesTable,
+		ProvidersTable,
+		SigningKeysTable,
+		TokenPoliciesTable,
 		UsersTable,
-		UserInfosTable,
+		UserProvidersTable,
 	}
 )
 
 func init() {
-	UserInfosTable.ForeignKeys[0].RefTable = UsersTable
+	AppClientsTable.ForeignKeys[0].RefTable = PoolsTable
+	ClaimDefinitionsTable.ForeignKeys[0].RefTable = PoolProvidersTable
+	OidcProvidersTable.ForeignKeys[0].RefTable = ProvidersTable
+	PoolProvidersTable.ForeignKeys[0].RefTable = PoolsTable
+	PoolProvidersTable.ForeignKeys[1].RefTable = ProvidersTable
+	ProfilesTable.ForeignKeys[0].RefTable = UsersTable
+	TokenPoliciesTable.ForeignKeys[0].RefTable = PoolsTable
+	TokenPoliciesTable.ForeignKeys[1].RefTable = SigningKeysTable
+	UsersTable.ForeignKeys[0].RefTable = PoolsTable
+	UserProvidersTable.ForeignKeys[0].RefTable = ProvidersTable
+	UserProvidersTable.ForeignKeys[1].RefTable = UsersTable
 }

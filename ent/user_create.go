@@ -10,10 +10,10 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/google/uuid"
+	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
+	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
 // UserCreate is the builder for creating a User entity.
@@ -23,35 +23,15 @@ type UserCreate struct {
 	hooks    []Hook
 }
 
-// SetPublicID sets the "public_id" field.
-func (_c *UserCreate) SetPublicID(v uuid.UUID) *UserCreate {
-	_c.mutation.SetPublicID(v)
+// SetSubject sets the "subject" field.
+func (_c *UserCreate) SetSubject(v string) *UserCreate {
+	_c.mutation.SetSubject(v)
 	return _c
 }
 
-// SetNillablePublicID sets the "public_id" field if the given value is not nil.
-func (_c *UserCreate) SetNillablePublicID(v *uuid.UUID) *UserCreate {
-	if v != nil {
-		_c.SetPublicID(*v)
-	}
-	return _c
-}
-
-// SetServiceID sets the "service_id" field.
-func (_c *UserCreate) SetServiceID(v string) *UserCreate {
-	_c.mutation.SetServiceID(v)
-	return _c
-}
-
-// SetProviderID sets the "provider_id" field.
-func (_c *UserCreate) SetProviderID(v string) *UserCreate {
-	_c.mutation.SetProviderID(v)
-	return _c
-}
-
-// SetProvider sets the "provider" field.
-func (_c *UserCreate) SetProvider(v vo.Provider) *UserCreate {
-	_c.mutation.SetProvider(v)
+// SetRoles sets the "roles" field.
+func (_c *UserCreate) SetRoles(v []string) *UserCreate {
+	_c.mutation.SetRoles(v)
 	return _c
 }
 
@@ -83,29 +63,49 @@ func (_c *UserCreate) SetNillableUpdatedAt(v *time.Time) *UserCreate {
 	return _c
 }
 
-// SetID sets the "id" field.
-func (_c *UserCreate) SetID(v int64) *UserCreate {
-	_c.mutation.SetID(v)
+// SetPoolID sets the "pool" edge to the Pool entity by ID.
+func (_c *UserCreate) SetPoolID(id int64) *UserCreate {
+	_c.mutation.SetPoolID(id)
 	return _c
 }
 
-// SetUserInfoID sets the "user_info" edge to the UserInfo entity by ID.
-func (_c *UserCreate) SetUserInfoID(id int64) *UserCreate {
-	_c.mutation.SetUserInfoID(id)
+// SetPool sets the "pool" edge to the Pool entity.
+func (_c *UserCreate) SetPool(v *Pool) *UserCreate {
+	return _c.SetPoolID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_c *UserCreate) SetProfileID(id int64) *UserCreate {
+	_c.mutation.SetProfileID(id)
 	return _c
 }
 
-// SetNillableUserInfoID sets the "user_info" edge to the UserInfo entity by ID if the given value is not nil.
-func (_c *UserCreate) SetNillableUserInfoID(id *int64) *UserCreate {
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_c *UserCreate) SetNillableProfileID(id *int64) *UserCreate {
 	if id != nil {
-		_c = _c.SetUserInfoID(*id)
+		_c = _c.SetProfileID(*id)
 	}
 	return _c
 }
 
-// SetUserInfo sets the "user_info" edge to the UserInfo entity.
-func (_c *UserCreate) SetUserInfo(v *UserInfo) *UserCreate {
-	return _c.SetUserInfoID(v.ID)
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_c *UserCreate) SetProfile(v *Profile) *UserCreate {
+	return _c.SetProfileID(v.ID)
+}
+
+// AddProviderIDs adds the "providers" edge to the UserProvider entity by IDs.
+func (_c *UserCreate) AddProviderIDs(ids ...int64) *UserCreate {
+	_c.mutation.AddProviderIDs(ids...)
+	return _c
+}
+
+// AddProviders adds the "providers" edges to the UserProvider entity.
+func (_c *UserCreate) AddProviders(v ...*UserProvider) *UserCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddProviderIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -143,10 +143,6 @@ func (_c *UserCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *UserCreate) defaults() {
-	if _, ok := _c.mutation.PublicID(); !ok {
-		v := user.DefaultPublicID()
-		_c.mutation.SetPublicID(v)
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := user.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -159,38 +155,25 @@ func (_c *UserCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *UserCreate) check() error {
-	if _, ok := _c.mutation.PublicID(); !ok {
-		return &ValidationError{Name: "public_id", err: errors.New(`ent: missing required field "User.public_id"`)}
+	if _, ok := _c.mutation.Subject(); !ok {
+		return &ValidationError{Name: "subject", err: errors.New(`ent: missing required field "User.subject"`)}
 	}
-	if _, ok := _c.mutation.ServiceID(); !ok {
-		return &ValidationError{Name: "service_id", err: errors.New(`ent: missing required field "User.service_id"`)}
-	}
-	if v, ok := _c.mutation.ServiceID(); ok {
-		if err := user.ServiceIDValidator(v); err != nil {
-			return &ValidationError{Name: "service_id", err: fmt.Errorf(`ent: validator failed for field "User.service_id": %w`, err)}
+	if v, ok := _c.mutation.Subject(); ok {
+		if err := user.SubjectValidator(v); err != nil {
+			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "User.subject": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.ProviderID(); !ok {
-		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "User.provider_id"`)}
-	}
-	if v, ok := _c.mutation.ProviderID(); ok {
-		if err := user.ProviderIDValidator(v); err != nil {
-			return &ValidationError{Name: "provider_id", err: fmt.Errorf(`ent: validator failed for field "User.provider_id": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Provider(); !ok {
-		return &ValidationError{Name: "provider", err: errors.New(`ent: missing required field "User.provider"`)}
-	}
-	if v, ok := _c.mutation.Provider(); ok {
-		if err := user.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "User.provider": %w`, err)}
-		}
+	if _, ok := _c.mutation.Roles(); !ok {
+		return &ValidationError{Name: "roles", err: errors.New(`ent: missing required field "User.roles"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "User.created_at"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "User.updated_at"`)}
+	}
+	if len(_c.mutation.PoolIDs()) == 0 {
+		return &ValidationError{Name: "pool", err: errors.New(`ent: missing required edge "User.pool"`)}
 	}
 	return nil
 }
@@ -206,10 +189,8 @@ func (_c *UserCreate) sqlSave(ctx context.Context) (*User, error) {
 		}
 		return nil, err
 	}
-	if _spec.ID.Value != _node.ID {
-		id := _spec.ID.Value.(int64)
-		_node.ID = int64(id)
-	}
+	id := _spec.ID.Value.(int64)
+	_node.ID = int64(id)
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -220,25 +201,13 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_node = &User{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(user.Table, sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64))
 	)
-	if id, ok := _c.mutation.ID(); ok {
-		_node.ID = id
-		_spec.ID.Value = id
+	if value, ok := _c.mutation.Subject(); ok {
+		_spec.SetField(user.FieldSubject, field.TypeString, value)
+		_node.Subject = value
 	}
-	if value, ok := _c.mutation.PublicID(); ok {
-		_spec.SetField(user.FieldPublicID, field.TypeUUID, value)
-		_node.PublicID = value
-	}
-	if value, ok := _c.mutation.ServiceID(); ok {
-		_spec.SetField(user.FieldServiceID, field.TypeString, value)
-		_node.ServiceID = value
-	}
-	if value, ok := _c.mutation.ProviderID(); ok {
-		_spec.SetField(user.FieldProviderID, field.TypeString, value)
-		_node.ProviderID = value
-	}
-	if value, ok := _c.mutation.Provider(); ok {
-		_spec.SetField(user.FieldProvider, field.TypeEnum, value)
-		_node.Provider = value
+	if value, ok := _c.mutation.Roles(); ok {
+		_spec.SetField(user.FieldRoles, field.TypeJSON, value)
+		_node.Roles = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
@@ -248,15 +217,48 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if nodes := _c.mutation.UserInfoIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.PoolIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   user.PoolTable,
+			Columns: []string{user.PoolColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.pool_users = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ProfileIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
 			Inverse: false,
-			Table:   user.UserInfoTable,
-			Columns: []string{user.UserInfoColumn},
+			Table:   user.ProfileTable,
+			Columns: []string{user.ProfileColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(userinfo.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ProvidersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.ProvidersTable,
+			Columns: []string{user.ProvidersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -312,7 +314,7 @@ func (_c *UserCreateBulk) Save(ctx context.Context) ([]*User, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
+				if specs[i].ID.Value != nil {
 					id := specs[i].ID.Value.(int64)
 					nodes[i].ID = int64(id)
 				}
