@@ -44,8 +44,6 @@ func NewInitOIDCAuthService(
 	}
 }
 
-var _ InitOIDCAuthService = (*initOIDCAuthService)(nil)
-
 func (s *initOIDCAuthService) Execute(ctx context.Context, cmd InitOIDCAuthCmd) (*InitOIDCAuthResult, error) {
 	// Resolve pool and provider
 	resolveResult, err := s.poolProviderResolver.Resolve(ctx, auth.ResolvePoolAndProviderInput{

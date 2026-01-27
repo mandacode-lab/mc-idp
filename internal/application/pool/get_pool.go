@@ -30,8 +30,6 @@ func NewGetPoolService(poolRepo repo.PoolRepository) GetPoolService {
 	}
 }
 
-var _ GetPoolService = (*getPoolService)(nil)
-
 func (s *getPoolService) Execute(ctx context.Context, cmd GetPoolCmd) (*GetPoolResult, error) {
 	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {

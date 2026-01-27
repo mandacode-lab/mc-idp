@@ -46,8 +46,6 @@ func NewCreateSigningKeyService(
 	}
 }
 
-var _ CreateSigningKeyService = (*createSigningKeyService)(nil)
-
 func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigningKeyCmd) (*CreateSigningKeyResult, error) {
 	// Validate algorithm
 	if err := cmd.Algorithm.Validate(); err != nil {

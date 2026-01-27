@@ -41,8 +41,6 @@ func NewRotateClientSecretService(
 	}
 }
 
-var _ RotateClientSecretService = (*rotateClientSecretService)(nil)
-
 func (s *rotateClientSecretService) Execute(ctx context.Context, cmd RotateClientSecretCmd) (*RotateClientSecretResult, error) {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ClientID)
 	if err != nil {

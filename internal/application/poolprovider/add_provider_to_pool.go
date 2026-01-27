@@ -43,8 +43,6 @@ func NewAddProviderToPoolService(
 	}
 }
 
-var _ AddProviderToPoolService = (*addProviderToPoolService)(nil)
-
 func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderToPoolCmd) (*AddProviderToPoolResult, error) {
 	// Check for existing pool provider using public IDs
 	existing, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)

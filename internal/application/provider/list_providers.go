@@ -34,8 +34,6 @@ func NewListProvidersService(providerRepo repo.ProviderRepository) ListProviders
 	}
 }
 
-var _ ListProvidersService = (*listProvidersService)(nil)
-
 func (s *listProvidersService) Execute(ctx context.Context, cmd ListProvidersCmd) (*ListProvidersResult, error) {
 	providers, err := s.providerRepo.List(ctx, repo.ListOptions{
 		Limit:  cmd.Limit,

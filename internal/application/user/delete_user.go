@@ -20,8 +20,6 @@ type deleteUserService struct {
 	userRepo repo.UserRepository
 }
 
-var _ DeleteUserService = (*deleteUserService)(nil)
-
 func NewDeleteUserService(userRepo repo.UserRepository) DeleteUserService {
 	return &deleteUserService{
 		userRepo: userRepo,

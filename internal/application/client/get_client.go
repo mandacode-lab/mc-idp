@@ -30,8 +30,6 @@ func NewGetClientService(clientRepo repo.ClientRepository) GetClientService {
 	}
 }
 
-var _ GetClientService = (*getClientService)(nil)
-
 func (s *getClientService) Execute(ctx context.Context, cmd GetClientCmd) (*GetClientResult, error) {
 	fullClient, err := s.clientRepo.FindFullByClientID(ctx, cmd.ClientID)
 	if err != nil {

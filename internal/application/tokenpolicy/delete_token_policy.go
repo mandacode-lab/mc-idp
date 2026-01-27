@@ -39,8 +39,6 @@ func NewDeleteTokenPolicyService(
 	}
 }
 
-var _ DeleteTokenPolicyService = (*deleteTokenPolicyService)(nil)
-
 func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenPolicyCmd) error {
 	log := s.logger.WithContext(ctx)
 	log.Info("deleting token policy",

@@ -24,8 +24,6 @@ type getUserService struct {
 	userRepo repo.UserRepository
 }
 
-var _ GetUserService = (*getUserService)(nil)
-
 func NewGetUserService(userRepo repo.UserRepository) GetUserService {
 	return &getUserService{
 		userRepo: userRepo,

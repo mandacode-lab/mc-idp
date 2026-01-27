@@ -32,8 +32,6 @@ func NewUpdateProviderService(providerRepo repo.ProviderRepository) UpdateProvid
 	}
 }
 
-var _ UpdateProviderService = (*updateProviderService)(nil)
-
 func (s *updateProviderService) Execute(ctx context.Context, cmd UpdateProviderCmd) (*UpdateProviderResult, error) {
 	p, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
 	if err != nil {

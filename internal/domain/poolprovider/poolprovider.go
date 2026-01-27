@@ -34,7 +34,7 @@ func NewPoolProvider(
 	}
 }
 
-func (pp *PoolProvider) PoolID() pool.PoolInternalID           { return pp.poolID }
+func (pp *PoolProvider) PoolID() pool.PoolInternalID             { return pp.poolID }
 func (pp *PoolProvider) ProviderID() provider.ProviderInternalID { return pp.providerID }
 func (pp *PoolProvider) Enabled() bool                           { return pp.enabled }
 func (pp *PoolProvider) ClaimDefinitions() map[ClaimKey]*ClaimDefinition {

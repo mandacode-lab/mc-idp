@@ -41,8 +41,6 @@ func NewUpdatePoolProviderService(
 	}
 }
 
-var _ UpdatePoolProviderService = (*updatePoolProviderService)(nil)
-
 func (s *updatePoolProviderService) Execute(ctx context.Context, cmd UpdatePoolProviderCmd) (*UpdatePoolProviderResult, error) {
 	// Find pool provider using public IDs directly
 	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)

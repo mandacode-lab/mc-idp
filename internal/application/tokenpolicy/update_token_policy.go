@@ -48,8 +48,6 @@ func NewUpdateTokenPolicyService(
 	}
 }
 
-var _ UpdateTokenPolicyService = (*updateTokenPolicyService)(nil)
-
 func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenPolicyCmd) error {
 	log := s.logger.WithContext(ctx)
 	log.Info("updating token policy",

@@ -26,8 +26,6 @@ func NewDeleteProviderService(providerRepo repo.ProviderRepository) DeleteProvid
 	}
 }
 
-var _ DeleteProviderService = (*deleteProviderService)(nil)
-
 func (s *deleteProviderService) Execute(ctx context.Context, cmd DeleteProviderCmd) error {
 	if err := s.providerRepo.Delete(ctx, cmd.ProviderID); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to delete provider", err)

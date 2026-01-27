@@ -29,8 +29,6 @@ func NewUpdateClientService(clientRepo repo.ClientRepository) UpdateClientServic
 	}
 }
 
-var _ UpdateClientService = (*updateClientService)(nil)
-
 func (s *updateClientService) Execute(ctx context.Context, cmd UpdateClientCmd) error {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ID)
 	if err != nil {

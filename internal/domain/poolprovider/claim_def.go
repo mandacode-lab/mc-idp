@@ -35,7 +35,7 @@ func NewClaimDefinition(
 func (c *ClaimDefinition) ClaimKey() ClaimKey       { return c.claimKey }
 func (c *ClaimDefinition) ClaimTarget() ClaimTarget { return c.claimTarget }
 func (c *ClaimDefinition) ClaimFormat() ClaimFormat { return c.claimFormat }
-func (c *ClaimDefinition) Required() bool             { return c.required }
+func (c *ClaimDefinition) Required() bool           { return c.required }
 func (c *ClaimDefinition) CreatedAt() time.Time     { return c.createdAt }
 func (c *ClaimDefinition) UpdatedAt() time.Time     { return c.updatedAt }
 

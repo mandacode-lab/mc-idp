@@ -45,8 +45,6 @@ func NewGetJWKSetService(
 	}
 }
 
-var _ GetJWKSetService = (*getJWKSetService)(nil)
-
 func (s *getJWKSetService) Execute(ctx context.Context, cmd GetJWKSetCmd) (*GetJWKSetResult, error) {
 	log := s.logger.WithContext(ctx)
 

@@ -79,8 +79,6 @@ func NewCompleteOIDCAuthService(
 	}
 }
 
-var _ CompleteOIDCAuthService = (*completeOIDCAuthService)(nil)
-
 func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCAuthCmd) (*CompleteOIDCAuthResult, error) {
 	// Get and delete auth session
 	authTx, err := s.authSessionManager.GetAndDelete(ctx, auth.GetAndDeleteAuthSessionInput{
