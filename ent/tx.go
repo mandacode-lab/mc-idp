@@ -12,12 +12,28 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
-	// OAuthClient is the client for interacting with the OAuthClient builders.
-	OAuthClient *OAuthClientClient
+	// AppClient is the client for interacting with the AppClient builders.
+	AppClient *AppClientClient
+	// ClaimDefinition is the client for interacting with the ClaimDefinition builders.
+	ClaimDefinition *ClaimDefinitionClient
+	// OIDCProvider is the client for interacting with the OIDCProvider builders.
+	OIDCProvider *OIDCProviderClient
+	// Pool is the client for interacting with the Pool builders.
+	Pool *PoolClient
+	// PoolProvider is the client for interacting with the PoolProvider builders.
+	PoolProvider *PoolProviderClient
+	// Profile is the client for interacting with the Profile builders.
+	Profile *ProfileClient
+	// Provider is the client for interacting with the Provider builders.
+	Provider *ProviderClient
+	// SigningKey is the client for interacting with the SigningKey builders.
+	SigningKey *SigningKeyClient
+	// TokenPolicy is the client for interacting with the TokenPolicy builders.
+	TokenPolicy *TokenPolicyClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
-	// UserInfo is the client for interacting with the UserInfo builders.
-	UserInfo *UserInfoClient
+	// UserProvider is the client for interacting with the UserProvider builders.
+	UserProvider *UserProviderClient
 
 	// lazily loaded.
 	client     *Client
@@ -149,9 +165,17 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
-	tx.OAuthClient = NewOAuthClientClient(tx.config)
+	tx.AppClient = NewAppClientClient(tx.config)
+	tx.ClaimDefinition = NewClaimDefinitionClient(tx.config)
+	tx.OIDCProvider = NewOIDCProviderClient(tx.config)
+	tx.Pool = NewPoolClient(tx.config)
+	tx.PoolProvider = NewPoolProviderClient(tx.config)
+	tx.Profile = NewProfileClient(tx.config)
+	tx.Provider = NewProviderClient(tx.config)
+	tx.SigningKey = NewSigningKeyClient(tx.config)
+	tx.TokenPolicy = NewTokenPolicyClient(tx.config)
 	tx.User = NewUserClient(tx.config)
-	tx.UserInfo = NewUserInfoClient(tx.config)
+	tx.UserProvider = NewUserProviderClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.
@@ -161,7 +185,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: OAuthClient.QueryXXX(), the query will be executed
+// applies a query, for example: AppClient.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

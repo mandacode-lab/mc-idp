@@ -7,8 +7,6 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-	"github.com/google/uuid"
-	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // User holds the schema definition for the User entity.
@@ -19,20 +17,13 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
+		field.String("subject").
+			NotEmpty().
+			Immutable().
 			Unique(),
-		field.UUID("public_id", uuid.UUID{}).
-			Default(uuid.New).
-			Unique(),
-		field.String("service_id").
-			NotEmpty(),
-		field.String("provider_id").
-			NotEmpty(),
-		field.Enum("provider").
-			GoType(vo.Provider("")),
+		field.Strings("roles"),
 		field.Time("created_at").
-			Default(time.Now).
-			Immutable(),
+			Default(time.Now),
 		field.Time("updated_at").
 			Default(time.Now).
 			UpdateDefault(time.Now),
@@ -42,15 +33,19 @@ func (User) Fields() []ent.Field {
 // Edges of the User.
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("user_info", UserInfo.Type).
+		edge.From("pool", Pool.Type).
+			Ref("users").
+			Required().
 			Unique(),
+		edge.To("profile", Profile.Type).
+			Unique(),
+		edge.To("providers", UserProvider.Type),
 	}
 }
 
-// Indexes of the User.
 func (User) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("service_id", "provider", "provider_id").
+		index.Fields("subject").
 			Unique(),
 	}
 }

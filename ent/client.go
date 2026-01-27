@@ -15,9 +15,17 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
+	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
+	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
+	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
 // Client is the client that holds all ent builders.
@@ -25,12 +33,28 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
-	// OAuthClient is the client for interacting with the OAuthClient builders.
-	OAuthClient *OAuthClientClient
+	// AppClient is the client for interacting with the AppClient builders.
+	AppClient *AppClientClient
+	// ClaimDefinition is the client for interacting with the ClaimDefinition builders.
+	ClaimDefinition *ClaimDefinitionClient
+	// OIDCProvider is the client for interacting with the OIDCProvider builders.
+	OIDCProvider *OIDCProviderClient
+	// Pool is the client for interacting with the Pool builders.
+	Pool *PoolClient
+	// PoolProvider is the client for interacting with the PoolProvider builders.
+	PoolProvider *PoolProviderClient
+	// Profile is the client for interacting with the Profile builders.
+	Profile *ProfileClient
+	// Provider is the client for interacting with the Provider builders.
+	Provider *ProviderClient
+	// SigningKey is the client for interacting with the SigningKey builders.
+	SigningKey *SigningKeyClient
+	// TokenPolicy is the client for interacting with the TokenPolicy builders.
+	TokenPolicy *TokenPolicyClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
-	// UserInfo is the client for interacting with the UserInfo builders.
-	UserInfo *UserInfoClient
+	// UserProvider is the client for interacting with the UserProvider builders.
+	UserProvider *UserProviderClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -42,9 +66,17 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
-	c.OAuthClient = NewOAuthClientClient(c.config)
+	c.AppClient = NewAppClientClient(c.config)
+	c.ClaimDefinition = NewClaimDefinitionClient(c.config)
+	c.OIDCProvider = NewOIDCProviderClient(c.config)
+	c.Pool = NewPoolClient(c.config)
+	c.PoolProvider = NewPoolProviderClient(c.config)
+	c.Profile = NewProfileClient(c.config)
+	c.Provider = NewProviderClient(c.config)
+	c.SigningKey = NewSigningKeyClient(c.config)
+	c.TokenPolicy = NewTokenPolicyClient(c.config)
 	c.User = NewUserClient(c.config)
-	c.UserInfo = NewUserInfoClient(c.config)
+	c.UserProvider = NewUserProviderClient(c.config)
 }
 
 type (
@@ -135,11 +167,19 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:         ctx,
-		config:      cfg,
-		OAuthClient: NewOAuthClientClient(cfg),
-		User:        NewUserClient(cfg),
-		UserInfo:    NewUserInfoClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		AppClient:       NewAppClientClient(cfg),
+		ClaimDefinition: NewClaimDefinitionClient(cfg),
+		OIDCProvider:    NewOIDCProviderClient(cfg),
+		Pool:            NewPoolClient(cfg),
+		PoolProvider:    NewPoolProviderClient(cfg),
+		Profile:         NewProfileClient(cfg),
+		Provider:        NewProviderClient(cfg),
+		SigningKey:      NewSigningKeyClient(cfg),
+		TokenPolicy:     NewTokenPolicyClient(cfg),
+		User:            NewUserClient(cfg),
+		UserProvider:    NewUserProviderClient(cfg),
 	}, nil
 }
 
@@ -157,18 +197,26 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:         ctx,
-		config:      cfg,
-		OAuthClient: NewOAuthClientClient(cfg),
-		User:        NewUserClient(cfg),
-		UserInfo:    NewUserInfoClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		AppClient:       NewAppClientClient(cfg),
+		ClaimDefinition: NewClaimDefinitionClient(cfg),
+		OIDCProvider:    NewOIDCProviderClient(cfg),
+		Pool:            NewPoolClient(cfg),
+		PoolProvider:    NewPoolProviderClient(cfg),
+		Profile:         NewProfileClient(cfg),
+		Provider:        NewProviderClient(cfg),
+		SigningKey:      NewSigningKeyClient(cfg),
+		TokenPolicy:     NewTokenPolicyClient(cfg),
+		User:            NewUserClient(cfg),
+		UserProvider:    NewUserProviderClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		OAuthClient.
+//		AppClient.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -190,134 +238,156 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
-	c.OAuthClient.Use(hooks...)
-	c.User.Use(hooks...)
-	c.UserInfo.Use(hooks...)
+	for _, n := range []interface{ Use(...Hook) }{
+		c.AppClient, c.ClaimDefinition, c.OIDCProvider, c.Pool, c.PoolProvider,
+		c.Profile, c.Provider, c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
+	} {
+		n.Use(hooks...)
+	}
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
-	c.OAuthClient.Intercept(interceptors...)
-	c.User.Intercept(interceptors...)
-	c.UserInfo.Intercept(interceptors...)
+	for _, n := range []interface{ Intercept(...Interceptor) }{
+		c.AppClient, c.ClaimDefinition, c.OIDCProvider, c.Pool, c.PoolProvider,
+		c.Profile, c.Provider, c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
+	} {
+		n.Intercept(interceptors...)
+	}
 }
 
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
-	case *OAuthClientMutation:
-		return c.OAuthClient.mutate(ctx, m)
+	case *AppClientMutation:
+		return c.AppClient.mutate(ctx, m)
+	case *ClaimDefinitionMutation:
+		return c.ClaimDefinition.mutate(ctx, m)
+	case *OIDCProviderMutation:
+		return c.OIDCProvider.mutate(ctx, m)
+	case *PoolMutation:
+		return c.Pool.mutate(ctx, m)
+	case *PoolProviderMutation:
+		return c.PoolProvider.mutate(ctx, m)
+	case *ProfileMutation:
+		return c.Profile.mutate(ctx, m)
+	case *ProviderMutation:
+		return c.Provider.mutate(ctx, m)
+	case *SigningKeyMutation:
+		return c.SigningKey.mutate(ctx, m)
+	case *TokenPolicyMutation:
+		return c.TokenPolicy.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
-	case *UserInfoMutation:
-		return c.UserInfo.mutate(ctx, m)
+	case *UserProviderMutation:
+		return c.UserProvider.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
 }
 
-// OAuthClientClient is a client for the OAuthClient schema.
-type OAuthClientClient struct {
+// AppClientClient is a client for the AppClient schema.
+type AppClientClient struct {
 	config
 }
 
-// NewOAuthClientClient returns a client for the OAuthClient from the given config.
-func NewOAuthClientClient(c config) *OAuthClientClient {
-	return &OAuthClientClient{config: c}
+// NewAppClientClient returns a client for the AppClient from the given config.
+func NewAppClientClient(c config) *AppClientClient {
+	return &AppClientClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `oauthclient.Hooks(f(g(h())))`.
-func (c *OAuthClientClient) Use(hooks ...Hook) {
-	c.hooks.OAuthClient = append(c.hooks.OAuthClient, hooks...)
+// A call to `Use(f, g, h)` equals to `appclient.Hooks(f(g(h())))`.
+func (c *AppClientClient) Use(hooks ...Hook) {
+	c.hooks.AppClient = append(c.hooks.AppClient, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `oauthclient.Intercept(f(g(h())))`.
-func (c *OAuthClientClient) Intercept(interceptors ...Interceptor) {
-	c.inters.OAuthClient = append(c.inters.OAuthClient, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `appclient.Intercept(f(g(h())))`.
+func (c *AppClientClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AppClient = append(c.inters.AppClient, interceptors...)
 }
 
-// Create returns a builder for creating a OAuthClient entity.
-func (c *OAuthClientClient) Create() *OAuthClientCreate {
-	mutation := newOAuthClientMutation(c.config, OpCreate)
-	return &OAuthClientCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AppClient entity.
+func (c *AppClientClient) Create() *AppClientCreate {
+	mutation := newAppClientMutation(c.config, OpCreate)
+	return &AppClientCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of OAuthClient entities.
-func (c *OAuthClientClient) CreateBulk(builders ...*OAuthClientCreate) *OAuthClientCreateBulk {
-	return &OAuthClientCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AppClient entities.
+func (c *AppClientClient) CreateBulk(builders ...*AppClientCreate) *AppClientCreateBulk {
+	return &AppClientCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *OAuthClientClient) MapCreateBulk(slice any, setFunc func(*OAuthClientCreate, int)) *OAuthClientCreateBulk {
+func (c *AppClientClient) MapCreateBulk(slice any, setFunc func(*AppClientCreate, int)) *AppClientCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &OAuthClientCreateBulk{err: fmt.Errorf("calling to OAuthClientClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AppClientCreateBulk{err: fmt.Errorf("calling to AppClientClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*OAuthClientCreate, rv.Len())
+	builders := make([]*AppClientCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &OAuthClientCreateBulk{config: c.config, builders: builders}
+	return &AppClientCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for OAuthClient.
-func (c *OAuthClientClient) Update() *OAuthClientUpdate {
-	mutation := newOAuthClientMutation(c.config, OpUpdate)
-	return &OAuthClientUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AppClient.
+func (c *AppClientClient) Update() *AppClientUpdate {
+	mutation := newAppClientMutation(c.config, OpUpdate)
+	return &AppClientUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *OAuthClientClient) UpdateOne(_m *OAuthClient) *OAuthClientUpdateOne {
-	mutation := newOAuthClientMutation(c.config, OpUpdateOne, withOAuthClient(_m))
-	return &OAuthClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AppClientClient) UpdateOne(_m *AppClient) *AppClientUpdateOne {
+	mutation := newAppClientMutation(c.config, OpUpdateOne, withAppClient(_m))
+	return &AppClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *OAuthClientClient) UpdateOneID(id int64) *OAuthClientUpdateOne {
-	mutation := newOAuthClientMutation(c.config, OpUpdateOne, withOAuthClientID(id))
-	return &OAuthClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AppClientClient) UpdateOneID(id int64) *AppClientUpdateOne {
+	mutation := newAppClientMutation(c.config, OpUpdateOne, withAppClientID(id))
+	return &AppClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for OAuthClient.
-func (c *OAuthClientClient) Delete() *OAuthClientDelete {
-	mutation := newOAuthClientMutation(c.config, OpDelete)
-	return &OAuthClientDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AppClient.
+func (c *AppClientClient) Delete() *AppClientDelete {
+	mutation := newAppClientMutation(c.config, OpDelete)
+	return &AppClientDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *OAuthClientClient) DeleteOne(_m *OAuthClient) *OAuthClientDeleteOne {
+func (c *AppClientClient) DeleteOne(_m *AppClient) *AppClientDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OAuthClientClient) DeleteOneID(id int64) *OAuthClientDeleteOne {
-	builder := c.Delete().Where(oauthclient.ID(id))
+func (c *AppClientClient) DeleteOneID(id int64) *AppClientDeleteOne {
+	builder := c.Delete().Where(appclient.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &OAuthClientDeleteOne{builder}
+	return &AppClientDeleteOne{builder}
 }
 
-// Query returns a query builder for OAuthClient.
-func (c *OAuthClientClient) Query() *OAuthClientQuery {
-	return &OAuthClientQuery{
+// Query returns a query builder for AppClient.
+func (c *AppClientClient) Query() *AppClientQuery {
+	return &AppClientQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeOAuthClient},
+		ctx:    &QueryContext{Type: TypeAppClient},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a OAuthClient entity by its id.
-func (c *OAuthClientClient) Get(ctx context.Context, id int64) (*OAuthClient, error) {
-	return c.Query().Where(oauthclient.ID(id)).Only(ctx)
+// Get returns a AppClient entity by its id.
+func (c *AppClientClient) Get(ctx context.Context, id int64) (*AppClient, error) {
+	return c.Query().Where(appclient.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *OAuthClientClient) GetX(ctx context.Context, id int64) *OAuthClient {
+func (c *AppClientClient) GetX(ctx context.Context, id int64) *AppClient {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -325,28 +395,1364 @@ func (c *OAuthClientClient) GetX(ctx context.Context, id int64) *OAuthClient {
 	return obj
 }
 
+// QueryPool queries the pool edge of a AppClient.
+func (c *AppClientClient) QueryPool(_m *AppClient) *PoolQuery {
+	query := (&PoolClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(appclient.Table, appclient.FieldID, id),
+			sqlgraph.To(pool.Table, pool.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, appclient.PoolTable, appclient.PoolColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
-func (c *OAuthClientClient) Hooks() []Hook {
-	return c.hooks.OAuthClient
+func (c *AppClientClient) Hooks() []Hook {
+	return c.hooks.AppClient
 }
 
 // Interceptors returns the client interceptors.
-func (c *OAuthClientClient) Interceptors() []Interceptor {
-	return c.inters.OAuthClient
+func (c *AppClientClient) Interceptors() []Interceptor {
+	return c.inters.AppClient
 }
 
-func (c *OAuthClientClient) mutate(ctx context.Context, m *OAuthClientMutation) (Value, error) {
+func (c *AppClientClient) mutate(ctx context.Context, m *AppClientMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&OAuthClientCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AppClientCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&OAuthClientUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AppClientUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&OAuthClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AppClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&OAuthClientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AppClientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown OAuthClient mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown AppClient mutation op: %q", m.Op())
+	}
+}
+
+// ClaimDefinitionClient is a client for the ClaimDefinition schema.
+type ClaimDefinitionClient struct {
+	config
+}
+
+// NewClaimDefinitionClient returns a client for the ClaimDefinition from the given config.
+func NewClaimDefinitionClient(c config) *ClaimDefinitionClient {
+	return &ClaimDefinitionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `claimdefinition.Hooks(f(g(h())))`.
+func (c *ClaimDefinitionClient) Use(hooks ...Hook) {
+	c.hooks.ClaimDefinition = append(c.hooks.ClaimDefinition, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `claimdefinition.Intercept(f(g(h())))`.
+func (c *ClaimDefinitionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ClaimDefinition = append(c.inters.ClaimDefinition, interceptors...)
+}
+
+// Create returns a builder for creating a ClaimDefinition entity.
+func (c *ClaimDefinitionClient) Create() *ClaimDefinitionCreate {
+	mutation := newClaimDefinitionMutation(c.config, OpCreate)
+	return &ClaimDefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ClaimDefinition entities.
+func (c *ClaimDefinitionClient) CreateBulk(builders ...*ClaimDefinitionCreate) *ClaimDefinitionCreateBulk {
+	return &ClaimDefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ClaimDefinitionClient) MapCreateBulk(slice any, setFunc func(*ClaimDefinitionCreate, int)) *ClaimDefinitionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ClaimDefinitionCreateBulk{err: fmt.Errorf("calling to ClaimDefinitionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ClaimDefinitionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ClaimDefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ClaimDefinition.
+func (c *ClaimDefinitionClient) Update() *ClaimDefinitionUpdate {
+	mutation := newClaimDefinitionMutation(c.config, OpUpdate)
+	return &ClaimDefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ClaimDefinitionClient) UpdateOne(_m *ClaimDefinition) *ClaimDefinitionUpdateOne {
+	mutation := newClaimDefinitionMutation(c.config, OpUpdateOne, withClaimDefinition(_m))
+	return &ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ClaimDefinitionClient) UpdateOneID(id int64) *ClaimDefinitionUpdateOne {
+	mutation := newClaimDefinitionMutation(c.config, OpUpdateOne, withClaimDefinitionID(id))
+	return &ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ClaimDefinition.
+func (c *ClaimDefinitionClient) Delete() *ClaimDefinitionDelete {
+	mutation := newClaimDefinitionMutation(c.config, OpDelete)
+	return &ClaimDefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ClaimDefinitionClient) DeleteOne(_m *ClaimDefinition) *ClaimDefinitionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ClaimDefinitionClient) DeleteOneID(id int64) *ClaimDefinitionDeleteOne {
+	builder := c.Delete().Where(claimdefinition.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ClaimDefinitionDeleteOne{builder}
+}
+
+// Query returns a query builder for ClaimDefinition.
+func (c *ClaimDefinitionClient) Query() *ClaimDefinitionQuery {
+	return &ClaimDefinitionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeClaimDefinition},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ClaimDefinition entity by its id.
+func (c *ClaimDefinitionClient) Get(ctx context.Context, id int64) (*ClaimDefinition, error) {
+	return c.Query().Where(claimdefinition.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ClaimDefinitionClient) GetX(ctx context.Context, id int64) *ClaimDefinition {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPoolProvider queries the pool_provider edge of a ClaimDefinition.
+func (c *ClaimDefinitionClient) QueryPoolProvider(_m *ClaimDefinition) *PoolProviderQuery {
+	query := (&PoolProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(claimdefinition.Table, claimdefinition.FieldID, id),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, claimdefinition.PoolProviderTable, claimdefinition.PoolProviderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ClaimDefinitionClient) Hooks() []Hook {
+	return c.hooks.ClaimDefinition
+}
+
+// Interceptors returns the client interceptors.
+func (c *ClaimDefinitionClient) Interceptors() []Interceptor {
+	return c.inters.ClaimDefinition
+}
+
+func (c *ClaimDefinitionClient) mutate(ctx context.Context, m *ClaimDefinitionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ClaimDefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ClaimDefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ClaimDefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ClaimDefinition mutation op: %q", m.Op())
+	}
+}
+
+// OIDCProviderClient is a client for the OIDCProvider schema.
+type OIDCProviderClient struct {
+	config
+}
+
+// NewOIDCProviderClient returns a client for the OIDCProvider from the given config.
+func NewOIDCProviderClient(c config) *OIDCProviderClient {
+	return &OIDCProviderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `oidcprovider.Hooks(f(g(h())))`.
+func (c *OIDCProviderClient) Use(hooks ...Hook) {
+	c.hooks.OIDCProvider = append(c.hooks.OIDCProvider, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `oidcprovider.Intercept(f(g(h())))`.
+func (c *OIDCProviderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OIDCProvider = append(c.inters.OIDCProvider, interceptors...)
+}
+
+// Create returns a builder for creating a OIDCProvider entity.
+func (c *OIDCProviderClient) Create() *OIDCProviderCreate {
+	mutation := newOIDCProviderMutation(c.config, OpCreate)
+	return &OIDCProviderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OIDCProvider entities.
+func (c *OIDCProviderClient) CreateBulk(builders ...*OIDCProviderCreate) *OIDCProviderCreateBulk {
+	return &OIDCProviderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OIDCProviderClient) MapCreateBulk(slice any, setFunc func(*OIDCProviderCreate, int)) *OIDCProviderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OIDCProviderCreateBulk{err: fmt.Errorf("calling to OIDCProviderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OIDCProviderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OIDCProviderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OIDCProvider.
+func (c *OIDCProviderClient) Update() *OIDCProviderUpdate {
+	mutation := newOIDCProviderMutation(c.config, OpUpdate)
+	return &OIDCProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OIDCProviderClient) UpdateOne(_m *OIDCProvider) *OIDCProviderUpdateOne {
+	mutation := newOIDCProviderMutation(c.config, OpUpdateOne, withOIDCProvider(_m))
+	return &OIDCProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OIDCProviderClient) UpdateOneID(id int64) *OIDCProviderUpdateOne {
+	mutation := newOIDCProviderMutation(c.config, OpUpdateOne, withOIDCProviderID(id))
+	return &OIDCProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OIDCProvider.
+func (c *OIDCProviderClient) Delete() *OIDCProviderDelete {
+	mutation := newOIDCProviderMutation(c.config, OpDelete)
+	return &OIDCProviderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OIDCProviderClient) DeleteOne(_m *OIDCProvider) *OIDCProviderDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OIDCProviderClient) DeleteOneID(id int64) *OIDCProviderDeleteOne {
+	builder := c.Delete().Where(oidcprovider.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OIDCProviderDeleteOne{builder}
+}
+
+// Query returns a query builder for OIDCProvider.
+func (c *OIDCProviderClient) Query() *OIDCProviderQuery {
+	return &OIDCProviderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOIDCProvider},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OIDCProvider entity by its id.
+func (c *OIDCProviderClient) Get(ctx context.Context, id int64) (*OIDCProvider, error) {
+	return c.Query().Where(oidcprovider.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OIDCProviderClient) GetX(ctx context.Context, id int64) *OIDCProvider {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryProvider queries the provider edge of a OIDCProvider.
+func (c *OIDCProviderClient) QueryProvider(_m *OIDCProvider) *ProviderQuery {
+	query := (&ProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(oidcprovider.Table, oidcprovider.FieldID, id),
+			sqlgraph.To(entprovider.Table, entprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, oidcprovider.ProviderTable, oidcprovider.ProviderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OIDCProviderClient) Hooks() []Hook {
+	return c.hooks.OIDCProvider
+}
+
+// Interceptors returns the client interceptors.
+func (c *OIDCProviderClient) Interceptors() []Interceptor {
+	return c.inters.OIDCProvider
+}
+
+func (c *OIDCProviderClient) mutate(ctx context.Context, m *OIDCProviderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OIDCProviderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OIDCProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OIDCProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OIDCProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OIDCProvider mutation op: %q", m.Op())
+	}
+}
+
+// PoolClient is a client for the Pool schema.
+type PoolClient struct {
+	config
+}
+
+// NewPoolClient returns a client for the Pool from the given config.
+func NewPoolClient(c config) *PoolClient {
+	return &PoolClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `pool.Hooks(f(g(h())))`.
+func (c *PoolClient) Use(hooks ...Hook) {
+	c.hooks.Pool = append(c.hooks.Pool, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `pool.Intercept(f(g(h())))`.
+func (c *PoolClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Pool = append(c.inters.Pool, interceptors...)
+}
+
+// Create returns a builder for creating a Pool entity.
+func (c *PoolClient) Create() *PoolCreate {
+	mutation := newPoolMutation(c.config, OpCreate)
+	return &PoolCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Pool entities.
+func (c *PoolClient) CreateBulk(builders ...*PoolCreate) *PoolCreateBulk {
+	return &PoolCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PoolClient) MapCreateBulk(slice any, setFunc func(*PoolCreate, int)) *PoolCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PoolCreateBulk{err: fmt.Errorf("calling to PoolClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PoolCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PoolCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Pool.
+func (c *PoolClient) Update() *PoolUpdate {
+	mutation := newPoolMutation(c.config, OpUpdate)
+	return &PoolUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PoolClient) UpdateOne(_m *Pool) *PoolUpdateOne {
+	mutation := newPoolMutation(c.config, OpUpdateOne, withPool(_m))
+	return &PoolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PoolClient) UpdateOneID(id int64) *PoolUpdateOne {
+	mutation := newPoolMutation(c.config, OpUpdateOne, withPoolID(id))
+	return &PoolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Pool.
+func (c *PoolClient) Delete() *PoolDelete {
+	mutation := newPoolMutation(c.config, OpDelete)
+	return &PoolDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PoolClient) DeleteOne(_m *Pool) *PoolDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PoolClient) DeleteOneID(id int64) *PoolDeleteOne {
+	builder := c.Delete().Where(pool.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PoolDeleteOne{builder}
+}
+
+// Query returns a query builder for Pool.
+func (c *PoolClient) Query() *PoolQuery {
+	return &PoolQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePool},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Pool entity by its id.
+func (c *PoolClient) Get(ctx context.Context, id int64) (*Pool, error) {
+	return c.Query().Where(pool.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PoolClient) GetX(ctx context.Context, id int64) *Pool {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryProviders queries the providers edge of a Pool.
+func (c *PoolClient) QueryProviders(_m *Pool) *PoolProviderQuery {
+	query := (&PoolProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pool.Table, pool.FieldID, id),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, pool.ProvidersTable, pool.ProvidersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryClients queries the clients edge of a Pool.
+func (c *PoolClient) QueryClients(_m *Pool) *AppClientQuery {
+	query := (&AppClientClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pool.Table, pool.FieldID, id),
+			sqlgraph.To(appclient.Table, appclient.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, pool.ClientsTable, pool.ClientsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUsers queries the users edge of a Pool.
+func (c *PoolClient) QueryUsers(_m *Pool) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pool.Table, pool.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, pool.UsersTable, pool.UsersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokenPolicies queries the tokenPolicies edge of a Pool.
+func (c *PoolClient) QueryTokenPolicies(_m *Pool) *TokenPolicyQuery {
+	query := (&TokenPolicyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pool.Table, pool.FieldID, id),
+			sqlgraph.To(enttokenpolicy.Table, enttokenpolicy.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, pool.TokenPoliciesTable, pool.TokenPoliciesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PoolClient) Hooks() []Hook {
+	return c.hooks.Pool
+}
+
+// Interceptors returns the client interceptors.
+func (c *PoolClient) Interceptors() []Interceptor {
+	return c.inters.Pool
+}
+
+func (c *PoolClient) mutate(ctx context.Context, m *PoolMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PoolCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PoolUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PoolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PoolDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Pool mutation op: %q", m.Op())
+	}
+}
+
+// PoolProviderClient is a client for the PoolProvider schema.
+type PoolProviderClient struct {
+	config
+}
+
+// NewPoolProviderClient returns a client for the PoolProvider from the given config.
+func NewPoolProviderClient(c config) *PoolProviderClient {
+	return &PoolProviderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `entpoolprovider.Hooks(f(g(h())))`.
+func (c *PoolProviderClient) Use(hooks ...Hook) {
+	c.hooks.PoolProvider = append(c.hooks.PoolProvider, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `entpoolprovider.Intercept(f(g(h())))`.
+func (c *PoolProviderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PoolProvider = append(c.inters.PoolProvider, interceptors...)
+}
+
+// Create returns a builder for creating a PoolProvider entity.
+func (c *PoolProviderClient) Create() *PoolProviderCreate {
+	mutation := newPoolProviderMutation(c.config, OpCreate)
+	return &PoolProviderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PoolProvider entities.
+func (c *PoolProviderClient) CreateBulk(builders ...*PoolProviderCreate) *PoolProviderCreateBulk {
+	return &PoolProviderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PoolProviderClient) MapCreateBulk(slice any, setFunc func(*PoolProviderCreate, int)) *PoolProviderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PoolProviderCreateBulk{err: fmt.Errorf("calling to PoolProviderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PoolProviderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PoolProviderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PoolProvider.
+func (c *PoolProviderClient) Update() *PoolProviderUpdate {
+	mutation := newPoolProviderMutation(c.config, OpUpdate)
+	return &PoolProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PoolProviderClient) UpdateOne(_m *PoolProvider) *PoolProviderUpdateOne {
+	mutation := newPoolProviderMutation(c.config, OpUpdateOne, withPoolProvider(_m))
+	return &PoolProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PoolProviderClient) UpdateOneID(id int64) *PoolProviderUpdateOne {
+	mutation := newPoolProviderMutation(c.config, OpUpdateOne, withPoolProviderID(id))
+	return &PoolProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PoolProvider.
+func (c *PoolProviderClient) Delete() *PoolProviderDelete {
+	mutation := newPoolProviderMutation(c.config, OpDelete)
+	return &PoolProviderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PoolProviderClient) DeleteOne(_m *PoolProvider) *PoolProviderDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PoolProviderClient) DeleteOneID(id int64) *PoolProviderDeleteOne {
+	builder := c.Delete().Where(entpoolprovider.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PoolProviderDeleteOne{builder}
+}
+
+// Query returns a query builder for PoolProvider.
+func (c *PoolProviderClient) Query() *PoolProviderQuery {
+	return &PoolProviderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePoolProvider},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PoolProvider entity by its id.
+func (c *PoolProviderClient) Get(ctx context.Context, id int64) (*PoolProvider, error) {
+	return c.Query().Where(entpoolprovider.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PoolProviderClient) GetX(ctx context.Context, id int64) *PoolProvider {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPool queries the pool edge of a PoolProvider.
+func (c *PoolProviderClient) QueryPool(_m *PoolProvider) *PoolQuery {
+	query := (&PoolClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, id),
+			sqlgraph.To(pool.Table, pool.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, entpoolprovider.PoolTable, entpoolprovider.PoolColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProvider queries the provider edge of a PoolProvider.
+func (c *PoolProviderClient) QueryProvider(_m *PoolProvider) *ProviderQuery {
+	query := (&ProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, id),
+			sqlgraph.To(entprovider.Table, entprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, entpoolprovider.ProviderTable, entpoolprovider.ProviderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryClaimDefinitions queries the claim_definitions edge of a PoolProvider.
+func (c *PoolProviderClient) QueryClaimDefinitions(_m *PoolProvider) *ClaimDefinitionQuery {
+	query := (&ClaimDefinitionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, id),
+			sqlgraph.To(claimdefinition.Table, claimdefinition.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entpoolprovider.ClaimDefinitionsTable, entpoolprovider.ClaimDefinitionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PoolProviderClient) Hooks() []Hook {
+	return c.hooks.PoolProvider
+}
+
+// Interceptors returns the client interceptors.
+func (c *PoolProviderClient) Interceptors() []Interceptor {
+	return c.inters.PoolProvider
+}
+
+func (c *PoolProviderClient) mutate(ctx context.Context, m *PoolProviderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PoolProviderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PoolProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PoolProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PoolProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PoolProvider mutation op: %q", m.Op())
+	}
+}
+
+// ProfileClient is a client for the Profile schema.
+type ProfileClient struct {
+	config
+}
+
+// NewProfileClient returns a client for the Profile from the given config.
+func NewProfileClient(c config) *ProfileClient {
+	return &ProfileClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `profile.Hooks(f(g(h())))`.
+func (c *ProfileClient) Use(hooks ...Hook) {
+	c.hooks.Profile = append(c.hooks.Profile, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `profile.Intercept(f(g(h())))`.
+func (c *ProfileClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Profile = append(c.inters.Profile, interceptors...)
+}
+
+// Create returns a builder for creating a Profile entity.
+func (c *ProfileClient) Create() *ProfileCreate {
+	mutation := newProfileMutation(c.config, OpCreate)
+	return &ProfileCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Profile entities.
+func (c *ProfileClient) CreateBulk(builders ...*ProfileCreate) *ProfileCreateBulk {
+	return &ProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ProfileClient) MapCreateBulk(slice any, setFunc func(*ProfileCreate, int)) *ProfileCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ProfileCreateBulk{err: fmt.Errorf("calling to ProfileClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ProfileCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Profile.
+func (c *ProfileClient) Update() *ProfileUpdate {
+	mutation := newProfileMutation(c.config, OpUpdate)
+	return &ProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ProfileClient) UpdateOne(_m *Profile) *ProfileUpdateOne {
+	mutation := newProfileMutation(c.config, OpUpdateOne, withProfile(_m))
+	return &ProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ProfileClient) UpdateOneID(id int64) *ProfileUpdateOne {
+	mutation := newProfileMutation(c.config, OpUpdateOne, withProfileID(id))
+	return &ProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Profile.
+func (c *ProfileClient) Delete() *ProfileDelete {
+	mutation := newProfileMutation(c.config, OpDelete)
+	return &ProfileDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ProfileClient) DeleteOne(_m *Profile) *ProfileDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ProfileClient) DeleteOneID(id int64) *ProfileDeleteOne {
+	builder := c.Delete().Where(profile.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ProfileDeleteOne{builder}
+}
+
+// Query returns a query builder for Profile.
+func (c *ProfileClient) Query() *ProfileQuery {
+	return &ProfileQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeProfile},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Profile entity by its id.
+func (c *ProfileClient) Get(ctx context.Context, id int64) (*Profile, error) {
+	return c.Query().Where(profile.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ProfileClient) GetX(ctx context.Context, id int64) *Profile {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a Profile.
+func (c *ProfileClient) QueryUser(_m *Profile) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(profile.Table, profile.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, profile.UserTable, profile.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ProfileClient) Hooks() []Hook {
+	return c.hooks.Profile
+}
+
+// Interceptors returns the client interceptors.
+func (c *ProfileClient) Interceptors() []Interceptor {
+	return c.inters.Profile
+}
+
+func (c *ProfileClient) mutate(ctx context.Context, m *ProfileMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ProfileCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ProfileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Profile mutation op: %q", m.Op())
+	}
+}
+
+// ProviderClient is a client for the Provider schema.
+type ProviderClient struct {
+	config
+}
+
+// NewProviderClient returns a client for the Provider from the given config.
+func NewProviderClient(c config) *ProviderClient {
+	return &ProviderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `entprovider.Hooks(f(g(h())))`.
+func (c *ProviderClient) Use(hooks ...Hook) {
+	c.hooks.Provider = append(c.hooks.Provider, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `entprovider.Intercept(f(g(h())))`.
+func (c *ProviderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Provider = append(c.inters.Provider, interceptors...)
+}
+
+// Create returns a builder for creating a Provider entity.
+func (c *ProviderClient) Create() *ProviderCreate {
+	mutation := newProviderMutation(c.config, OpCreate)
+	return &ProviderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Provider entities.
+func (c *ProviderClient) CreateBulk(builders ...*ProviderCreate) *ProviderCreateBulk {
+	return &ProviderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ProviderClient) MapCreateBulk(slice any, setFunc func(*ProviderCreate, int)) *ProviderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ProviderCreateBulk{err: fmt.Errorf("calling to ProviderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ProviderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ProviderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Provider.
+func (c *ProviderClient) Update() *ProviderUpdate {
+	mutation := newProviderMutation(c.config, OpUpdate)
+	return &ProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ProviderClient) UpdateOne(_m *Provider) *ProviderUpdateOne {
+	mutation := newProviderMutation(c.config, OpUpdateOne, withProvider(_m))
+	return &ProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ProviderClient) UpdateOneID(id int64) *ProviderUpdateOne {
+	mutation := newProviderMutation(c.config, OpUpdateOne, withProviderID(id))
+	return &ProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Provider.
+func (c *ProviderClient) Delete() *ProviderDelete {
+	mutation := newProviderMutation(c.config, OpDelete)
+	return &ProviderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ProviderClient) DeleteOne(_m *Provider) *ProviderDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ProviderClient) DeleteOneID(id int64) *ProviderDeleteOne {
+	builder := c.Delete().Where(entprovider.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ProviderDeleteOne{builder}
+}
+
+// Query returns a query builder for Provider.
+func (c *ProviderClient) Query() *ProviderQuery {
+	return &ProviderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeProvider},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Provider entity by its id.
+func (c *ProviderClient) Get(ctx context.Context, id int64) (*Provider, error) {
+	return c.Query().Where(entprovider.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ProviderClient) GetX(ctx context.Context, id int64) *Provider {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPoolProviders queries the pool_providers edge of a Provider.
+func (c *ProviderClient) QueryPoolProviders(_m *Provider) *PoolProviderQuery {
+	query := (&PoolProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entprovider.Table, entprovider.FieldID, id),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entprovider.PoolProvidersTable, entprovider.PoolProvidersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOidc queries the oidc edge of a Provider.
+func (c *ProviderClient) QueryOidc(_m *Provider) *OIDCProviderQuery {
+	query := (&OIDCProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entprovider.Table, entprovider.FieldID, id),
+			sqlgraph.To(oidcprovider.Table, oidcprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, entprovider.OidcTable, entprovider.OidcColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUserProviders queries the user_providers edge of a Provider.
+func (c *ProviderClient) QueryUserProviders(_m *Provider) *UserProviderQuery {
+	query := (&UserProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entprovider.Table, entprovider.FieldID, id),
+			sqlgraph.To(userprovider.Table, userprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entprovider.UserProvidersTable, entprovider.UserProvidersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ProviderClient) Hooks() []Hook {
+	return c.hooks.Provider
+}
+
+// Interceptors returns the client interceptors.
+func (c *ProviderClient) Interceptors() []Interceptor {
+	return c.inters.Provider
+}
+
+func (c *ProviderClient) mutate(ctx context.Context, m *ProviderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ProviderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Provider mutation op: %q", m.Op())
+	}
+}
+
+// SigningKeyClient is a client for the SigningKey schema.
+type SigningKeyClient struct {
+	config
+}
+
+// NewSigningKeyClient returns a client for the SigningKey from the given config.
+func NewSigningKeyClient(c config) *SigningKeyClient {
+	return &SigningKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `entsigningkey.Hooks(f(g(h())))`.
+func (c *SigningKeyClient) Use(hooks ...Hook) {
+	c.hooks.SigningKey = append(c.hooks.SigningKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `entsigningkey.Intercept(f(g(h())))`.
+func (c *SigningKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SigningKey = append(c.inters.SigningKey, interceptors...)
+}
+
+// Create returns a builder for creating a SigningKey entity.
+func (c *SigningKeyClient) Create() *SigningKeyCreate {
+	mutation := newSigningKeyMutation(c.config, OpCreate)
+	return &SigningKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SigningKey entities.
+func (c *SigningKeyClient) CreateBulk(builders ...*SigningKeyCreate) *SigningKeyCreateBulk {
+	return &SigningKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SigningKeyClient) MapCreateBulk(slice any, setFunc func(*SigningKeyCreate, int)) *SigningKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SigningKeyCreateBulk{err: fmt.Errorf("calling to SigningKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SigningKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SigningKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SigningKey.
+func (c *SigningKeyClient) Update() *SigningKeyUpdate {
+	mutation := newSigningKeyMutation(c.config, OpUpdate)
+	return &SigningKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SigningKeyClient) UpdateOne(_m *SigningKey) *SigningKeyUpdateOne {
+	mutation := newSigningKeyMutation(c.config, OpUpdateOne, withSigningKey(_m))
+	return &SigningKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SigningKeyClient) UpdateOneID(id int64) *SigningKeyUpdateOne {
+	mutation := newSigningKeyMutation(c.config, OpUpdateOne, withSigningKeyID(id))
+	return &SigningKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SigningKey.
+func (c *SigningKeyClient) Delete() *SigningKeyDelete {
+	mutation := newSigningKeyMutation(c.config, OpDelete)
+	return &SigningKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SigningKeyClient) DeleteOne(_m *SigningKey) *SigningKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SigningKeyClient) DeleteOneID(id int64) *SigningKeyDeleteOne {
+	builder := c.Delete().Where(entsigningkey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SigningKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for SigningKey.
+func (c *SigningKeyClient) Query() *SigningKeyQuery {
+	return &SigningKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSigningKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SigningKey entity by its id.
+func (c *SigningKeyClient) Get(ctx context.Context, id int64) (*SigningKey, error) {
+	return c.Query().Where(entsigningkey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SigningKeyClient) GetX(ctx context.Context, id int64) *SigningKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryTokenPolicies queries the tokenPolicies edge of a SigningKey.
+func (c *SigningKeyClient) QueryTokenPolicies(_m *SigningKey) *TokenPolicyQuery {
+	query := (&TokenPolicyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entsigningkey.Table, entsigningkey.FieldID, id),
+			sqlgraph.To(enttokenpolicy.Table, enttokenpolicy.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entsigningkey.TokenPoliciesTable, entsigningkey.TokenPoliciesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SigningKeyClient) Hooks() []Hook {
+	return c.hooks.SigningKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *SigningKeyClient) Interceptors() []Interceptor {
+	return c.inters.SigningKey
+}
+
+func (c *SigningKeyClient) mutate(ctx context.Context, m *SigningKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SigningKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SigningKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SigningKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SigningKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SigningKey mutation op: %q", m.Op())
+	}
+}
+
+// TokenPolicyClient is a client for the TokenPolicy schema.
+type TokenPolicyClient struct {
+	config
+}
+
+// NewTokenPolicyClient returns a client for the TokenPolicy from the given config.
+func NewTokenPolicyClient(c config) *TokenPolicyClient {
+	return &TokenPolicyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `enttokenpolicy.Hooks(f(g(h())))`.
+func (c *TokenPolicyClient) Use(hooks ...Hook) {
+	c.hooks.TokenPolicy = append(c.hooks.TokenPolicy, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `enttokenpolicy.Intercept(f(g(h())))`.
+func (c *TokenPolicyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TokenPolicy = append(c.inters.TokenPolicy, interceptors...)
+}
+
+// Create returns a builder for creating a TokenPolicy entity.
+func (c *TokenPolicyClient) Create() *TokenPolicyCreate {
+	mutation := newTokenPolicyMutation(c.config, OpCreate)
+	return &TokenPolicyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TokenPolicy entities.
+func (c *TokenPolicyClient) CreateBulk(builders ...*TokenPolicyCreate) *TokenPolicyCreateBulk {
+	return &TokenPolicyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TokenPolicyClient) MapCreateBulk(slice any, setFunc func(*TokenPolicyCreate, int)) *TokenPolicyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TokenPolicyCreateBulk{err: fmt.Errorf("calling to TokenPolicyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TokenPolicyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TokenPolicyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TokenPolicy.
+func (c *TokenPolicyClient) Update() *TokenPolicyUpdate {
+	mutation := newTokenPolicyMutation(c.config, OpUpdate)
+	return &TokenPolicyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TokenPolicyClient) UpdateOne(_m *TokenPolicy) *TokenPolicyUpdateOne {
+	mutation := newTokenPolicyMutation(c.config, OpUpdateOne, withTokenPolicy(_m))
+	return &TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TokenPolicyClient) UpdateOneID(id int64) *TokenPolicyUpdateOne {
+	mutation := newTokenPolicyMutation(c.config, OpUpdateOne, withTokenPolicyID(id))
+	return &TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TokenPolicy.
+func (c *TokenPolicyClient) Delete() *TokenPolicyDelete {
+	mutation := newTokenPolicyMutation(c.config, OpDelete)
+	return &TokenPolicyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TokenPolicyClient) DeleteOne(_m *TokenPolicy) *TokenPolicyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TokenPolicyClient) DeleteOneID(id int64) *TokenPolicyDeleteOne {
+	builder := c.Delete().Where(enttokenpolicy.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TokenPolicyDeleteOne{builder}
+}
+
+// Query returns a query builder for TokenPolicy.
+func (c *TokenPolicyClient) Query() *TokenPolicyQuery {
+	return &TokenPolicyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTokenPolicy},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TokenPolicy entity by its id.
+func (c *TokenPolicyClient) Get(ctx context.Context, id int64) (*TokenPolicy, error) {
+	return c.Query().Where(enttokenpolicy.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TokenPolicyClient) GetX(ctx context.Context, id int64) *TokenPolicy {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPool queries the pool edge of a TokenPolicy.
+func (c *TokenPolicyClient) QueryPool(_m *TokenPolicy) *PoolQuery {
+	query := (&PoolClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(enttokenpolicy.Table, enttokenpolicy.FieldID, id),
+			sqlgraph.To(pool.Table, pool.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, enttokenpolicy.PoolTable, enttokenpolicy.PoolColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCurrentSigningKey queries the currentSigningKey edge of a TokenPolicy.
+func (c *TokenPolicyClient) QueryCurrentSigningKey(_m *TokenPolicy) *SigningKeyQuery {
+	query := (&SigningKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(enttokenpolicy.Table, enttokenpolicy.FieldID, id),
+			sqlgraph.To(entsigningkey.Table, entsigningkey.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, enttokenpolicy.CurrentSigningKeyTable, enttokenpolicy.CurrentSigningKeyColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TokenPolicyClient) Hooks() []Hook {
+	return c.hooks.TokenPolicy
+}
+
+// Interceptors returns the client interceptors.
+func (c *TokenPolicyClient) Interceptors() []Interceptor {
+	return c.inters.TokenPolicy
+}
+
+func (c *TokenPolicyClient) mutate(ctx context.Context, m *TokenPolicyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TokenPolicyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TokenPolicyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TokenPolicyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TokenPolicy mutation op: %q", m.Op())
 	}
 }
 
@@ -458,15 +1864,47 @@ func (c *UserClient) GetX(ctx context.Context, id int64) *User {
 	return obj
 }
 
-// QueryUserInfo queries the user_info edge of a User.
-func (c *UserClient) QueryUserInfo(_m *User) *UserInfoQuery {
-	query := (&UserInfoClient{config: c.config}).Query()
+// QueryPool queries the pool edge of a User.
+func (c *UserClient) QueryPool(_m *User) *PoolQuery {
+	query := (&PoolClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(user.Table, user.FieldID, id),
-			sqlgraph.To(userinfo.Table, userinfo.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, user.UserInfoTable, user.UserInfoColumn),
+			sqlgraph.To(pool.Table, pool.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, user.PoolTable, user.PoolColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProfile queries the profile edge of a User.
+func (c *UserClient) QueryProfile(_m *User) *ProfileQuery {
+	query := (&ProfileClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(profile.Table, profile.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, user.ProfileTable, user.ProfileColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProviders queries the providers edge of a User.
+func (c *UserClient) QueryProviders(_m *User) *UserProviderQuery {
+	query := (&UserProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(userprovider.Table, userprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.ProvidersTable, user.ProvidersColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -499,107 +1937,107 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 	}
 }
 
-// UserInfoClient is a client for the UserInfo schema.
-type UserInfoClient struct {
+// UserProviderClient is a client for the UserProvider schema.
+type UserProviderClient struct {
 	config
 }
 
-// NewUserInfoClient returns a client for the UserInfo from the given config.
-func NewUserInfoClient(c config) *UserInfoClient {
-	return &UserInfoClient{config: c}
+// NewUserProviderClient returns a client for the UserProvider from the given config.
+func NewUserProviderClient(c config) *UserProviderClient {
+	return &UserProviderClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `userinfo.Hooks(f(g(h())))`.
-func (c *UserInfoClient) Use(hooks ...Hook) {
-	c.hooks.UserInfo = append(c.hooks.UserInfo, hooks...)
+// A call to `Use(f, g, h)` equals to `userprovider.Hooks(f(g(h())))`.
+func (c *UserProviderClient) Use(hooks ...Hook) {
+	c.hooks.UserProvider = append(c.hooks.UserProvider, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `userinfo.Intercept(f(g(h())))`.
-func (c *UserInfoClient) Intercept(interceptors ...Interceptor) {
-	c.inters.UserInfo = append(c.inters.UserInfo, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `userprovider.Intercept(f(g(h())))`.
+func (c *UserProviderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserProvider = append(c.inters.UserProvider, interceptors...)
 }
 
-// Create returns a builder for creating a UserInfo entity.
-func (c *UserInfoClient) Create() *UserInfoCreate {
-	mutation := newUserInfoMutation(c.config, OpCreate)
-	return &UserInfoCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a UserProvider entity.
+func (c *UserProviderClient) Create() *UserProviderCreate {
+	mutation := newUserProviderMutation(c.config, OpCreate)
+	return &UserProviderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of UserInfo entities.
-func (c *UserInfoClient) CreateBulk(builders ...*UserInfoCreate) *UserInfoCreateBulk {
-	return &UserInfoCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of UserProvider entities.
+func (c *UserProviderClient) CreateBulk(builders ...*UserProviderCreate) *UserProviderCreateBulk {
+	return &UserProviderCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *UserInfoClient) MapCreateBulk(slice any, setFunc func(*UserInfoCreate, int)) *UserInfoCreateBulk {
+func (c *UserProviderClient) MapCreateBulk(slice any, setFunc func(*UserProviderCreate, int)) *UserProviderCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &UserInfoCreateBulk{err: fmt.Errorf("calling to UserInfoClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &UserProviderCreateBulk{err: fmt.Errorf("calling to UserProviderClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*UserInfoCreate, rv.Len())
+	builders := make([]*UserProviderCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &UserInfoCreateBulk{config: c.config, builders: builders}
+	return &UserProviderCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for UserInfo.
-func (c *UserInfoClient) Update() *UserInfoUpdate {
-	mutation := newUserInfoMutation(c.config, OpUpdate)
-	return &UserInfoUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for UserProvider.
+func (c *UserProviderClient) Update() *UserProviderUpdate {
+	mutation := newUserProviderMutation(c.config, OpUpdate)
+	return &UserProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *UserInfoClient) UpdateOne(_m *UserInfo) *UserInfoUpdateOne {
-	mutation := newUserInfoMutation(c.config, OpUpdateOne, withUserInfo(_m))
-	return &UserInfoUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *UserProviderClient) UpdateOne(_m *UserProvider) *UserProviderUpdateOne {
+	mutation := newUserProviderMutation(c.config, OpUpdateOne, withUserProvider(_m))
+	return &UserProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *UserInfoClient) UpdateOneID(id int64) *UserInfoUpdateOne {
-	mutation := newUserInfoMutation(c.config, OpUpdateOne, withUserInfoID(id))
-	return &UserInfoUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *UserProviderClient) UpdateOneID(id int64) *UserProviderUpdateOne {
+	mutation := newUserProviderMutation(c.config, OpUpdateOne, withUserProviderID(id))
+	return &UserProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for UserInfo.
-func (c *UserInfoClient) Delete() *UserInfoDelete {
-	mutation := newUserInfoMutation(c.config, OpDelete)
-	return &UserInfoDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for UserProvider.
+func (c *UserProviderClient) Delete() *UserProviderDelete {
+	mutation := newUserProviderMutation(c.config, OpDelete)
+	return &UserProviderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *UserInfoClient) DeleteOne(_m *UserInfo) *UserInfoDeleteOne {
+func (c *UserProviderClient) DeleteOne(_m *UserProvider) *UserProviderDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *UserInfoClient) DeleteOneID(id int64) *UserInfoDeleteOne {
-	builder := c.Delete().Where(userinfo.ID(id))
+func (c *UserProviderClient) DeleteOneID(id int64) *UserProviderDeleteOne {
+	builder := c.Delete().Where(userprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &UserInfoDeleteOne{builder}
+	return &UserProviderDeleteOne{builder}
 }
 
-// Query returns a query builder for UserInfo.
-func (c *UserInfoClient) Query() *UserInfoQuery {
-	return &UserInfoQuery{
+// Query returns a query builder for UserProvider.
+func (c *UserProviderClient) Query() *UserProviderQuery {
+	return &UserProviderQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeUserInfo},
+		ctx:    &QueryContext{Type: TypeUserProvider},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a UserInfo entity by its id.
-func (c *UserInfoClient) Get(ctx context.Context, id int64) (*UserInfo, error) {
-	return c.Query().Where(userinfo.ID(id)).Only(ctx)
+// Get returns a UserProvider entity by its id.
+func (c *UserProviderClient) Get(ctx context.Context, id int64) (*UserProvider, error) {
+	return c.Query().Where(userprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *UserInfoClient) GetX(ctx context.Context, id int64) *UserInfo {
+func (c *UserProviderClient) GetX(ctx context.Context, id int64) *UserProvider {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -607,15 +2045,31 @@ func (c *UserInfoClient) GetX(ctx context.Context, id int64) *UserInfo {
 	return obj
 }
 
-// QueryUser queries the user edge of a UserInfo.
-func (c *UserInfoClient) QueryUser(_m *UserInfo) *UserQuery {
+// QueryUser queries the user edge of a UserProvider.
+func (c *UserProviderClient) QueryUser(_m *UserProvider) *UserQuery {
 	query := (&UserClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(userinfo.Table, userinfo.FieldID, id),
+			sqlgraph.From(userprovider.Table, userprovider.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, userinfo.UserTable, userinfo.UserColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, userprovider.UserTable, userprovider.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryProvider queries the provider edge of a UserProvider.
+func (c *UserProviderClient) QueryProvider(_m *UserProvider) *ProviderQuery {
+	query := (&ProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userprovider.Table, userprovider.FieldID, id),
+			sqlgraph.To(entprovider.Table, entprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, userprovider.ProviderTable, userprovider.ProviderColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -624,36 +2078,38 @@ func (c *UserInfoClient) QueryUser(_m *UserInfo) *UserQuery {
 }
 
 // Hooks returns the client hooks.
-func (c *UserInfoClient) Hooks() []Hook {
-	return c.hooks.UserInfo
+func (c *UserProviderClient) Hooks() []Hook {
+	return c.hooks.UserProvider
 }
 
 // Interceptors returns the client interceptors.
-func (c *UserInfoClient) Interceptors() []Interceptor {
-	return c.inters.UserInfo
+func (c *UserProviderClient) Interceptors() []Interceptor {
+	return c.inters.UserProvider
 }
 
-func (c *UserInfoClient) mutate(ctx context.Context, m *UserInfoMutation) (Value, error) {
+func (c *UserProviderClient) mutate(ctx context.Context, m *UserProviderMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&UserInfoCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&UserProviderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&UserInfoUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&UserProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&UserInfoUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&UserProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&UserInfoDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&UserProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown UserInfo mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown UserProvider mutation op: %q", m.Op())
 	}
 }
 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		OAuthClient, User, UserInfo []ent.Hook
+		AppClient, ClaimDefinition, OIDCProvider, Pool, PoolProvider, Profile, Provider,
+		SigningKey, TokenPolicy, User, UserProvider []ent.Hook
 	}
 	inters struct {
-		OAuthClient, User, UserInfo []ent.Interceptor
+		AppClient, ClaimDefinition, OIDCProvider, Pool, PoolProvider, Profile, Provider,
+		SigningKey, TokenPolicy, User, UserProvider []ent.Interceptor
 	}
 )
