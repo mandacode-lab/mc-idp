@@ -62,12 +62,12 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 
 	// Get token policies
-	policyViews, err := s.tokenPolicyRepo.FindViewsByPoolID(ctx, sessionData.PoolID)
+	policyFull, err := s.tokenPolicyRepo.FindFullByPoolID(ctx, sessionData.PoolID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policies", err)
 	}
 
-	accessPolicyView := policyViews[tokenpolicy.TokenTypeAccess]
+	accessPolicyView := policyFull[tokenpolicy.TokenTypeAccess]
 	if accessPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "access token policy not found", nil)
 	}
@@ -75,7 +75,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrInternalServerError, "no signing key for access token", nil)
 	}
 
-	refreshPolicyView := policyViews[tokenpolicy.TokenTypeRefresh]
+	refreshPolicyView := policyFull[tokenpolicy.TokenTypeRefresh]
 	if refreshPolicyView == nil {
 		return nil, merr.New(merr.ErrNotFound, "refresh token policy not found", nil)
 	}

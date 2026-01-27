@@ -38,32 +38,31 @@ func NewListUsersService(userRepo repo.UserRepository, poolRepo repo.PoolReposit
 }
 
 func (s *listUsersService) Execute(ctx context.Context, cmd ListUsersCmd) (*ListUsersResult, error) {
-	// Convert PoolID to InternalPoolID if provided
-	var internalPoolID *pool.PoolInternalID
-	if cmd.PoolID != nil {
-		p, err := s.poolRepo.FindByPoolID(ctx, *cmd.PoolID)
+	users, err := s.userRepo.List(ctx, repo.ListOptions{
+		Limit:  cmd.Limit,
+		Offset: cmd.Offset,
+	}, &repo.UserRepositoryListFilter{
+		SubjectContains: cmd.SubjectContains,
+		PoolID:          cmd.PoolID,
+	})
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to list users", err)
+	}
+
+	// Fetch pools for each user to get public Pool IDs
+	pools := make([]*pool.Pool, len(users))
+	for i, u := range users {
+		p, err := s.poolRepo.FindByID(ctx, u.PoolID())
 		if err != nil {
 			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
 		}
 		if p == nil {
 			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
 		}
-		id := p.InternalID()
-		internalPoolID = &id
-	}
-
-	users, err := s.userRepo.List(ctx, repo.ListOptions{
-		Limit:  cmd.Limit,
-		Offset: cmd.Offset,
-	}, &repo.UserRepositoryListFilter{
-		SubjectContains: cmd.SubjectContains,
-		PoolID:          internalPoolID,
-	})
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to list users", err)
+		pools[i] = p
 	}
 
 	return &ListUsersResult{
-		Users: NewUserSliceFromDomain(users),
+		Users: NewUserSliceFromDomain(users, pools),
 	}, nil
 }

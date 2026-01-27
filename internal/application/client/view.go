@@ -1,10 +1,10 @@
 package client
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
 type ClientView struct {
@@ -16,26 +16,26 @@ type ClientView struct {
 	UpdatedAt time.Time
 }
 
-func NewClientFromDomain(c *client.Client) ClientView {
+func NewClientFromDomain(c *client.Client, p *pool.Pool) ClientView {
 	audiences := make([]string, len(c.Audiences()))
 	for i, a := range c.Audiences() {
 		audiences[i] = string(a)
 	}
 
 	return ClientView{
-		PoolID:    fmt.Sprintf("%d", c.PoolID()),
-		Name:      string(c.Name()),
-		ClientID:  string(c.ClientID()),
+		PoolID:    p.PoolID().String(),
+		Name:      c.Name().String(),
+		ClientID:  c.ClientID().String(),
 		Audiences: audiences,
 		CreatedAt: c.CreatedAt(),
 		UpdatedAt: c.UpdatedAt(),
 	}
 }
 
-func NewClientSliceFromDomain(clients []*client.Client) []ClientView {
+func NewClientSliceFromDomain(clients []*client.Client, pools []*pool.Pool) []ClientView {
 	views := make([]ClientView, len(clients))
 	for i, c := range clients {
-		views[i] = NewClientFromDomain(c)
+		views[i] = NewClientFromDomain(c, pools[i])
 	}
 	return views
 }

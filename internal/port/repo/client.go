@@ -8,8 +8,13 @@ import (
 )
 
 type ClientRepositoryListFilter struct {
-	PoolID       *pool.PoolInternalID
+	PoolID       *pool.PoolID
 	NameContains *string
+}
+
+type FullClient struct {
+	Client *client.Client
+	Pool   *pool.Pool
 }
 
 type ClientRepository interface {
@@ -22,4 +27,5 @@ type ClientRepository interface {
 	List(ctx context.Context, opts ListOptions, filter *ClientRepositoryListFilter) ([]*client.Client, error)
 	FindByID(ctx context.Context, id client.ClientInternalID) (*client.Client, error)
 	FindByClientID(ctx context.Context, clientID client.ClientID) (*client.Client, error)
+	FindFullByClientID(ctx context.Context, clientID client.ClientID) (*FullClient, error)
 }
