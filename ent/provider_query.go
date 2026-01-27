@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
@@ -78,7 +78,7 @@ func (_q *ProviderQuery) QueryPoolProviders() *PoolProviderQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entprovider.Table, entprovider.FieldID, selector),
-			sqlgraph.To(poolprovider.Table, poolprovider.FieldID),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, entprovider.PoolProvidersTable, entprovider.PoolProvidersColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
@@ -501,7 +501,7 @@ func (_q *ProviderQuery) loadPoolProviders(ctx context.Context, query *PoolProvi
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(poolprovider.FieldProviderID)
+		query.ctx.AppendFieldOnce(entpoolprovider.FieldProviderID)
 	}
 	query.Where(predicate.PoolProvider(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(entprovider.PoolProvidersColumn), fks...))

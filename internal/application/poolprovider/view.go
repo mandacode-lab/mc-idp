@@ -1,18 +1,27 @@
 package poolprovider
 
 import (
-	"fmt"
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 )
 
 type PoolProviderView struct {
-	PoolID     string    `json:"pool_id"`
-	ProviderID string    `json:"provider_id"`
-	Enabled    bool      `json:"enabled"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	PoolID           string                  `json:"pool_id"`
+	ProviderID       string                  `json:"provider_id"`
+	Enabled          bool                    `json:"enabled"`
+	ClaimDefinitions map[string]ClaimDefView `json:"claim_definitions"`
+	CreatedAt        time.Time               `json:"created_at"`
+	UpdatedAt        time.Time               `json:"updated_at"`
+}
+
+type ClaimDefView struct {
+	ClaimKey    string `json:"claim_key"`
+	ClaimTarget string `json:"claim_target"`
+	ClaimFormat string `json:"claim_format"`
+	Required    bool   `json:"required"`
 }
 
 type ProfileMappingView struct {
@@ -21,20 +30,27 @@ type ProfileMappingView struct {
 	IsRequired    bool   `json:"is_required"`
 }
 
-func NewPoolProviderFromDomain(pp *poolprovider.PoolProvider) PoolProviderView {
-	return PoolProviderView{
-		PoolID:     fmt.Sprintf("%d", pp.PoolID()),
-		ProviderID: fmt.Sprintf("%d", pp.ProviderID()),
-		Enabled:    pp.Enabled(),
-		CreatedAt:  pp.CreatedAt(),
-		UpdatedAt:  pp.UpdatedAt(),
+func NewPoolProviderView(
+	pp *poolprovider.PoolProvider,
+	poolID pool.PoolID,
+	providerID provider.ProviderID,
+) PoolProviderView {
+	claimDefs := make(map[string]ClaimDefView)
+	for k, v := range pp.ClaimDefinitions() {
+		claimDefs[k.String()] = ClaimDefView{
+			ClaimKey:    v.ClaimKey().String(),
+			ClaimTarget: v.ClaimTarget().String(),
+			ClaimFormat: v.ClaimFormat().String(),
+			Required:    v.Required(),
+		}
 	}
-}
 
-func NewPoolProviderSliceFromDomain(pps []*poolprovider.PoolProvider) []PoolProviderView {
-	views := make([]PoolProviderView, len(pps))
-	for i, pp := range pps {
-		views[i] = NewPoolProviderFromDomain(pp)
+	return PoolProviderView{
+		PoolID:           poolID.String(),
+		ProviderID:       providerID.String(),
+		Enabled:          pp.Enabled(),
+		ClaimDefinitions: claimDefs,
+		CreatedAt:        pp.CreatedAt(),
+		UpdatedAt:        pp.UpdatedAt(),
 	}
-	return views
 }

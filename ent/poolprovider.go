@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 )
 
@@ -41,9 +41,11 @@ type PoolProviderEdges struct {
 	Pool *Pool `json:"pool,omitempty"`
 	// Provider holds the value of the provider edge.
 	Provider *Provider `json:"provider,omitempty"`
+	// ClaimDefinitions holds the value of the claim_definitions edge.
+	ClaimDefinitions []*ClaimDefinition `json:"claim_definitions,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // PoolOrErr returns the Pool value or an error if the edge
@@ -68,16 +70,25 @@ func (e PoolProviderEdges) ProviderOrErr() (*Provider, error) {
 	return nil, &NotLoadedError{edge: "provider"}
 }
 
+// ClaimDefinitionsOrErr returns the ClaimDefinitions value or an error if the edge
+// was not loaded in eager-loading.
+func (e PoolProviderEdges) ClaimDefinitionsOrErr() ([]*ClaimDefinition, error) {
+	if e.loadedTypes[2] {
+		return e.ClaimDefinitions, nil
+	}
+	return nil, &NotLoadedError{edge: "claim_definitions"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*PoolProvider) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case poolprovider.FieldEnabled:
+		case entpoolprovider.FieldEnabled:
 			values[i] = new(sql.NullBool)
-		case poolprovider.FieldID, poolprovider.FieldPoolID, poolprovider.FieldProviderID:
+		case entpoolprovider.FieldID, entpoolprovider.FieldPoolID, entpoolprovider.FieldProviderID:
 			values[i] = new(sql.NullInt64)
-		case poolprovider.FieldCreatedAt, poolprovider.FieldUpdatedAt:
+		case entpoolprovider.FieldCreatedAt, entpoolprovider.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -94,37 +105,37 @@ func (_m *PoolProvider) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case poolprovider.FieldID:
+		case entpoolprovider.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
-		case poolprovider.FieldPoolID:
+		case entpoolprovider.FieldPoolID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
 			} else if value.Valid {
 				_m.PoolID = value.Int64
 			}
-		case poolprovider.FieldProviderID:
+		case entpoolprovider.FieldProviderID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
 				_m.ProviderID = value.Int64
 			}
-		case poolprovider.FieldEnabled:
+		case entpoolprovider.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field enabled", values[i])
 			} else if value.Valid {
 				_m.Enabled = value.Bool
 			}
-		case poolprovider.FieldCreatedAt:
+		case entpoolprovider.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case poolprovider.FieldUpdatedAt:
+		case entpoolprovider.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
@@ -151,6 +162,11 @@ func (_m *PoolProvider) QueryPool() *PoolQuery {
 // QueryProvider queries the "provider" edge of the PoolProvider entity.
 func (_m *PoolProvider) QueryProvider() *ProviderQuery {
 	return NewPoolProviderClient(_m.config).QueryProvider(_m)
+}
+
+// QueryClaimDefinitions queries the "claim_definitions" edge of the PoolProvider entity.
+func (_m *PoolProvider) QueryClaimDefinitions() *ClaimDefinitionQuery {
+	return NewPoolProviderClient(_m.config).QueryClaimDefinitions(_m)
 }
 
 // Update returns a builder for updating this PoolProvider.

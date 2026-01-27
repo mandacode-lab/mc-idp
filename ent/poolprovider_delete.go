@@ -8,8 +8,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 )
 
 // PoolProviderDelete is the builder for deleting a PoolProvider entity.
@@ -40,7 +41,7 @@ func (_d *PoolProviderDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *PoolProviderDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(poolprovider.Table, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewDeleteSpec(entpoolprovider.Table, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *PoolProviderDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{poolprovider.Label}
+		return &NotFoundError{entpoolprovider.Label}
 	default:
 		return nil
 	}

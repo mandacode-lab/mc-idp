@@ -6,9 +6,10 @@ import (
 	"time"
 
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	"github.com/mandacode-com/mandacode-idp/ent/schema"
@@ -42,6 +43,26 @@ func init() {
 	appclient.DefaultUpdatedAt = appclientDescUpdatedAt.Default.(func() time.Time)
 	// appclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	appclient.UpdateDefaultUpdatedAt = appclientDescUpdatedAt.UpdateDefault.(func() time.Time)
+	claimdefinitionFields := schema.ClaimDefinition{}.Fields()
+	_ = claimdefinitionFields
+	// claimdefinitionDescClaimKey is the schema descriptor for claim_key field.
+	claimdefinitionDescClaimKey := claimdefinitionFields[0].Descriptor()
+	// claimdefinition.ClaimKeyValidator is a validator for the "claim_key" field. It is called by the builders before save.
+	claimdefinition.ClaimKeyValidator = claimdefinitionDescClaimKey.Validators[0].(func(string) error)
+	// claimdefinitionDescRequired is the schema descriptor for required field.
+	claimdefinitionDescRequired := claimdefinitionFields[2].Descriptor()
+	// claimdefinition.DefaultRequired holds the default value on creation for the required field.
+	claimdefinition.DefaultRequired = claimdefinitionDescRequired.Default.(bool)
+	// claimdefinitionDescCreatedAt is the schema descriptor for created_at field.
+	claimdefinitionDescCreatedAt := claimdefinitionFields[4].Descriptor()
+	// claimdefinition.DefaultCreatedAt holds the default value on creation for the created_at field.
+	claimdefinition.DefaultCreatedAt = claimdefinitionDescCreatedAt.Default.(func() time.Time)
+	// claimdefinitionDescUpdatedAt is the schema descriptor for updated_at field.
+	claimdefinitionDescUpdatedAt := claimdefinitionFields[5].Descriptor()
+	// claimdefinition.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	claimdefinition.DefaultUpdatedAt = claimdefinitionDescUpdatedAt.Default.(func() time.Time)
+	// claimdefinition.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	claimdefinition.UpdateDefaultUpdatedAt = claimdefinitionDescUpdatedAt.UpdateDefault.(func() time.Time)
 	oidcproviderFields := schema.OIDCProvider{}.Fields()
 	_ = oidcproviderFields
 	// oidcproviderDescIssuerURL is the schema descriptor for issuer_url field.
@@ -76,22 +97,22 @@ func init() {
 	pool.DefaultUpdatedAt = poolDescUpdatedAt.Default.(func() time.Time)
 	// pool.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	pool.UpdateDefaultUpdatedAt = poolDescUpdatedAt.UpdateDefault.(func() time.Time)
-	poolproviderFields := schema.PoolProvider{}.Fields()
-	_ = poolproviderFields
-	// poolproviderDescEnabled is the schema descriptor for enabled field.
-	poolproviderDescEnabled := poolproviderFields[2].Descriptor()
-	// poolprovider.DefaultEnabled holds the default value on creation for the enabled field.
-	poolprovider.DefaultEnabled = poolproviderDescEnabled.Default.(bool)
-	// poolproviderDescCreatedAt is the schema descriptor for created_at field.
-	poolproviderDescCreatedAt := poolproviderFields[3].Descriptor()
-	// poolprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
-	poolprovider.DefaultCreatedAt = poolproviderDescCreatedAt.Default.(func() time.Time)
-	// poolproviderDescUpdatedAt is the schema descriptor for updated_at field.
-	poolproviderDescUpdatedAt := poolproviderFields[4].Descriptor()
-	// poolprovider.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	poolprovider.DefaultUpdatedAt = poolproviderDescUpdatedAt.Default.(func() time.Time)
-	// poolprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	poolprovider.UpdateDefaultUpdatedAt = poolproviderDescUpdatedAt.UpdateDefault.(func() time.Time)
+	entpoolproviderFields := schema.PoolProvider{}.Fields()
+	_ = entpoolproviderFields
+	// entpoolproviderDescEnabled is the schema descriptor for enabled field.
+	entpoolproviderDescEnabled := entpoolproviderFields[2].Descriptor()
+	// entpoolprovider.DefaultEnabled holds the default value on creation for the enabled field.
+	entpoolprovider.DefaultEnabled = entpoolproviderDescEnabled.Default.(bool)
+	// entpoolproviderDescCreatedAt is the schema descriptor for created_at field.
+	entpoolproviderDescCreatedAt := entpoolproviderFields[3].Descriptor()
+	// entpoolprovider.DefaultCreatedAt holds the default value on creation for the created_at field.
+	entpoolprovider.DefaultCreatedAt = entpoolproviderDescCreatedAt.Default.(func() time.Time)
+	// entpoolproviderDescUpdatedAt is the schema descriptor for updated_at field.
+	entpoolproviderDescUpdatedAt := entpoolproviderFields[4].Descriptor()
+	// entpoolprovider.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	entpoolprovider.DefaultUpdatedAt = entpoolproviderDescUpdatedAt.Default.(func() time.Time)
+	// entpoolprovider.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	entpoolprovider.UpdateDefaultUpdatedAt = entpoolproviderDescUpdatedAt.UpdateDefault.(func() time.Time)
 	profileFields := schema.Profile{}.Fields()
 	_ = profileFields
 	// profileDescUsername is the schema descriptor for username field.

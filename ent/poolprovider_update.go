@@ -11,7 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
 
@@ -62,9 +63,45 @@ func (_u *PoolProviderUpdate) SetUpdatedAt(v time.Time) *PoolProviderUpdate {
 	return _u
 }
 
+// AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by IDs.
+func (_u *PoolProviderUpdate) AddClaimDefinitionIDs(ids ...int64) *PoolProviderUpdate {
+	_u.mutation.AddClaimDefinitionIDs(ids...)
+	return _u
+}
+
+// AddClaimDefinitions adds the "claim_definitions" edges to the ClaimDefinition entity.
+func (_u *PoolProviderUpdate) AddClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddClaimDefinitionIDs(ids...)
+}
+
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_u *PoolProviderUpdate) Mutation() *PoolProviderMutation {
 	return _u.mutation
+}
+
+// ClearClaimDefinitions clears all "claim_definitions" edges to the ClaimDefinition entity.
+func (_u *PoolProviderUpdate) ClearClaimDefinitions() *PoolProviderUpdate {
+	_u.mutation.ClearClaimDefinitions()
+	return _u
+}
+
+// RemoveClaimDefinitionIDs removes the "claim_definitions" edge to ClaimDefinition entities by IDs.
+func (_u *PoolProviderUpdate) RemoveClaimDefinitionIDs(ids ...int64) *PoolProviderUpdate {
+	_u.mutation.RemoveClaimDefinitionIDs(ids...)
+	return _u
+}
+
+// RemoveClaimDefinitions removes "claim_definitions" edges to ClaimDefinition entities.
+func (_u *PoolProviderUpdate) RemoveClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveClaimDefinitionIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -98,7 +135,7 @@ func (_u *PoolProviderUpdate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_u *PoolProviderUpdate) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := poolprovider.UpdateDefaultUpdatedAt()
+		v := entpoolprovider.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
@@ -118,7 +155,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -127,17 +164,62 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
-		_spec.SetField(poolprovider.FieldEnabled, field.TypeBool, value)
+		_spec.SetField(entpoolprovider.FieldEnabled, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(poolprovider.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(entpoolprovider.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(poolprovider.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(entpoolprovider.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ClaimDefinitionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedClaimDefinitionsIDs(); len(nodes) > 0 && !_u.mutation.ClaimDefinitionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ClaimDefinitionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{poolprovider.Label}
+			err = &NotFoundError{entpoolprovider.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -189,9 +271,45 @@ func (_u *PoolProviderUpdateOne) SetUpdatedAt(v time.Time) *PoolProviderUpdateOn
 	return _u
 }
 
+// AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by IDs.
+func (_u *PoolProviderUpdateOne) AddClaimDefinitionIDs(ids ...int64) *PoolProviderUpdateOne {
+	_u.mutation.AddClaimDefinitionIDs(ids...)
+	return _u
+}
+
+// AddClaimDefinitions adds the "claim_definitions" edges to the ClaimDefinition entity.
+func (_u *PoolProviderUpdateOne) AddClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddClaimDefinitionIDs(ids...)
+}
+
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_u *PoolProviderUpdateOne) Mutation() *PoolProviderMutation {
 	return _u.mutation
+}
+
+// ClearClaimDefinitions clears all "claim_definitions" edges to the ClaimDefinition entity.
+func (_u *PoolProviderUpdateOne) ClearClaimDefinitions() *PoolProviderUpdateOne {
+	_u.mutation.ClearClaimDefinitions()
+	return _u
+}
+
+// RemoveClaimDefinitionIDs removes the "claim_definitions" edge to ClaimDefinition entities by IDs.
+func (_u *PoolProviderUpdateOne) RemoveClaimDefinitionIDs(ids ...int64) *PoolProviderUpdateOne {
+	_u.mutation.RemoveClaimDefinitionIDs(ids...)
+	return _u
+}
+
+// RemoveClaimDefinitions removes "claim_definitions" edges to ClaimDefinition entities.
+func (_u *PoolProviderUpdateOne) RemoveClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveClaimDefinitionIDs(ids...)
 }
 
 // Where appends a list predicates to the PoolProviderUpdate builder.
@@ -238,7 +356,7 @@ func (_u *PoolProviderUpdateOne) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_u *PoolProviderUpdateOne) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := poolprovider.UpdateDefaultUpdatedAt()
+		v := entpoolprovider.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
@@ -258,7 +376,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "PoolProvider.id" for update`)}
@@ -266,12 +384,12 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, poolprovider.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpoolprovider.FieldID)
 		for _, f := range fields {
-			if !poolprovider.ValidColumn(f) {
+			if !entpoolprovider.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != poolprovider.FieldID {
+			if f != entpoolprovider.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -284,20 +402,65 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 		}
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
-		_spec.SetField(poolprovider.FieldEnabled, field.TypeBool, value)
+		_spec.SetField(entpoolprovider.FieldEnabled, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(poolprovider.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(entpoolprovider.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(poolprovider.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(entpoolprovider.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ClaimDefinitionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedClaimDefinitionsIDs(); len(nodes) > 0 && !_u.mutation.ClaimDefinitionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ClaimDefinitionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &PoolProvider{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{poolprovider.Label}
+			err = &NotFoundError{entpoolprovider.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

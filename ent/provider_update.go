@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
@@ -259,7 +259,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -272,7 +272,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -288,7 +288,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -648,7 +648,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -661,7 +661,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -677,7 +677,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

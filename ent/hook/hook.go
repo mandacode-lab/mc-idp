@@ -21,6 +21,18 @@ func (f AppClientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AppClientMutation", m)
 }
 
+// The ClaimDefinitionFunc type is an adapter to allow the use of ordinary
+// function as ClaimDefinition mutator.
+type ClaimDefinitionFunc func(context.Context, *ent.ClaimDefinitionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ClaimDefinitionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ClaimDefinitionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ClaimDefinitionMutation", m)
+}
+
 // The OIDCProviderFunc type is an adapter to allow the use of ordinary
 // function as OIDCProvider mutator.
 type OIDCProviderFunc func(context.Context, *ent.OIDCProviderMutation) (ent.Value, error)

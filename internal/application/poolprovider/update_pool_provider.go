@@ -44,25 +44,8 @@ func NewUpdatePoolProviderService(
 var _ UpdatePoolProviderService = (*updatePoolProviderService)(nil)
 
 func (s *updatePoolProviderService) Execute(ctx context.Context, cmd UpdatePoolProviderCmd) (*UpdatePoolProviderResult, error) {
-	// Find pool and provider by public IDs to get internal IDs
-	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
-	}
-	if poolEntity == nil {
-		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
-	}
-
-	providerEntity, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
-	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
-	}
-	if providerEntity == nil {
-		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
-	}
-
-	// Find existing pool provider
-	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, *poolEntity.ID(), *providerEntity.ID())
+	// Find pool provider using public IDs directly
+	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
 	}
@@ -81,6 +64,6 @@ func (s *updatePoolProviderService) Execute(ctx context.Context, cmd UpdatePoolP
 	}
 
 	return &UpdatePoolProviderResult{
-		PoolProvider: NewPoolProviderFromDomain(pp),
+		PoolProvider: NewPoolProviderView(pp, cmd.PoolID, cmd.ProviderID),
 	}, nil
 }

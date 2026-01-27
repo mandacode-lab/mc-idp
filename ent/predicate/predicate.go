@@ -9,13 +9,16 @@ import (
 // AppClient is the predicate function for appclient builders.
 type AppClient func(*sql.Selector)
 
+// ClaimDefinition is the predicate function for claimdefinition builders.
+type ClaimDefinition func(*sql.Selector)
+
 // OIDCProvider is the predicate function for oidcprovider builders.
 type OIDCProvider func(*sql.Selector)
 
 // Pool is the predicate function for pool builders.
 type Pool func(*sql.Selector)
 
-// PoolProvider is the predicate function for poolprovider builders.
+// PoolProvider is the predicate function for entpoolprovider builders.
 type PoolProvider func(*sql.Selector)
 
 // Profile is the predicate function for profile builders.

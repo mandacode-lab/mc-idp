@@ -40,6 +40,31 @@ var (
 			},
 		},
 	}
+	// ClaimDefinitionsColumns holds the columns for the "claim_definitions" table.
+	ClaimDefinitionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "claim_key", Type: field.TypeString},
+		{Name: "claim_target", Type: field.TypeEnum, Enums: []string{"USERNAME", "EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM"}},
+		{Name: "required", Type: field.TypeBool, Default: false},
+		{Name: "claim_format", Type: field.TypeEnum, Enums: []string{"STRING", "BOOL", "INTEGER"}},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "pool_provider_claim_definitions", Type: field.TypeInt64},
+	}
+	// ClaimDefinitionsTable holds the schema information for the "claim_definitions" table.
+	ClaimDefinitionsTable = &schema.Table{
+		Name:       "claim_definitions",
+		Columns:    ClaimDefinitionsColumns,
+		PrimaryKey: []*schema.Column{ClaimDefinitionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "claim_definitions_pool_providers_claim_definitions",
+				Columns:    []*schema.Column{ClaimDefinitionsColumns[7]},
+				RefColumns: []*schema.Column{PoolProvidersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// OidcProvidersColumns holds the columns for the "oidc_providers" table.
 	OidcProvidersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -324,6 +349,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AppClientsTable,
+		ClaimDefinitionsTable,
 		OidcProvidersTable,
 		PoolsTable,
 		PoolProvidersTable,
@@ -338,6 +364,7 @@ var (
 
 func init() {
 	AppClientsTable.ForeignKeys[0].RefTable = PoolsTable
+	ClaimDefinitionsTable.ForeignKeys[0].RefTable = PoolProvidersTable
 	OidcProvidersTable.ForeignKeys[0].RefTable = ProvidersTable
 	PoolProvidersTable.ForeignKeys[0].RefTable = PoolsTable
 	PoolProvidersTable.ForeignKeys[1].RefTable = ProvidersTable

@@ -16,9 +16,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
@@ -34,6 +35,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// AppClient is the client for interacting with the AppClient builders.
 	AppClient *AppClientClient
+	// ClaimDefinition is the client for interacting with the ClaimDefinition builders.
+	ClaimDefinition *ClaimDefinitionClient
 	// OIDCProvider is the client for interacting with the OIDCProvider builders.
 	OIDCProvider *OIDCProviderClient
 	// Pool is the client for interacting with the Pool builders.
@@ -64,6 +67,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AppClient = NewAppClientClient(c.config)
+	c.ClaimDefinition = NewClaimDefinitionClient(c.config)
 	c.OIDCProvider = NewOIDCProviderClient(c.config)
 	c.Pool = NewPoolClient(c.config)
 	c.PoolProvider = NewPoolProviderClient(c.config)
@@ -163,18 +167,19 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		AppClient:    NewAppClientClient(cfg),
-		OIDCProvider: NewOIDCProviderClient(cfg),
-		Pool:         NewPoolClient(cfg),
-		PoolProvider: NewPoolProviderClient(cfg),
-		Profile:      NewProfileClient(cfg),
-		Provider:     NewProviderClient(cfg),
-		SigningKey:   NewSigningKeyClient(cfg),
-		TokenPolicy:  NewTokenPolicyClient(cfg),
-		User:         NewUserClient(cfg),
-		UserProvider: NewUserProviderClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		AppClient:       NewAppClientClient(cfg),
+		ClaimDefinition: NewClaimDefinitionClient(cfg),
+		OIDCProvider:    NewOIDCProviderClient(cfg),
+		Pool:            NewPoolClient(cfg),
+		PoolProvider:    NewPoolProviderClient(cfg),
+		Profile:         NewProfileClient(cfg),
+		Provider:        NewProviderClient(cfg),
+		SigningKey:      NewSigningKeyClient(cfg),
+		TokenPolicy:     NewTokenPolicyClient(cfg),
+		User:            NewUserClient(cfg),
+		UserProvider:    NewUserProviderClient(cfg),
 	}, nil
 }
 
@@ -192,18 +197,19 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		AppClient:    NewAppClientClient(cfg),
-		OIDCProvider: NewOIDCProviderClient(cfg),
-		Pool:         NewPoolClient(cfg),
-		PoolProvider: NewPoolProviderClient(cfg),
-		Profile:      NewProfileClient(cfg),
-		Provider:     NewProviderClient(cfg),
-		SigningKey:   NewSigningKeyClient(cfg),
-		TokenPolicy:  NewTokenPolicyClient(cfg),
-		User:         NewUserClient(cfg),
-		UserProvider: NewUserProviderClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		AppClient:       NewAppClientClient(cfg),
+		ClaimDefinition: NewClaimDefinitionClient(cfg),
+		OIDCProvider:    NewOIDCProviderClient(cfg),
+		Pool:            NewPoolClient(cfg),
+		PoolProvider:    NewPoolProviderClient(cfg),
+		Profile:         NewProfileClient(cfg),
+		Provider:        NewProviderClient(cfg),
+		SigningKey:      NewSigningKeyClient(cfg),
+		TokenPolicy:     NewTokenPolicyClient(cfg),
+		User:            NewUserClient(cfg),
+		UserProvider:    NewUserProviderClient(cfg),
 	}, nil
 }
 
@@ -233,8 +239,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Profile, c.Provider,
-		c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
+		c.AppClient, c.ClaimDefinition, c.OIDCProvider, c.Pool, c.PoolProvider,
+		c.Profile, c.Provider, c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
 	} {
 		n.Use(hooks...)
 	}
@@ -244,8 +250,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AppClient, c.OIDCProvider, c.Pool, c.PoolProvider, c.Profile, c.Provider,
-		c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
+		c.AppClient, c.ClaimDefinition, c.OIDCProvider, c.Pool, c.PoolProvider,
+		c.Profile, c.Provider, c.SigningKey, c.TokenPolicy, c.User, c.UserProvider,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -256,6 +262,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AppClientMutation:
 		return c.AppClient.mutate(ctx, m)
+	case *ClaimDefinitionMutation:
+		return c.ClaimDefinition.mutate(ctx, m)
 	case *OIDCProviderMutation:
 		return c.OIDCProvider.mutate(ctx, m)
 	case *PoolMutation:
@@ -425,6 +433,155 @@ func (c *AppClientClient) mutate(ctx context.Context, m *AppClientMutation) (Val
 		return (&AppClientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AppClient mutation op: %q", m.Op())
+	}
+}
+
+// ClaimDefinitionClient is a client for the ClaimDefinition schema.
+type ClaimDefinitionClient struct {
+	config
+}
+
+// NewClaimDefinitionClient returns a client for the ClaimDefinition from the given config.
+func NewClaimDefinitionClient(c config) *ClaimDefinitionClient {
+	return &ClaimDefinitionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `claimdefinition.Hooks(f(g(h())))`.
+func (c *ClaimDefinitionClient) Use(hooks ...Hook) {
+	c.hooks.ClaimDefinition = append(c.hooks.ClaimDefinition, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `claimdefinition.Intercept(f(g(h())))`.
+func (c *ClaimDefinitionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ClaimDefinition = append(c.inters.ClaimDefinition, interceptors...)
+}
+
+// Create returns a builder for creating a ClaimDefinition entity.
+func (c *ClaimDefinitionClient) Create() *ClaimDefinitionCreate {
+	mutation := newClaimDefinitionMutation(c.config, OpCreate)
+	return &ClaimDefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ClaimDefinition entities.
+func (c *ClaimDefinitionClient) CreateBulk(builders ...*ClaimDefinitionCreate) *ClaimDefinitionCreateBulk {
+	return &ClaimDefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ClaimDefinitionClient) MapCreateBulk(slice any, setFunc func(*ClaimDefinitionCreate, int)) *ClaimDefinitionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ClaimDefinitionCreateBulk{err: fmt.Errorf("calling to ClaimDefinitionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ClaimDefinitionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ClaimDefinitionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ClaimDefinition.
+func (c *ClaimDefinitionClient) Update() *ClaimDefinitionUpdate {
+	mutation := newClaimDefinitionMutation(c.config, OpUpdate)
+	return &ClaimDefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ClaimDefinitionClient) UpdateOne(_m *ClaimDefinition) *ClaimDefinitionUpdateOne {
+	mutation := newClaimDefinitionMutation(c.config, OpUpdateOne, withClaimDefinition(_m))
+	return &ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ClaimDefinitionClient) UpdateOneID(id int64) *ClaimDefinitionUpdateOne {
+	mutation := newClaimDefinitionMutation(c.config, OpUpdateOne, withClaimDefinitionID(id))
+	return &ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ClaimDefinition.
+func (c *ClaimDefinitionClient) Delete() *ClaimDefinitionDelete {
+	mutation := newClaimDefinitionMutation(c.config, OpDelete)
+	return &ClaimDefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ClaimDefinitionClient) DeleteOne(_m *ClaimDefinition) *ClaimDefinitionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ClaimDefinitionClient) DeleteOneID(id int64) *ClaimDefinitionDeleteOne {
+	builder := c.Delete().Where(claimdefinition.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ClaimDefinitionDeleteOne{builder}
+}
+
+// Query returns a query builder for ClaimDefinition.
+func (c *ClaimDefinitionClient) Query() *ClaimDefinitionQuery {
+	return &ClaimDefinitionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeClaimDefinition},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ClaimDefinition entity by its id.
+func (c *ClaimDefinitionClient) Get(ctx context.Context, id int64) (*ClaimDefinition, error) {
+	return c.Query().Where(claimdefinition.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ClaimDefinitionClient) GetX(ctx context.Context, id int64) *ClaimDefinition {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPoolProvider queries the pool_provider edge of a ClaimDefinition.
+func (c *ClaimDefinitionClient) QueryPoolProvider(_m *ClaimDefinition) *PoolProviderQuery {
+	query := (&PoolProviderClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(claimdefinition.Table, claimdefinition.FieldID, id),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, claimdefinition.PoolProviderTable, claimdefinition.PoolProviderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ClaimDefinitionClient) Hooks() []Hook {
+	return c.hooks.ClaimDefinition
+}
+
+// Interceptors returns the client interceptors.
+func (c *ClaimDefinitionClient) Interceptors() []Interceptor {
+	return c.inters.ClaimDefinition
+}
+
+func (c *ClaimDefinitionClient) mutate(ctx context.Context, m *ClaimDefinitionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ClaimDefinitionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ClaimDefinitionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ClaimDefinitionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ClaimDefinition mutation op: %q", m.Op())
 	}
 }
 
@@ -692,7 +849,7 @@ func (c *PoolClient) QueryProviders(_m *Pool) *PoolProviderQuery {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(pool.Table, pool.FieldID, id),
-			sqlgraph.To(poolprovider.Table, poolprovider.FieldID),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, pool.ProvidersTable, pool.ProvidersColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
@@ -785,13 +942,13 @@ func NewPoolProviderClient(c config) *PoolProviderClient {
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `poolprovider.Hooks(f(g(h())))`.
+// A call to `Use(f, g, h)` equals to `entpoolprovider.Hooks(f(g(h())))`.
 func (c *PoolProviderClient) Use(hooks ...Hook) {
 	c.hooks.PoolProvider = append(c.hooks.PoolProvider, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `poolprovider.Intercept(f(g(h())))`.
+// A call to `Intercept(f, g, h)` equals to `entpoolprovider.Intercept(f(g(h())))`.
 func (c *PoolProviderClient) Intercept(interceptors ...Interceptor) {
 	c.inters.PoolProvider = append(c.inters.PoolProvider, interceptors...)
 }
@@ -853,7 +1010,7 @@ func (c *PoolProviderClient) DeleteOne(_m *PoolProvider) *PoolProviderDeleteOne 
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
 func (c *PoolProviderClient) DeleteOneID(id int64) *PoolProviderDeleteOne {
-	builder := c.Delete().Where(poolprovider.ID(id))
+	builder := c.Delete().Where(entpoolprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
 	return &PoolProviderDeleteOne{builder}
@@ -870,7 +1027,7 @@ func (c *PoolProviderClient) Query() *PoolProviderQuery {
 
 // Get returns a PoolProvider entity by its id.
 func (c *PoolProviderClient) Get(ctx context.Context, id int64) (*PoolProvider, error) {
-	return c.Query().Where(poolprovider.ID(id)).Only(ctx)
+	return c.Query().Where(entpoolprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
@@ -888,9 +1045,9 @@ func (c *PoolProviderClient) QueryPool(_m *PoolProvider) *PoolQuery {
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(poolprovider.Table, poolprovider.FieldID, id),
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, id),
 			sqlgraph.To(pool.Table, pool.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolprovider.PoolTable, poolprovider.PoolColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entpoolprovider.PoolTable, entpoolprovider.PoolColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -904,9 +1061,25 @@ func (c *PoolProviderClient) QueryProvider(_m *PoolProvider) *ProviderQuery {
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(poolprovider.Table, poolprovider.FieldID, id),
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, id),
 			sqlgraph.To(entprovider.Table, entprovider.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolprovider.ProviderTable, poolprovider.ProviderColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entpoolprovider.ProviderTable, entpoolprovider.ProviderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryClaimDefinitions queries the claim_definitions edge of a PoolProvider.
+func (c *PoolProviderClient) QueryClaimDefinitions(_m *PoolProvider) *ClaimDefinitionQuery {
+	query := (&ClaimDefinitionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, id),
+			sqlgraph.To(claimdefinition.Table, claimdefinition.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entpoolprovider.ClaimDefinitionsTable, entpoolprovider.ClaimDefinitionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1203,7 +1376,7 @@ func (c *ProviderClient) QueryPoolProviders(_m *Provider) *PoolProviderQuery {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entprovider.Table, entprovider.FieldID, id),
-			sqlgraph.To(poolprovider.Table, poolprovider.FieldID),
+			sqlgraph.To(entpoolprovider.Table, entpoolprovider.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, entprovider.PoolProvidersTable, entprovider.PoolProvidersColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
@@ -1932,11 +2105,11 @@ func (c *UserProviderClient) mutate(ctx context.Context, m *UserProviderMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AppClient, OIDCProvider, Pool, PoolProvider, Profile, Provider, SigningKey,
-		TokenPolicy, User, UserProvider []ent.Hook
+		AppClient, ClaimDefinition, OIDCProvider, Pool, PoolProvider, Profile, Provider,
+		SigningKey, TokenPolicy, User, UserProvider []ent.Hook
 	}
 	inters struct {
-		AppClient, OIDCProvider, Pool, PoolProvider, Profile, Provider, SigningKey,
-		TokenPolicy, User, UserProvider []ent.Interceptor
+		AppClient, ClaimDefinition, OIDCProvider, Pool, PoolProvider, Profile, Provider,
+		SigningKey, TokenPolicy, User, UserProvider []ent.Interceptor
 	}
 )

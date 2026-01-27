@@ -10,8 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 )
 
@@ -86,6 +87,21 @@ func (_c *PoolProviderCreate) SetProvider(v *Provider) *PoolProviderCreate {
 	return _c.SetProviderID(v.ID)
 }
 
+// AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by IDs.
+func (_c *PoolProviderCreate) AddClaimDefinitionIDs(ids ...int64) *PoolProviderCreate {
+	_c.mutation.AddClaimDefinitionIDs(ids...)
+	return _c
+}
+
+// AddClaimDefinitions adds the "claim_definitions" edges to the ClaimDefinition entity.
+func (_c *PoolProviderCreate) AddClaimDefinitions(v ...*ClaimDefinition) *PoolProviderCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddClaimDefinitionIDs(ids...)
+}
+
 // Mutation returns the PoolProviderMutation object of the builder.
 func (_c *PoolProviderCreate) Mutation() *PoolProviderMutation {
 	return _c.mutation
@@ -122,15 +138,15 @@ func (_c *PoolProviderCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *PoolProviderCreate) defaults() {
 	if _, ok := _c.mutation.Enabled(); !ok {
-		v := poolprovider.DefaultEnabled
+		v := entpoolprovider.DefaultEnabled
 		_c.mutation.SetEnabled(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := poolprovider.DefaultCreatedAt()
+		v := entpoolprovider.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		v := poolprovider.DefaultUpdatedAt()
+		v := entpoolprovider.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
 }
@@ -182,26 +198,26 @@ func (_c *PoolProviderCreate) sqlSave(ctx context.Context) (*PoolProvider, error
 func (_c *PoolProviderCreate) createSpec() (*PoolProvider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &PoolProvider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(poolprovider.Table, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(entpoolprovider.Table, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
 	)
 	if value, ok := _c.mutation.Enabled(); ok {
-		_spec.SetField(poolprovider.FieldEnabled, field.TypeBool, value)
+		_spec.SetField(entpoolprovider.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(poolprovider.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(entpoolprovider.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(poolprovider.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(entpoolprovider.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
 	if nodes := _c.mutation.PoolIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolprovider.PoolTable,
-			Columns: []string{poolprovider.PoolColumn},
+			Table:   entpoolprovider.PoolTable,
+			Columns: []string{entpoolprovider.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
@@ -217,8 +233,8 @@ func (_c *PoolProviderCreate) createSpec() (*PoolProvider, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   poolprovider.ProviderTable,
-			Columns: []string{poolprovider.ProviderColumn},
+			Table:   entpoolprovider.ProviderTable,
+			Columns: []string{entpoolprovider.ProviderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64),
@@ -228,6 +244,22 @@ func (_c *PoolProviderCreate) createSpec() (*PoolProvider, *sqlgraph.CreateSpec)
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ProviderID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ClaimDefinitionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entpoolprovider.ClaimDefinitionsTable,
+			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
