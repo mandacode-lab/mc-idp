@@ -59,6 +59,7 @@ func NewClaimKey(value string) (ClaimKey, error) {
 type ClaimTarget string
 
 const (
+	ClaimTargetUsername      ClaimTarget = "USERNAME"
 	ClaimTargetEmail         ClaimTarget = "EMAIL"
 	ClaimTargetEmailVerified ClaimTarget = "EMAIL_VERIFIED"
 	ClaimTargetNickname      ClaimTarget = "NICKNAME"
@@ -74,6 +75,7 @@ func (c ClaimTarget) String() string {
 
 func (c ClaimTarget) Values() []string {
 	return []string{
+		string(ClaimTargetUsername),
 		string(ClaimTargetEmail),
 		string(ClaimTargetEmailVerified),
 		string(ClaimTargetNickname),
