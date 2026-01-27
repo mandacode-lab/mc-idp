@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -11,8 +12,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
 )
@@ -20,12 +22,13 @@ import (
 // PoolProviderQuery is the builder for querying PoolProvider entities.
 type PoolProviderQuery struct {
 	config
-	ctx          *QueryContext
-	order        []poolprovider.OrderOption
-	inters       []Interceptor
-	predicates   []predicate.PoolProvider
-	withPool     *PoolQuery
-	withProvider *ProviderQuery
+	ctx                  *QueryContext
+	order                []entpoolprovider.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.PoolProvider
+	withPool             *PoolQuery
+	withProvider         *ProviderQuery
+	withClaimDefinitions *ClaimDefinitionQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -57,7 +60,7 @@ func (_q *PoolProviderQuery) Unique(unique bool) *PoolProviderQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PoolProviderQuery) Order(o ...poolprovider.OrderOption) *PoolProviderQuery {
+func (_q *PoolProviderQuery) Order(o ...entpoolprovider.OrderOption) *PoolProviderQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +77,9 @@ func (_q *PoolProviderQuery) QueryPool() *PoolQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(poolprovider.Table, poolprovider.FieldID, selector),
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, selector),
 			sqlgraph.To(pool.Table, pool.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolprovider.PoolTable, poolprovider.PoolColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entpoolprovider.PoolTable, entpoolprovider.PoolColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -96,9 +99,31 @@ func (_q *PoolProviderQuery) QueryProvider() *ProviderQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(poolprovider.Table, poolprovider.FieldID, selector),
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, selector),
 			sqlgraph.To(entprovider.Table, entprovider.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, poolprovider.ProviderTable, poolprovider.ProviderColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entpoolprovider.ProviderTable, entpoolprovider.ProviderColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryClaimDefinitions chains the current query on the "claim_definitions" edge.
+func (_q *PoolProviderQuery) QueryClaimDefinitions() *ClaimDefinitionQuery {
+	query := (&ClaimDefinitionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entpoolprovider.Table, entpoolprovider.FieldID, selector),
+			sqlgraph.To(claimdefinition.Table, claimdefinition.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entpoolprovider.ClaimDefinitionsTable, entpoolprovider.ClaimDefinitionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -114,7 +139,7 @@ func (_q *PoolProviderQuery) First(ctx context.Context) (*PoolProvider, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{poolprovider.Label}
+		return nil, &NotFoundError{entpoolprovider.Label}
 	}
 	return nodes[0], nil
 }
@@ -136,7 +161,7 @@ func (_q *PoolProviderQuery) FirstID(ctx context.Context) (id int64, err error) 
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{poolprovider.Label}
+		err = &NotFoundError{entpoolprovider.Label}
 		return
 	}
 	return ids[0], nil
@@ -163,9 +188,9 @@ func (_q *PoolProviderQuery) Only(ctx context.Context) (*PoolProvider, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{poolprovider.Label}
+		return nil, &NotFoundError{entpoolprovider.Label}
 	default:
-		return nil, &NotSingularError{poolprovider.Label}
+		return nil, &NotSingularError{entpoolprovider.Label}
 	}
 }
 
@@ -190,9 +215,9 @@ func (_q *PoolProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{poolprovider.Label}
+		err = &NotFoundError{entpoolprovider.Label}
 	default:
-		err = &NotSingularError{poolprovider.Label}
+		err = &NotSingularError{entpoolprovider.Label}
 	}
 	return
 }
@@ -231,7 +256,7 @@ func (_q *PoolProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(poolprovider.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entpoolprovider.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -293,13 +318,14 @@ func (_q *PoolProviderQuery) Clone() *PoolProviderQuery {
 		return nil
 	}
 	return &PoolProviderQuery{
-		config:       _q.config,
-		ctx:          _q.ctx.Clone(),
-		order:        append([]poolprovider.OrderOption{}, _q.order...),
-		inters:       append([]Interceptor{}, _q.inters...),
-		predicates:   append([]predicate.PoolProvider{}, _q.predicates...),
-		withPool:     _q.withPool.Clone(),
-		withProvider: _q.withProvider.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]entpoolprovider.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.PoolProvider{}, _q.predicates...),
+		withPool:             _q.withPool.Clone(),
+		withProvider:         _q.withProvider.Clone(),
+		withClaimDefinitions: _q.withClaimDefinitions.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -328,6 +354,17 @@ func (_q *PoolProviderQuery) WithProvider(opts ...func(*ProviderQuery)) *PoolPro
 	return _q
 }
 
+// WithClaimDefinitions tells the query-builder to eager-load the nodes that are connected to
+// the "claim_definitions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PoolProviderQuery) WithClaimDefinitions(opts ...func(*ClaimDefinitionQuery)) *PoolProviderQuery {
+	query := (&ClaimDefinitionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withClaimDefinitions = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -339,14 +376,14 @@ func (_q *PoolProviderQuery) WithProvider(opts ...func(*ProviderQuery)) *PoolPro
 //	}
 //
 //	client.PoolProvider.Query().
-//		GroupBy(poolprovider.FieldPoolID).
+//		GroupBy(entpoolprovider.FieldPoolID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PoolProviderQuery) GroupBy(field string, fields ...string) *PoolProviderGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PoolProviderGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = poolprovider.Label
+	grbuild.label = entpoolprovider.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -361,12 +398,12 @@ func (_q *PoolProviderQuery) GroupBy(field string, fields ...string) *PoolProvid
 //	}
 //
 //	client.PoolProvider.Query().
-//		Select(poolprovider.FieldPoolID).
+//		Select(entpoolprovider.FieldPoolID).
 //		Scan(ctx, &v)
 func (_q *PoolProviderQuery) Select(fields ...string) *PoolProviderSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PoolProviderSelect{PoolProviderQuery: _q}
-	sbuild.label = poolprovider.Label
+	sbuild.label = entpoolprovider.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -388,7 +425,7 @@ func (_q *PoolProviderQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !poolprovider.ValidColumn(f) {
+		if !entpoolprovider.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -406,9 +443,10 @@ func (_q *PoolProviderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*PoolProvider{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withPool != nil,
 			_q.withProvider != nil,
+			_q.withClaimDefinitions != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -438,6 +476,15 @@ func (_q *PoolProviderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	if query := _q.withProvider; query != nil {
 		if err := _q.loadProvider(ctx, query, nodes, nil,
 			func(n *PoolProvider, e *Provider) { n.Edges.Provider = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withClaimDefinitions; query != nil {
+		if err := _q.loadClaimDefinitions(ctx, query, nodes,
+			func(n *PoolProvider) { n.Edges.ClaimDefinitions = []*ClaimDefinition{} },
+			func(n *PoolProvider, e *ClaimDefinition) {
+				n.Edges.ClaimDefinitions = append(n.Edges.ClaimDefinitions, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -502,6 +549,37 @@ func (_q *PoolProviderQuery) loadProvider(ctx context.Context, query *ProviderQu
 	}
 	return nil
 }
+func (_q *PoolProviderQuery) loadClaimDefinitions(ctx context.Context, query *ClaimDefinitionQuery, nodes []*PoolProvider, init func(*PoolProvider), assign func(*PoolProvider, *ClaimDefinition)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*PoolProvider)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.ClaimDefinition(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(entpoolprovider.ClaimDefinitionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.pool_provider_claim_definitions
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "pool_provider_claim_definitions" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_provider_claim_definitions" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *PoolProviderQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -513,7 +591,7 @@ func (_q *PoolProviderQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PoolProviderQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(poolprovider.Table, poolprovider.Columns, sqlgraph.NewFieldSpec(poolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewQuerySpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -522,17 +600,17 @@ func (_q *PoolProviderQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, poolprovider.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpoolprovider.FieldID)
 		for i := range fields {
-			if fields[i] != poolprovider.FieldID {
+			if fields[i] != entpoolprovider.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withPool != nil {
-			_spec.Node.AddColumnOnce(poolprovider.FieldPoolID)
+			_spec.Node.AddColumnOnce(entpoolprovider.FieldPoolID)
 		}
 		if _q.withProvider != nil {
-			_spec.Node.AddColumnOnce(poolprovider.FieldProviderID)
+			_spec.Node.AddColumnOnce(entpoolprovider.FieldProviderID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -560,10 +638,10 @@ func (_q *PoolProviderQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PoolProviderQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(poolprovider.Table)
+	t1 := builder.Table(entpoolprovider.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = poolprovider.Columns
+		columns = entpoolprovider.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

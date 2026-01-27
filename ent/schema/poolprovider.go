@@ -46,6 +46,7 @@ func (PoolProvider) Edges() []ent.Edge {
 			Unique().
 			Field("provider_id").
 			Immutable(),
+		edge.To("claim_definitions", ClaimDefinition.Type),
 	}
 }
 

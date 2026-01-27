@@ -13,9 +13,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/profile"
 
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
@@ -85,16 +87,17 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			appclient.Table:      appclient.ValidColumn,
-			oidcprovider.Table:   oidcprovider.ValidColumn,
-			pool.Table:           pool.ValidColumn,
-			poolprovider.Table:   poolprovider.ValidColumn,
-			profile.Table:        profile.ValidColumn,
-			entprovider.Table:    entprovider.ValidColumn,
-			entsigningkey.Table:  entsigningkey.ValidColumn,
-			enttokenpolicy.Table: enttokenpolicy.ValidColumn,
-			user.Table:           user.ValidColumn,
-			userprovider.Table:   userprovider.ValidColumn,
+			appclient.Table:       appclient.ValidColumn,
+			claimdefinition.Table: claimdefinition.ValidColumn,
+			oidcprovider.Table:    oidcprovider.ValidColumn,
+			pool.Table:            pool.ValidColumn,
+			entpoolprovider.Table: entpoolprovider.ValidColumn,
+			profile.Table:         profile.ValidColumn,
+			entprovider.Table:     entprovider.ValidColumn,
+			entsigningkey.Table:   entsigningkey.ValidColumn,
+			enttokenpolicy.Table:  enttokenpolicy.ValidColumn,
+			user.Table:            user.ValidColumn,
+			userprovider.Table:    userprovider.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

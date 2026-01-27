@@ -12,9 +12,10 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
 	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
@@ -22,6 +23,7 @@ import (
 	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
 	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
@@ -36,16 +38,17 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAppClient    = "AppClient"
-	TypeOIDCProvider = "OIDCProvider"
-	TypePool         = "Pool"
-	TypePoolProvider = "PoolProvider"
-	TypeProfile      = "Profile"
-	TypeProvider     = "Provider"
-	TypeSigningKey   = "SigningKey"
-	TypeTokenPolicy  = "TokenPolicy"
-	TypeUser         = "User"
-	TypeUserProvider = "UserProvider"
+	TypeAppClient       = "AppClient"
+	TypeClaimDefinition = "ClaimDefinition"
+	TypeOIDCProvider    = "OIDCProvider"
+	TypePool            = "Pool"
+	TypePoolProvider    = "PoolProvider"
+	TypeProfile         = "Profile"
+	TypeProvider        = "Provider"
+	TypeSigningKey      = "SigningKey"
+	TypeTokenPolicy     = "TokenPolicy"
+	TypeUser            = "User"
+	TypeUserProvider    = "UserProvider"
 )
 
 // AppClientMutation represents an operation that mutates the AppClient nodes in the graph.
@@ -725,6 +728,669 @@ func (m *AppClientMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown AppClient edge %s", name)
+}
+
+// ClaimDefinitionMutation represents an operation that mutates the ClaimDefinition nodes in the graph.
+type ClaimDefinitionMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *int64
+	claim_key            *string
+	claim_target         *poolprovider.ClaimTarget
+	required             *bool
+	claim_format         *poolprovider.ClaimFormat
+	created_at           *time.Time
+	updated_at           *time.Time
+	clearedFields        map[string]struct{}
+	pool_provider        *int64
+	clearedpool_provider bool
+	done                 bool
+	oldValue             func(context.Context) (*ClaimDefinition, error)
+	predicates           []predicate.ClaimDefinition
+}
+
+var _ ent.Mutation = (*ClaimDefinitionMutation)(nil)
+
+// claimdefinitionOption allows management of the mutation configuration using functional options.
+type claimdefinitionOption func(*ClaimDefinitionMutation)
+
+// newClaimDefinitionMutation creates new mutation for the ClaimDefinition entity.
+func newClaimDefinitionMutation(c config, op Op, opts ...claimdefinitionOption) *ClaimDefinitionMutation {
+	m := &ClaimDefinitionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeClaimDefinition,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withClaimDefinitionID sets the ID field of the mutation.
+func withClaimDefinitionID(id int64) claimdefinitionOption {
+	return func(m *ClaimDefinitionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ClaimDefinition
+		)
+		m.oldValue = func(ctx context.Context) (*ClaimDefinition, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ClaimDefinition.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withClaimDefinition sets the old ClaimDefinition of the mutation.
+func withClaimDefinition(node *ClaimDefinition) claimdefinitionOption {
+	return func(m *ClaimDefinitionMutation) {
+		m.oldValue = func(context.Context) (*ClaimDefinition, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ClaimDefinitionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ClaimDefinitionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ClaimDefinitionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ClaimDefinitionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ClaimDefinition.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetClaimKey sets the "claim_key" field.
+func (m *ClaimDefinitionMutation) SetClaimKey(s string) {
+	m.claim_key = &s
+}
+
+// ClaimKey returns the value of the "claim_key" field in the mutation.
+func (m *ClaimDefinitionMutation) ClaimKey() (r string, exists bool) {
+	v := m.claim_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimKey returns the old "claim_key" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldClaimKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimKey: %w", err)
+	}
+	return oldValue.ClaimKey, nil
+}
+
+// ResetClaimKey resets all changes to the "claim_key" field.
+func (m *ClaimDefinitionMutation) ResetClaimKey() {
+	m.claim_key = nil
+}
+
+// SetClaimTarget sets the "claim_target" field.
+func (m *ClaimDefinitionMutation) SetClaimTarget(pt poolprovider.ClaimTarget) {
+	m.claim_target = &pt
+}
+
+// ClaimTarget returns the value of the "claim_target" field in the mutation.
+func (m *ClaimDefinitionMutation) ClaimTarget() (r poolprovider.ClaimTarget, exists bool) {
+	v := m.claim_target
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimTarget returns the old "claim_target" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldClaimTarget(ctx context.Context) (v poolprovider.ClaimTarget, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimTarget is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimTarget requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimTarget: %w", err)
+	}
+	return oldValue.ClaimTarget, nil
+}
+
+// ResetClaimTarget resets all changes to the "claim_target" field.
+func (m *ClaimDefinitionMutation) ResetClaimTarget() {
+	m.claim_target = nil
+}
+
+// SetRequired sets the "required" field.
+func (m *ClaimDefinitionMutation) SetRequired(b bool) {
+	m.required = &b
+}
+
+// Required returns the value of the "required" field in the mutation.
+func (m *ClaimDefinitionMutation) Required() (r bool, exists bool) {
+	v := m.required
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequired returns the old "required" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldRequired(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequired is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequired requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequired: %w", err)
+	}
+	return oldValue.Required, nil
+}
+
+// ResetRequired resets all changes to the "required" field.
+func (m *ClaimDefinitionMutation) ResetRequired() {
+	m.required = nil
+}
+
+// SetClaimFormat sets the "claim_format" field.
+func (m *ClaimDefinitionMutation) SetClaimFormat(pf poolprovider.ClaimFormat) {
+	m.claim_format = &pf
+}
+
+// ClaimFormat returns the value of the "claim_format" field in the mutation.
+func (m *ClaimDefinitionMutation) ClaimFormat() (r poolprovider.ClaimFormat, exists bool) {
+	v := m.claim_format
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClaimFormat returns the old "claim_format" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldClaimFormat(ctx context.Context) (v poolprovider.ClaimFormat, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClaimFormat is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClaimFormat requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClaimFormat: %w", err)
+	}
+	return oldValue.ClaimFormat, nil
+}
+
+// ResetClaimFormat resets all changes to the "claim_format" field.
+func (m *ClaimDefinitionMutation) ResetClaimFormat() {
+	m.claim_format = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ClaimDefinitionMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ClaimDefinitionMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ClaimDefinitionMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *ClaimDefinitionMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *ClaimDefinitionMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *ClaimDefinitionMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetPoolProviderID sets the "pool_provider" edge to the PoolProvider entity by id.
+func (m *ClaimDefinitionMutation) SetPoolProviderID(id int64) {
+	m.pool_provider = &id
+}
+
+// ClearPoolProvider clears the "pool_provider" edge to the PoolProvider entity.
+func (m *ClaimDefinitionMutation) ClearPoolProvider() {
+	m.clearedpool_provider = true
+}
+
+// PoolProviderCleared reports if the "pool_provider" edge to the PoolProvider entity was cleared.
+func (m *ClaimDefinitionMutation) PoolProviderCleared() bool {
+	return m.clearedpool_provider
+}
+
+// PoolProviderID returns the "pool_provider" edge ID in the mutation.
+func (m *ClaimDefinitionMutation) PoolProviderID() (id int64, exists bool) {
+	if m.pool_provider != nil {
+		return *m.pool_provider, true
+	}
+	return
+}
+
+// PoolProviderIDs returns the "pool_provider" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PoolProviderID instead. It exists only for internal usage by the builders.
+func (m *ClaimDefinitionMutation) PoolProviderIDs() (ids []int64) {
+	if id := m.pool_provider; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPoolProvider resets all changes to the "pool_provider" edge.
+func (m *ClaimDefinitionMutation) ResetPoolProvider() {
+	m.pool_provider = nil
+	m.clearedpool_provider = false
+}
+
+// Where appends a list predicates to the ClaimDefinitionMutation builder.
+func (m *ClaimDefinitionMutation) Where(ps ...predicate.ClaimDefinition) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ClaimDefinitionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ClaimDefinitionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ClaimDefinition, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ClaimDefinitionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ClaimDefinitionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ClaimDefinition).
+func (m *ClaimDefinitionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ClaimDefinitionMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.claim_key != nil {
+		fields = append(fields, claimdefinition.FieldClaimKey)
+	}
+	if m.claim_target != nil {
+		fields = append(fields, claimdefinition.FieldClaimTarget)
+	}
+	if m.required != nil {
+		fields = append(fields, claimdefinition.FieldRequired)
+	}
+	if m.claim_format != nil {
+		fields = append(fields, claimdefinition.FieldClaimFormat)
+	}
+	if m.created_at != nil {
+		fields = append(fields, claimdefinition.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, claimdefinition.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ClaimDefinitionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case claimdefinition.FieldClaimKey:
+		return m.ClaimKey()
+	case claimdefinition.FieldClaimTarget:
+		return m.ClaimTarget()
+	case claimdefinition.FieldRequired:
+		return m.Required()
+	case claimdefinition.FieldClaimFormat:
+		return m.ClaimFormat()
+	case claimdefinition.FieldCreatedAt:
+		return m.CreatedAt()
+	case claimdefinition.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ClaimDefinitionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case claimdefinition.FieldClaimKey:
+		return m.OldClaimKey(ctx)
+	case claimdefinition.FieldClaimTarget:
+		return m.OldClaimTarget(ctx)
+	case claimdefinition.FieldRequired:
+		return m.OldRequired(ctx)
+	case claimdefinition.FieldClaimFormat:
+		return m.OldClaimFormat(ctx)
+	case claimdefinition.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case claimdefinition.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ClaimDefinition field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ClaimDefinitionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case claimdefinition.FieldClaimKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimKey(v)
+		return nil
+	case claimdefinition.FieldClaimTarget:
+		v, ok := value.(poolprovider.ClaimTarget)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimTarget(v)
+		return nil
+	case claimdefinition.FieldRequired:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequired(v)
+		return nil
+	case claimdefinition.FieldClaimFormat:
+		v, ok := value.(poolprovider.ClaimFormat)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClaimFormat(v)
+		return nil
+	case claimdefinition.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case claimdefinition.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ClaimDefinition field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ClaimDefinitionMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ClaimDefinitionMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ClaimDefinitionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ClaimDefinition numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ClaimDefinitionMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ClaimDefinitionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ClaimDefinitionMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ClaimDefinition nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ClaimDefinitionMutation) ResetField(name string) error {
+	switch name {
+	case claimdefinition.FieldClaimKey:
+		m.ResetClaimKey()
+		return nil
+	case claimdefinition.FieldClaimTarget:
+		m.ResetClaimTarget()
+		return nil
+	case claimdefinition.FieldRequired:
+		m.ResetRequired()
+		return nil
+	case claimdefinition.FieldClaimFormat:
+		m.ResetClaimFormat()
+		return nil
+	case claimdefinition.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case claimdefinition.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ClaimDefinition field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ClaimDefinitionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.pool_provider != nil {
+		edges = append(edges, claimdefinition.EdgePoolProvider)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ClaimDefinitionMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case claimdefinition.EdgePoolProvider:
+		if id := m.pool_provider; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ClaimDefinitionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ClaimDefinitionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ClaimDefinitionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedpool_provider {
+		edges = append(edges, claimdefinition.EdgePoolProvider)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ClaimDefinitionMutation) EdgeCleared(name string) bool {
+	switch name {
+	case claimdefinition.EdgePoolProvider:
+		return m.clearedpool_provider
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ClaimDefinitionMutation) ClearEdge(name string) error {
+	switch name {
+	case claimdefinition.EdgePoolProvider:
+		m.ClearPoolProvider()
+		return nil
+	}
+	return fmt.Errorf("unknown ClaimDefinition unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ClaimDefinitionMutation) ResetEdge(name string) error {
+	switch name {
+	case claimdefinition.EdgePoolProvider:
+		m.ResetPoolProvider()
+		return nil
+	}
+	return fmt.Errorf("unknown ClaimDefinition edge %s", name)
 }
 
 // OIDCProviderMutation represents an operation that mutates the OIDCProvider nodes in the graph.
@@ -2334,20 +3000,23 @@ func (m *PoolMutation) ResetEdge(name string) error {
 // PoolProviderMutation represents an operation that mutates the PoolProvider nodes in the graph.
 type PoolProviderMutation struct {
 	config
-	op              Op
-	typ             string
-	id              *int64
-	enabled         *bool
-	created_at      *time.Time
-	updated_at      *time.Time
-	clearedFields   map[string]struct{}
-	pool            *int64
-	clearedpool     bool
-	provider        *int64
-	clearedprovider bool
-	done            bool
-	oldValue        func(context.Context) (*PoolProvider, error)
-	predicates      []predicate.PoolProvider
+	op                       Op
+	typ                      string
+	id                       *int64
+	enabled                  *bool
+	created_at               *time.Time
+	updated_at               *time.Time
+	clearedFields            map[string]struct{}
+	pool                     *int64
+	clearedpool              bool
+	provider                 *int64
+	clearedprovider          bool
+	claim_definitions        map[int64]struct{}
+	removedclaim_definitions map[int64]struct{}
+	clearedclaim_definitions bool
+	done                     bool
+	oldValue                 func(context.Context) (*PoolProvider, error)
+	predicates               []predicate.PoolProvider
 }
 
 var _ ent.Mutation = (*PoolProviderMutation)(nil)
@@ -2631,7 +3300,7 @@ func (m *PoolProviderMutation) ResetUpdatedAt() {
 // ClearPool clears the "pool" edge to the Pool entity.
 func (m *PoolProviderMutation) ClearPool() {
 	m.clearedpool = true
-	m.clearedFields[poolprovider.FieldPoolID] = struct{}{}
+	m.clearedFields[entpoolprovider.FieldPoolID] = struct{}{}
 }
 
 // PoolCleared reports if the "pool" edge to the Pool entity was cleared.
@@ -2658,7 +3327,7 @@ func (m *PoolProviderMutation) ResetPool() {
 // ClearProvider clears the "provider" edge to the Provider entity.
 func (m *PoolProviderMutation) ClearProvider() {
 	m.clearedprovider = true
-	m.clearedFields[poolprovider.FieldProviderID] = struct{}{}
+	m.clearedFields[entpoolprovider.FieldProviderID] = struct{}{}
 }
 
 // ProviderCleared reports if the "provider" edge to the Provider entity was cleared.
@@ -2680,6 +3349,60 @@ func (m *PoolProviderMutation) ProviderIDs() (ids []int64) {
 func (m *PoolProviderMutation) ResetProvider() {
 	m.provider = nil
 	m.clearedprovider = false
+}
+
+// AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by ids.
+func (m *PoolProviderMutation) AddClaimDefinitionIDs(ids ...int64) {
+	if m.claim_definitions == nil {
+		m.claim_definitions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.claim_definitions[ids[i]] = struct{}{}
+	}
+}
+
+// ClearClaimDefinitions clears the "claim_definitions" edge to the ClaimDefinition entity.
+func (m *PoolProviderMutation) ClearClaimDefinitions() {
+	m.clearedclaim_definitions = true
+}
+
+// ClaimDefinitionsCleared reports if the "claim_definitions" edge to the ClaimDefinition entity was cleared.
+func (m *PoolProviderMutation) ClaimDefinitionsCleared() bool {
+	return m.clearedclaim_definitions
+}
+
+// RemoveClaimDefinitionIDs removes the "claim_definitions" edge to the ClaimDefinition entity by IDs.
+func (m *PoolProviderMutation) RemoveClaimDefinitionIDs(ids ...int64) {
+	if m.removedclaim_definitions == nil {
+		m.removedclaim_definitions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.claim_definitions, ids[i])
+		m.removedclaim_definitions[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedClaimDefinitions returns the removed IDs of the "claim_definitions" edge to the ClaimDefinition entity.
+func (m *PoolProviderMutation) RemovedClaimDefinitionsIDs() (ids []int64) {
+	for id := range m.removedclaim_definitions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ClaimDefinitionsIDs returns the "claim_definitions" edge IDs in the mutation.
+func (m *PoolProviderMutation) ClaimDefinitionsIDs() (ids []int64) {
+	for id := range m.claim_definitions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetClaimDefinitions resets all changes to the "claim_definitions" edge.
+func (m *PoolProviderMutation) ResetClaimDefinitions() {
+	m.claim_definitions = nil
+	m.clearedclaim_definitions = false
+	m.removedclaim_definitions = nil
 }
 
 // Where appends a list predicates to the PoolProviderMutation builder.
@@ -2718,19 +3441,19 @@ func (m *PoolProviderMutation) Type() string {
 func (m *PoolProviderMutation) Fields() []string {
 	fields := make([]string, 0, 5)
 	if m.pool != nil {
-		fields = append(fields, poolprovider.FieldPoolID)
+		fields = append(fields, entpoolprovider.FieldPoolID)
 	}
 	if m.provider != nil {
-		fields = append(fields, poolprovider.FieldProviderID)
+		fields = append(fields, entpoolprovider.FieldProviderID)
 	}
 	if m.enabled != nil {
-		fields = append(fields, poolprovider.FieldEnabled)
+		fields = append(fields, entpoolprovider.FieldEnabled)
 	}
 	if m.created_at != nil {
-		fields = append(fields, poolprovider.FieldCreatedAt)
+		fields = append(fields, entpoolprovider.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, poolprovider.FieldUpdatedAt)
+		fields = append(fields, entpoolprovider.FieldUpdatedAt)
 	}
 	return fields
 }
@@ -2740,15 +3463,15 @@ func (m *PoolProviderMutation) Fields() []string {
 // schema.
 func (m *PoolProviderMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case poolprovider.FieldPoolID:
+	case entpoolprovider.FieldPoolID:
 		return m.PoolID()
-	case poolprovider.FieldProviderID:
+	case entpoolprovider.FieldProviderID:
 		return m.ProviderID()
-	case poolprovider.FieldEnabled:
+	case entpoolprovider.FieldEnabled:
 		return m.Enabled()
-	case poolprovider.FieldCreatedAt:
+	case entpoolprovider.FieldCreatedAt:
 		return m.CreatedAt()
-	case poolprovider.FieldUpdatedAt:
+	case entpoolprovider.FieldUpdatedAt:
 		return m.UpdatedAt()
 	}
 	return nil, false
@@ -2759,15 +3482,15 @@ func (m *PoolProviderMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *PoolProviderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case poolprovider.FieldPoolID:
+	case entpoolprovider.FieldPoolID:
 		return m.OldPoolID(ctx)
-	case poolprovider.FieldProviderID:
+	case entpoolprovider.FieldProviderID:
 		return m.OldProviderID(ctx)
-	case poolprovider.FieldEnabled:
+	case entpoolprovider.FieldEnabled:
 		return m.OldEnabled(ctx)
-	case poolprovider.FieldCreatedAt:
+	case entpoolprovider.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case poolprovider.FieldUpdatedAt:
+	case entpoolprovider.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown PoolProvider field %s", name)
@@ -2778,35 +3501,35 @@ func (m *PoolProviderMutation) OldField(ctx context.Context, name string) (ent.V
 // type.
 func (m *PoolProviderMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case poolprovider.FieldPoolID:
+	case entpoolprovider.FieldPoolID:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPoolID(v)
 		return nil
-	case poolprovider.FieldProviderID:
+	case entpoolprovider.FieldProviderID:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProviderID(v)
 		return nil
-	case poolprovider.FieldEnabled:
+	case entpoolprovider.FieldEnabled:
 		v, ok := value.(bool)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEnabled(v)
 		return nil
-	case poolprovider.FieldCreatedAt:
+	case entpoolprovider.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case poolprovider.FieldUpdatedAt:
+	case entpoolprovider.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -2865,19 +3588,19 @@ func (m *PoolProviderMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *PoolProviderMutation) ResetField(name string) error {
 	switch name {
-	case poolprovider.FieldPoolID:
+	case entpoolprovider.FieldPoolID:
 		m.ResetPoolID()
 		return nil
-	case poolprovider.FieldProviderID:
+	case entpoolprovider.FieldProviderID:
 		m.ResetProviderID()
 		return nil
-	case poolprovider.FieldEnabled:
+	case entpoolprovider.FieldEnabled:
 		m.ResetEnabled()
 		return nil
-	case poolprovider.FieldCreatedAt:
+	case entpoolprovider.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case poolprovider.FieldUpdatedAt:
+	case entpoolprovider.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
 	}
@@ -2886,12 +3609,15 @@ func (m *PoolProviderMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PoolProviderMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.pool != nil {
-		edges = append(edges, poolprovider.EdgePool)
+		edges = append(edges, entpoolprovider.EdgePool)
 	}
 	if m.provider != nil {
-		edges = append(edges, poolprovider.EdgeProvider)
+		edges = append(edges, entpoolprovider.EdgeProvider)
+	}
+	if m.claim_definitions != nil {
+		edges = append(edges, entpoolprovider.EdgeClaimDefinitions)
 	}
 	return edges
 }
@@ -2900,38 +3626,58 @@ func (m *PoolProviderMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *PoolProviderMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case poolprovider.EdgePool:
+	case entpoolprovider.EdgePool:
 		if id := m.pool; id != nil {
 			return []ent.Value{*id}
 		}
-	case poolprovider.EdgeProvider:
+	case entpoolprovider.EdgeProvider:
 		if id := m.provider; id != nil {
 			return []ent.Value{*id}
 		}
+	case entpoolprovider.EdgeClaimDefinitions:
+		ids := make([]ent.Value, 0, len(m.claim_definitions))
+		for id := range m.claim_definitions {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PoolProviderMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
+	if m.removedclaim_definitions != nil {
+		edges = append(edges, entpoolprovider.EdgeClaimDefinitions)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *PoolProviderMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case entpoolprovider.EdgeClaimDefinitions:
+		ids := make([]ent.Value, 0, len(m.removedclaim_definitions))
+		for id := range m.removedclaim_definitions {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PoolProviderMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedpool {
-		edges = append(edges, poolprovider.EdgePool)
+		edges = append(edges, entpoolprovider.EdgePool)
 	}
 	if m.clearedprovider {
-		edges = append(edges, poolprovider.EdgeProvider)
+		edges = append(edges, entpoolprovider.EdgeProvider)
+	}
+	if m.clearedclaim_definitions {
+		edges = append(edges, entpoolprovider.EdgeClaimDefinitions)
 	}
 	return edges
 }
@@ -2940,10 +3686,12 @@ func (m *PoolProviderMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *PoolProviderMutation) EdgeCleared(name string) bool {
 	switch name {
-	case poolprovider.EdgePool:
+	case entpoolprovider.EdgePool:
 		return m.clearedpool
-	case poolprovider.EdgeProvider:
+	case entpoolprovider.EdgeProvider:
 		return m.clearedprovider
+	case entpoolprovider.EdgeClaimDefinitions:
+		return m.clearedclaim_definitions
 	}
 	return false
 }
@@ -2952,10 +3700,10 @@ func (m *PoolProviderMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *PoolProviderMutation) ClearEdge(name string) error {
 	switch name {
-	case poolprovider.EdgePool:
+	case entpoolprovider.EdgePool:
 		m.ClearPool()
 		return nil
-	case poolprovider.EdgeProvider:
+	case entpoolprovider.EdgeProvider:
 		m.ClearProvider()
 		return nil
 	}
@@ -2966,11 +3714,14 @@ func (m *PoolProviderMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *PoolProviderMutation) ResetEdge(name string) error {
 	switch name {
-	case poolprovider.EdgePool:
+	case entpoolprovider.EdgePool:
 		m.ResetPool()
 		return nil
-	case poolprovider.EdgeProvider:
+	case entpoolprovider.EdgeProvider:
 		m.ResetProvider()
+		return nil
+	case entpoolprovider.EdgeClaimDefinitions:
+		m.ResetClaimDefinitions()
 		return nil
 	}
 	return fmt.Errorf("unknown PoolProvider edge %s", name)

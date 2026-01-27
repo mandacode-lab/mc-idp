@@ -14,6 +14,8 @@ type Tx struct {
 	config
 	// AppClient is the client for interacting with the AppClient builders.
 	AppClient *AppClientClient
+	// ClaimDefinition is the client for interacting with the ClaimDefinition builders.
+	ClaimDefinition *ClaimDefinitionClient
 	// OIDCProvider is the client for interacting with the OIDCProvider builders.
 	OIDCProvider *OIDCProviderClient
 	// Pool is the client for interacting with the Pool builders.
@@ -164,6 +166,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.AppClient = NewAppClientClient(tx.config)
+	tx.ClaimDefinition = NewClaimDefinitionClient(tx.config)
 	tx.OIDCProvider = NewOIDCProviderClient(tx.config)
 	tx.Pool = NewPoolClient(tx.config)
 	tx.PoolProvider = NewPoolProviderClient(tx.config)

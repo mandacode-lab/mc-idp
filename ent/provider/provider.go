@@ -39,7 +39,7 @@ const (
 	// PoolProvidersTable is the table that holds the pool_providers relation/edge.
 	PoolProvidersTable = "pool_providers"
 	// PoolProvidersInverseTable is the table name for the PoolProvider entity.
-	// It exists in this package in order to avoid circular dependency with the "poolprovider" package.
+	// It exists in this package in order to avoid circular dependency with the "entpoolprovider" package.
 	PoolProvidersInverseTable = "pool_providers"
 	// PoolProvidersColumn is the table column denoting the pool_providers relation/edge.
 	PoolProvidersColumn = "provider_id"
