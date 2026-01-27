@@ -16,7 +16,7 @@ type AddClaimDefinitionCmd struct {
 	ProviderID  provider.ProviderID
 	ClaimKey    poolprovider.ClaimKey
 	ClaimTarget poolprovider.ClaimTarget
-	ClaimFormat poolprovider.ClaimFormat
+	ClaimFormat *poolprovider.ClaimFormat
 	Required    bool
 }
 

@@ -37,25 +37,8 @@ func NewDeleteProviderFromPoolService(
 }
 
 func (s *deleteProviderFromPoolService) Execute(ctx context.Context, cmd DeleteProviderFromPoolCmd) error {
-	// Find pool and provider by public IDs to get internal IDs
-	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
-	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
-	}
-	if poolEntity == nil {
-		return merr.New(merr.ErrNotFound, "pool not found", nil)
-	}
-
-	providerEntity, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
-	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find provider", err)
-	}
-	if providerEntity == nil {
-		return merr.New(merr.ErrNotFound, "provider not found", nil)
-	}
-
 	// Delete pool provider
-	if err := s.poolProviderRepo.Delete(ctx, *poolEntity.ID(), *providerEntity.ID()); err != nil {
+	if err := s.poolProviderRepo.Delete(ctx, cmd.PoolID, cmd.ProviderID); err != nil {
 		return merr.New(merr.ErrInternalServerError, "failed to delete pool provider", err)
 	}
 
