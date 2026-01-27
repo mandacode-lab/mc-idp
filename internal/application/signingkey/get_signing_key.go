@@ -30,8 +30,6 @@ func NewGetSigningKeyService(signingKeyRepo repo.SigningKeyRepository) GetSignin
 	}
 }
 
-var _ GetSigningKeyService = (*getSigningKeyService)(nil)
-
 func (s *getSigningKeyService) Execute(ctx context.Context, cmd GetSigningKeyCmd) (*GetSigningKeyResult, error) {
 	key, err := s.signingKeyRepo.FindByKeyID(ctx, cmd.KeyID)
 	if err != nil {

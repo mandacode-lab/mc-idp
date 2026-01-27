@@ -28,8 +28,6 @@ type listUsersService struct {
 	poolRepo repo.PoolRepository
 }
 
-var _ ListUsersService = (*listUsersService)(nil)
-
 func NewListUsersService(userRepo repo.UserRepository, poolRepo repo.PoolRepository) ListUsersService {
 	return &listUsersService{
 		userRepo: userRepo,

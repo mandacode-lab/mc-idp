@@ -40,8 +40,6 @@ func NewCreateOIDCProviderService(providerRepo repo.ProviderRepository, randGen 
 	}
 }
 
-var _ CreateOIDCProviderService = (*createOIDCProviderService)(nil)
-
 func (s *createOIDCProviderService) Execute(ctx context.Context, cmd CreateOIDCProviderCmd) (*CreateOIDCProviderResult, error) {
 	// Generate ProviderID
 	providerIDStr, err := s.randGen.GenerateUUID()

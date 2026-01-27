@@ -42,8 +42,6 @@ func NewRemoveClaimDefinitionService(
 	}
 }
 
-var _ RemoveClaimDefinitionService = (*removeClaimDefinitionService)(nil)
-
 func (s *removeClaimDefinitionService) Execute(ctx context.Context, cmd RemoveClaimDefinitionCmd) (*RemoveClaimDefinitionResult, error) {
 	// Find existing pool provider using public IDs directly
 	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)

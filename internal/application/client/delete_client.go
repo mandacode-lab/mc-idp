@@ -26,8 +26,6 @@ func NewDeleteClientService(clientRepo repo.ClientRepository) DeleteClientServic
 	}
 }
 
-var _ DeleteClientService = (*deleteClientService)(nil)
-
 func (s *deleteClientService) Execute(ctx context.Context, cmd DeleteClientCmd) error {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ClientID)
 	if err != nil {

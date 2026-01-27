@@ -49,8 +49,6 @@ func NewCreateClientService(
 	}
 }
 
-var _ CreateClientService = (*createClientService)(nil)
-
 func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) (*CreateClientResult, error) {
 	// Find pool by public ID to get internal ID
 	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)

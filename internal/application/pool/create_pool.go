@@ -39,8 +39,6 @@ func NewCreatePoolService(
 	}
 }
 
-var _ CreatePoolService = (*createPoolService)(nil)
-
 func (s *createPoolService) Execute(ctx context.Context, cmd CreatePoolCmd) (*CreatePoolResult, error) {
 	// Generate PoolID
 	poolIDStr, err := s.randGen.GenerateUUID()

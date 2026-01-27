@@ -36,8 +36,6 @@ func NewDeleteProviderFromPoolService(
 	}
 }
 
-var _ DeleteProviderFromPoolService = (*deleteProviderFromPoolService)(nil)
-
 func (s *deleteProviderFromPoolService) Execute(ctx context.Context, cmd DeleteProviderFromPoolCmd) error {
 	// Find pool and provider by public IDs to get internal IDs
 	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)

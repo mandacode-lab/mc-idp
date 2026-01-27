@@ -49,8 +49,6 @@ func NewRefreshTokenService(
 	}
 }
 
-var _ RefreshTokenService = (*refreshTokenService)(nil)
-
 func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) (*RefreshTokenResult, error) {
 	// Get session data from refresh token
 	sessionData, err := s.refreshTokenStore.Get(ctx, cmd.RefreshToken)

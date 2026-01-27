@@ -37,8 +37,6 @@ func NewVerifyClientService(
 	}
 }
 
-var _ VerifyClientService = (*verifyClientService)(nil)
-
 func (s *verifyClientService) Execute(ctx context.Context, cmd VerifyClientCmd) (*VerifyClientResult, error) {
 	clientID, err := client.NewClientID(cmd.ClientID)
 	if err != nil {

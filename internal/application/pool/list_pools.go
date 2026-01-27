@@ -31,8 +31,6 @@ func NewListPoolsService(poolRepo repo.PoolRepository) ListPoolsService {
 	}
 }
 
-var _ ListPoolsService = (*listPoolsService)(nil)
-
 func (s *listPoolsService) Execute(ctx context.Context, cmd ListPoolsCmd) (*ListPoolsResult, error) {
 	pools, err := s.poolRepo.List(ctx, repo.ListOptions{
 		Limit:  cmd.Limit,

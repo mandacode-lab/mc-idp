@@ -55,8 +55,6 @@ func NewCreateTokenPolicyService(
 	}
 }
 
-var _ CreateTokenPolicyService = (*createTokenPolicyService)(nil)
-
 func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenPolicyCmd) (*CreateTokenPolicyResult, error) {
 	log := s.logger.WithContext(ctx)
 	log.Info("creating token policy",

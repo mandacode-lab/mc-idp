@@ -46,8 +46,6 @@ func NewAddClaimDefinitionService(
 	}
 }
 
-var _ AddClaimDefinitionService = (*addClaimDefinitionService)(nil)
-
 func (s *addClaimDefinitionService) Execute(ctx context.Context, cmd AddClaimDefinitionCmd) (*AddClaimDefinitionResult, error) {
 	// Find existing pool provider using public IDs directly
 	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)

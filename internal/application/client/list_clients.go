@@ -36,8 +36,6 @@ func NewListClientsService(clientRepo repo.ClientRepository, poolRepo repo.PoolR
 	}
 }
 
-var _ ListClientsService = (*listClientsService)(nil)
-
 func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*ListClientsResult, error) {
 	clients, err := s.clientRepo.List(ctx, repo.ListOptions{
 		Limit:  cmd.Limit,

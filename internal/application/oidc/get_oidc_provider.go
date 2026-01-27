@@ -33,8 +33,6 @@ func NewGetOIDCProviderService(providerRepo repo.ProviderRepository) GetOIDCProv
 	}
 }
 
-var _ GetOIDCProviderService = (*getOIDCProviderService)(nil)
-
 func (s *getOIDCProviderService) Execute(ctx context.Context, cmd GetOIDCProviderCmd) (*GetOIDCProviderResult, error) {
 	p, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
 	if err != nil {
