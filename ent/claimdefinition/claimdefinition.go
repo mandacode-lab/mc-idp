@@ -89,7 +89,7 @@ var (
 // ClaimTargetValidator is a validator for the "claim_target" field enum values. It is called by the builders before save.
 func ClaimTargetValidator(ct poolprovider.ClaimTarget) error {
 	switch ct.String() {
-	case "USERNAME", "EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM":
+	case "EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM":
 		return nil
 	default:
 		return fmt.Errorf("claimdefinition: invalid enum value for claim_target field: %q", ct)

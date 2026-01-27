@@ -26,7 +26,7 @@ type ClaimDefinition struct {
 	// Required holds the value of the "required" field.
 	Required bool `json:"required,omitempty"`
 	// ClaimFormat holds the value of the "claim_format" field.
-	ClaimFormat poolprovider.ClaimFormat `json:"claim_format,omitempty"`
+	ClaimFormat *poolprovider.ClaimFormat `json:"claim_format,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -116,7 +116,8 @@ func (_m *ClaimDefinition) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field claim_format", values[i])
 			} else if value.Valid {
-				_m.ClaimFormat = poolprovider.ClaimFormat(value.String)
+				_m.ClaimFormat = new(poolprovider.ClaimFormat)
+				*_m.ClaimFormat = poolprovider.ClaimFormat(value.String)
 			}
 		case claimdefinition.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -187,8 +188,10 @@ func (_m *ClaimDefinition) String() string {
 	builder.WriteString("required=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Required))
 	builder.WriteString(", ")
-	builder.WriteString("claim_format=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ClaimFormat))
+	if v := _m.ClaimFormat; v != nil {
+		builder.WriteString("claim_format=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

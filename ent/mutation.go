@@ -973,7 +973,7 @@ func (m *ClaimDefinitionMutation) ClaimFormat() (r poolprovider.ClaimFormat, exi
 // OldClaimFormat returns the old "claim_format" field's value of the ClaimDefinition entity.
 // If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ClaimDefinitionMutation) OldClaimFormat(ctx context.Context) (v poolprovider.ClaimFormat, err error) {
+func (m *ClaimDefinitionMutation) OldClaimFormat(ctx context.Context) (v *poolprovider.ClaimFormat, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClaimFormat is only allowed on UpdateOne operations")
 	}
@@ -3901,7 +3901,7 @@ func (m *ProfileMutation) Email() (r string, exists bool) {
 // OldEmail returns the old "email" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldEmail(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldEmail(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
 	}
@@ -3986,7 +3986,7 @@ func (m *ProfileMutation) Nickname() (r string, exists bool) {
 // OldNickname returns the old "nickname" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldNickname(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldNickname(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldNickname is only allowed on UpdateOne operations")
 	}
@@ -4035,7 +4035,7 @@ func (m *ProfileMutation) FullName() (r string, exists bool) {
 // OldFullName returns the old "full_name" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldFullName(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldFullName(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldFullName is only allowed on UpdateOne operations")
 	}
@@ -4084,7 +4084,7 @@ func (m *ProfileMutation) Bio() (r string, exists bool) {
 // OldBio returns the old "bio" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldBio(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldBio(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldBio is only allowed on UpdateOne operations")
 	}
@@ -4133,7 +4133,7 @@ func (m *ProfileMutation) AvatarURL() (r string, exists bool) {
 // OldAvatarURL returns the old "avatar_url" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldAvatarURL(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldAvatarURL(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAvatarURL is only allowed on UpdateOne operations")
 	}

@@ -19,17 +19,22 @@ func (Profile) Fields() []ent.Field {
 		field.String("username").
 			NotEmpty(),
 		field.String("email").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.Bool("email_verified").
 			Default(false),
 		field.String("nickname").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.String("full_name").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.String("bio").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.String("avatar_url").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").

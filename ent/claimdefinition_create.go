@@ -220,7 +220,7 @@ func (_c *ClaimDefinitionCreate) createSpec() (*ClaimDefinition, *sqlgraph.Creat
 	}
 	if value, ok := _c.mutation.ClaimFormat(); ok {
 		_spec.SetField(claimdefinition.FieldClaimFormat, field.TypeEnum, value)
-		_node.ClaimFormat = value
+		_node.ClaimFormat = &value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(claimdefinition.FieldCreatedAt, field.TypeTime, value)

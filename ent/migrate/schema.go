@@ -44,7 +44,7 @@ var (
 	ClaimDefinitionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "claim_key", Type: field.TypeString},
-		{Name: "claim_target", Type: field.TypeEnum, Enums: []string{"USERNAME", "EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM"}},
+		{Name: "claim_target", Type: field.TypeEnum, Enums: []string{"EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM"}},
 		{Name: "required", Type: field.TypeBool, Default: false},
 		{Name: "claim_format", Type: field.TypeEnum, Enums: []string{"STRING", "BOOL", "INTEGER"}},
 		{Name: "created_at", Type: field.TypeTime},

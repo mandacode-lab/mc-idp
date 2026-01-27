@@ -24,7 +24,8 @@ func (ClaimDefinition) Fields() []ent.Field {
 		field.Bool("required").
 			Default(false),
 		field.Enum("claim_format").
-			GoType(poolprovider.ClaimFormat("")),
+			GoType(poolprovider.ClaimFormat("")).
+			Nillable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").

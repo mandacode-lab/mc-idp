@@ -253,7 +253,7 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(profile.FieldEmail, field.TypeString, value)
-		_node.Email = value
+		_node.Email = &value
 	}
 	if value, ok := _c.mutation.EmailVerified(); ok {
 		_spec.SetField(profile.FieldEmailVerified, field.TypeBool, value)
@@ -261,19 +261,19 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 	}
 	if value, ok := _c.mutation.Nickname(); ok {
 		_spec.SetField(profile.FieldNickname, field.TypeString, value)
-		_node.Nickname = value
+		_node.Nickname = &value
 	}
 	if value, ok := _c.mutation.FullName(); ok {
 		_spec.SetField(profile.FieldFullName, field.TypeString, value)
-		_node.FullName = value
+		_node.FullName = &value
 	}
 	if value, ok := _c.mutation.Bio(); ok {
 		_spec.SetField(profile.FieldBio, field.TypeString, value)
-		_node.Bio = value
+		_node.Bio = &value
 	}
 	if value, ok := _c.mutation.AvatarURL(); ok {
 		_spec.SetField(profile.FieldAvatarURL, field.TypeString, value)
-		_node.AvatarURL = value
+		_node.AvatarURL = &value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(profile.FieldCreatedAt, field.TypeTime, value)

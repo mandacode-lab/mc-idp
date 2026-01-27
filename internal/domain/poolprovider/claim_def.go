@@ -9,7 +9,7 @@ import (
 type ClaimDefinition struct {
 	claimKey    ClaimKey
 	claimTarget ClaimTarget
-	claimFormat ClaimFormat
+	claimFormat *ClaimFormat
 	required    bool
 	createdAt   time.Time
 	updatedAt   time.Time
@@ -18,10 +18,13 @@ type ClaimDefinition struct {
 func NewClaimDefinition(
 	claimKey ClaimKey,
 	claimTarget ClaimTarget,
-	claimFormat ClaimFormat,
+	claimFormat *ClaimFormat,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *ClaimDefinition {
+	if claimTarget != ClaimTargetCustom {
+		claimFormat = nil
+	}
 	return &ClaimDefinition{
 		claimKey:    claimKey,
 		claimTarget: claimTarget,
@@ -32,12 +35,12 @@ func NewClaimDefinition(
 }
 
 // Getters
-func (c *ClaimDefinition) ClaimKey() ClaimKey       { return c.claimKey }
-func (c *ClaimDefinition) ClaimTarget() ClaimTarget { return c.claimTarget }
-func (c *ClaimDefinition) ClaimFormat() ClaimFormat { return c.claimFormat }
-func (c *ClaimDefinition) Required() bool           { return c.required }
-func (c *ClaimDefinition) CreatedAt() time.Time     { return c.createdAt }
-func (c *ClaimDefinition) UpdatedAt() time.Time     { return c.updatedAt }
+func (c *ClaimDefinition) ClaimKey() ClaimKey        { return c.claimKey }
+func (c *ClaimDefinition) ClaimTarget() ClaimTarget  { return c.claimTarget }
+func (c *ClaimDefinition) ClaimFormat() *ClaimFormat { return c.claimFormat }
+func (c *ClaimDefinition) Required() bool            { return c.required }
+func (c *ClaimDefinition) CreatedAt() time.Time      { return c.createdAt }
+func (c *ClaimDefinition) UpdatedAt() time.Time      { return c.updatedAt }
 
 // Value Objects
 type ClaimKey string
@@ -56,7 +59,6 @@ func NewClaimKey(value string) (ClaimKey, error) {
 type ClaimTarget string
 
 const (
-	ClaimTargetUsername      ClaimTarget = "USERNAME"
 	ClaimTargetEmail         ClaimTarget = "EMAIL"
 	ClaimTargetEmailVerified ClaimTarget = "EMAIL_VERIFIED"
 	ClaimTargetNickname      ClaimTarget = "NICKNAME"
@@ -72,7 +74,6 @@ func (c ClaimTarget) String() string {
 
 func (c ClaimTarget) Values() []string {
 	return []string{
-		string(ClaimTargetUsername),
 		string(ClaimTargetEmail),
 		string(ClaimTargetEmailVerified),
 		string(ClaimTargetNickname),
