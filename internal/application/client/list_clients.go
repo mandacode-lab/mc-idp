@@ -1,0 +1,70 @@
+package client
+
+import (
+	"context"
+
+	"github.com/go-mandacode/merr"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+)
+
+type ListClientsCmd struct {
+	PoolID       *pool.PoolID
+	NameContains *string
+	Limit        int
+	Offset       int
+}
+
+type ListClientsResult struct {
+	Clients []ClientView
+	Total   int
+}
+
+type ListClientsService interface {
+	Execute(ctx context.Context, cmd ListClientsCmd) (*ListClientsResult, error)
+}
+
+type listClientsService struct {
+	clientRepo repo.ClientRepository
+	poolRepo   repo.PoolRepository
+}
+
+func NewListClientsService(clientRepo repo.ClientRepository, poolRepo repo.PoolRepository) ListClientsService {
+	return &listClientsService{
+		clientRepo: clientRepo,
+		poolRepo:   poolRepo,
+	}
+}
+
+var _ ListClientsService = (*listClientsService)(nil)
+
+func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*ListClientsResult, error) {
+	clients, err := s.clientRepo.List(ctx, repo.ListOptions{
+		Limit:  cmd.Limit,
+		Offset: cmd.Offset,
+	}, &repo.ClientRepositoryListFilter{
+		PoolID:       cmd.PoolID, // Use public PoolID directly
+		NameContains: cmd.NameContains,
+	})
+	if err != nil {
+		return nil, merr.New(merr.ErrInternalServerError, "failed to list clients", err)
+	}
+
+	// Fetch pools for each client
+	pools := make([]*pool.Pool, len(clients))
+	for i, c := range clients {
+		p, err := s.poolRepo.FindByID(ctx, c.PoolID())
+		if err != nil {
+			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		}
+		if p == nil {
+			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
+		}
+		pools[i] = p
+	}
+
+	return &ListClientsResult{
+		Clients: NewClientSliceFromDomain(clients, pools),
+		Total:   len(clients),
+	}, nil
+}

@@ -3,16 +3,16 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/google/uuid"
+	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
-	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 // User is the model entity for the User schema.
@@ -20,14 +20,10 @@ type User struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
-	// PublicID holds the value of the "public_id" field.
-	PublicID uuid.UUID `json:"public_id,omitempty"`
-	// ServiceID holds the value of the "service_id" field.
-	ServiceID string `json:"service_id,omitempty"`
-	// ProviderID holds the value of the "provider_id" field.
-	ProviderID string `json:"provider_id,omitempty"`
-	// Provider holds the value of the "provider" field.
-	Provider vo.Provider `json:"provider,omitempty"`
+	// Subject holds the value of the "subject" field.
+	Subject string `json:"subject,omitempty"`
+	// Roles holds the value of the "roles" field.
+	Roles []string `json:"roles,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -35,27 +31,52 @@ type User struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`
+	pool_users   *int64
 	selectValues sql.SelectValues
 }
 
 // UserEdges holds the relations/edges for other nodes in the graph.
 type UserEdges struct {
-	// UserInfo holds the value of the user_info edge.
-	UserInfo *UserInfo `json:"user_info,omitempty"`
+	// Pool holds the value of the pool edge.
+	Pool *Pool `json:"pool,omitempty"`
+	// Profile holds the value of the profile edge.
+	Profile *Profile `json:"profile,omitempty"`
+	// Providers holds the value of the providers edge.
+	Providers []*UserProvider `json:"providers,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [3]bool
 }
 
-// UserInfoOrErr returns the UserInfo value or an error if the edge
+// PoolOrErr returns the Pool value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e UserEdges) UserInfoOrErr() (*UserInfo, error) {
-	if e.UserInfo != nil {
-		return e.UserInfo, nil
+func (e UserEdges) PoolOrErr() (*Pool, error) {
+	if e.Pool != nil {
+		return e.Pool, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: userinfo.Label}
+		return nil, &NotFoundError{label: pool.Label}
 	}
-	return nil, &NotLoadedError{edge: "user_info"}
+	return nil, &NotLoadedError{edge: "pool"}
+}
+
+// ProfileOrErr returns the Profile value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UserEdges) ProfileOrErr() (*Profile, error) {
+	if e.Profile != nil {
+		return e.Profile, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: profile.Label}
+	}
+	return nil, &NotLoadedError{edge: "profile"}
+}
+
+// ProvidersOrErr returns the Providers value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) ProvidersOrErr() ([]*UserProvider, error) {
+	if e.loadedTypes[2] {
+		return e.Providers, nil
+	}
+	return nil, &NotLoadedError{edge: "providers"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -63,14 +84,16 @@ func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case user.FieldRoles:
+			values[i] = new([]byte)
 		case user.FieldID:
 			values[i] = new(sql.NullInt64)
-		case user.FieldServiceID, user.FieldProviderID, user.FieldProvider:
+		case user.FieldSubject:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case user.FieldPublicID:
-			values[i] = new(uuid.UUID)
+		case user.ForeignKeys[0]: // pool_users
+			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -92,29 +115,19 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
-		case user.FieldPublicID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field public_id", values[i])
-			} else if value != nil {
-				_m.PublicID = *value
-			}
-		case user.FieldServiceID:
+		case user.FieldSubject:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field service_id", values[i])
+				return fmt.Errorf("unexpected type %T for field subject", values[i])
 			} else if value.Valid {
-				_m.ServiceID = value.String
+				_m.Subject = value.String
 			}
-		case user.FieldProviderID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
-			} else if value.Valid {
-				_m.ProviderID = value.String
-			}
-		case user.FieldProvider:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider", values[i])
-			} else if value.Valid {
-				_m.Provider = vo.Provider(value.String)
+		case user.FieldRoles:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field roles", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Roles); err != nil {
+					return fmt.Errorf("unmarshal field roles: %w", err)
+				}
 			}
 		case user.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -127,6 +140,13 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
+			}
+		case user.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for edge-field pool_users", value)
+			} else if value.Valid {
+				_m.pool_users = new(int64)
+				*_m.pool_users = int64(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -141,9 +161,19 @@ func (_m *User) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryUserInfo queries the "user_info" edge of the User entity.
-func (_m *User) QueryUserInfo() *UserInfoQuery {
-	return NewUserClient(_m.config).QueryUserInfo(_m)
+// QueryPool queries the "pool" edge of the User entity.
+func (_m *User) QueryPool() *PoolQuery {
+	return NewUserClient(_m.config).QueryPool(_m)
+}
+
+// QueryProfile queries the "profile" edge of the User entity.
+func (_m *User) QueryProfile() *ProfileQuery {
+	return NewUserClient(_m.config).QueryProfile(_m)
+}
+
+// QueryProviders queries the "providers" edge of the User entity.
+func (_m *User) QueryProviders() *UserProviderQuery {
+	return NewUserClient(_m.config).QueryProviders(_m)
 }
 
 // Update returns a builder for updating this User.
@@ -169,17 +199,11 @@ func (_m *User) String() string {
 	var builder strings.Builder
 	builder.WriteString("User(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("public_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.PublicID))
+	builder.WriteString("subject=")
+	builder.WriteString(_m.Subject)
 	builder.WriteString(", ")
-	builder.WriteString("service_id=")
-	builder.WriteString(_m.ServiceID)
-	builder.WriteString(", ")
-	builder.WriteString("provider_id=")
-	builder.WriteString(_m.ProviderID)
-	builder.WriteString(", ")
-	builder.WriteString("provider=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Provider))
+	builder.WriteString("roles=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Roles))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

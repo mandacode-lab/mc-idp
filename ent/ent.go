@@ -12,9 +12,21 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/mandacode-com/mandacode-idp/ent/oauthclient"
+	"github.com/mandacode-com/mandacode-idp/ent/appclient"
+	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
+	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/pool"
+
+	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
+	"github.com/mandacode-com/mandacode-idp/ent/profile"
+
+	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+
+	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+
+	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userinfo"
+	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -75,9 +87,17 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			oauthclient.Table: oauthclient.ValidColumn,
-			user.Table:        user.ValidColumn,
-			userinfo.Table:    userinfo.ValidColumn,
+			appclient.Table:       appclient.ValidColumn,
+			claimdefinition.Table: claimdefinition.ValidColumn,
+			oidcprovider.Table:    oidcprovider.ValidColumn,
+			pool.Table:            pool.ValidColumn,
+			entpoolprovider.Table: entpoolprovider.ValidColumn,
+			profile.Table:         profile.ValidColumn,
+			entprovider.Table:     entprovider.ValidColumn,
+			entsigningkey.Table:   entsigningkey.ValidColumn,
+			enttokenpolicy.Table:  enttokenpolicy.ValidColumn,
+			user.Table:            user.ValidColumn,
+			userprovider.Table:    userprovider.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

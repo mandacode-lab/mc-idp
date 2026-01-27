@@ -3,13 +3,10 @@
 package user
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/google/uuid"
-	vo "github.com/mandacode-com/mandacode-idp/internal/domain/value_object"
 )
 
 const (
@@ -17,40 +14,58 @@ const (
 	Label = "user"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldPublicID holds the string denoting the public_id field in the database.
-	FieldPublicID = "public_id"
-	// FieldServiceID holds the string denoting the service_id field in the database.
-	FieldServiceID = "service_id"
-	// FieldProviderID holds the string denoting the provider_id field in the database.
-	FieldProviderID = "provider_id"
-	// FieldProvider holds the string denoting the provider field in the database.
-	FieldProvider = "provider"
+	// FieldSubject holds the string denoting the subject field in the database.
+	FieldSubject = "subject"
+	// FieldRoles holds the string denoting the roles field in the database.
+	FieldRoles = "roles"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
-	// EdgeUserInfo holds the string denoting the user_info edge name in mutations.
-	EdgeUserInfo = "user_info"
+	// EdgePool holds the string denoting the pool edge name in mutations.
+	EdgePool = "pool"
+	// EdgeProfile holds the string denoting the profile edge name in mutations.
+	EdgeProfile = "profile"
+	// EdgeProviders holds the string denoting the providers edge name in mutations.
+	EdgeProviders = "providers"
 	// Table holds the table name of the user in the database.
 	Table = "users"
-	// UserInfoTable is the table that holds the user_info relation/edge.
-	UserInfoTable = "user_infos"
-	// UserInfoInverseTable is the table name for the UserInfo entity.
-	// It exists in this package in order to avoid circular dependency with the "userinfo" package.
-	UserInfoInverseTable = "user_infos"
-	// UserInfoColumn is the table column denoting the user_info relation/edge.
-	UserInfoColumn = "user_user_info"
+	// PoolTable is the table that holds the pool relation/edge.
+	PoolTable = "users"
+	// PoolInverseTable is the table name for the Pool entity.
+	// It exists in this package in order to avoid circular dependency with the "pool" package.
+	PoolInverseTable = "pools"
+	// PoolColumn is the table column denoting the pool relation/edge.
+	PoolColumn = "pool_users"
+	// ProfileTable is the table that holds the profile relation/edge.
+	ProfileTable = "profiles"
+	// ProfileInverseTable is the table name for the Profile entity.
+	// It exists in this package in order to avoid circular dependency with the "profile" package.
+	ProfileInverseTable = "profiles"
+	// ProfileColumn is the table column denoting the profile relation/edge.
+	ProfileColumn = "user_profile"
+	// ProvidersTable is the table that holds the providers relation/edge.
+	ProvidersTable = "user_providers"
+	// ProvidersInverseTable is the table name for the UserProvider entity.
+	// It exists in this package in order to avoid circular dependency with the "userprovider" package.
+	ProvidersInverseTable = "user_providers"
+	// ProvidersColumn is the table column denoting the providers relation/edge.
+	ProvidersColumn = "user_id"
 )
 
 // Columns holds all SQL columns for user fields.
 var Columns = []string{
 	FieldID,
-	FieldPublicID,
-	FieldServiceID,
-	FieldProviderID,
-	FieldProvider,
+	FieldSubject,
+	FieldRoles,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+}
+
+// ForeignKeys holds the SQL foreign-keys that are owned by the "users"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"pool_users",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -60,16 +75,17 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
+			return true
+		}
+	}
 	return false
 }
 
 var (
-	// DefaultPublicID holds the default value on creation for the "public_id" field.
-	DefaultPublicID func() uuid.UUID
-	// ServiceIDValidator is a validator for the "service_id" field. It is called by the builders before save.
-	ServiceIDValidator func(string) error
-	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
-	ProviderIDValidator func(string) error
+	// SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
+	SubjectValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -77,16 +93,6 @@ var (
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
 )
-
-// ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
-func ProviderValidator(pr vo.Provider) error {
-	switch pr.String() {
-	case "google", "apple", "naver", "kakao", "mandacode":
-		return nil
-	default:
-		return fmt.Errorf("user: invalid enum value for provider field: %q", pr)
-	}
-}
 
 // OrderOption defines the ordering options for the User queries.
 type OrderOption func(*sql.Selector)
@@ -96,24 +102,9 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByPublicID orders the results by the public_id field.
-func ByPublicID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPublicID, opts...).ToFunc()
-}
-
-// ByServiceID orders the results by the service_id field.
-func ByServiceID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldServiceID, opts...).ToFunc()
-}
-
-// ByProviderID orders the results by the provider_id field.
-func ByProviderID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderID, opts...).ToFunc()
-}
-
-// ByProvider orders the results by the provider field.
-func ByProvider(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProvider, opts...).ToFunc()
+// BySubject orders the results by the subject field.
+func BySubject(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubject, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.
@@ -126,16 +117,51 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
-// ByUserInfoField orders the results by user_info field.
-func ByUserInfoField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByPoolField orders the results by pool field.
+func ByPoolField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newUserInfoStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newPoolStep(), sql.OrderByField(field, opts...))
 	}
 }
-func newUserInfoStep() *sqlgraph.Step {
+
+// ByProfileField orders the results by profile field.
+func ByProfileField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newProfileStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByProvidersCount orders the results by providers count.
+func ByProvidersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newProvidersStep(), opts...)
+	}
+}
+
+// ByProviders orders the results by providers terms.
+func ByProviders(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newProvidersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+func newPoolStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(UserInfoInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, false, UserInfoTable, UserInfoColumn),
+		sqlgraph.To(PoolInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, PoolTable, PoolColumn),
+	)
+}
+func newProfileStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ProfileInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, ProfileTable, ProfileColumn),
+	)
+}
+func newProvidersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ProvidersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ProvidersTable, ProvidersColumn),
 	)
 }

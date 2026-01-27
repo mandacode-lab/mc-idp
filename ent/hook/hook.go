@@ -9,16 +9,112 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 )
 
-// The OAuthClientFunc type is an adapter to allow the use of ordinary
-// function as OAuthClient mutator.
-type OAuthClientFunc func(context.Context, *ent.OAuthClientMutation) (ent.Value, error)
+// The AppClientFunc type is an adapter to allow the use of ordinary
+// function as AppClient mutator.
+type AppClientFunc func(context.Context, *ent.AppClientMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f OAuthClientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.OAuthClientMutation); ok {
+func (f AppClientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AppClientMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OAuthClientMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AppClientMutation", m)
+}
+
+// The ClaimDefinitionFunc type is an adapter to allow the use of ordinary
+// function as ClaimDefinition mutator.
+type ClaimDefinitionFunc func(context.Context, *ent.ClaimDefinitionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ClaimDefinitionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ClaimDefinitionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ClaimDefinitionMutation", m)
+}
+
+// The OIDCProviderFunc type is an adapter to allow the use of ordinary
+// function as OIDCProvider mutator.
+type OIDCProviderFunc func(context.Context, *ent.OIDCProviderMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OIDCProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OIDCProviderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OIDCProviderMutation", m)
+}
+
+// The PoolFunc type is an adapter to allow the use of ordinary
+// function as Pool mutator.
+type PoolFunc func(context.Context, *ent.PoolMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PoolFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PoolMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolMutation", m)
+}
+
+// The PoolProviderFunc type is an adapter to allow the use of ordinary
+// function as PoolProvider mutator.
+type PoolProviderFunc func(context.Context, *ent.PoolProviderMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PoolProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.PoolProviderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PoolProviderMutation", m)
+}
+
+// The ProfileFunc type is an adapter to allow the use of ordinary
+// function as Profile mutator.
+type ProfileFunc func(context.Context, *ent.ProfileMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ProfileFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ProfileMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ProfileMutation", m)
+}
+
+// The ProviderFunc type is an adapter to allow the use of ordinary
+// function as Provider mutator.
+type ProviderFunc func(context.Context, *ent.ProviderMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ProviderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ProviderMutation", m)
+}
+
+// The SigningKeyFunc type is an adapter to allow the use of ordinary
+// function as SigningKey mutator.
+type SigningKeyFunc func(context.Context, *ent.SigningKeyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SigningKeyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SigningKeyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SigningKeyMutation", m)
+}
+
+// The TokenPolicyFunc type is an adapter to allow the use of ordinary
+// function as TokenPolicy mutator.
+type TokenPolicyFunc func(context.Context, *ent.TokenPolicyMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TokenPolicyFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TokenPolicyMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TokenPolicyMutation", m)
 }
 
 // The UserFunc type is an adapter to allow the use of ordinary
@@ -33,16 +129,16 @@ func (f UserFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserMutation", m)
 }
 
-// The UserInfoFunc type is an adapter to allow the use of ordinary
-// function as UserInfo mutator.
-type UserInfoFunc func(context.Context, *ent.UserInfoMutation) (ent.Value, error)
+// The UserProviderFunc type is an adapter to allow the use of ordinary
+// function as UserProvider mutator.
+type UserProviderFunc func(context.Context, *ent.UserProviderMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f UserInfoFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.UserInfoMutation); ok {
+func (f UserProviderFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserProviderMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserInfoMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserProviderMutation", m)
 }
 
 // Condition is a hook condition function.
