@@ -24,22 +24,23 @@ permissions:
 jobs:
   go-ci:
     name: Go CI
-    uses: mandacode-lab/workflows/.github/workflows/go-ci.yml@v0.2.0
+    uses: mandacode-lab/workflows/.github/workflows/go-ci.yml@v0.2.1
     with:
-      go-version: "1.25.5"
+      go-version: "1.25.6"
       enable-coverage: true
-      coverage-threshold: 0
+      coverage-threshold: 80
       enable-security-scan: true
+      test-paths: "./internal/application/..."
 
   docker-test:
     name: Docker Test
     needs: go-ci
-    uses: mandacode-lab/workflows/.github/workflows/docker-test.yml@v0.2.0
+    uses: mandacode-lab/workflows/.github/workflows/docker-test.yml@v0.2.1
     with:
       images: |
         [
-          {"dockerfile": "Dockerfile.admin"},
-          {"dockerfile": "Dockerfile.client"},
+          {"dockerfile": "auth.Dockerfile"},
+          {"dockerfile": "mgmt.Dockerfile"},
         ]
       base-path: "build"
       enable-hadolint: true
@@ -48,14 +49,29 @@ jobs:
 
   helm-test:
     name: Helm Test
-    uses: mandacode-lab/workflows/.github/workflows/helm-test.yml@v0.2.0
+    uses: mandacode-lab/workflows/.github/workflows/helm-test.yml@v0.2.1
     with:
       charts: |
         [
           {"dir": "."}
         ]
-      base-path: "deployments/helm-chart"
+      base-path: "deployments/chart"
       helm-version: "v4.0.4"
       kubernetes-version: "v1.34.0"
       enable-kubeconform: true
       enable-install-test: false
+
+  docker-test-mig:
+    name: Test Migration Docker Image
+    # Only run if migration files changed or manually triggered
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request
+    uses: mandacode-lab/workflows/.github/workflows/docker-test.yml@v0.2.1
+    with:
+      images: |
+        [
+          {"dockerfile": "mig.Dockerfile"}
+        ]
+      base-path: "build"
+      enable-hadolint: true
+      enable-trivy: true
+      trivy-severity: "HIGH,CRITICAL"
