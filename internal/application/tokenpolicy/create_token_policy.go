@@ -101,12 +101,10 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 		cmd.TokenType,
 		cmd.Audiences,
 		cmd.Duration,
+		cmd.KeyID,
 		now,
 		now,
 	)
-
-	// Assign signing key
-	policy.SetCurrentKeyID(cmd.KeyID)
 
 	createdPolicy, err := s.tokenPolicyRepo.Create(ctx, policy)
 	if err != nil {

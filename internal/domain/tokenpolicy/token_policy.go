@@ -30,19 +30,21 @@ func NewTokenPolicy(
 	tokenType TokenType,
 	audiences []Audience,
 	duration time.Duration,
+	currentKeyID signingkey.KeyID,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *TokenPolicy {
 	return &TokenPolicy{
-		id:        id,
-		policyID:  policyID,
-		poolID:    poolID,
-		name:      name,
-		tokenType: tokenType,
-		audiences: audiences,
-		duration:  duration,
-		createdAt: createdAt,
-		updatedAt: updatedAt,
+		id:           id,
+		policyID:     policyID,
+		poolID:       poolID,
+		name:         name,
+		tokenType:    tokenType,
+		audiences:    audiences,
+		duration:     duration,
+		currentKeyID: currentKeyID,
+		createdAt:    createdAt,
+		updatedAt:    updatedAt,
 	}
 }
 
