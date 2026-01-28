@@ -1,4 +1,4 @@
-package auth
+package session
 
 import (
 	"context"
@@ -9,11 +9,11 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	authport "github.com/mandacode-com/mandacode-idp/internal/port/auth"
+	sessionport "github.com/mandacode-com/mandacode-idp/internal/port/session"
 	"github.com/redis/go-redis/v9"
 )
 
-// TransactionStore implements authport.AuthTransactionStore using Redis.
+// TransactionStore implements sessionport.AuthTransactionStore using Redis.
 type TransactionStore struct {
 	client *redis.Client
 	ttl    time.Duration
@@ -27,11 +27,11 @@ func NewTransactionStore(client *redis.Client, ttl time.Duration) *TransactionSt
 	}
 }
 
-// Ensure TransactionStore implements authport.AuthTransactionStore.
-var _ authport.AuthTransactionStore = (*TransactionStore)(nil)
+// Ensure TransactionStore implements sessionport.AuthTransactionStore.
+var _ sessionport.AuthTransactionStore = (*TransactionStore)(nil)
 
 // Save saves an auth transaction to Redis with TTL.
-func (s *TransactionStore) Save(ctx context.Context, tx *authport.AuthTransaction) error {
+func (s *TransactionStore) Save(ctx context.Context, tx *sessionport.AuthTransaction) error {
 	key := s.key(tx.State)
 
 	data, err := s.serialize(tx)
@@ -43,7 +43,7 @@ func (s *TransactionStore) Save(ctx context.Context, tx *authport.AuthTransactio
 }
 
 // Get retrieves an auth transaction from Redis by state.
-func (s *TransactionStore) Get(ctx context.Context, state string) (*authport.AuthTransaction, error) {
+func (s *TransactionStore) Get(ctx context.Context, state string) (*sessionport.AuthTransaction, error) {
 	key := s.key(state)
 
 	data, err := s.client.Get(ctx, key).Bytes()
@@ -80,7 +80,7 @@ type redisTx struct {
 }
 
 // serialize converts an AuthTransaction to JSON bytes.
-func (s *TransactionStore) serialize(tx *authport.AuthTransaction) ([]byte, error) {
+func (s *TransactionStore) serialize(tx *sessionport.AuthTransaction) ([]byte, error) {
 	rtx := &redisTx{
 		PoolID:       tx.PoolID.String(),
 		ProviderID:   tx.ProviderID.String(),
@@ -95,7 +95,7 @@ func (s *TransactionStore) serialize(tx *authport.AuthTransaction) ([]byte, erro
 }
 
 // deserialize converts JSON bytes to an AuthTransaction.
-func (s *TransactionStore) deserialize(data []byte) (*authport.AuthTransaction, error) {
+func (s *TransactionStore) deserialize(data []byte) (*sessionport.AuthTransaction, error) {
 	var rtx redisTx
 	if err := json.Unmarshal(data, &rtx); err != nil {
 		return nil, err
@@ -121,7 +121,7 @@ func (s *TransactionStore) deserialize(data []byte) (*authport.AuthTransaction, 
 		return nil, fmt.Errorf("invalid redirect URI: %w", err)
 	}
 
-	return &authport.AuthTransaction{
+	return &sessionport.AuthTransaction{
 		PoolID:       poolID,
 		ProviderID:   providerID,
 		ClientID:     clientID,

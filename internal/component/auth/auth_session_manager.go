@@ -6,17 +6,17 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/port/auth"
 	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
+	"github.com/mandacode-com/mandacode-idp/internal/port/session"
 )
 
 type AuthSessionManagerComponent struct {
-	authStore auth.AuthTransactionStore
+	authStore session.AuthTransactionStore
 	randGen   rand.Generator
 }
 
 func NewAuthSessionManagerComponent(
-	authStore auth.AuthTransactionStore,
+	authStore session.AuthTransactionStore,
 	randGen rand.Generator,
 ) *AuthSessionManagerComponent {
 	return &AuthSessionManagerComponent{
@@ -53,7 +53,7 @@ func (c *AuthSessionManagerComponent) Create(
 		return nil, err
 	}
 
-	tx := &auth.AuthTransaction{
+	tx := &session.AuthTransaction{
 		PoolID:       input.PoolID,
 		ProviderID:   input.ProviderID,
 		ClientID:     input.ClientID,
@@ -82,7 +82,7 @@ type GetAndDeleteAuthSessionInput struct {
 func (c *AuthSessionManagerComponent) GetAndDelete(
 	ctx context.Context,
 	input GetAndDeleteAuthSessionInput,
-) (*auth.AuthTransaction, error) {
+) (*session.AuthTransaction, error) {
 	// Retrieve auth transaction
 	authTx, err := c.authStore.Get(ctx, input.State)
 	if err != nil {
