@@ -15,7 +15,7 @@ func toDomain(u *ent.User) *user.User {
 	}
 
 	subject, _ := user.NewSubject(u.Subject)
-	poolID := pool.PoolInternalID(u.Edges.Pool.ID)
+	poolID := pool.PoolInternalID(u.PoolID)
 
 	providers := make(map[provider.ProviderInternalID]*user.UserProvider)
 	if u.Edges.Providers != nil {

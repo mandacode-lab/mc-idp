@@ -15,7 +15,6 @@ import (
 func (r *ProfileRepository) FindByID(ctx context.Context, id profile.ProfileInternalID) (*profile.Profile, error) {
 	p, err := r.client.Profile.Query().
 		Where(entprofile.IDEQ(id.Int64())).
-		WithUser().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -30,8 +29,7 @@ func (r *ProfileRepository) FindByID(ctx context.Context, id profile.ProfileInte
 // FindByUserID implements [repo.ProfileRepository].
 func (r *ProfileRepository) FindByUserID(ctx context.Context, userID user.UserInternalID) (*profile.Profile, error) {
 	p, err := r.client.Profile.Query().
-		Where(entprofile.HasUserWith(entuser.IDEQ(userID.Int64()))).
-		WithUser().
+		Where(entprofile.UserIDEQ(userID.Int64())).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -45,8 +43,7 @@ func (r *ProfileRepository) FindByUserID(ctx context.Context, userID user.UserIn
 
 // List implements [repo.ProfileRepository].
 func (r *ProfileRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ProfileRepositoryListFilter) ([]*profile.Profile, error) {
-	query := r.client.Profile.Query().
-		WithUser()
+	query := r.client.Profile.Query()
 
 	// Apply filters
 	if filter != nil {

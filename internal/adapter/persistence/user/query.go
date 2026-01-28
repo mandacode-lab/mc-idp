@@ -17,7 +17,6 @@ import (
 func (r *UserRepository) FindByID(ctx context.Context, id user.UserInternalID) (*user.User, error) {
 	u, err := r.client.User.Query().
 		Where(entuser.IDEQ(id.Int64())).
-		WithProviders().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -33,7 +32,6 @@ func (r *UserRepository) FindByID(ctx context.Context, id user.UserInternalID) (
 func (r *UserRepository) FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error) {
 	u, err := r.client.User.Query().
 		Where(entuser.SubjectEQ(subject.String())).
-		WithProviders().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -59,13 +57,12 @@ func (r *UserRepository) FindByProviderAndProviderUID(ctx context.Context, provi
 	}
 
 	// Find the UserProvider entry
-	up, err := r.client.UserProvider.Query().
+	u, err := r.client.UserProvider.Query().
 		Where(
 			entuserprovider.ProviderIDEQ(prov.ID),
 			entuserprovider.ProviderUID(providerUID.String()),
 		).
 		QueryUser().
-		WithProviders().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -74,7 +71,7 @@ func (r *UserRepository) FindByProviderAndProviderUID(ctx context.Context, provi
 		return nil, err
 	}
 
-	return toDomain(up), nil
+	return toDomain(u), nil
 }
 
 // FindFullByID implements [repo.UserRepository].

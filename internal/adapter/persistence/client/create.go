@@ -29,10 +29,9 @@ func (r *ClientRepository) Create(ctx context.Context, c *client.Client) (*clien
 		return nil, err
 	}
 
-	// Reload with Pool edge
+	// Reload to get all fields
 	created, err = r.client.AppClient.Query().
 		Where(entappclient.IDEQ(created.ID)).
-		WithPool().
 		Only(ctx)
 	if err != nil {
 		return nil, err
@@ -53,10 +52,9 @@ func (r *ClientRepository) CreateTx(ctx context.Context, repoTx repo.Tx, c *clie
 		return nil, err
 	}
 
-	// Reload with Pool edge
+	// Reload to get all fields
 	created, err = entTx.AppClient.Query().
 		Where(entappclient.IDEQ(created.ID)).
-		WithPool().
 		Only(ctx)
 	if err != nil {
 		return nil, err

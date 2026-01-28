@@ -28,10 +28,9 @@ func (r *ProfileRepository) Create(ctx context.Context, p *profile.Profile) (*pr
 		return nil, err
 	}
 
-	// Reload with User edge
+	// Reload to get all fields
 	created, err = r.client.Profile.Query().
 		Where(entprofile.IDEQ(created.ID)).
-		WithUser().
 		Only(ctx)
 	if err != nil {
 		return nil, err
@@ -52,10 +51,9 @@ func (r *ProfileRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pro
 		return nil, err
 	}
 
-	// Reload with User edge
+	// Reload to get all fields
 	created, err = entTx.Profile.Query().
 		Where(entprofile.IDEQ(created.ID)).
-		WithUser().
 		Only(ctx)
 	if err != nil {
 		return nil, err

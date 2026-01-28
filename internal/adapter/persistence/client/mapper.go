@@ -15,10 +15,7 @@ func toDomain(c *ent.AppClient) *client.Client {
 		return nil
 	}
 
-	var poolID pool.PoolInternalID
-	if c.Edges.Pool != nil {
-		poolID = pool.PoolInternalID(c.Edges.Pool.ID)
-	}
+	poolID := pool.PoolInternalID(c.PoolID)
 
 	audiences := make([]domain.Audience, len(c.Audiences))
 	for i, a := range c.Audiences {

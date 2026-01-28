@@ -13,10 +13,7 @@ func toDomain(p *ent.Profile) *profile.Profile {
 		return nil
 	}
 
-	var userID user.UserInternalID
-	if p.Edges.User != nil {
-		userID = user.UserInternalID(p.Edges.User.ID)
-	}
+	userID := user.UserInternalID(p.UserID)
 
 	var email *profile.Email
 	if p.Email != nil {

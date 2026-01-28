@@ -14,7 +14,6 @@ import (
 func (r *ClientRepository) FindByID(ctx context.Context, id client.ClientInternalID) (*client.Client, error) {
 	c, err := r.client.AppClient.Query().
 		Where(entclient.IDEQ(id.Int64())).
-		WithPool().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -30,7 +29,6 @@ func (r *ClientRepository) FindByID(ctx context.Context, id client.ClientInterna
 func (r *ClientRepository) FindByClientID(ctx context.Context, clientID client.ClientID) (*client.Client, error) {
 	c, err := r.client.AppClient.Query().
 		Where(entclient.ClientIDEQ(clientID.String())).
-		WithPool().
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -60,8 +58,7 @@ func (r *ClientRepository) FindFullByClientID(ctx context.Context, clientID clie
 
 // List implements [repo.ClientRepository].
 func (r *ClientRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ClientRepositoryListFilter) ([]*client.Client, error) {
-	query := r.client.AppClient.Query().
-		WithPool()
+	query := r.client.AppClient.Query()
 
 	// Apply filters
 	if filter != nil {
