@@ -103,7 +103,6 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		Audience: sessionData.Audience,
 		ClientID: sessionData.ClientID,
 		PoolID:   sessionData.PoolID,
-		Roles:    sessionData.Roles,
 	}
 	accessToken, err := s.accessTokenIssuer.Issue(accessClaims, accessPolicyView.TokenPolicy, accessSigningKey)
 	if err != nil {
@@ -137,7 +136,6 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		ProviderID: sessionData.ProviderID,
 		ClientID:   sessionData.ClientID,
 		Audience:   sessionData.Audience,
-		Roles:      sessionData.Roles,
 		IssuedAt:   time.Now(),
 	}
 	if err := s.refreshTokenStore.Set(ctx, newRefreshToken, newSessionData); err != nil {

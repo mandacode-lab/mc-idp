@@ -85,7 +85,6 @@ func (u *userCreatorComponent) CreateUserTx(ctx context.Context, tx repo.Tx, inp
 		nil,
 		subject,
 		*poolEntity.ID(),
-		[]user.Role{},
 		map[provider.ProviderInternalID]*user.UserProvider{},
 		now,
 		now,

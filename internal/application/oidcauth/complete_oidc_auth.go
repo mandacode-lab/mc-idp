@@ -159,7 +159,6 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		PoolID:    poolEntity.PoolID(),
 		ClientID:  clientEntity.ClientID(),
 		Audiences: audiences,
-		Roles:     usr.Roles(),
 	})
 	if err != nil {
 		return nil, merr.New(merr.ErrInternalServerError, "failed to issue token set", err)
@@ -173,7 +172,6 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		ProviderID: providerEntity.ProviderID(),
 		ClientID:   clientEntity.ClientID(),
 		Audience:   audiences,
-		Roles:      usr.Roles(),
 		IssuedAt:   time.Now(),
 	}
 	if err := s.refreshTokenStore.Set(ctx, tokenSet.RefreshToken, sessionData); err != nil {

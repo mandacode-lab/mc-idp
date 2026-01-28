@@ -21,7 +21,6 @@ func (User) Fields() []ent.Field {
 			NotEmpty().
 			Immutable().
 			Unique(),
-		field.Strings("roles"),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").

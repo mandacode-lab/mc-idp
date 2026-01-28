@@ -31,7 +31,6 @@ type AccessTokenClaims struct {
 	PoolID   pool.PoolID
 	ClientID client.ClientID
 	Audience []domain.Audience
-	Roles    []user.Role
 }
 
 type AccessTokenIssuer interface {

@@ -16,8 +16,6 @@ const (
 	FieldID = "id"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
-	// FieldRoles holds the string denoting the roles field in the database.
-	FieldRoles = "roles"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -57,7 +55,6 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldSubject,
-	FieldRoles,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }

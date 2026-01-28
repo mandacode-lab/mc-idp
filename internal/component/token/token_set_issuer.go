@@ -22,7 +22,6 @@ type IssueTokenSetInput struct {
 	PoolID    pool.PoolID
 	ClientID  client.ClientID
 	Audiences []domain.Audience
-	Roles     []user.Role
 }
 
 type IssueTokenSetResult struct {
@@ -128,7 +127,6 @@ func (t *tokenSetIssuerComponent) issueAccessToken(
 		PoolID:   input.PoolID,
 		ClientID: input.ClientID,
 		Audience: input.Audiences,
-		Roles:    input.Roles,
 	}
 
 	token, err := t.accessTokenIssuer.Issue(claims, fullPolicy.TokenPolicy, resolvedKey)
