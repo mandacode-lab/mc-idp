@@ -34,11 +34,11 @@ func init() {
 	// appclient.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	appclient.NameValidator = appclientDescName.Validators[0].(func(string) error)
 	// appclientDescCreatedAt is the schema descriptor for created_at field.
-	appclientDescCreatedAt := appclientFields[4].Descriptor()
+	appclientDescCreatedAt := appclientFields[5].Descriptor()
 	// appclient.DefaultCreatedAt holds the default value on creation for the created_at field.
 	appclient.DefaultCreatedAt = appclientDescCreatedAt.Default.(func() time.Time)
 	// appclientDescUpdatedAt is the schema descriptor for updated_at field.
-	appclientDescUpdatedAt := appclientFields[5].Descriptor()
+	appclientDescUpdatedAt := appclientFields[6].Descriptor()
 	// appclient.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	appclient.DefaultUpdatedAt = appclientDescUpdatedAt.Default.(func() time.Time)
 	// appclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -46,19 +46,19 @@ func init() {
 	claimdefinitionFields := schema.ClaimDefinition{}.Fields()
 	_ = claimdefinitionFields
 	// claimdefinitionDescClaimKey is the schema descriptor for claim_key field.
-	claimdefinitionDescClaimKey := claimdefinitionFields[0].Descriptor()
+	claimdefinitionDescClaimKey := claimdefinitionFields[1].Descriptor()
 	// claimdefinition.ClaimKeyValidator is a validator for the "claim_key" field. It is called by the builders before save.
 	claimdefinition.ClaimKeyValidator = claimdefinitionDescClaimKey.Validators[0].(func(string) error)
 	// claimdefinitionDescRequired is the schema descriptor for required field.
-	claimdefinitionDescRequired := claimdefinitionFields[2].Descriptor()
+	claimdefinitionDescRequired := claimdefinitionFields[3].Descriptor()
 	// claimdefinition.DefaultRequired holds the default value on creation for the required field.
 	claimdefinition.DefaultRequired = claimdefinitionDescRequired.Default.(bool)
 	// claimdefinitionDescCreatedAt is the schema descriptor for created_at field.
-	claimdefinitionDescCreatedAt := claimdefinitionFields[4].Descriptor()
+	claimdefinitionDescCreatedAt := claimdefinitionFields[5].Descriptor()
 	// claimdefinition.DefaultCreatedAt holds the default value on creation for the created_at field.
 	claimdefinition.DefaultCreatedAt = claimdefinitionDescCreatedAt.Default.(func() time.Time)
 	// claimdefinitionDescUpdatedAt is the schema descriptor for updated_at field.
-	claimdefinitionDescUpdatedAt := claimdefinitionFields[5].Descriptor()
+	claimdefinitionDescUpdatedAt := claimdefinitionFields[6].Descriptor()
 	// claimdefinition.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	claimdefinition.DefaultUpdatedAt = claimdefinitionDescUpdatedAt.Default.(func() time.Time)
 	// claimdefinition.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -66,15 +66,15 @@ func init() {
 	oidcproviderFields := schema.OIDCProvider{}.Fields()
 	_ = oidcproviderFields
 	// oidcproviderDescIssuerURL is the schema descriptor for issuer_url field.
-	oidcproviderDescIssuerURL := oidcproviderFields[0].Descriptor()
+	oidcproviderDescIssuerURL := oidcproviderFields[1].Descriptor()
 	// oidcprovider.IssuerURLValidator is a validator for the "issuer_url" field. It is called by the builders before save.
 	oidcprovider.IssuerURLValidator = oidcproviderDescIssuerURL.Validators[0].(func(string) error)
 	// oidcproviderDescClientID is the schema descriptor for client_id field.
-	oidcproviderDescClientID := oidcproviderFields[1].Descriptor()
+	oidcproviderDescClientID := oidcproviderFields[2].Descriptor()
 	// oidcprovider.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
 	oidcprovider.ClientIDValidator = oidcproviderDescClientID.Validators[0].(func(string) error)
 	// oidcproviderDescRedirectURI is the schema descriptor for redirect_uri field.
-	oidcproviderDescRedirectURI := oidcproviderFields[3].Descriptor()
+	oidcproviderDescRedirectURI := oidcproviderFields[4].Descriptor()
 	// oidcprovider.RedirectURIValidator is a validator for the "redirect_uri" field. It is called by the builders before save.
 	oidcprovider.RedirectURIValidator = oidcproviderDescRedirectURI.Validators[0].(func(string) error)
 	poolFields := schema.Pool{}.Fields()
@@ -124,11 +124,11 @@ func init() {
 	// profile.DefaultEmailVerified holds the default value on creation for the email_verified field.
 	profile.DefaultEmailVerified = profileDescEmailVerified.Default.(bool)
 	// profileDescCreatedAt is the schema descriptor for created_at field.
-	profileDescCreatedAt := profileFields[7].Descriptor()
+	profileDescCreatedAt := profileFields[8].Descriptor()
 	// profile.DefaultCreatedAt holds the default value on creation for the created_at field.
 	profile.DefaultCreatedAt = profileDescCreatedAt.Default.(func() time.Time)
 	// profileDescUpdatedAt is the schema descriptor for updated_at field.
-	profileDescUpdatedAt := profileFields[8].Descriptor()
+	profileDescUpdatedAt := profileFields[9].Descriptor()
 	// profile.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	profile.DefaultUpdatedAt = profileDescUpdatedAt.Default.(func() time.Time)
 	// profile.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -190,11 +190,11 @@ func init() {
 	// user.SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
 	user.SubjectValidator = userDescSubject.Validators[0].(func(string) error)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[1].Descriptor()
+	userDescCreatedAt := userFields[2].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[2].Descriptor()
+	userDescUpdatedAt := userFields[3].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

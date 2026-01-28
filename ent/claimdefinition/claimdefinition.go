@@ -16,6 +16,8 @@ const (
 	Label = "claim_definition"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldPoolProviderID holds the string denoting the pool_provider_id field in the database.
+	FieldPoolProviderID = "pool_provider_id"
 	// FieldClaimKey holds the string denoting the claim_key field in the database.
 	FieldClaimKey = "claim_key"
 	// FieldClaimTarget holds the string denoting the claim_target field in the database.
@@ -38,12 +40,13 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "entpoolprovider" package.
 	PoolProviderInverseTable = "pool_providers"
 	// PoolProviderColumn is the table column denoting the pool_provider relation/edge.
-	PoolProviderColumn = "pool_provider_claim_definitions"
+	PoolProviderColumn = "pool_provider_id"
 )
 
 // Columns holds all SQL columns for claimdefinition fields.
 var Columns = []string{
 	FieldID,
+	FieldPoolProviderID,
 	FieldClaimKey,
 	FieldClaimTarget,
 	FieldRequired,
@@ -52,21 +55,10 @@ var Columns = []string{
 	FieldUpdatedAt,
 }
 
-// ForeignKeys holds the SQL foreign-keys that are owned by the "claim_definitions"
-// table and are not defined as standalone fields in the schema.
-var ForeignKeys = []string{
-	"pool_provider_claim_definitions",
-}
-
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for i := range ForeignKeys {
-		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -112,6 +104,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByPoolProviderID orders the results by the pool_provider_id field.
+func ByPoolProviderID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPoolProviderID, opts...).ToFunc()
 }
 
 // ByClaimKey orders the results by the claim_key field.

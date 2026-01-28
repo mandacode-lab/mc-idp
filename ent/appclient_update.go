@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
 	"github.com/mandacode-com/mandacode-idp/ent/predicate"
 )
 
@@ -82,26 +81,9 @@ func (_u *AppClientUpdate) SetUpdatedAt(v time.Time) *AppClientUpdate {
 	return _u
 }
 
-// SetPoolID sets the "pool" edge to the Pool entity by ID.
-func (_u *AppClientUpdate) SetPoolID(id int64) *AppClientUpdate {
-	_u.mutation.SetPoolID(id)
-	return _u
-}
-
-// SetPool sets the "pool" edge to the Pool entity.
-func (_u *AppClientUpdate) SetPool(v *Pool) *AppClientUpdate {
-	return _u.SetPoolID(v.ID)
-}
-
 // Mutation returns the AppClientMutation object of the builder.
 func (_u *AppClientUpdate) Mutation() *AppClientMutation {
 	return _u.mutation
-}
-
-// ClearPool clears the "pool" edge to the Pool entity.
-func (_u *AppClientUpdate) ClearPool() *AppClientUpdate {
-	_u.mutation.ClearPool()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -185,35 +167,6 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(appclient.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.PoolCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   appclient.PoolTable,
-			Columns: []string{appclient.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.PoolIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   appclient.PoolTable,
-			Columns: []string{appclient.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{appclient.Label}
@@ -286,26 +239,9 @@ func (_u *AppClientUpdateOne) SetUpdatedAt(v time.Time) *AppClientUpdateOne {
 	return _u
 }
 
-// SetPoolID sets the "pool" edge to the Pool entity by ID.
-func (_u *AppClientUpdateOne) SetPoolID(id int64) *AppClientUpdateOne {
-	_u.mutation.SetPoolID(id)
-	return _u
-}
-
-// SetPool sets the "pool" edge to the Pool entity.
-func (_u *AppClientUpdateOne) SetPool(v *Pool) *AppClientUpdateOne {
-	return _u.SetPoolID(v.ID)
-}
-
 // Mutation returns the AppClientMutation object of the builder.
 func (_u *AppClientUpdateOne) Mutation() *AppClientMutation {
 	return _u.mutation
-}
-
-// ClearPool clears the "pool" edge to the Pool entity.
-func (_u *AppClientUpdateOne) ClearPool() *AppClientUpdateOne {
-	_u.mutation.ClearPool()
-	return _u
 }
 
 // Where appends a list predicates to the AppClientUpdate builder.
@@ -418,35 +354,6 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(appclient.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.PoolCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   appclient.PoolTable,
-			Columns: []string{appclient.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.PoolIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   appclient.PoolTable,
-			Columns: []string{appclient.PoolColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &AppClient{config: _u.config}
 	_spec.Assign = _node.assignValues

@@ -329,6 +329,42 @@ func (m *AppClientMutation) ResetAudiences() {
 	m.appendaudiences = nil
 }
 
+// SetPoolID sets the "pool_id" field.
+func (m *AppClientMutation) SetPoolID(i int64) {
+	m.pool = &i
+}
+
+// PoolID returns the value of the "pool_id" field in the mutation.
+func (m *AppClientMutation) PoolID() (r int64, exists bool) {
+	v := m.pool
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPoolID returns the old "pool_id" field's value of the AppClient entity.
+// If the AppClient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AppClientMutation) OldPoolID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPoolID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPoolID: %w", err)
+	}
+	return oldValue.PoolID, nil
+}
+
+// ResetPoolID resets all changes to the "pool_id" field.
+func (m *AppClientMutation) ResetPoolID() {
+	m.pool = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *AppClientMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -401,27 +437,15 @@ func (m *AppClientMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetPoolID sets the "pool" edge to the Pool entity by id.
-func (m *AppClientMutation) SetPoolID(id int64) {
-	m.pool = &id
-}
-
 // ClearPool clears the "pool" edge to the Pool entity.
 func (m *AppClientMutation) ClearPool() {
 	m.clearedpool = true
+	m.clearedFields[appclient.FieldPoolID] = struct{}{}
 }
 
 // PoolCleared reports if the "pool" edge to the Pool entity was cleared.
 func (m *AppClientMutation) PoolCleared() bool {
 	return m.clearedpool
-}
-
-// PoolID returns the "pool" edge ID in the mutation.
-func (m *AppClientMutation) PoolID() (id int64, exists bool) {
-	if m.pool != nil {
-		return *m.pool, true
-	}
-	return
 }
 
 // PoolIDs returns the "pool" edge IDs in the mutation.
@@ -474,7 +498,7 @@ func (m *AppClientMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AppClientMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.client_id != nil {
 		fields = append(fields, appclient.FieldClientID)
 	}
@@ -486,6 +510,9 @@ func (m *AppClientMutation) Fields() []string {
 	}
 	if m.audiences != nil {
 		fields = append(fields, appclient.FieldAudiences)
+	}
+	if m.pool != nil {
+		fields = append(fields, appclient.FieldPoolID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, appclient.FieldCreatedAt)
@@ -509,6 +536,8 @@ func (m *AppClientMutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case appclient.FieldAudiences:
 		return m.Audiences()
+	case appclient.FieldPoolID:
+		return m.PoolID()
 	case appclient.FieldCreatedAt:
 		return m.CreatedAt()
 	case appclient.FieldUpdatedAt:
@@ -530,6 +559,8 @@ func (m *AppClientMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldName(ctx)
 	case appclient.FieldAudiences:
 		return m.OldAudiences(ctx)
+	case appclient.FieldPoolID:
+		return m.OldPoolID(ctx)
 	case appclient.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case appclient.FieldUpdatedAt:
@@ -571,6 +602,13 @@ func (m *AppClientMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAudiences(v)
 		return nil
+	case appclient.FieldPoolID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPoolID(v)
+		return nil
 	case appclient.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -592,13 +630,16 @@ func (m *AppClientMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *AppClientMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *AppClientMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -645,6 +686,9 @@ func (m *AppClientMutation) ResetField(name string) error {
 		return nil
 	case appclient.FieldAudiences:
 		m.ResetAudiences()
+		return nil
+	case appclient.FieldPoolID:
+		m.ResetPoolID()
 		return nil
 	case appclient.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -846,6 +890,42 @@ func (m *ClaimDefinitionMutation) IDs(ctx context.Context) ([]int64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetPoolProviderID sets the "pool_provider_id" field.
+func (m *ClaimDefinitionMutation) SetPoolProviderID(i int64) {
+	m.pool_provider = &i
+}
+
+// PoolProviderID returns the value of the "pool_provider_id" field in the mutation.
+func (m *ClaimDefinitionMutation) PoolProviderID() (r int64, exists bool) {
+	v := m.pool_provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPoolProviderID returns the old "pool_provider_id" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldPoolProviderID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPoolProviderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPoolProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPoolProviderID: %w", err)
+	}
+	return oldValue.PoolProviderID, nil
+}
+
+// ResetPoolProviderID resets all changes to the "pool_provider_id" field.
+func (m *ClaimDefinitionMutation) ResetPoolProviderID() {
+	m.pool_provider = nil
 }
 
 // SetClaimKey sets the "claim_key" field.
@@ -1064,27 +1144,15 @@ func (m *ClaimDefinitionMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetPoolProviderID sets the "pool_provider" edge to the PoolProvider entity by id.
-func (m *ClaimDefinitionMutation) SetPoolProviderID(id int64) {
-	m.pool_provider = &id
-}
-
 // ClearPoolProvider clears the "pool_provider" edge to the PoolProvider entity.
 func (m *ClaimDefinitionMutation) ClearPoolProvider() {
 	m.clearedpool_provider = true
+	m.clearedFields[claimdefinition.FieldPoolProviderID] = struct{}{}
 }
 
 // PoolProviderCleared reports if the "pool_provider" edge to the PoolProvider entity was cleared.
 func (m *ClaimDefinitionMutation) PoolProviderCleared() bool {
 	return m.clearedpool_provider
-}
-
-// PoolProviderID returns the "pool_provider" edge ID in the mutation.
-func (m *ClaimDefinitionMutation) PoolProviderID() (id int64, exists bool) {
-	if m.pool_provider != nil {
-		return *m.pool_provider, true
-	}
-	return
 }
 
 // PoolProviderIDs returns the "pool_provider" edge IDs in the mutation.
@@ -1137,7 +1205,10 @@ func (m *ClaimDefinitionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ClaimDefinitionMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
+	if m.pool_provider != nil {
+		fields = append(fields, claimdefinition.FieldPoolProviderID)
+	}
 	if m.claim_key != nil {
 		fields = append(fields, claimdefinition.FieldClaimKey)
 	}
@@ -1164,6 +1235,8 @@ func (m *ClaimDefinitionMutation) Fields() []string {
 // schema.
 func (m *ClaimDefinitionMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		return m.PoolProviderID()
 	case claimdefinition.FieldClaimKey:
 		return m.ClaimKey()
 	case claimdefinition.FieldClaimTarget:
@@ -1185,6 +1258,8 @@ func (m *ClaimDefinitionMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ClaimDefinitionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		return m.OldPoolProviderID(ctx)
 	case claimdefinition.FieldClaimKey:
 		return m.OldClaimKey(ctx)
 	case claimdefinition.FieldClaimTarget:
@@ -1206,6 +1281,13 @@ func (m *ClaimDefinitionMutation) OldField(ctx context.Context, name string) (en
 // type.
 func (m *ClaimDefinitionMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPoolProviderID(v)
+		return nil
 	case claimdefinition.FieldClaimKey:
 		v, ok := value.(string)
 		if !ok {
@@ -1255,13 +1337,16 @@ func (m *ClaimDefinitionMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ClaimDefinitionMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ClaimDefinitionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -1297,6 +1382,9 @@ func (m *ClaimDefinitionMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ClaimDefinitionMutation) ResetField(name string) error {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		m.ResetPoolProviderID()
+		return nil
 	case claimdefinition.FieldClaimKey:
 		m.ResetClaimKey()
 		return nil
@@ -1511,6 +1599,42 @@ func (m *OIDCProviderMutation) IDs(ctx context.Context) ([]int64, error) {
 	}
 }
 
+// SetProviderID sets the "provider_id" field.
+func (m *OIDCProviderMutation) SetProviderID(i int64) {
+	m.provider = &i
+}
+
+// ProviderID returns the value of the "provider_id" field in the mutation.
+func (m *OIDCProviderMutation) ProviderID() (r int64, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProviderID returns the old "provider_id" field's value of the OIDCProvider entity.
+// If the OIDCProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OIDCProviderMutation) OldProviderID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
+	}
+	return oldValue.ProviderID, nil
+}
+
+// ResetProviderID resets all changes to the "provider_id" field.
+func (m *OIDCProviderMutation) ResetProviderID() {
+	m.provider = nil
+}
+
 // SetIssuerURL sets the "issuer_url" field.
 func (m *OIDCProviderMutation) SetIssuerURL(s string) {
 	m.issuer_url = &s
@@ -1706,27 +1830,15 @@ func (m *OIDCProviderMutation) ResetScopes() {
 	m.appendscopes = nil
 }
 
-// SetProviderID sets the "provider" edge to the Provider entity by id.
-func (m *OIDCProviderMutation) SetProviderID(id int64) {
-	m.provider = &id
-}
-
 // ClearProvider clears the "provider" edge to the Provider entity.
 func (m *OIDCProviderMutation) ClearProvider() {
 	m.clearedprovider = true
+	m.clearedFields[oidcprovider.FieldProviderID] = struct{}{}
 }
 
 // ProviderCleared reports if the "provider" edge to the Provider entity was cleared.
 func (m *OIDCProviderMutation) ProviderCleared() bool {
 	return m.clearedprovider
-}
-
-// ProviderID returns the "provider" edge ID in the mutation.
-func (m *OIDCProviderMutation) ProviderID() (id int64, exists bool) {
-	if m.provider != nil {
-		return *m.provider, true
-	}
-	return
 }
 
 // ProviderIDs returns the "provider" edge IDs in the mutation.
@@ -1779,7 +1891,10 @@ func (m *OIDCProviderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OIDCProviderMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
+	if m.provider != nil {
+		fields = append(fields, oidcprovider.FieldProviderID)
+	}
 	if m.issuer_url != nil {
 		fields = append(fields, oidcprovider.FieldIssuerURL)
 	}
@@ -1803,6 +1918,8 @@ func (m *OIDCProviderMutation) Fields() []string {
 // schema.
 func (m *OIDCProviderMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		return m.ProviderID()
 	case oidcprovider.FieldIssuerURL:
 		return m.IssuerURL()
 	case oidcprovider.FieldClientID:
@@ -1822,6 +1939,8 @@ func (m *OIDCProviderMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *OIDCProviderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		return m.OldProviderID(ctx)
 	case oidcprovider.FieldIssuerURL:
 		return m.OldIssuerURL(ctx)
 	case oidcprovider.FieldClientID:
@@ -1841,6 +1960,13 @@ func (m *OIDCProviderMutation) OldField(ctx context.Context, name string) (ent.V
 // type.
 func (m *OIDCProviderMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderID(v)
+		return nil
 	case oidcprovider.FieldIssuerURL:
 		v, ok := value.(string)
 		if !ok {
@@ -1883,13 +2009,16 @@ func (m *OIDCProviderMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *OIDCProviderMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *OIDCProviderMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -1925,6 +2054,9 @@ func (m *OIDCProviderMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *OIDCProviderMutation) ResetField(name string) error {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		m.ResetProviderID()
+		return nil
 	case oidcprovider.FieldIssuerURL:
 		m.ResetIssuerURL()
 		return nil
@@ -4165,6 +4297,42 @@ func (m *ProfileMutation) ResetAvatarURL() {
 	delete(m.clearedFields, profile.FieldAvatarURL)
 }
 
+// SetUserID sets the "user_id" field.
+func (m *ProfileMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ProfileMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Profile entity.
+// If the Profile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProfileMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ProfileMutation) ResetUserID() {
+	m.user = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *ProfileMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -4237,27 +4405,15 @@ func (m *ProfileMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetUserID sets the "user" edge to the User entity by id.
-func (m *ProfileMutation) SetUserID(id int64) {
-	m.user = &id
-}
-
 // ClearUser clears the "user" edge to the User entity.
 func (m *ProfileMutation) ClearUser() {
 	m.cleareduser = true
+	m.clearedFields[profile.FieldUserID] = struct{}{}
 }
 
 // UserCleared reports if the "user" edge to the User entity was cleared.
 func (m *ProfileMutation) UserCleared() bool {
 	return m.cleareduser
-}
-
-// UserID returns the "user" edge ID in the mutation.
-func (m *ProfileMutation) UserID() (id int64, exists bool) {
-	if m.user != nil {
-		return *m.user, true
-	}
-	return
 }
 
 // UserIDs returns the "user" edge IDs in the mutation.
@@ -4310,7 +4466,7 @@ func (m *ProfileMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProfileMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.username != nil {
 		fields = append(fields, profile.FieldUsername)
 	}
@@ -4331,6 +4487,9 @@ func (m *ProfileMutation) Fields() []string {
 	}
 	if m.avatar_url != nil {
 		fields = append(fields, profile.FieldAvatarURL)
+	}
+	if m.user != nil {
+		fields = append(fields, profile.FieldUserID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, profile.FieldCreatedAt)
@@ -4360,6 +4519,8 @@ func (m *ProfileMutation) Field(name string) (ent.Value, bool) {
 		return m.Bio()
 	case profile.FieldAvatarURL:
 		return m.AvatarURL()
+	case profile.FieldUserID:
+		return m.UserID()
 	case profile.FieldCreatedAt:
 		return m.CreatedAt()
 	case profile.FieldUpdatedAt:
@@ -4387,6 +4548,8 @@ func (m *ProfileMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldBio(ctx)
 	case profile.FieldAvatarURL:
 		return m.OldAvatarURL(ctx)
+	case profile.FieldUserID:
+		return m.OldUserID(ctx)
 	case profile.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case profile.FieldUpdatedAt:
@@ -4449,6 +4612,13 @@ func (m *ProfileMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAvatarURL(v)
 		return nil
+	case profile.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
 	case profile.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -4470,13 +4640,16 @@ func (m *ProfileMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ProfileMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ProfileMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -4565,6 +4738,9 @@ func (m *ProfileMutation) ResetField(name string) error {
 		return nil
 	case profile.FieldAvatarURL:
 		m.ResetAvatarURL()
+		return nil
+	case profile.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case profile.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -7239,6 +7415,42 @@ func (m *UserMutation) ResetSubject() {
 	m.subject = nil
 }
 
+// SetPoolID sets the "pool_id" field.
+func (m *UserMutation) SetPoolID(i int64) {
+	m.pool = &i
+}
+
+// PoolID returns the value of the "pool_id" field in the mutation.
+func (m *UserMutation) PoolID() (r int64, exists bool) {
+	v := m.pool
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPoolID returns the old "pool_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldPoolID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPoolID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPoolID: %w", err)
+	}
+	return oldValue.PoolID, nil
+}
+
+// ResetPoolID resets all changes to the "pool_id" field.
+func (m *UserMutation) ResetPoolID() {
+	m.pool = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *UserMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -7311,27 +7523,15 @@ func (m *UserMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetPoolID sets the "pool" edge to the Pool entity by id.
-func (m *UserMutation) SetPoolID(id int64) {
-	m.pool = &id
-}
-
 // ClearPool clears the "pool" edge to the Pool entity.
 func (m *UserMutation) ClearPool() {
 	m.clearedpool = true
+	m.clearedFields[user.FieldPoolID] = struct{}{}
 }
 
 // PoolCleared reports if the "pool" edge to the Pool entity was cleared.
 func (m *UserMutation) PoolCleared() bool {
 	return m.clearedpool
-}
-
-// PoolID returns the "pool" edge ID in the mutation.
-func (m *UserMutation) PoolID() (id int64, exists bool) {
-	if m.pool != nil {
-		return *m.pool, true
-	}
-	return
 }
 
 // PoolIDs returns the "pool" edge IDs in the mutation.
@@ -7477,9 +7677,12 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 3)
+	fields := make([]string, 0, 4)
 	if m.subject != nil {
 		fields = append(fields, user.FieldSubject)
+	}
+	if m.pool != nil {
+		fields = append(fields, user.FieldPoolID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
@@ -7497,6 +7700,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case user.FieldSubject:
 		return m.Subject()
+	case user.FieldPoolID:
+		return m.PoolID()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	case user.FieldUpdatedAt:
@@ -7512,6 +7717,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 	switch name {
 	case user.FieldSubject:
 		return m.OldSubject(ctx)
+	case user.FieldPoolID:
+		return m.OldPoolID(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case user.FieldUpdatedAt:
@@ -7531,6 +7738,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSubject(v)
+		return nil
+	case user.FieldPoolID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPoolID(v)
 		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -7553,13 +7767,16 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *UserMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -7597,6 +7814,9 @@ func (m *UserMutation) ResetField(name string) error {
 	switch name {
 	case user.FieldSubject:
 		m.ResetSubject()
+		return nil
+	case user.FieldPoolID:
+		m.ResetPoolID()
 		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()

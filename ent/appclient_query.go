@@ -24,7 +24,6 @@ type AppClientQuery struct {
 	inters     []Interceptor
 	predicates []predicate.AppClient
 	withPool   *PoolQuery
-	withFKs    bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -370,18 +369,11 @@ func (_q *AppClientQuery) prepareQuery(ctx context.Context) error {
 func (_q *AppClientQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AppClient, error) {
 	var (
 		nodes       = []*AppClient{}
-		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withPool != nil,
 		}
 	)
-	if _q.withPool != nil {
-		withFKs = true
-	}
-	if withFKs {
-		_spec.Node.Columns = append(_spec.Node.Columns, appclient.ForeignKeys...)
-	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*AppClient).scanValues(nil, columns)
 	}
@@ -413,10 +405,7 @@ func (_q *AppClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes 
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*AppClient)
 	for i := range nodes {
-		if nodes[i].pool_clients == nil {
-			continue
-		}
-		fk := *nodes[i].pool_clients
+		fk := nodes[i].PoolID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -433,7 +422,7 @@ func (_q *AppClientQuery) loadPool(ctx context.Context, query *PoolQuery, nodes 
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pool_clients" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "pool_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -466,6 +455,9 @@ func (_q *AppClientQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != appclient.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withPool != nil {
+			_spec.Node.AddColumnOnce(appclient.FieldPoolID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

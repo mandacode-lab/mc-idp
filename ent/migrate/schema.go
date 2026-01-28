@@ -17,7 +17,7 @@ var (
 		{Name: "audiences", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_clients", Type: field.TypeInt64},
+		{Name: "pool_id", Type: field.TypeInt64},
 	}
 	// AppClientsTable holds the schema information for the "app_clients" table.
 	AppClientsTable = &schema.Table{
@@ -29,7 +29,7 @@ var (
 				Symbol:     "app_clients_pools_clients",
 				Columns:    []*schema.Column{AppClientsColumns[7]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -49,7 +49,7 @@ var (
 		{Name: "claim_format", Type: field.TypeEnum, Enums: []string{"STRING", "BOOL", "INTEGER"}},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_provider_claim_definitions", Type: field.TypeInt64},
+		{Name: "pool_provider_id", Type: field.TypeInt64},
 	}
 	// ClaimDefinitionsTable holds the schema information for the "claim_definitions" table.
 	ClaimDefinitionsTable = &schema.Table{
@@ -61,7 +61,7 @@ var (
 				Symbol:     "claim_definitions_pool_providers_claim_definitions",
 				Columns:    []*schema.Column{ClaimDefinitionsColumns[7]},
 				RefColumns: []*schema.Column{PoolProvidersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -73,7 +73,7 @@ var (
 		{Name: "encrypted_client_secret", Type: field.TypeBytes},
 		{Name: "redirect_uri", Type: field.TypeString},
 		{Name: "scopes", Type: field.TypeJSON},
-		{Name: "provider_oidc", Type: field.TypeInt64, Unique: true},
+		{Name: "provider_id", Type: field.TypeInt64, Unique: true},
 	}
 	// OidcProvidersTable holds the schema information for the "oidc_providers" table.
 	OidcProvidersTable = &schema.Table{
@@ -85,7 +85,7 @@ var (
 				Symbol:     "oidc_providers_providers_oidc",
 				Columns:    []*schema.Column{OidcProvidersColumns[6]},
 				RefColumns: []*schema.Column{ProvidersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -165,7 +165,7 @@ var (
 		{Name: "avatar_url", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "user_profile", Type: field.TypeInt64, Unique: true},
+		{Name: "user_id", Type: field.TypeInt64, Unique: true},
 	}
 	// ProfilesTable holds the schema information for the "profiles" table.
 	ProfilesTable = &schema.Table{
@@ -177,7 +177,7 @@ var (
 				Symbol:     "profiles_users_profile",
 				Columns:    []*schema.Column{ProfilesColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -254,7 +254,7 @@ var (
 				Symbol:     "token_policies_pools_tokenPolicies",
 				Columns:    []*schema.Column{TokenPoliciesColumns[8]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "token_policies_signing_keys_tokenPolicies",
@@ -282,7 +282,7 @@ var (
 		{Name: "subject", Type: field.TypeString, Unique: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_users", Type: field.TypeInt64},
+		{Name: "pool_id", Type: field.TypeInt64},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{
@@ -329,7 +329,7 @@ var (
 				Symbol:     "user_providers_users_providers",
 				Columns:    []*schema.Column{UserProvidersColumns[4]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{

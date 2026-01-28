@@ -17,6 +17,8 @@ type ClaimDefinition struct {
 // Fields of the ClaimDefinition.
 func (ClaimDefinition) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("pool_provider_id").
+			Immutable(),
 		field.String("claim_key").
 			NotEmpty(),
 		field.Enum("claim_target").
@@ -40,6 +42,8 @@ func (ClaimDefinition) Edges() []ent.Edge {
 		edge.From("pool_provider", PoolProvider.Type).
 			Ref("claim_definitions").
 			Unique().
-			Required(),
+			Required().
+			Field("pool_provider_id").
+			Immutable(),
 	}
 }

@@ -29,6 +29,12 @@ func (_c *UserCreate) SetSubject(v string) *UserCreate {
 	return _c
 }
 
+// SetPoolID sets the "pool_id" field.
+func (_c *UserCreate) SetPoolID(v int64) *UserCreate {
+	_c.mutation.SetPoolID(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *UserCreate) SetCreatedAt(v time.Time) *UserCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -54,12 +60,6 @@ func (_c *UserCreate) SetNillableUpdatedAt(v *time.Time) *UserCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
-	return _c
-}
-
-// SetPoolID sets the "pool" edge to the Pool entity by ID.
-func (_c *UserCreate) SetPoolID(id int64) *UserCreate {
-	_c.mutation.SetPoolID(id)
 	return _c
 }
 
@@ -157,6 +157,9 @@ func (_c *UserCreate) check() error {
 			return &ValidationError{Name: "subject", err: fmt.Errorf(`ent: validator failed for field "User.subject": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.PoolID(); !ok {
+		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "User.pool_id"`)}
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "User.created_at"`)}
 	}
@@ -218,7 +221,7 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.pool_users = &nodes[0]
+		_node.PoolID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ProfileIDs(); len(nodes) > 0 {

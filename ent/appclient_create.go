@@ -45,6 +45,12 @@ func (_c *AppClientCreate) SetAudiences(v []string) *AppClientCreate {
 	return _c
 }
 
+// SetPoolID sets the "pool_id" field.
+func (_c *AppClientCreate) SetPoolID(v int64) *AppClientCreate {
+	_c.mutation.SetPoolID(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *AppClientCreate) SetCreatedAt(v time.Time) *AppClientCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -70,12 +76,6 @@ func (_c *AppClientCreate) SetNillableUpdatedAt(v *time.Time) *AppClientCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
-	return _c
-}
-
-// SetPoolID sets the "pool" edge to the Pool entity by ID.
-func (_c *AppClientCreate) SetPoolID(id int64) *AppClientCreate {
-	_c.mutation.SetPoolID(id)
 	return _c
 }
 
@@ -153,6 +153,9 @@ func (_c *AppClientCreate) check() error {
 	if _, ok := _c.mutation.Audiences(); !ok {
 		return &ValidationError{Name: "audiences", err: errors.New(`ent: missing required field "AppClient.audiences"`)}
 	}
+	if _, ok := _c.mutation.PoolID(); !ok {
+		return &ValidationError{Name: "pool_id", err: errors.New(`ent: missing required field "AppClient.pool_id"`)}
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AppClient.created_at"`)}
 	}
@@ -226,7 +229,7 @@ func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.pool_clients = &nodes[0]
+		_node.PoolID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -53,6 +53,11 @@ func IDLTE(id int64) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldLTE(FieldID, id))
 }
 
+// ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
+func ProviderID(v int64) predicate.OIDCProvider {
+	return predicate.OIDCProvider(sql.FieldEQ(FieldProviderID, v))
+}
+
 // IssuerURL applies equality check predicate on the "issuer_url" field. It's identical to IssuerURLEQ.
 func IssuerURL(v string) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldIssuerURL, v))
@@ -71,6 +76,26 @@ func EncryptedClientSecret(v []byte) predicate.OIDCProvider {
 // RedirectURI applies equality check predicate on the "redirect_uri" field. It's identical to RedirectURIEQ.
 func RedirectURI(v string) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldRedirectURI, v))
+}
+
+// ProviderIDEQ applies the EQ predicate on the "provider_id" field.
+func ProviderIDEQ(v int64) predicate.OIDCProvider {
+	return predicate.OIDCProvider(sql.FieldEQ(FieldProviderID, v))
+}
+
+// ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
+func ProviderIDNEQ(v int64) predicate.OIDCProvider {
+	return predicate.OIDCProvider(sql.FieldNEQ(FieldProviderID, v))
+}
+
+// ProviderIDIn applies the In predicate on the "provider_id" field.
+func ProviderIDIn(vs ...int64) predicate.OIDCProvider {
+	return predicate.OIDCProvider(sql.FieldIn(FieldProviderID, vs...))
+}
+
+// ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
+func ProviderIDNotIn(vs ...int64) predicate.OIDCProvider {
+	return predicate.OIDCProvider(sql.FieldNotIn(FieldProviderID, vs...))
 }
 
 // IssuerURLEQ applies the EQ predicate on the "issuer_url" field.

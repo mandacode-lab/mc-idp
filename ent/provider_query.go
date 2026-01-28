@@ -527,7 +527,9 @@ func (_q *ProviderQuery) loadOidc(ctx context.Context, query *OIDCProviderQuery,
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(oidcprovider.FieldProviderID)
+	}
 	query.Where(predicate.OIDCProvider(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(entprovider.OidcColumn), fks...))
 	}))
@@ -536,13 +538,10 @@ func (_q *ProviderQuery) loadOidc(ctx context.Context, query *OIDCProviderQuery,
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.provider_oidc
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "provider_oidc" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.ProviderID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "provider_oidc" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "provider_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

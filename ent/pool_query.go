@@ -575,7 +575,9 @@ func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nod
 			init(nodes[i])
 		}
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(appclient.FieldPoolID)
+	}
 	query.Where(predicate.AppClient(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(pool.ClientsColumn), fks...))
 	}))
@@ -584,13 +586,10 @@ func (_q *PoolQuery) loadClients(ctx context.Context, query *AppClientQuery, nod
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.pool_clients
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "pool_clients" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.PoolID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_clients" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -606,7 +605,9 @@ func (_q *PoolQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*P
 			init(nodes[i])
 		}
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(user.FieldPoolID)
+	}
 	query.Where(predicate.User(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(pool.UsersColumn), fks...))
 	}))
@@ -615,13 +616,10 @@ func (_q *PoolQuery) loadUsers(ctx context.Context, query *UserQuery, nodes []*P
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.pool_users
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "pool_users" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.PoolID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_users" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

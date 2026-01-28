@@ -27,6 +27,8 @@ func (AppClient) Fields() []ent.Field {
 		field.String("name").
 			NotEmpty(),
 		field.Strings("audiences"),
+		field.Int64("pool_id").
+			Immutable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -41,7 +43,9 @@ func (AppClient) Edges() []ent.Edge {
 		edge.From("pool", Pool.Type).
 			Ref("clients").
 			Required().
-			Unique(),
+			Field("pool_id").
+			Unique().
+			Immutable(),
 	}
 }
 

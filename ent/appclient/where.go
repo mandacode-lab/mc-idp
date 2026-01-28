@@ -70,6 +70,11 @@ func Name(v string) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldName, v))
 }
 
+// PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
+func PoolID(v int64) predicate.AppClient {
+	return predicate.AppClient(sql.FieldEQ(FieldPoolID, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.AppClient {
 	return predicate.AppClient(sql.FieldEQ(FieldCreatedAt, v))
@@ -248,6 +253,26 @@ func NameEqualFold(v string) predicate.AppClient {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.AppClient {
 	return predicate.AppClient(sql.FieldContainsFold(FieldName, v))
+}
+
+// PoolIDEQ applies the EQ predicate on the "pool_id" field.
+func PoolIDEQ(v int64) predicate.AppClient {
+	return predicate.AppClient(sql.FieldEQ(FieldPoolID, v))
+}
+
+// PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
+func PoolIDNEQ(v int64) predicate.AppClient {
+	return predicate.AppClient(sql.FieldNEQ(FieldPoolID, v))
+}
+
+// PoolIDIn applies the In predicate on the "pool_id" field.
+func PoolIDIn(vs ...int64) predicate.AppClient {
+	return predicate.AppClient(sql.FieldIn(FieldPoolID, vs...))
+}
+
+// PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
+func PoolIDNotIn(vs ...int64) predicate.AppClient {
+	return predicate.AppClient(sql.FieldNotIn(FieldPoolID, vs...))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

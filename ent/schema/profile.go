@@ -35,6 +35,8 @@ func (Profile) Fields() []ent.Field {
 		field.String("avatar_url").
 			Optional().
 			Nillable(),
+		field.Int64("user_id").
+			Immutable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -50,6 +52,7 @@ func (Profile) Edges() []ent.Edge {
 			Ref("profile").
 			Unique().
 			Required().
+			Field("user_id").
 			Immutable(),
 	}
 }

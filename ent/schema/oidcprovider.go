@@ -14,6 +14,8 @@ type OIDCProvider struct {
 // Fields of the OIDCProvider.
 func (OIDCProvider) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("provider_id").
+			Immutable(),
 		field.String("issuer_url").
 			NotEmpty(),
 		field.String("client_id").
@@ -33,6 +35,7 @@ func (OIDCProvider) Edges() []ent.Edge {
 		edge.From("provider", Provider.Type).
 			Ref("oidc").
 			Required().
+			Field("provider_id").
 			Unique().
 			Immutable(),
 	}

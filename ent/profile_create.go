@@ -111,6 +111,12 @@ func (_c *ProfileCreate) SetNillableAvatarURL(v *string) *ProfileCreate {
 	return _c
 }
 
+// SetUserID sets the "user_id" field.
+func (_c *ProfileCreate) SetUserID(v int64) *ProfileCreate {
+	_c.mutation.SetUserID(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *ProfileCreate) SetCreatedAt(v time.Time) *ProfileCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -136,12 +142,6 @@ func (_c *ProfileCreate) SetNillableUpdatedAt(v *time.Time) *ProfileCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
-	return _c
-}
-
-// SetUserID sets the "user" edge to the User entity by ID.
-func (_c *ProfileCreate) SetUserID(id int64) *ProfileCreate {
-	_c.mutation.SetUserID(id)
 	return _c
 }
 
@@ -211,6 +211,9 @@ func (_c *ProfileCreate) check() error {
 	}
 	if _, ok := _c.mutation.EmailVerified(); !ok {
 		return &ValidationError{Name: "email_verified", err: errors.New(`ent: missing required field "Profile.email_verified"`)}
+	}
+	if _, ok := _c.mutation.UserID(); !ok {
+		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "Profile.user_id"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Profile.created_at"`)}
@@ -297,7 +300,7 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.user_profile = &nodes[0]
+		_node.UserID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -24,7 +24,6 @@ type ClaimDefinitionQuery struct {
 	inters           []Interceptor
 	predicates       []predicate.ClaimDefinition
 	withPoolProvider *PoolProviderQuery
-	withFKs          bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -299,12 +298,12 @@ func (_q *ClaimDefinitionQuery) WithPoolProvider(opts ...func(*PoolProviderQuery
 // Example:
 //
 //	var v []struct {
-//		ClaimKey string `json:"claim_key,omitempty"`
+//		PoolProviderID int64 `json:"pool_provider_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.ClaimDefinition.Query().
-//		GroupBy(claimdefinition.FieldClaimKey).
+//		GroupBy(claimdefinition.FieldPoolProviderID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ClaimDefinitionQuery) GroupBy(field string, fields ...string) *ClaimDefinitionGroupBy {
@@ -322,11 +321,11 @@ func (_q *ClaimDefinitionQuery) GroupBy(field string, fields ...string) *ClaimDe
 // Example:
 //
 //	var v []struct {
-//		ClaimKey string `json:"claim_key,omitempty"`
+//		PoolProviderID int64 `json:"pool_provider_id,omitempty"`
 //	}
 //
 //	client.ClaimDefinition.Query().
-//		Select(claimdefinition.FieldClaimKey).
+//		Select(claimdefinition.FieldPoolProviderID).
 //		Scan(ctx, &v)
 func (_q *ClaimDefinitionQuery) Select(fields ...string) *ClaimDefinitionSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -370,18 +369,11 @@ func (_q *ClaimDefinitionQuery) prepareQuery(ctx context.Context) error {
 func (_q *ClaimDefinitionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*ClaimDefinition, error) {
 	var (
 		nodes       = []*ClaimDefinition{}
-		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withPoolProvider != nil,
 		}
 	)
-	if _q.withPoolProvider != nil {
-		withFKs = true
-	}
-	if withFKs {
-		_spec.Node.Columns = append(_spec.Node.Columns, claimdefinition.ForeignKeys...)
-	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*ClaimDefinition).scanValues(nil, columns)
 	}
@@ -413,10 +405,7 @@ func (_q *ClaimDefinitionQuery) loadPoolProvider(ctx context.Context, query *Poo
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*ClaimDefinition)
 	for i := range nodes {
-		if nodes[i].pool_provider_claim_definitions == nil {
-			continue
-		}
-		fk := *nodes[i].pool_provider_claim_definitions
+		fk := nodes[i].PoolProviderID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -433,7 +422,7 @@ func (_q *ClaimDefinitionQuery) loadPoolProvider(ctx context.Context, query *Poo
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pool_provider_claim_definitions" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "pool_provider_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -466,6 +455,9 @@ func (_q *ClaimDefinitionQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != claimdefinition.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withPoolProvider != nil {
+			_spec.Node.AddColumnOnce(claimdefinition.FieldPoolProviderID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

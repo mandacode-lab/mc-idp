@@ -20,6 +20,12 @@ type OIDCProviderCreate struct {
 	hooks    []Hook
 }
 
+// SetProviderID sets the "provider_id" field.
+func (_c *OIDCProviderCreate) SetProviderID(v int64) *OIDCProviderCreate {
+	_c.mutation.SetProviderID(v)
+	return _c
+}
+
 // SetIssuerURL sets the "issuer_url" field.
 func (_c *OIDCProviderCreate) SetIssuerURL(v string) *OIDCProviderCreate {
 	_c.mutation.SetIssuerURL(v)
@@ -47,12 +53,6 @@ func (_c *OIDCProviderCreate) SetRedirectURI(v string) *OIDCProviderCreate {
 // SetScopes sets the "scopes" field.
 func (_c *OIDCProviderCreate) SetScopes(v []string) *OIDCProviderCreate {
 	_c.mutation.SetScopes(v)
-	return _c
-}
-
-// SetProviderID sets the "provider" edge to the Provider entity by ID.
-func (_c *OIDCProviderCreate) SetProviderID(id int64) *OIDCProviderCreate {
-	_c.mutation.SetProviderID(id)
 	return _c
 }
 
@@ -95,6 +95,9 @@ func (_c *OIDCProviderCreate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *OIDCProviderCreate) check() error {
+	if _, ok := _c.mutation.ProviderID(); !ok {
+		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "OIDCProvider.provider_id"`)}
+	}
 	if _, ok := _c.mutation.IssuerURL(); !ok {
 		return &ValidationError{Name: "issuer_url", err: errors.New(`ent: missing required field "OIDCProvider.issuer_url"`)}
 	}
@@ -188,7 +191,7 @@ func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec)
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.provider_oidc = &nodes[0]
+		_node.ProviderID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

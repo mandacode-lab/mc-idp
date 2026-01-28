@@ -16,6 +16,8 @@ const (
 	FieldID = "id"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
+	// FieldPoolID holds the string denoting the pool_id field in the database.
+	FieldPoolID = "pool_id"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -34,14 +36,14 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "pool" package.
 	PoolInverseTable = "pools"
 	// PoolColumn is the table column denoting the pool relation/edge.
-	PoolColumn = "pool_users"
+	PoolColumn = "pool_id"
 	// ProfileTable is the table that holds the profile relation/edge.
 	ProfileTable = "profiles"
 	// ProfileInverseTable is the table name for the Profile entity.
 	// It exists in this package in order to avoid circular dependency with the "profile" package.
 	ProfileInverseTable = "profiles"
 	// ProfileColumn is the table column denoting the profile relation/edge.
-	ProfileColumn = "user_profile"
+	ProfileColumn = "user_id"
 	// ProvidersTable is the table that holds the providers relation/edge.
 	ProvidersTable = "user_providers"
 	// ProvidersInverseTable is the table name for the UserProvider entity.
@@ -55,25 +57,15 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldSubject,
+	FieldPoolID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
-}
-
-// ForeignKeys holds the SQL foreign-keys that are owned by the "users"
-// table and are not defined as standalone fields in the schema.
-var ForeignKeys = []string{
-	"pool_users",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for i := range ForeignKeys {
-		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -102,6 +94,11 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // BySubject orders the results by the subject field.
 func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
+}
+
+// ByPoolID orders the results by the pool_id field.
+func ByPoolID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPoolID, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

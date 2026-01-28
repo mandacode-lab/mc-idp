@@ -22,6 +22,12 @@ type ClaimDefinitionCreate struct {
 	hooks    []Hook
 }
 
+// SetPoolProviderID sets the "pool_provider_id" field.
+func (_c *ClaimDefinitionCreate) SetPoolProviderID(v int64) *ClaimDefinitionCreate {
+	_c.mutation.SetPoolProviderID(v)
+	return _c
+}
+
 // SetClaimKey sets the "claim_key" field.
 func (_c *ClaimDefinitionCreate) SetClaimKey(v string) *ClaimDefinitionCreate {
 	_c.mutation.SetClaimKey(v)
@@ -82,12 +88,6 @@ func (_c *ClaimDefinitionCreate) SetNillableUpdatedAt(v *time.Time) *ClaimDefini
 	return _c
 }
 
-// SetPoolProviderID sets the "pool_provider" edge to the PoolProvider entity by ID.
-func (_c *ClaimDefinitionCreate) SetPoolProviderID(id int64) *ClaimDefinitionCreate {
-	_c.mutation.SetPoolProviderID(id)
-	return _c
-}
-
 // SetPoolProvider sets the "pool_provider" edge to the PoolProvider entity.
 func (_c *ClaimDefinitionCreate) SetPoolProvider(v *PoolProvider) *ClaimDefinitionCreate {
 	return _c.SetPoolProviderID(v.ID)
@@ -144,6 +144,9 @@ func (_c *ClaimDefinitionCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ClaimDefinitionCreate) check() error {
+	if _, ok := _c.mutation.PoolProviderID(); !ok {
+		return &ValidationError{Name: "pool_provider_id", err: errors.New(`ent: missing required field "ClaimDefinition.pool_provider_id"`)}
+	}
 	if _, ok := _c.mutation.ClaimKey(); !ok {
 		return &ValidationError{Name: "claim_key", err: errors.New(`ent: missing required field "ClaimDefinition.claim_key"`)}
 	}
@@ -244,7 +247,7 @@ func (_c *ClaimDefinitionCreate) createSpec() (*ClaimDefinition, *sqlgraph.Creat
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.pool_provider_claim_definitions = &nodes[0]
+		_node.PoolProviderID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

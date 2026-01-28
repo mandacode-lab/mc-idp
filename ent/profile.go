@@ -32,6 +32,8 @@ type Profile struct {
 	Bio *string `json:"bio,omitempty"`
 	// AvatarURL holds the value of the "avatar_url" field.
 	AvatarURL *string `json:"avatar_url,omitempty"`
+	// UserID holds the value of the "user_id" field.
+	UserID int64 `json:"user_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -39,7 +41,6 @@ type Profile struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ProfileQuery when eager-loading is set.
 	Edges        ProfileEdges `json:"edges"`
-	user_profile *int64
 	selectValues sql.SelectValues
 }
 
@@ -70,14 +71,12 @@ func (*Profile) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case profile.FieldEmailVerified:
 			values[i] = new(sql.NullBool)
-		case profile.FieldID:
+		case profile.FieldID, profile.FieldUserID:
 			values[i] = new(sql.NullInt64)
 		case profile.FieldUsername, profile.FieldEmail, profile.FieldNickname, profile.FieldFullName, profile.FieldBio, profile.FieldAvatarURL:
 			values[i] = new(sql.NullString)
 		case profile.FieldCreatedAt, profile.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case profile.ForeignKeys[0]: // user_profile
-			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -146,6 +145,12 @@ func (_m *Profile) assignValues(columns []string, values []any) error {
 				_m.AvatarURL = new(string)
 				*_m.AvatarURL = value.String
 			}
+		case profile.FieldUserID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field user_id", values[i])
+			} else if value.Valid {
+				_m.UserID = value.Int64
+			}
 		case profile.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -157,13 +162,6 @@ func (_m *Profile) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
-			}
-		case profile.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field user_profile", value)
-			} else if value.Valid {
-				_m.user_profile = new(int64)
-				*_m.user_profile = int64(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -236,6 +234,9 @@ func (_m *Profile) String() string {
 		builder.WriteString("avatar_url=")
 		builder.WriteString(*v)
 	}
+	builder.WriteString(", ")
+	builder.WriteString("user_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserID))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

@@ -559,7 +559,9 @@ func (_q *PoolProviderQuery) loadClaimDefinitions(ctx context.Context, query *Cl
 			init(nodes[i])
 		}
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(claimdefinition.FieldPoolProviderID)
+	}
 	query.Where(predicate.ClaimDefinition(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(entpoolprovider.ClaimDefinitionsColumn), fks...))
 	}))
@@ -568,13 +570,10 @@ func (_q *PoolProviderQuery) loadClaimDefinitions(ctx context.Context, query *Cl
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.pool_provider_claim_definitions
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "pool_provider_claim_definitions" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.PoolProviderID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_provider_claim_definitions" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_provider_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

@@ -18,6 +18,8 @@ type OIDCProvider struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int64 `json:"id,omitempty"`
+	// ProviderID holds the value of the "provider_id" field.
+	ProviderID int64 `json:"provider_id,omitempty"`
 	// IssuerURL holds the value of the "issuer_url" field.
 	IssuerURL string `json:"issuer_url,omitempty"`
 	// ClientID holds the value of the "client_id" field.
@@ -30,9 +32,8 @@ type OIDCProvider struct {
 	Scopes []string `json:"scopes,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OIDCProviderQuery when eager-loading is set.
-	Edges         OIDCProviderEdges `json:"edges"`
-	provider_oidc *int64
-	selectValues  sql.SelectValues
+	Edges        OIDCProviderEdges `json:"edges"`
+	selectValues sql.SelectValues
 }
 
 // OIDCProviderEdges holds the relations/edges for other nodes in the graph.
@@ -62,12 +63,10 @@ func (*OIDCProvider) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case oidcprovider.FieldEncryptedClientSecret, oidcprovider.FieldScopes:
 			values[i] = new([]byte)
-		case oidcprovider.FieldID:
+		case oidcprovider.FieldID, oidcprovider.FieldProviderID:
 			values[i] = new(sql.NullInt64)
 		case oidcprovider.FieldIssuerURL, oidcprovider.FieldClientID, oidcprovider.FieldRedirectURI:
 			values[i] = new(sql.NullString)
-		case oidcprovider.ForeignKeys[0]: // provider_oidc
-			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -89,6 +88,12 @@ func (_m *OIDCProvider) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int64(value.Int64)
+		case oidcprovider.FieldProviderID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
+			} else if value.Valid {
+				_m.ProviderID = value.Int64
+			}
 		case oidcprovider.FieldIssuerURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field issuer_url", values[i])
@@ -120,13 +125,6 @@ func (_m *OIDCProvider) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Scopes); err != nil {
 					return fmt.Errorf("unmarshal field scopes: %w", err)
 				}
-			}
-		case oidcprovider.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field provider_oidc", value)
-			} else if value.Valid {
-				_m.provider_oidc = new(int64)
-				*_m.provider_oidc = int64(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -169,6 +167,9 @@ func (_m *OIDCProvider) String() string {
 	var builder strings.Builder
 	builder.WriteString("OIDCProvider(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("provider_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ProviderID))
+	builder.WriteString(", ")
 	builder.WriteString("issuer_url=")
 	builder.WriteString(_m.IssuerURL)
 	builder.WriteString(", ")
