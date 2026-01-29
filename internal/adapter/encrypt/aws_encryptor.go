@@ -25,14 +25,14 @@ type awsEncryptor struct {
 }
 
 // NewAwsEncryptor creates a new AES-256-GCM encryptor by fetching the key from AWS Secrets Manager.
-func NewAwsEncryptor(ctx context.Context, cfg config.Encryptor) (encryptport.Encryptor, error) {
-	if cfg.AWS.SecretName == "" {
+func NewAwsEncryptor(ctx context.Context, cfg config.AWSEncryptor) (encryptport.Encryptor, error) {
+	if cfg.SecretName == "" {
 		return nil, errors.New("AWS secret name cannot be empty")
 	}
 
 	// Load AWS configuration with default credential chain
 	awsCfg, err := awsconfig.LoadDefaultConfig(context.TODO(),
-		awsconfig.WithRegion(cfg.AWS.Region),
+		awsconfig.WithRegion(cfg.Region),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load AWS configuration: %w", err)
@@ -42,7 +42,7 @@ func NewAwsEncryptor(ctx context.Context, cfg config.Encryptor) (encryptport.Enc
 	client := secretsmanager.NewFromConfig(awsCfg)
 
 	// Fetch the secret value
-	key, err := fetchSecretValue(ctx, client, cfg.AWS.SecretName)
+	key, err := fetchSecretValue(ctx, client, cfg.SecretName)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch secret from AWS: %w", err)
 	}

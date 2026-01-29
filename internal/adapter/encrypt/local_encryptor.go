@@ -21,8 +21,8 @@ type localEncryptor struct {
 }
 
 // NewLocalEncryptor creates a new AES-256-GCM encryptor from encryption config.
-func NewLocalEncryptor(cfg config.Encryptor) (encrypt.Encryptor, error) {
-	key, err := hex.DecodeString(cfg.Local.Key)
+func NewLocalEncryptor(cfg config.LocalEncryptor) (encrypt.Encryptor, error) {
+	key, err := hex.DecodeString(cfg.Key)
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode key: %w", err)
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"time"
@@ -30,6 +31,7 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/component/profile"
 	appcomponenttoken "github.com/mandacode-com/mandacode-idp/internal/component/token"
 	"github.com/mandacode-com/mandacode-idp/internal/component/user"
+	appconfig "github.com/mandacode-com/mandacode-idp/internal/config"
 	redisinfra "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
 	portcrypto "github.com/mandacode-com/mandacode-idp/internal/port/crypto"
 	portencrypt "github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
@@ -125,11 +127,24 @@ func NewEntClient(cfg *Config, logger *zerolog.Logger) (*ent.Client, error) {
 
 // NewEncryptor creates a new encryptor
 func NewEncryptor(cfg *Config, logger *zerolog.Logger) (portencrypt.Encryptor, error) {
-	enc, err := encrypt.NewEncryptor(cfg.Encryptor)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create encryptor: %w", err)
+	switch cfg.Encryptor.Source {
+	case appconfig.EncryptorSourceAWS:
+		logger.Info().Msg("Using AWS Secrets Manager for encryption key")
+		enc, err := encrypt.NewAwsEncryptor(context.Background(), cfg.Encryptor.AWS)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create AWS encryptor: %w", err)
+		}
+		return enc, nil
+	case appconfig.EncryptorSourceLocal:
+		logger.Info().Msg("Using local encryption key")
+		enc, err := encrypt.NewLocalEncryptor(cfg.Encryptor.Local)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create local encryptor: %w", err)
+		}
+		return enc, nil
+	default:
+		return nil, fmt.Errorf("unknown encryptor source: %s", cfg.Encryptor.Source)
 	}
-	return enc, nil
 }
 
 // NewRandomGenerator creates a new random generator
