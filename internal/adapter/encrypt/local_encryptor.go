@@ -15,37 +15,28 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
 )
 
-var (
-	// ErrInvalidKeyLength is returned when the key length is invalid
-	ErrInvalidKeyLength = errors.New("invalid key length: must be 32 bytes (64 hex chars) for AES-256")
-	// ErrInvalidCiphertext is returned when the ciphertext is invalid
-	ErrInvalidCiphertext = errors.New("invalid ciphertext format")
-	// ErrDecryptionFailed is returned when decryption fails
-	ErrDecryptionFailed = errors.New("decryption failed")
-)
-
-// encryptor implements encrypt.Encryptor using AES-256-GCM.
-type encryptor struct {
+// localEncryptor implements encrypt.Encryptor using AES-256-GCM with a local key.
+type localEncryptor struct {
 	key []byte
 }
 
-// NewEncryptor creates a new AES-256-GCM encryptor from encryption config.
-func NewEncryptor(cfg config.Encryptor) (encrypt.Encryptor, error) {
-	key, err := hex.DecodeString(cfg.Key)
+// NewLocalEncryptor creates a new AES-256-GCM encryptor from encryption config.
+func NewLocalEncryptor(cfg config.Encryptor) (encrypt.Encryptor, error) {
+	key, err := hex.DecodeString(cfg.Local.Key)
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode key: %w", err)
 	}
 
 	if len(key) != 32 {
-		return nil, ErrInvalidKeyLength
+		return nil, errors.New("invalid key length: must be 32 bytes (64 hex chars) for AES-256")
 	}
 
-	return &encryptor{key: key}, nil
+	return &localEncryptor{key: key}, nil
 }
 
 // Encrypt encrypts the given plaintext using AES-256-GCM.
 // Returns base64-encoded ciphertext (nonce + ciphertext + tag).
-func (e *encryptor) Encrypt(plainText *domain.SecureBytes) ([]byte, error) {
+func (e *localEncryptor) Encrypt(plainText *domain.SecureBytes) ([]byte, error) {
 	if plainText == nil {
 		return nil, errors.New("plaintext cannot be nil")
 	}
@@ -82,16 +73,16 @@ func (e *encryptor) Encrypt(plainText *domain.SecureBytes) ([]byte, error) {
 
 // Decrypt decrypts the given ciphertext using AES-256-GCM.
 // Expects base64-encoded ciphertext (nonce + ciphertext + tag).
-func (e *encryptor) Decrypt(cipherText []byte) (*domain.SecureBytes, error) {
+func (e *localEncryptor) Decrypt(cipherText []byte) (*domain.SecureBytes, error) {
 	if len(cipherText) == 0 {
-		return nil, ErrInvalidCiphertext
+		return nil, errors.New("invalid ciphertext format")
 	}
 
 	// Decode from base64
 	ciphertext := make([]byte, base64.StdEncoding.DecodedLen(len(cipherText)))
 	n, err := base64.StdEncoding.Decode(ciphertext, cipherText)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrInvalidCiphertext, err)
+		return nil, fmt.Errorf("failed to decode ciphertext: %w", err)
 	}
 	ciphertext = ciphertext[:n]
 
@@ -107,7 +98,7 @@ func (e *encryptor) Decrypt(cipherText []byte) (*domain.SecureBytes, error) {
 
 	nonceSize := gcm.NonceSize()
 	if len(ciphertext) < nonceSize {
-		return nil, ErrInvalidCiphertext
+		return nil, errors.New("invalid ciphertext format")
 	}
 
 	nonce := ciphertext[:nonceSize]
@@ -115,7 +106,7 @@ func (e *encryptor) Decrypt(cipherText []byte) (*domain.SecureBytes, error) {
 
 	plaintext, err := gcm.Open(nil, nonce, ciphertext, nil)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrDecryptionFailed, err)
+		return nil, fmt.Errorf("failed to decrypt ciphertext: %w", err)
 	}
 
 	return domain.NewSecureBytes(plaintext), nil
