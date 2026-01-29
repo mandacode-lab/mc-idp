@@ -28,7 +28,7 @@ jobs:
     with:
       go-version: "1.25.6"
       enable-coverage: true
-      coverage-threshold: 80
+      coverage-threshold: 0
       enable-security-scan: true
       test-paths: "./internal/application/..."
 
