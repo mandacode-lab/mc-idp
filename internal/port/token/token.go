@@ -28,5 +28,5 @@ type TokenIssuer interface {
 }
 
 type TokenVerifier interface {
-	Verify(ctx context.Context, tokenString string, key VerificationKey) (token.TokenClaims, error)
+	Verify(ctx context.Context, tokenType token.TokenType, key VerificationKey, token string) (token.TokenClaims, error)
 }
