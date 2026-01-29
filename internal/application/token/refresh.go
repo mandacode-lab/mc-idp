@@ -92,7 +92,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 
 	// Verify token and extract claims
-	claims, err := s.tokenVerifier.Verify(ctx, cmd.RefreshToken, verificationKey)
+	claims, err := s.tokenVerifier.Verify(ctx, token.TokenTypeRefresh, verificationKey, cmd.RefreshToken)
 	if err != nil {
 		return nil, merr.New(merr.ErrUnauthorized, "invalid refresh token signature", err)
 	}
