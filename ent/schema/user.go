@@ -18,11 +18,14 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("id").
+			Unique().
+			Immutable(),
 		field.String("subject").
 			NotEmpty().
 			Immutable().
 			Unique(),
-		field.Int64("pool_id").
+		field.Int("pool_id").
 			Immutable(),
 		field.Time("created_at").
 			Default(time.Now),

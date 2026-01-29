@@ -18,9 +18,12 @@ type PoolProvider struct {
 // Fields of the PoolProvider.
 func (PoolProvider) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("pool_id").
+		field.Int("id").
+			Unique().
 			Immutable(),
-		field.Int64("provider_id").
+		field.Int("pool_id").
+			Immutable(),
+		field.Int("provider_id").
 			Immutable(),
 		field.Bool("enabled").
 			Default(true),

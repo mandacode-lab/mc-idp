@@ -18,7 +18,7 @@ import (
 type AppClient struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// ClientID holds the value of the "client_id" field.
 	ClientID string `json:"client_id,omitempty"`
 	// encrypted client secret
@@ -28,7 +28,7 @@ type AppClient struct {
 	// Audiences holds the value of the "audiences" field.
 	Audiences []string `json:"audiences,omitempty"`
 	// PoolID holds the value of the "pool_id" field.
-	PoolID int64 `json:"pool_id,omitempty"`
+	PoolID int `json:"pool_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -92,7 +92,7 @@ func (_m *AppClient) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
 		case appclient.FieldClientID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field client_id", values[i])
@@ -123,7 +123,7 @@ func (_m *AppClient) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
 			} else if value.Valid {
-				_m.PoolID = value.Int64
+				_m.PoolID = int(value.Int64)
 			}
 		case appclient.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

@@ -18,9 +18,9 @@ import (
 type ClaimDefinition struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// PoolProviderID holds the value of the "pool_provider_id" field.
-	PoolProviderID int64 `json:"pool_provider_id,omitempty"`
+	PoolProviderID int `json:"pool_provider_id,omitempty"`
 	// ClaimKey holds the value of the "claim_key" field.
 	ClaimKey string `json:"claim_key,omitempty"`
 	// ClaimTarget holds the value of the "claim_target" field.
@@ -92,12 +92,12 @@ func (_m *ClaimDefinition) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
 		case claimdefinition.FieldPoolProviderID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_provider_id", values[i])
 			} else if value.Valid {
-				_m.PoolProviderID = value.Int64
+				_m.PoolProviderID = int(value.Int64)
 			}
 		case claimdefinition.FieldClaimKey:
 			if value, ok := values[i].(*sql.NullString); !ok {

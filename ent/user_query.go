@@ -490,8 +490,8 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 }
 
 func (_q *UserQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*User, init func(*User), assign func(*User, *Pool)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*User)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*User)
 	for i := range nodes {
 		fk := nodes[i].PoolID
 		if _, ok := nodeids[fk]; !ok {

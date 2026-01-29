@@ -46,7 +46,7 @@ func (_c *AppClientCreate) SetAudiences(v []string) *AppClientCreate {
 }
 
 // SetPoolID sets the "pool_id" field.
-func (_c *AppClientCreate) SetPoolID(v int64) *AppClientCreate {
+func (_c *AppClientCreate) SetPoolID(v int) *AppClientCreate {
 	_c.mutation.SetPoolID(v)
 	return _c
 }
@@ -76,6 +76,12 @@ func (_c *AppClientCreate) SetNillableUpdatedAt(v *time.Time) *AppClientCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
+	return _c
+}
+
+// SetID sets the "id" field.
+func (_c *AppClientCreate) SetID(v int) *AppClientCreate {
+	_c.mutation.SetID(v)
 	return _c
 }
 
@@ -179,8 +185,10 @@ func (_c *AppClientCreate) sqlSave(ctx context.Context) (*AppClient, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -189,8 +197,12 @@ func (_c *AppClientCreate) sqlSave(ctx context.Context) (*AppClient, error) {
 func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 	var (
 		_node = &AppClient{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.ClientID(); ok {
 		_spec.SetField(appclient.FieldClientID, field.TypeString, value)
 		_node.ClientID = value
@@ -223,7 +235,7 @@ func (_c *AppClientCreate) createSpec() (*AppClient, *sqlgraph.CreateSpec) {
 			Columns: []string{appclient.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -280,9 +292,9 @@ func (_c *AppClientCreateBulk) Save(ctx context.Context) ([]*AppClient, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

@@ -60,15 +60,21 @@ func (_c *SigningKeyCreate) SetNillableCreatedAt(v *time.Time) *SigningKeyCreate
 	return _c
 }
 
+// SetID sets the "id" field.
+func (_c *SigningKeyCreate) SetID(v int) *SigningKeyCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
-func (_c *SigningKeyCreate) AddTokenPolicyIDs(ids ...int64) *SigningKeyCreate {
+func (_c *SigningKeyCreate) AddTokenPolicyIDs(ids ...int) *SigningKeyCreate {
 	_c.mutation.AddTokenPolicyIDs(ids...)
 	return _c
 }
 
 // AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
 func (_c *SigningKeyCreate) AddTokenPolicies(v ...*TokenPolicy) *SigningKeyCreate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -154,8 +160,10 @@ func (_c *SigningKeyCreate) sqlSave(ctx context.Context) (*SigningKey, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -164,8 +172,12 @@ func (_c *SigningKeyCreate) sqlSave(ctx context.Context) (*SigningKey, error) {
 func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 	var (
 		_node = &SigningKey{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(entsigningkey.Table, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(entsigningkey.Table, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.KeyID(); ok {
 		_spec.SetField(entsigningkey.FieldKeyID, field.TypeString, value)
 		_node.KeyID = value
@@ -194,7 +206,7 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -250,9 +262,9 @@ func (_c *SigningKeyCreateBulk) Save(ctx context.Context) ([]*SigningKey, error)
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

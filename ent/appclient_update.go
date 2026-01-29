@@ -139,7 +139,7 @@ func (_u *AppClientUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -310,7 +310,7 @@ func (_u *AppClientUpdateOne) sqlSave(ctx context.Context) (_node *AppClient, er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(appclient.Table, appclient.Columns, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "AppClient.id" for update`)}

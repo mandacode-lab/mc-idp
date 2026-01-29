@@ -17,7 +17,10 @@ type ClaimDefinition struct {
 // Fields of the ClaimDefinition.
 func (ClaimDefinition) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("pool_provider_id").
+		field.Int("id").
+			Unique().
+			Immutable(),
+		field.Int("pool_provider_id").
 			Immutable(),
 		field.String("claim_key").
 			NotEmpty(),

@@ -84,15 +84,21 @@ func (_c *ProviderCreate) SetNillableUpdatedAt(v *time.Time) *ProviderCreate {
 	return _c
 }
 
+// SetID sets the "id" field.
+func (_c *ProviderCreate) SetID(v int) *ProviderCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
 // AddPoolProviderIDs adds the "pool_providers" edge to the PoolProvider entity by IDs.
-func (_c *ProviderCreate) AddPoolProviderIDs(ids ...int64) *ProviderCreate {
+func (_c *ProviderCreate) AddPoolProviderIDs(ids ...int) *ProviderCreate {
 	_c.mutation.AddPoolProviderIDs(ids...)
 	return _c
 }
 
 // AddPoolProviders adds the "pool_providers" edges to the PoolProvider entity.
 func (_c *ProviderCreate) AddPoolProviders(v ...*PoolProvider) *ProviderCreate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -100,13 +106,13 @@ func (_c *ProviderCreate) AddPoolProviders(v ...*PoolProvider) *ProviderCreate {
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by ID.
-func (_c *ProviderCreate) SetOidcID(id int64) *ProviderCreate {
+func (_c *ProviderCreate) SetOidcID(id int) *ProviderCreate {
 	_c.mutation.SetOidcID(id)
 	return _c
 }
 
 // SetNillableOidcID sets the "oidc" edge to the OIDCProvider entity by ID if the given value is not nil.
-func (_c *ProviderCreate) SetNillableOidcID(id *int64) *ProviderCreate {
+func (_c *ProviderCreate) SetNillableOidcID(id *int) *ProviderCreate {
 	if id != nil {
 		_c = _c.SetOidcID(*id)
 	}
@@ -231,8 +237,10 @@ func (_c *ProviderCreate) sqlSave(ctx context.Context) (*Provider, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -241,8 +249,12 @@ func (_c *ProviderCreate) sqlSave(ctx context.Context) (*Provider, error) {
 func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Provider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(entprovider.Table, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(entprovider.Table, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.ProviderID(); ok {
 		_spec.SetField(entprovider.FieldProviderID, field.TypeString, value)
 		_node.ProviderID = value
@@ -275,7 +287,7 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -291,7 +303,7 @@ func (_c *ProviderCreate) createSpec() (*Provider, *sqlgraph.CreateSpec) {
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -363,9 +375,9 @@ func (_c *ProviderCreateBulk) Save(ctx context.Context) ([]*Provider, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

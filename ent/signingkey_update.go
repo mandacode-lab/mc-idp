@@ -77,14 +77,14 @@ func (_u *SigningKeyUpdate) SetNillableCreatedAt(v *time.Time) *SigningKeyUpdate
 }
 
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
-func (_u *SigningKeyUpdate) AddTokenPolicyIDs(ids ...int64) *SigningKeyUpdate {
+func (_u *SigningKeyUpdate) AddTokenPolicyIDs(ids ...int) *SigningKeyUpdate {
 	_u.mutation.AddTokenPolicyIDs(ids...)
 	return _u
 }
 
 // AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
 func (_u *SigningKeyUpdate) AddTokenPolicies(v ...*TokenPolicy) *SigningKeyUpdate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -103,14 +103,14 @@ func (_u *SigningKeyUpdate) ClearTokenPolicies() *SigningKeyUpdate {
 }
 
 // RemoveTokenPolicyIDs removes the "tokenPolicies" edge to TokenPolicy entities by IDs.
-func (_u *SigningKeyUpdate) RemoveTokenPolicyIDs(ids ...int64) *SigningKeyUpdate {
+func (_u *SigningKeyUpdate) RemoveTokenPolicyIDs(ids ...int) *SigningKeyUpdate {
 	_u.mutation.RemoveTokenPolicyIDs(ids...)
 	return _u
 }
 
 // RemoveTokenPolicies removes "tokenPolicies" edges to TokenPolicy entities.
 func (_u *SigningKeyUpdate) RemoveTokenPolicies(v ...*TokenPolicy) *SigningKeyUpdate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -158,7 +158,7 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(entsigningkey.Table, entsigningkey.Columns, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entsigningkey.Table, entsigningkey.Columns, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -189,7 +189,7 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -202,7 +202,7 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -218,7 +218,7 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -293,14 +293,14 @@ func (_u *SigningKeyUpdateOne) SetNillableCreatedAt(v *time.Time) *SigningKeyUpd
 }
 
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
-func (_u *SigningKeyUpdateOne) AddTokenPolicyIDs(ids ...int64) *SigningKeyUpdateOne {
+func (_u *SigningKeyUpdateOne) AddTokenPolicyIDs(ids ...int) *SigningKeyUpdateOne {
 	_u.mutation.AddTokenPolicyIDs(ids...)
 	return _u
 }
 
 // AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
 func (_u *SigningKeyUpdateOne) AddTokenPolicies(v ...*TokenPolicy) *SigningKeyUpdateOne {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -319,14 +319,14 @@ func (_u *SigningKeyUpdateOne) ClearTokenPolicies() *SigningKeyUpdateOne {
 }
 
 // RemoveTokenPolicyIDs removes the "tokenPolicies" edge to TokenPolicy entities by IDs.
-func (_u *SigningKeyUpdateOne) RemoveTokenPolicyIDs(ids ...int64) *SigningKeyUpdateOne {
+func (_u *SigningKeyUpdateOne) RemoveTokenPolicyIDs(ids ...int) *SigningKeyUpdateOne {
 	_u.mutation.RemoveTokenPolicyIDs(ids...)
 	return _u
 }
 
 // RemoveTokenPolicies removes "tokenPolicies" edges to TokenPolicy entities.
 func (_u *SigningKeyUpdateOne) RemoveTokenPolicies(v ...*TokenPolicy) *SigningKeyUpdateOne {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -387,7 +387,7 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(entsigningkey.Table, entsigningkey.Columns, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entsigningkey.Table, entsigningkey.Columns, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "SigningKey.id" for update`)}
@@ -435,7 +435,7 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -448,7 +448,7 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -464,7 +464,7 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 			Columns: []string{entsigningkey.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

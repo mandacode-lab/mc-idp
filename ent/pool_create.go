@@ -92,15 +92,21 @@ func (_c *PoolCreate) SetNillableUpdatedAt(v *time.Time) *PoolCreate {
 	return _c
 }
 
+// SetID sets the "id" field.
+func (_c *PoolCreate) SetID(v int) *PoolCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
 // AddProviderIDs adds the "providers" edge to the PoolProvider entity by IDs.
-func (_c *PoolCreate) AddProviderIDs(ids ...int64) *PoolCreate {
+func (_c *PoolCreate) AddProviderIDs(ids ...int) *PoolCreate {
 	_c.mutation.AddProviderIDs(ids...)
 	return _c
 }
 
 // AddProviders adds the "providers" edges to the PoolProvider entity.
 func (_c *PoolCreate) AddProviders(v ...*PoolProvider) *PoolCreate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -108,14 +114,14 @@ func (_c *PoolCreate) AddProviders(v ...*PoolProvider) *PoolCreate {
 }
 
 // AddClientIDs adds the "clients" edge to the AppClient entity by IDs.
-func (_c *PoolCreate) AddClientIDs(ids ...int64) *PoolCreate {
+func (_c *PoolCreate) AddClientIDs(ids ...int) *PoolCreate {
 	_c.mutation.AddClientIDs(ids...)
 	return _c
 }
 
 // AddClients adds the "clients" edges to the AppClient entity.
 func (_c *PoolCreate) AddClients(v ...*AppClient) *PoolCreate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -138,14 +144,14 @@ func (_c *PoolCreate) AddUsers(v ...*User) *PoolCreate {
 }
 
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by IDs.
-func (_c *PoolCreate) AddTokenPolicyIDs(ids ...int64) *PoolCreate {
+func (_c *PoolCreate) AddTokenPolicyIDs(ids ...int) *PoolCreate {
 	_c.mutation.AddTokenPolicyIDs(ids...)
 	return _c
 }
 
 // AddTokenPolicies adds the "tokenPolicies" edges to the TokenPolicy entity.
 func (_c *PoolCreate) AddTokenPolicies(v ...*TokenPolicy) *PoolCreate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -235,8 +241,10 @@ func (_c *PoolCreate) sqlSave(ctx context.Context) (*Pool, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -245,8 +253,12 @@ func (_c *PoolCreate) sqlSave(ctx context.Context) (*Pool, error) {
 func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Pool{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(pool.Table, sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(pool.Table, sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.PoolID(); ok {
 		_spec.SetField(pool.FieldPoolID, field.TypeString, value)
 		_node.PoolID = value
@@ -279,7 +291,7 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 			Columns: []string{pool.ProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -295,7 +307,7 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 			Columns: []string{pool.ClientsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -327,7 +339,7 @@ func (_c *PoolCreate) createSpec() (*Pool, *sqlgraph.CreateSpec) {
 			Columns: []string{pool.TokenPoliciesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -383,9 +395,9 @@ func (_c *PoolCreateBulk) Save(ctx context.Context) ([]*Pool, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

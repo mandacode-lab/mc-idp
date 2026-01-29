@@ -17,9 +17,9 @@ import (
 type OIDCProvider struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
-	ProviderID int64 `json:"provider_id,omitempty"`
+	ProviderID int `json:"provider_id,omitempty"`
 	// IssuerURL holds the value of the "issuer_url" field.
 	IssuerURL string `json:"issuer_url,omitempty"`
 	// ClientID holds the value of the "client_id" field.
@@ -87,12 +87,12 @@ func (_m *OIDCProvider) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
 		case oidcprovider.FieldProviderID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
-				_m.ProviderID = value.Int64
+				_m.ProviderID = int(value.Int64)
 			}
 		case oidcprovider.FieldIssuerURL:
 			if value, ok := values[i].(*sql.NullString); !ok {

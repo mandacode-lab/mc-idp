@@ -80,14 +80,14 @@ func (_u *ProviderUpdate) SetUpdatedAt(v time.Time) *ProviderUpdate {
 }
 
 // AddPoolProviderIDs adds the "pool_providers" edge to the PoolProvider entity by IDs.
-func (_u *ProviderUpdate) AddPoolProviderIDs(ids ...int64) *ProviderUpdate {
+func (_u *ProviderUpdate) AddPoolProviderIDs(ids ...int) *ProviderUpdate {
 	_u.mutation.AddPoolProviderIDs(ids...)
 	return _u
 }
 
 // AddPoolProviders adds the "pool_providers" edges to the PoolProvider entity.
 func (_u *ProviderUpdate) AddPoolProviders(v ...*PoolProvider) *ProviderUpdate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -95,13 +95,13 @@ func (_u *ProviderUpdate) AddPoolProviders(v ...*PoolProvider) *ProviderUpdate {
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by ID.
-func (_u *ProviderUpdate) SetOidcID(id int64) *ProviderUpdate {
+func (_u *ProviderUpdate) SetOidcID(id int) *ProviderUpdate {
 	_u.mutation.SetOidcID(id)
 	return _u
 }
 
 // SetNillableOidcID sets the "oidc" edge to the OIDCProvider entity by ID if the given value is not nil.
-func (_u *ProviderUpdate) SetNillableOidcID(id *int64) *ProviderUpdate {
+func (_u *ProviderUpdate) SetNillableOidcID(id *int) *ProviderUpdate {
 	if id != nil {
 		_u = _u.SetOidcID(*id)
 	}
@@ -140,14 +140,14 @@ func (_u *ProviderUpdate) ClearPoolProviders() *ProviderUpdate {
 }
 
 // RemovePoolProviderIDs removes the "pool_providers" edge to PoolProvider entities by IDs.
-func (_u *ProviderUpdate) RemovePoolProviderIDs(ids ...int64) *ProviderUpdate {
+func (_u *ProviderUpdate) RemovePoolProviderIDs(ids ...int) *ProviderUpdate {
 	_u.mutation.RemovePoolProviderIDs(ids...)
 	return _u
 }
 
 // RemovePoolProviders removes "pool_providers" edges to PoolProvider entities.
 func (_u *ProviderUpdate) RemovePoolProviders(v ...*PoolProvider) *ProviderUpdate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -231,7 +231,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(entprovider.Table, entprovider.Columns, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entprovider.Table, entprovider.Columns, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -259,7 +259,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -272,7 +272,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -288,7 +288,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -304,7 +304,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -317,7 +317,7 @@ func (_u *ProviderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -439,14 +439,14 @@ func (_u *ProviderUpdateOne) SetUpdatedAt(v time.Time) *ProviderUpdateOne {
 }
 
 // AddPoolProviderIDs adds the "pool_providers" edge to the PoolProvider entity by IDs.
-func (_u *ProviderUpdateOne) AddPoolProviderIDs(ids ...int64) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) AddPoolProviderIDs(ids ...int) *ProviderUpdateOne {
 	_u.mutation.AddPoolProviderIDs(ids...)
 	return _u
 }
 
 // AddPoolProviders adds the "pool_providers" edges to the PoolProvider entity.
 func (_u *ProviderUpdateOne) AddPoolProviders(v ...*PoolProvider) *ProviderUpdateOne {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -454,13 +454,13 @@ func (_u *ProviderUpdateOne) AddPoolProviders(v ...*PoolProvider) *ProviderUpdat
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by ID.
-func (_u *ProviderUpdateOne) SetOidcID(id int64) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) SetOidcID(id int) *ProviderUpdateOne {
 	_u.mutation.SetOidcID(id)
 	return _u
 }
 
 // SetNillableOidcID sets the "oidc" edge to the OIDCProvider entity by ID if the given value is not nil.
-func (_u *ProviderUpdateOne) SetNillableOidcID(id *int64) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) SetNillableOidcID(id *int) *ProviderUpdateOne {
 	if id != nil {
 		_u = _u.SetOidcID(*id)
 	}
@@ -499,14 +499,14 @@ func (_u *ProviderUpdateOne) ClearPoolProviders() *ProviderUpdateOne {
 }
 
 // RemovePoolProviderIDs removes the "pool_providers" edge to PoolProvider entities by IDs.
-func (_u *ProviderUpdateOne) RemovePoolProviderIDs(ids ...int64) *ProviderUpdateOne {
+func (_u *ProviderUpdateOne) RemovePoolProviderIDs(ids ...int) *ProviderUpdateOne {
 	_u.mutation.RemovePoolProviderIDs(ids...)
 	return _u
 }
 
 // RemovePoolProviders removes "pool_providers" edges to PoolProvider entities.
 func (_u *ProviderUpdateOne) RemovePoolProviders(v ...*PoolProvider) *ProviderUpdateOne {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -603,7 +603,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(entprovider.Table, entprovider.Columns, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entprovider.Table, entprovider.Columns, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Provider.id" for update`)}
@@ -648,7 +648,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -661,7 +661,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -677,7 +677,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.PoolProvidersColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -693,7 +693,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -706,7 +706,7 @@ func (_u *ProviderUpdateOne) sqlSave(ctx context.Context) (_node *Provider, err 
 			Columns: []string{entprovider.OidcColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

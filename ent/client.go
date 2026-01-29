@@ -348,7 +348,7 @@ func (c *AppClientClient) UpdateOne(_m *AppClient) *AppClientUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AppClientClient) UpdateOneID(id int64) *AppClientUpdateOne {
+func (c *AppClientClient) UpdateOneID(id int) *AppClientUpdateOne {
 	mutation := newAppClientMutation(c.config, OpUpdateOne, withAppClientID(id))
 	return &AppClientUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -365,7 +365,7 @@ func (c *AppClientClient) DeleteOne(_m *AppClient) *AppClientDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AppClientClient) DeleteOneID(id int64) *AppClientDeleteOne {
+func (c *AppClientClient) DeleteOneID(id int) *AppClientDeleteOne {
 	builder := c.Delete().Where(appclient.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -382,12 +382,12 @@ func (c *AppClientClient) Query() *AppClientQuery {
 }
 
 // Get returns a AppClient entity by its id.
-func (c *AppClientClient) Get(ctx context.Context, id int64) (*AppClient, error) {
+func (c *AppClientClient) Get(ctx context.Context, id int) (*AppClient, error) {
 	return c.Query().Where(appclient.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AppClientClient) GetX(ctx context.Context, id int64) *AppClient {
+func (c *AppClientClient) GetX(ctx context.Context, id int) *AppClient {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -497,7 +497,7 @@ func (c *ClaimDefinitionClient) UpdateOne(_m *ClaimDefinition) *ClaimDefinitionU
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *ClaimDefinitionClient) UpdateOneID(id int64) *ClaimDefinitionUpdateOne {
+func (c *ClaimDefinitionClient) UpdateOneID(id int) *ClaimDefinitionUpdateOne {
 	mutation := newClaimDefinitionMutation(c.config, OpUpdateOne, withClaimDefinitionID(id))
 	return &ClaimDefinitionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -514,7 +514,7 @@ func (c *ClaimDefinitionClient) DeleteOne(_m *ClaimDefinition) *ClaimDefinitionD
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *ClaimDefinitionClient) DeleteOneID(id int64) *ClaimDefinitionDeleteOne {
+func (c *ClaimDefinitionClient) DeleteOneID(id int) *ClaimDefinitionDeleteOne {
 	builder := c.Delete().Where(claimdefinition.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -531,12 +531,12 @@ func (c *ClaimDefinitionClient) Query() *ClaimDefinitionQuery {
 }
 
 // Get returns a ClaimDefinition entity by its id.
-func (c *ClaimDefinitionClient) Get(ctx context.Context, id int64) (*ClaimDefinition, error) {
+func (c *ClaimDefinitionClient) Get(ctx context.Context, id int) (*ClaimDefinition, error) {
 	return c.Query().Where(claimdefinition.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *ClaimDefinitionClient) GetX(ctx context.Context, id int64) *ClaimDefinition {
+func (c *ClaimDefinitionClient) GetX(ctx context.Context, id int) *ClaimDefinition {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -646,7 +646,7 @@ func (c *OIDCProviderClient) UpdateOne(_m *OIDCProvider) *OIDCProviderUpdateOne 
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *OIDCProviderClient) UpdateOneID(id int64) *OIDCProviderUpdateOne {
+func (c *OIDCProviderClient) UpdateOneID(id int) *OIDCProviderUpdateOne {
 	mutation := newOIDCProviderMutation(c.config, OpUpdateOne, withOIDCProviderID(id))
 	return &OIDCProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -663,7 +663,7 @@ func (c *OIDCProviderClient) DeleteOne(_m *OIDCProvider) *OIDCProviderDeleteOne 
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *OIDCProviderClient) DeleteOneID(id int64) *OIDCProviderDeleteOne {
+func (c *OIDCProviderClient) DeleteOneID(id int) *OIDCProviderDeleteOne {
 	builder := c.Delete().Where(oidcprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -680,12 +680,12 @@ func (c *OIDCProviderClient) Query() *OIDCProviderQuery {
 }
 
 // Get returns a OIDCProvider entity by its id.
-func (c *OIDCProviderClient) Get(ctx context.Context, id int64) (*OIDCProvider, error) {
+func (c *OIDCProviderClient) Get(ctx context.Context, id int) (*OIDCProvider, error) {
 	return c.Query().Where(oidcprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *OIDCProviderClient) GetX(ctx context.Context, id int64) *OIDCProvider {
+func (c *OIDCProviderClient) GetX(ctx context.Context, id int) *OIDCProvider {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -795,7 +795,7 @@ func (c *PoolClient) UpdateOne(_m *Pool) *PoolUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *PoolClient) UpdateOneID(id int64) *PoolUpdateOne {
+func (c *PoolClient) UpdateOneID(id int) *PoolUpdateOne {
 	mutation := newPoolMutation(c.config, OpUpdateOne, withPoolID(id))
 	return &PoolUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -812,7 +812,7 @@ func (c *PoolClient) DeleteOne(_m *Pool) *PoolDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PoolClient) DeleteOneID(id int64) *PoolDeleteOne {
+func (c *PoolClient) DeleteOneID(id int) *PoolDeleteOne {
 	builder := c.Delete().Where(pool.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -829,12 +829,12 @@ func (c *PoolClient) Query() *PoolQuery {
 }
 
 // Get returns a Pool entity by its id.
-func (c *PoolClient) Get(ctx context.Context, id int64) (*Pool, error) {
+func (c *PoolClient) Get(ctx context.Context, id int) (*Pool, error) {
 	return c.Query().Where(pool.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *PoolClient) GetX(ctx context.Context, id int64) *Pool {
+func (c *PoolClient) GetX(ctx context.Context, id int) *Pool {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -992,7 +992,7 @@ func (c *PoolProviderClient) UpdateOne(_m *PoolProvider) *PoolProviderUpdateOne 
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *PoolProviderClient) UpdateOneID(id int64) *PoolProviderUpdateOne {
+func (c *PoolProviderClient) UpdateOneID(id int) *PoolProviderUpdateOne {
 	mutation := newPoolProviderMutation(c.config, OpUpdateOne, withPoolProviderID(id))
 	return &PoolProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1009,7 +1009,7 @@ func (c *PoolProviderClient) DeleteOne(_m *PoolProvider) *PoolProviderDeleteOne 
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *PoolProviderClient) DeleteOneID(id int64) *PoolProviderDeleteOne {
+func (c *PoolProviderClient) DeleteOneID(id int) *PoolProviderDeleteOne {
 	builder := c.Delete().Where(entpoolprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1026,12 +1026,12 @@ func (c *PoolProviderClient) Query() *PoolProviderQuery {
 }
 
 // Get returns a PoolProvider entity by its id.
-func (c *PoolProviderClient) Get(ctx context.Context, id int64) (*PoolProvider, error) {
+func (c *PoolProviderClient) Get(ctx context.Context, id int) (*PoolProvider, error) {
 	return c.Query().Where(entpoolprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *PoolProviderClient) GetX(ctx context.Context, id int64) *PoolProvider {
+func (c *PoolProviderClient) GetX(ctx context.Context, id int) *PoolProvider {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1322,7 +1322,7 @@ func (c *ProviderClient) UpdateOne(_m *Provider) *ProviderUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *ProviderClient) UpdateOneID(id int64) *ProviderUpdateOne {
+func (c *ProviderClient) UpdateOneID(id int) *ProviderUpdateOne {
 	mutation := newProviderMutation(c.config, OpUpdateOne, withProviderID(id))
 	return &ProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1339,7 +1339,7 @@ func (c *ProviderClient) DeleteOne(_m *Provider) *ProviderDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *ProviderClient) DeleteOneID(id int64) *ProviderDeleteOne {
+func (c *ProviderClient) DeleteOneID(id int) *ProviderDeleteOne {
 	builder := c.Delete().Where(entprovider.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1356,12 +1356,12 @@ func (c *ProviderClient) Query() *ProviderQuery {
 }
 
 // Get returns a Provider entity by its id.
-func (c *ProviderClient) Get(ctx context.Context, id int64) (*Provider, error) {
+func (c *ProviderClient) Get(ctx context.Context, id int) (*Provider, error) {
 	return c.Query().Where(entprovider.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *ProviderClient) GetX(ctx context.Context, id int64) *Provider {
+func (c *ProviderClient) GetX(ctx context.Context, id int) *Provider {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1503,7 +1503,7 @@ func (c *SigningKeyClient) UpdateOne(_m *SigningKey) *SigningKeyUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *SigningKeyClient) UpdateOneID(id int64) *SigningKeyUpdateOne {
+func (c *SigningKeyClient) UpdateOneID(id int) *SigningKeyUpdateOne {
 	mutation := newSigningKeyMutation(c.config, OpUpdateOne, withSigningKeyID(id))
 	return &SigningKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1520,7 +1520,7 @@ func (c *SigningKeyClient) DeleteOne(_m *SigningKey) *SigningKeyDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *SigningKeyClient) DeleteOneID(id int64) *SigningKeyDeleteOne {
+func (c *SigningKeyClient) DeleteOneID(id int) *SigningKeyDeleteOne {
 	builder := c.Delete().Where(entsigningkey.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1537,12 +1537,12 @@ func (c *SigningKeyClient) Query() *SigningKeyQuery {
 }
 
 // Get returns a SigningKey entity by its id.
-func (c *SigningKeyClient) Get(ctx context.Context, id int64) (*SigningKey, error) {
+func (c *SigningKeyClient) Get(ctx context.Context, id int) (*SigningKey, error) {
 	return c.Query().Where(entsigningkey.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *SigningKeyClient) GetX(ctx context.Context, id int64) *SigningKey {
+func (c *SigningKeyClient) GetX(ctx context.Context, id int) *SigningKey {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1652,7 +1652,7 @@ func (c *TokenPolicyClient) UpdateOne(_m *TokenPolicy) *TokenPolicyUpdateOne {
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *TokenPolicyClient) UpdateOneID(id int64) *TokenPolicyUpdateOne {
+func (c *TokenPolicyClient) UpdateOneID(id int) *TokenPolicyUpdateOne {
 	mutation := newTokenPolicyMutation(c.config, OpUpdateOne, withTokenPolicyID(id))
 	return &TokenPolicyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
@@ -1669,7 +1669,7 @@ func (c *TokenPolicyClient) DeleteOne(_m *TokenPolicy) *TokenPolicyDeleteOne {
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *TokenPolicyClient) DeleteOneID(id int64) *TokenPolicyDeleteOne {
+func (c *TokenPolicyClient) DeleteOneID(id int) *TokenPolicyDeleteOne {
 	builder := c.Delete().Where(enttokenpolicy.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
@@ -1686,12 +1686,12 @@ func (c *TokenPolicyClient) Query() *TokenPolicyQuery {
 }
 
 // Get returns a TokenPolicy entity by its id.
-func (c *TokenPolicyClient) Get(ctx context.Context, id int64) (*TokenPolicy, error) {
+func (c *TokenPolicyClient) Get(ctx context.Context, id int) (*TokenPolicy, error) {
 	return c.Query().Where(enttokenpolicy.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *TokenPolicyClient) GetX(ctx context.Context, id int64) *TokenPolicy {
+func (c *TokenPolicyClient) GetX(ctx context.Context, id int) *TokenPolicy {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)

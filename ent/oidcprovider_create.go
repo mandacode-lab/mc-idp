@@ -21,7 +21,7 @@ type OIDCProviderCreate struct {
 }
 
 // SetProviderID sets the "provider_id" field.
-func (_c *OIDCProviderCreate) SetProviderID(v int64) *OIDCProviderCreate {
+func (_c *OIDCProviderCreate) SetProviderID(v int) *OIDCProviderCreate {
 	_c.mutation.SetProviderID(v)
 	return _c
 }
@@ -53,6 +53,12 @@ func (_c *OIDCProviderCreate) SetRedirectURI(v string) *OIDCProviderCreate {
 // SetScopes sets the "scopes" field.
 func (_c *OIDCProviderCreate) SetScopes(v []string) *OIDCProviderCreate {
 	_c.mutation.SetScopes(v)
+	return _c
+}
+
+// SetID sets the "id" field.
+func (_c *OIDCProviderCreate) SetID(v int) *OIDCProviderCreate {
+	_c.mutation.SetID(v)
 	return _c
 }
 
@@ -145,8 +151,10 @@ func (_c *OIDCProviderCreate) sqlSave(ctx context.Context) (*OIDCProvider, error
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -155,8 +163,12 @@ func (_c *OIDCProviderCreate) sqlSave(ctx context.Context) (*OIDCProvider, error
 func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &OIDCProvider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(oidcprovider.Table, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(oidcprovider.Table, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.IssuerURL(); ok {
 		_spec.SetField(oidcprovider.FieldIssuerURL, field.TypeString, value)
 		_node.IssuerURL = value
@@ -185,7 +197,7 @@ func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec)
 			Columns: []string{oidcprovider.ProviderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -241,9 +253,9 @@ func (_c *OIDCProviderCreateBulk) Save(ctx context.Context) ([]*OIDCProvider, er
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

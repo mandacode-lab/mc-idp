@@ -106,8 +106,8 @@ func (_q *OIDCProviderQuery) FirstX(ctx context.Context) *OIDCProvider {
 
 // FirstID returns the first OIDCProvider ID from the query.
 // Returns a *NotFoundError when no OIDCProvider ID was found.
-func (_q *OIDCProviderQuery) FirstID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *OIDCProviderQuery) FirstID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -119,7 +119,7 @@ func (_q *OIDCProviderQuery) FirstID(ctx context.Context) (id int64, err error) 
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *OIDCProviderQuery) FirstIDX(ctx context.Context) int64 {
+func (_q *OIDCProviderQuery) FirstIDX(ctx context.Context) int {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -157,8 +157,8 @@ func (_q *OIDCProviderQuery) OnlyX(ctx context.Context) *OIDCProvider {
 // OnlyID is like Only, but returns the only OIDCProvider ID in the query.
 // Returns a *NotSingularError when more than one OIDCProvider ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *OIDCProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *OIDCProviderQuery) OnlyID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -174,7 +174,7 @@ func (_q *OIDCProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *OIDCProviderQuery) OnlyIDX(ctx context.Context) int64 {
+func (_q *OIDCProviderQuery) OnlyIDX(ctx context.Context) int {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -202,7 +202,7 @@ func (_q *OIDCProviderQuery) AllX(ctx context.Context) []*OIDCProvider {
 }
 
 // IDs executes the query and returns a list of OIDCProvider IDs.
-func (_q *OIDCProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
+func (_q *OIDCProviderQuery) IDs(ctx context.Context) (ids []int, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -214,7 +214,7 @@ func (_q *OIDCProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *OIDCProviderQuery) IDsX(ctx context.Context) []int64 {
+func (_q *OIDCProviderQuery) IDsX(ctx context.Context) []int {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -298,7 +298,7 @@ func (_q *OIDCProviderQuery) WithProvider(opts ...func(*ProviderQuery)) *OIDCPro
 // Example:
 //
 //	var v []struct {
-//		ProviderID int64 `json:"provider_id,omitempty"`
+//		ProviderID int `json:"provider_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
@@ -321,7 +321,7 @@ func (_q *OIDCProviderQuery) GroupBy(field string, fields ...string) *OIDCProvid
 // Example:
 //
 //	var v []struct {
-//		ProviderID int64 `json:"provider_id,omitempty"`
+//		ProviderID int `json:"provider_id,omitempty"`
 //	}
 //
 //	client.OIDCProvider.Query().
@@ -402,8 +402,8 @@ func (_q *OIDCProviderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 }
 
 func (_q *OIDCProviderQuery) loadProvider(ctx context.Context, query *ProviderQuery, nodes []*OIDCProvider, init func(*OIDCProvider), assign func(*OIDCProvider, *Provider)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*OIDCProvider)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*OIDCProvider)
 	for i := range nodes {
 		fk := nodes[i].ProviderID
 		if _, ok := nodeids[fk]; !ok {
@@ -441,7 +441,7 @@ func (_q *OIDCProviderQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *OIDCProviderQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(oidcprovider.Table, oidcprovider.Columns, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewQuerySpec(oidcprovider.Table, oidcprovider.Columns, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

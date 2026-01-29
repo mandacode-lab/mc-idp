@@ -14,7 +14,10 @@ type OIDCProvider struct {
 // Fields of the OIDCProvider.
 func (OIDCProvider) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("provider_id").
+		field.Int("id").
+			Unique().
+			Immutable(),
+		field.Int("provider_id").
 			Immutable(),
 		field.String("issuer_url").
 			NotEmpty(),

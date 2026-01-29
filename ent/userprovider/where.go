@@ -61,7 +61,7 @@ func UserID(v int64) predicate.UserProvider {
 }
 
 // ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v int64) predicate.UserProvider {
+func ProviderID(v int) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
@@ -96,22 +96,22 @@ func UserIDNotIn(vs ...int64) predicate.UserProvider {
 }
 
 // ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v int64) predicate.UserProvider {
+func ProviderIDEQ(v int) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
 // ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v int64) predicate.UserProvider {
+func ProviderIDNEQ(v int) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNEQ(FieldProviderID, v))
 }
 
 // ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...int64) predicate.UserProvider {
+func ProviderIDIn(vs ...int) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldIn(FieldProviderID, vs...))
 }
 
 // ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...int64) predicate.UserProvider {
+func ProviderIDNotIn(vs ...int) predicate.UserProvider {
 	return predicate.UserProvider(sql.FieldNotIn(FieldProviderID, vs...))
 }
 

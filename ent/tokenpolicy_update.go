@@ -93,13 +93,13 @@ func (_u *TokenPolicyUpdate) AddDuration(v int64) *TokenPolicyUpdate {
 }
 
 // SetCurrentKeyID sets the "current_key_id" field.
-func (_u *TokenPolicyUpdate) SetCurrentKeyID(v int64) *TokenPolicyUpdate {
+func (_u *TokenPolicyUpdate) SetCurrentKeyID(v int) *TokenPolicyUpdate {
 	_u.mutation.SetCurrentKeyID(v)
 	return _u
 }
 
 // SetNillableCurrentKeyID sets the "current_key_id" field if the given value is not nil.
-func (_u *TokenPolicyUpdate) SetNillableCurrentKeyID(v *int64) *TokenPolicyUpdate {
+func (_u *TokenPolicyUpdate) SetNillableCurrentKeyID(v *int) *TokenPolicyUpdate {
 	if v != nil {
 		_u.SetCurrentKeyID(*v)
 	}
@@ -133,13 +133,13 @@ func (_u *TokenPolicyUpdate) SetUpdatedAt(v time.Time) *TokenPolicyUpdate {
 }
 
 // SetCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID.
-func (_u *TokenPolicyUpdate) SetCurrentSigningKeyID(id int64) *TokenPolicyUpdate {
+func (_u *TokenPolicyUpdate) SetCurrentSigningKeyID(id int) *TokenPolicyUpdate {
 	_u.mutation.SetCurrentSigningKeyID(id)
 	return _u
 }
 
 // SetNillableCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID if the given value is not nil.
-func (_u *TokenPolicyUpdate) SetNillableCurrentSigningKeyID(id *int64) *TokenPolicyUpdate {
+func (_u *TokenPolicyUpdate) SetNillableCurrentSigningKeyID(id *int) *TokenPolicyUpdate {
 	if id != nil {
 		_u = _u.SetCurrentSigningKeyID(*id)
 	}
@@ -215,7 +215,7 @@ func (_u *TokenPolicyUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(enttokenpolicy.Table, enttokenpolicy.Columns, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(enttokenpolicy.Table, enttokenpolicy.Columns, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -257,7 +257,7 @@ func (_u *TokenPolicyUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Columns: []string{enttokenpolicy.CurrentSigningKeyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -270,7 +270,7 @@ func (_u *TokenPolicyUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Columns: []string{enttokenpolicy.CurrentSigningKeyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -360,13 +360,13 @@ func (_u *TokenPolicyUpdateOne) AddDuration(v int64) *TokenPolicyUpdateOne {
 }
 
 // SetCurrentKeyID sets the "current_key_id" field.
-func (_u *TokenPolicyUpdateOne) SetCurrentKeyID(v int64) *TokenPolicyUpdateOne {
+func (_u *TokenPolicyUpdateOne) SetCurrentKeyID(v int) *TokenPolicyUpdateOne {
 	_u.mutation.SetCurrentKeyID(v)
 	return _u
 }
 
 // SetNillableCurrentKeyID sets the "current_key_id" field if the given value is not nil.
-func (_u *TokenPolicyUpdateOne) SetNillableCurrentKeyID(v *int64) *TokenPolicyUpdateOne {
+func (_u *TokenPolicyUpdateOne) SetNillableCurrentKeyID(v *int) *TokenPolicyUpdateOne {
 	if v != nil {
 		_u.SetCurrentKeyID(*v)
 	}
@@ -400,13 +400,13 @@ func (_u *TokenPolicyUpdateOne) SetUpdatedAt(v time.Time) *TokenPolicyUpdateOne 
 }
 
 // SetCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID.
-func (_u *TokenPolicyUpdateOne) SetCurrentSigningKeyID(id int64) *TokenPolicyUpdateOne {
+func (_u *TokenPolicyUpdateOne) SetCurrentSigningKeyID(id int) *TokenPolicyUpdateOne {
 	_u.mutation.SetCurrentSigningKeyID(id)
 	return _u
 }
 
 // SetNillableCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID if the given value is not nil.
-func (_u *TokenPolicyUpdateOne) SetNillableCurrentSigningKeyID(id *int64) *TokenPolicyUpdateOne {
+func (_u *TokenPolicyUpdateOne) SetNillableCurrentSigningKeyID(id *int) *TokenPolicyUpdateOne {
 	if id != nil {
 		_u = _u.SetCurrentSigningKeyID(*id)
 	}
@@ -495,7 +495,7 @@ func (_u *TokenPolicyUpdateOne) sqlSave(ctx context.Context) (_node *TokenPolicy
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(enttokenpolicy.Table, enttokenpolicy.Columns, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(enttokenpolicy.Table, enttokenpolicy.Columns, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "TokenPolicy.id" for update`)}
@@ -554,7 +554,7 @@ func (_u *TokenPolicyUpdateOne) sqlSave(ctx context.Context) (_node *TokenPolicy
 			Columns: []string{enttokenpolicy.CurrentSigningKeyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -567,7 +567,7 @@ func (_u *TokenPolicyUpdateOne) sqlSave(ctx context.Context) (_node *TokenPolicy
 			Columns: []string{enttokenpolicy.CurrentSigningKeyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -30,7 +30,7 @@ func (_c *TokenPolicyCreate) SetPolicyID(v string) *TokenPolicyCreate {
 }
 
 // SetPoolID sets the "pool_id" field.
-func (_c *TokenPolicyCreate) SetPoolID(v int64) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetPoolID(v int) *TokenPolicyCreate {
 	_c.mutation.SetPoolID(v)
 	return _c
 }
@@ -60,13 +60,13 @@ func (_c *TokenPolicyCreate) SetDuration(v int64) *TokenPolicyCreate {
 }
 
 // SetCurrentKeyID sets the "current_key_id" field.
-func (_c *TokenPolicyCreate) SetCurrentKeyID(v int64) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetCurrentKeyID(v int) *TokenPolicyCreate {
 	_c.mutation.SetCurrentKeyID(v)
 	return _c
 }
 
 // SetNillableCurrentKeyID sets the "current_key_id" field if the given value is not nil.
-func (_c *TokenPolicyCreate) SetNillableCurrentKeyID(v *int64) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetNillableCurrentKeyID(v *int) *TokenPolicyCreate {
 	if v != nil {
 		_c.SetCurrentKeyID(*v)
 	}
@@ -101,19 +101,25 @@ func (_c *TokenPolicyCreate) SetNillableUpdatedAt(v *time.Time) *TokenPolicyCrea
 	return _c
 }
 
+// SetID sets the "id" field.
+func (_c *TokenPolicyCreate) SetID(v int) *TokenPolicyCreate {
+	_c.mutation.SetID(v)
+	return _c
+}
+
 // SetPool sets the "pool" edge to the Pool entity.
 func (_c *TokenPolicyCreate) SetPool(v *Pool) *TokenPolicyCreate {
 	return _c.SetPoolID(v.ID)
 }
 
 // SetCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID.
-func (_c *TokenPolicyCreate) SetCurrentSigningKeyID(id int64) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetCurrentSigningKeyID(id int) *TokenPolicyCreate {
 	_c.mutation.SetCurrentSigningKeyID(id)
 	return _c
 }
 
 // SetNillableCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by ID if the given value is not nil.
-func (_c *TokenPolicyCreate) SetNillableCurrentSigningKeyID(id *int64) *TokenPolicyCreate {
+func (_c *TokenPolicyCreate) SetNillableCurrentSigningKeyID(id *int) *TokenPolicyCreate {
 	if id != nil {
 		_c = _c.SetCurrentSigningKeyID(*id)
 	}
@@ -223,8 +229,10 @@ func (_c *TokenPolicyCreate) sqlSave(ctx context.Context) (*TokenPolicy, error) 
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -233,8 +241,12 @@ func (_c *TokenPolicyCreate) sqlSave(ctx context.Context) (*TokenPolicy, error) 
 func (_c *TokenPolicyCreate) createSpec() (*TokenPolicy, *sqlgraph.CreateSpec) {
 	var (
 		_node = &TokenPolicy{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(enttokenpolicy.Table, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(enttokenpolicy.Table, sqlgraph.NewFieldSpec(enttokenpolicy.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.PolicyID(); ok {
 		_spec.SetField(enttokenpolicy.FieldPolicyID, field.TypeString, value)
 		_node.PolicyID = value
@@ -271,7 +283,7 @@ func (_c *TokenPolicyCreate) createSpec() (*TokenPolicy, *sqlgraph.CreateSpec) {
 			Columns: []string{enttokenpolicy.PoolColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(pool.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -288,7 +300,7 @@ func (_c *TokenPolicyCreate) createSpec() (*TokenPolicy, *sqlgraph.CreateSpec) {
 			Columns: []string{enttokenpolicy.CurrentSigningKeyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -345,9 +357,9 @@ func (_c *TokenPolicyCreateBulk) Save(ctx context.Context) ([]*TokenPolicy, erro
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

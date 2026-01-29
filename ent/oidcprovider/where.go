@@ -9,52 +9,52 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int64) predicate.OIDCProvider {
+func ID(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int64) predicate.OIDCProvider {
+func IDEQ(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int64) predicate.OIDCProvider {
+func IDNEQ(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int64) predicate.OIDCProvider {
+func IDIn(ids ...int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int64) predicate.OIDCProvider {
+func IDNotIn(ids ...int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int64) predicate.OIDCProvider {
+func IDGT(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int64) predicate.OIDCProvider {
+func IDGTE(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int64) predicate.OIDCProvider {
+func IDLT(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int64) predicate.OIDCProvider {
+func IDLTE(id int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldLTE(FieldID, id))
 }
 
 // ProviderID applies equality check predicate on the "provider_id" field. It's identical to ProviderIDEQ.
-func ProviderID(v int64) predicate.OIDCProvider {
+func ProviderID(v int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
@@ -79,22 +79,22 @@ func RedirectURI(v string) predicate.OIDCProvider {
 }
 
 // ProviderIDEQ applies the EQ predicate on the "provider_id" field.
-func ProviderIDEQ(v int64) predicate.OIDCProvider {
+func ProviderIDEQ(v int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldEQ(FieldProviderID, v))
 }
 
 // ProviderIDNEQ applies the NEQ predicate on the "provider_id" field.
-func ProviderIDNEQ(v int64) predicate.OIDCProvider {
+func ProviderIDNEQ(v int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldNEQ(FieldProviderID, v))
 }
 
 // ProviderIDIn applies the In predicate on the "provider_id" field.
-func ProviderIDIn(vs ...int64) predicate.OIDCProvider {
+func ProviderIDIn(vs ...int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldIn(FieldProviderID, vs...))
 }
 
 // ProviderIDNotIn applies the NotIn predicate on the "provider_id" field.
-func ProviderIDNotIn(vs ...int64) predicate.OIDCProvider {
+func ProviderIDNotIn(vs ...int) predicate.OIDCProvider {
 	return predicate.OIDCProvider(sql.FieldNotIn(FieldProviderID, vs...))
 }
 

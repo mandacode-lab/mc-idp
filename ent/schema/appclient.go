@@ -17,6 +17,9 @@ type AppClient struct {
 // Fields of the AppClient.
 func (AppClient) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int("id").
+			Unique().
+			Immutable(),
 		field.String("client_id").
 			NotEmpty().
 			Immutable().
@@ -27,7 +30,7 @@ func (AppClient) Fields() []ent.Field {
 		field.String("name").
 			NotEmpty(),
 		field.Strings("audiences"),
-		field.Int64("pool_id").
+		field.Int("pool_id").
 			Immutable(),
 		field.Time("created_at").
 			Default(time.Now),

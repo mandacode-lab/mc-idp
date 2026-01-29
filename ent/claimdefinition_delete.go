@@ -40,7 +40,7 @@ func (_d *ClaimDefinitionDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *ClaimDefinitionDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(claimdefinition.Table, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewDeleteSpec(claimdefinition.Table, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

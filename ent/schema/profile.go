@@ -16,6 +16,9 @@ type Profile struct {
 // Fields of the Profile.
 func (Profile) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("id").
+			Unique().
+			Immutable(),
 		field.String("username").
 			NotEmpty(),
 		field.String("email").

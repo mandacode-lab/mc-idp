@@ -41,7 +41,7 @@ func (_d *PoolProviderDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *PoolProviderDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(entpoolprovider.Table, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewDeleteSpec(entpoolprovider.Table, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

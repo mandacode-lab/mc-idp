@@ -18,6 +18,9 @@ type Pool struct {
 // Fields of the Pool.
 func (Pool) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int("id").
+			Unique().
+			Immutable(),
 		field.String("pool_id").
 			NotEmpty().
 			Immutable().

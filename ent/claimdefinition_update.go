@@ -173,7 +173,7 @@ func (_u *ClaimDefinitionUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(claimdefinition.Table, claimdefinition.Columns, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(claimdefinition.Table, claimdefinition.Columns, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -376,7 +376,7 @@ func (_u *ClaimDefinitionUpdateOne) sqlSave(ctx context.Context) (_node *ClaimDe
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(claimdefinition.Table, claimdefinition.Columns, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(claimdefinition.Table, claimdefinition.Columns, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "ClaimDefinition.id" for update`)}

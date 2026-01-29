@@ -61,7 +61,7 @@ func Subject(v string) predicate.User {
 }
 
 // PoolID applies equality check predicate on the "pool_id" field. It's identical to PoolIDEQ.
-func PoolID(v int64) predicate.User {
+func PoolID(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldPoolID, v))
 }
 
@@ -141,22 +141,22 @@ func SubjectContainsFold(v string) predicate.User {
 }
 
 // PoolIDEQ applies the EQ predicate on the "pool_id" field.
-func PoolIDEQ(v int64) predicate.User {
+func PoolIDEQ(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldPoolID, v))
 }
 
 // PoolIDNEQ applies the NEQ predicate on the "pool_id" field.
-func PoolIDNEQ(v int64) predicate.User {
+func PoolIDNEQ(v int) predicate.User {
 	return predicate.User(sql.FieldNEQ(FieldPoolID, v))
 }
 
 // PoolIDIn applies the In predicate on the "pool_id" field.
-func PoolIDIn(vs ...int64) predicate.User {
+func PoolIDIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldIn(FieldPoolID, vs...))
 }
 
 // PoolIDNotIn applies the NotIn predicate on the "pool_id" field.
-func PoolIDNotIn(vs ...int64) predicate.User {
+func PoolIDNotIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldPoolID, vs...))
 }
 
