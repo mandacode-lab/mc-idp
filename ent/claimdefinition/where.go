@@ -12,48 +12,53 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int64) predicate.ClaimDefinition {
+func ID(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int64) predicate.ClaimDefinition {
+func IDEQ(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int64) predicate.ClaimDefinition {
+func IDNEQ(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int64) predicate.ClaimDefinition {
+func IDIn(ids ...int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int64) predicate.ClaimDefinition {
+func IDNotIn(ids ...int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int64) predicate.ClaimDefinition {
+func IDGT(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int64) predicate.ClaimDefinition {
+func IDGTE(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int64) predicate.ClaimDefinition {
+func IDLT(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int64) predicate.ClaimDefinition {
+func IDLTE(id int) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldLTE(FieldID, id))
+}
+
+// PoolProviderID applies equality check predicate on the "pool_provider_id" field. It's identical to PoolProviderIDEQ.
+func PoolProviderID(v int) predicate.ClaimDefinition {
+	return predicate.ClaimDefinition(sql.FieldEQ(FieldPoolProviderID, v))
 }
 
 // ClaimKey applies equality check predicate on the "claim_key" field. It's identical to ClaimKeyEQ.
@@ -74,6 +79,26 @@ func CreatedAt(v time.Time) predicate.ClaimDefinition {
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.ClaimDefinition {
 	return predicate.ClaimDefinition(sql.FieldEQ(FieldUpdatedAt, v))
+}
+
+// PoolProviderIDEQ applies the EQ predicate on the "pool_provider_id" field.
+func PoolProviderIDEQ(v int) predicate.ClaimDefinition {
+	return predicate.ClaimDefinition(sql.FieldEQ(FieldPoolProviderID, v))
+}
+
+// PoolProviderIDNEQ applies the NEQ predicate on the "pool_provider_id" field.
+func PoolProviderIDNEQ(v int) predicate.ClaimDefinition {
+	return predicate.ClaimDefinition(sql.FieldNEQ(FieldPoolProviderID, v))
+}
+
+// PoolProviderIDIn applies the In predicate on the "pool_provider_id" field.
+func PoolProviderIDIn(vs ...int) predicate.ClaimDefinition {
+	return predicate.ClaimDefinition(sql.FieldIn(FieldPoolProviderID, vs...))
+}
+
+// PoolProviderIDNotIn applies the NotIn predicate on the "pool_provider_id" field.
+func PoolProviderIDNotIn(vs ...int) predicate.ClaimDefinition {
+	return predicate.ClaimDefinition(sql.FieldNotIn(FieldPoolProviderID, vs...))
 }
 
 // ClaimKeyEQ applies the EQ predicate on the "claim_key" field.

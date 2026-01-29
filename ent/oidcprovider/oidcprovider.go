@@ -12,6 +12,8 @@ const (
 	Label = "oidc_provider"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldProviderID holds the string denoting the provider_id field in the database.
+	FieldProviderID = "provider_id"
 	// FieldIssuerURL holds the string denoting the issuer_url field in the database.
 	FieldIssuerURL = "issuer_url"
 	// FieldClientID holds the string denoting the client_id field in the database.
@@ -32,12 +34,13 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "entprovider" package.
 	ProviderInverseTable = "providers"
 	// ProviderColumn is the table column denoting the provider relation/edge.
-	ProviderColumn = "provider_oidc"
+	ProviderColumn = "provider_id"
 )
 
 // Columns holds all SQL columns for oidcprovider fields.
 var Columns = []string{
 	FieldID,
+	FieldProviderID,
 	FieldIssuerURL,
 	FieldClientID,
 	FieldEncryptedClientSecret,
@@ -45,21 +48,10 @@ var Columns = []string{
 	FieldScopes,
 }
 
-// ForeignKeys holds the SQL foreign-keys that are owned by the "oidc_providers"
-// table and are not defined as standalone fields in the schema.
-var ForeignKeys = []string{
-	"provider_oidc",
-}
-
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
-			return true
-		}
-	}
-	for i := range ForeignKeys {
-		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -81,6 +73,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByProviderID orders the results by the provider_id field.
+func ByProviderID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderID, opts...).ToFunc()
 }
 
 // ByIssuerURL orders the results by the issuer_url field.

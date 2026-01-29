@@ -33,7 +33,7 @@ func NewGetSigningKeyService(signingKeyRepo repo.SigningKeyRepository) GetSignin
 func (s *getSigningKeyService) Execute(ctx context.Context, cmd GetSigningKeyCmd) (*GetSigningKeyResult, error) {
 	key, err := s.signingKeyRepo.FindByKeyID(ctx, cmd.KeyID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find signing key", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find signing key", err)
 	}
 
 	if key == nil {

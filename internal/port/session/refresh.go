@@ -19,7 +19,6 @@ type RefreshSessionData struct {
 	ProviderID provider.ProviderID
 	ClientID   client.ClientID
 	Audience   []domain.Audience
-	Roles      []user.Role
 	IssuedAt   time.Time
 }
 

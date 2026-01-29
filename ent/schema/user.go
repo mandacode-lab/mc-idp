@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -17,11 +18,15 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("id").
+			Unique().
+			Immutable(),
 		field.String("subject").
 			NotEmpty().
 			Immutable().
 			Unique(),
-		field.Strings("roles"),
+		field.Int("pool_id").
+			Immutable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -36,10 +41,14 @@ func (User) Edges() []ent.Edge {
 		edge.From("pool", Pool.Type).
 			Ref("users").
 			Required().
-			Unique(),
+			Field("pool_id").
+			Unique().
+			Immutable(),
 		edge.To("profile", Profile.Type).
-			Unique(),
-		edge.To("providers", UserProvider.Type),
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("providers", UserProvider.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

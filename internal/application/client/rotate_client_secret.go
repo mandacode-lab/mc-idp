@@ -44,7 +44,7 @@ func NewRotateClientSecretService(
 func (s *rotateClientSecretService) Execute(ctx context.Context, cmd RotateClientSecretCmd) (*RotateClientSecretResult, error) {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ClientID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find client", err)
 	}
 
 	if c == nil {
@@ -54,7 +54,7 @@ func (s *rotateClientSecretService) Execute(ctx context.Context, cmd RotateClien
 	// Generate new Secret
 	secretStr, err := s.rand.GenerateRandomString(64)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to generate secret", err)
 	}
 	secretBytes := []byte(secretStr)
 
@@ -62,14 +62,14 @@ func (s *rotateClientSecretService) Execute(ctx context.Context, cmd RotateClien
 	secureSecret := domain.NewSecureBytes(secretBytes)
 	encryptedSecret, err := s.encryptor.Encrypt(secureSecret)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to encrypt secret", err)
 	}
 
 	// Update client secret
 	c.UpdateSecret(client.EncryptedSecret(encryptedSecret))
 
 	if err := s.clientRepo.Update(ctx, c); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to update client", err)
+		return nil, merr.New(merr.ErrInternal, "failed to update client", err)
 	}
 
 	return &RotateClientSecretResult{

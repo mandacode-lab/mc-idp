@@ -33,7 +33,7 @@ func NewGetPoolService(poolRepo repo.PoolRepository) GetPoolService {
 func (s *getPoolService) Execute(ctx context.Context, cmd GetPoolCmd) (*GetPoolResult, error) {
 	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 	}
 
 	if p == nil {

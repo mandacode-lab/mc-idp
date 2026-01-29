@@ -1,0 +1,7 @@
+{{- if .Values.migration.enabled }}
+{{ include "mc-idp.dbConfig" (dict
+  "root" .
+  "prefix" "DB_"
+  "component" "migration"
+) }}
+{{- end }}

@@ -26,7 +26,7 @@ func NewZerologLogger(opts ...Option) *ZerologLogger {
 		opt(cfg)
 	}
 
-	var output io.Writer = cfg.output
+	output := cfg.output
 	if cfg.pretty {
 		output = zerolog.ConsoleWriter{Out: cfg.output}
 	}

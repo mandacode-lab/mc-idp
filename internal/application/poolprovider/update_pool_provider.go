@@ -45,7 +45,7 @@ func (s *updatePoolProviderService) Execute(ctx context.Context, cmd UpdatePoolP
 	// Find pool provider using public IDs directly
 	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool provider", err)
 	}
 	if pp == nil {
 		return nil, merr.New(merr.ErrNotFound, "pool provider not found", nil)
@@ -58,7 +58,7 @@ func (s *updatePoolProviderService) Execute(ctx context.Context, cmd UpdatePoolP
 
 	// Save changes
 	if err := s.poolProviderRepo.Update(ctx, pp); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to update pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to update pool provider", err)
 	}
 
 	return &UpdatePoolProviderResult{

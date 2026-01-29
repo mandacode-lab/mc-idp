@@ -83,7 +83,6 @@ type redisSession struct {
 	PoolID   string   `json:"pool_id"`
 	ClientID string   `json:"client_id"`
 	Audience []string `json:"audience"`
-	Roles    []string `json:"roles"`
 	IssuedAt int64    `json:"issued_at"`
 }
 
@@ -94,18 +93,12 @@ func (s *RefreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]b
 		audiences[i] = a.String()
 	}
 
-	roles := make([]string, len(data.Roles))
-	for i, r := range data.Roles {
-		roles[i] = r.String()
-	}
-
 	rs := &redisSession{
 		Issuer:   data.Issuer.String(),
 		Subject:  data.Subject.String(),
 		PoolID:   data.PoolID.String(),
 		ClientID: data.ClientID.String(),
 		Audience: audiences,
-		Roles:    roles,
 		IssuedAt: data.IssuedAt.Unix(),
 	}
 
@@ -126,15 +119,6 @@ func (s *RefreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessi
 			return nil, fmt.Errorf("invalid audience: %w", err)
 		}
 		audiences[i] = aud
-	}
-
-	roles := make([]user.Role, len(rs.Roles))
-	for i, r := range rs.Roles {
-		role, err := user.NewRole(r)
-		if err != nil {
-			return nil, fmt.Errorf("invalid role: %w", err)
-		}
-		roles[i] = role
 	}
 
 	issuer, err := pool.NewIssuer(rs.Issuer)
@@ -163,7 +147,6 @@ func (s *RefreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessi
 		PoolID:   poolID,
 		ClientID: clientID,
 		Audience: audiences,
-		Roles:    roles,
 		IssuedAt: time.Unix(rs.IssuedAt, 0),
 	}, nil
 }

@@ -11,7 +11,6 @@ import (
 type UserView struct {
 	Subject   string
 	PoolID    string
-	Roles     []string
 	Providers []ProviderView
 	CreatedAt time.Time
 	UpdatedAt time.Time
@@ -23,11 +22,6 @@ type ProviderView struct {
 }
 
 func NewUserFromDomain(u *user.User, p *pool.Pool) UserView {
-	roles := make([]string, len(u.Roles()))
-	for i, r := range u.Roles() {
-		roles[i] = r.String()
-	}
-
 	providers := make([]ProviderView, len(u.Providers()))
 	for i, up := range u.Providers() {
 		providers[i] = ProviderView{
@@ -39,7 +33,6 @@ func NewUserFromDomain(u *user.User, p *pool.Pool) UserView {
 	return UserView{
 		Subject:   u.Subject().String(),
 		PoolID:    p.PoolID().String(),
-		Roles:     roles,
 		Providers: providers,
 		CreatedAt: u.CreatedAt(),
 		UpdatedAt: u.UpdatedAt(),

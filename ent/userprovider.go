@@ -22,7 +22,7 @@ type UserProvider struct {
 	// UserID holds the value of the "user_id" field.
 	UserID int64 `json:"user_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
-	ProviderID int64 `json:"provider_id,omitempty"`
+	ProviderID int `json:"provider_id,omitempty"`
 	// ProviderUID holds the value of the "provider_uid" field.
 	ProviderUID string `json:"provider_uid,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -108,7 +108,7 @@ func (_m *UserProvider) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
-				_m.ProviderID = value.Int64
+				_m.ProviderID = int(value.Int64)
 			}
 		case userprovider.FieldProviderUID:
 			if value, ok := values[i].(*sql.NullString); !ok {

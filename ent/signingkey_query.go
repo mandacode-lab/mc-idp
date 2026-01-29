@@ -107,8 +107,8 @@ func (_q *SigningKeyQuery) FirstX(ctx context.Context) *SigningKey {
 
 // FirstID returns the first SigningKey ID from the query.
 // Returns a *NotFoundError when no SigningKey ID was found.
-func (_q *SigningKeyQuery) FirstID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *SigningKeyQuery) FirstID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -120,7 +120,7 @@ func (_q *SigningKeyQuery) FirstID(ctx context.Context) (id int64, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *SigningKeyQuery) FirstIDX(ctx context.Context) int64 {
+func (_q *SigningKeyQuery) FirstIDX(ctx context.Context) int {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -158,8 +158,8 @@ func (_q *SigningKeyQuery) OnlyX(ctx context.Context) *SigningKey {
 // OnlyID is like Only, but returns the only SigningKey ID in the query.
 // Returns a *NotSingularError when more than one SigningKey ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *SigningKeyQuery) OnlyID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *SigningKeyQuery) OnlyID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -175,7 +175,7 @@ func (_q *SigningKeyQuery) OnlyID(ctx context.Context) (id int64, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *SigningKeyQuery) OnlyIDX(ctx context.Context) int64 {
+func (_q *SigningKeyQuery) OnlyIDX(ctx context.Context) int {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -203,7 +203,7 @@ func (_q *SigningKeyQuery) AllX(ctx context.Context) []*SigningKey {
 }
 
 // IDs executes the query and returns a list of SigningKey IDs.
-func (_q *SigningKeyQuery) IDs(ctx context.Context) (ids []int64, err error) {
+func (_q *SigningKeyQuery) IDs(ctx context.Context) (ids []int, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -215,7 +215,7 @@ func (_q *SigningKeyQuery) IDs(ctx context.Context) (ids []int64, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *SigningKeyQuery) IDsX(ctx context.Context) []int64 {
+func (_q *SigningKeyQuery) IDsX(ctx context.Context) []int {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -405,7 +405,7 @@ func (_q *SigningKeyQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*S
 
 func (_q *SigningKeyQuery) loadTokenPolicies(ctx context.Context, query *TokenPolicyQuery, nodes []*SigningKey, init func(*SigningKey), assign func(*SigningKey, *TokenPolicy)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*SigningKey)
+	nodeids := make(map[int]*SigningKey)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -447,7 +447,7 @@ func (_q *SigningKeyQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *SigningKeyQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(entsigningkey.Table, entsigningkey.Columns, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewQuerySpec(entsigningkey.Table, entsigningkey.Columns, sqlgraph.NewFieldSpec(entsigningkey.FieldID, field.TypeInt))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

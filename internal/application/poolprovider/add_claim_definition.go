@@ -16,7 +16,7 @@ type AddClaimDefinitionCmd struct {
 	ProviderID  provider.ProviderID
 	ClaimKey    poolprovider.ClaimKey
 	ClaimTarget poolprovider.ClaimTarget
-	ClaimFormat poolprovider.ClaimFormat
+	ClaimFormat *poolprovider.ClaimFormat
 	Required    bool
 }
 
@@ -50,7 +50,7 @@ func (s *addClaimDefinitionService) Execute(ctx context.Context, cmd AddClaimDef
 	// Find existing pool provider using public IDs directly
 	pp, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool provider", err)
 	}
 	if pp == nil {
 		return nil, merr.New(merr.ErrNotFound, "pool provider not found", nil)
@@ -70,7 +70,7 @@ func (s *addClaimDefinitionService) Execute(ctx context.Context, cmd AddClaimDef
 
 	// Save changes
 	if err := s.poolProviderRepo.Update(ctx, pp); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to update pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to update pool provider", err)
 	}
 
 	return &AddClaimDefinitionResult{

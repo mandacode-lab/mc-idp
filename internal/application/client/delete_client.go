@@ -29,7 +29,7 @@ func NewDeleteClientService(clientRepo repo.ClientRepository) DeleteClientServic
 func (s *deleteClientService) Execute(ctx context.Context, cmd DeleteClientCmd) error {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ClientID)
 	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find client", err)
+		return merr.New(merr.ErrInternal, "failed to find client", err)
 	}
 
 	if c == nil {
@@ -37,7 +37,7 @@ func (s *deleteClientService) Execute(ctx context.Context, cmd DeleteClientCmd) 
 	}
 
 	if err := s.clientRepo.Delete(ctx, c.ClientID()); err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to delete client", err)
+		return merr.New(merr.ErrInternal, "failed to delete client", err)
 	}
 
 	return nil

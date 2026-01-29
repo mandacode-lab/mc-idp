@@ -16,20 +16,30 @@ type Profile struct {
 // Fields of the Profile.
 func (Profile) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("id").
+			Unique().
+			Immutable(),
 		field.String("username").
 			NotEmpty(),
 		field.String("email").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.Bool("email_verified").
 			Default(false),
 		field.String("nickname").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.String("full_name").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.String("bio").
-			Optional(),
+			Optional().
+			Nillable(),
 		field.String("avatar_url").
-			Optional(),
+			Optional().
+			Nillable(),
+		field.Int64("user_id").
+			Immutable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -45,6 +55,7 @@ func (Profile) Edges() []ent.Edge {
 			Ref("profile").
 			Unique().
 			Required().
+			Field("user_id").
 			Immutable(),
 	}
 }

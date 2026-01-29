@@ -155,8 +155,8 @@ func (_q *PoolProviderQuery) FirstX(ctx context.Context) *PoolProvider {
 
 // FirstID returns the first PoolProvider ID from the query.
 // Returns a *NotFoundError when no PoolProvider ID was found.
-func (_q *PoolProviderQuery) FirstID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *PoolProviderQuery) FirstID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -168,7 +168,7 @@ func (_q *PoolProviderQuery) FirstID(ctx context.Context) (id int64, err error) 
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *PoolProviderQuery) FirstIDX(ctx context.Context) int64 {
+func (_q *PoolProviderQuery) FirstIDX(ctx context.Context) int {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -206,8 +206,8 @@ func (_q *PoolProviderQuery) OnlyX(ctx context.Context) *PoolProvider {
 // OnlyID is like Only, but returns the only PoolProvider ID in the query.
 // Returns a *NotSingularError when more than one PoolProvider ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *PoolProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *PoolProviderQuery) OnlyID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -223,7 +223,7 @@ func (_q *PoolProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *PoolProviderQuery) OnlyIDX(ctx context.Context) int64 {
+func (_q *PoolProviderQuery) OnlyIDX(ctx context.Context) int {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -251,7 +251,7 @@ func (_q *PoolProviderQuery) AllX(ctx context.Context) []*PoolProvider {
 }
 
 // IDs executes the query and returns a list of PoolProvider IDs.
-func (_q *PoolProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
+func (_q *PoolProviderQuery) IDs(ctx context.Context) (ids []int, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -263,7 +263,7 @@ func (_q *PoolProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *PoolProviderQuery) IDsX(ctx context.Context) []int64 {
+func (_q *PoolProviderQuery) IDsX(ctx context.Context) []int {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -371,7 +371,7 @@ func (_q *PoolProviderQuery) WithClaimDefinitions(opts ...func(*ClaimDefinitionQ
 // Example:
 //
 //	var v []struct {
-//		PoolID int64 `json:"pool_id,omitempty"`
+//		PoolID int `json:"pool_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
@@ -394,7 +394,7 @@ func (_q *PoolProviderQuery) GroupBy(field string, fields ...string) *PoolProvid
 // Example:
 //
 //	var v []struct {
-//		PoolID int64 `json:"pool_id,omitempty"`
+//		PoolID int `json:"pool_id,omitempty"`
 //	}
 //
 //	client.PoolProvider.Query().
@@ -492,8 +492,8 @@ func (_q *PoolProviderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 }
 
 func (_q *PoolProviderQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*PoolProvider, init func(*PoolProvider), assign func(*PoolProvider, *Pool)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*PoolProvider)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*PoolProvider)
 	for i := range nodes {
 		fk := nodes[i].PoolID
 		if _, ok := nodeids[fk]; !ok {
@@ -521,8 +521,8 @@ func (_q *PoolProviderQuery) loadPool(ctx context.Context, query *PoolQuery, nod
 	return nil
 }
 func (_q *PoolProviderQuery) loadProvider(ctx context.Context, query *ProviderQuery, nodes []*PoolProvider, init func(*PoolProvider), assign func(*PoolProvider, *Provider)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*PoolProvider)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*PoolProvider)
 	for i := range nodes {
 		fk := nodes[i].ProviderID
 		if _, ok := nodeids[fk]; !ok {
@@ -551,7 +551,7 @@ func (_q *PoolProviderQuery) loadProvider(ctx context.Context, query *ProviderQu
 }
 func (_q *PoolProviderQuery) loadClaimDefinitions(ctx context.Context, query *ClaimDefinitionQuery, nodes []*PoolProvider, init func(*PoolProvider), assign func(*PoolProvider, *ClaimDefinition)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*PoolProvider)
+	nodeids := make(map[int]*PoolProvider)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -559,7 +559,9 @@ func (_q *PoolProviderQuery) loadClaimDefinitions(ctx context.Context, query *Cl
 			init(nodes[i])
 		}
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(claimdefinition.FieldPoolProviderID)
+	}
 	query.Where(predicate.ClaimDefinition(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(entpoolprovider.ClaimDefinitionsColumn), fks...))
 	}))
@@ -568,13 +570,10 @@ func (_q *PoolProviderQuery) loadClaimDefinitions(ctx context.Context, query *Cl
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.pool_provider_claim_definitions
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "pool_provider_claim_definitions" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.PoolProviderID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "pool_provider_claim_definitions" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "pool_provider_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -591,7 +590,7 @@ func (_q *PoolProviderQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PoolProviderQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewQuerySpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

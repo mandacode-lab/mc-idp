@@ -30,19 +30,21 @@ func NewTokenPolicy(
 	tokenType TokenType,
 	audiences []Audience,
 	duration time.Duration,
+	currentKeyID signingkey.KeyID,
 	createdAt time.Time,
 	updatedAt time.Time,
 ) *TokenPolicy {
 	return &TokenPolicy{
-		id:        id,
-		policyID:  policyID,
-		poolID:    poolID,
-		name:      name,
-		tokenType: tokenType,
-		audiences: audiences,
-		duration:  duration,
-		createdAt: createdAt,
-		updatedAt: updatedAt,
+		id:           id,
+		policyID:     policyID,
+		poolID:       poolID,
+		name:         name,
+		tokenType:    tokenType,
+		audiences:    audiences,
+		duration:     duration,
+		currentKeyID: currentKeyID,
+		createdAt:    createdAt,
+		updatedAt:    updatedAt,
 	}
 }
 
@@ -59,13 +61,13 @@ func (p *TokenPolicy) CreatedAt() time.Time           { return p.createdAt }
 func (p *TokenPolicy) UpdatedAt() time.Time           { return p.updatedAt }
 
 // Types
-type TokenPolicyInternalID int64
+type TokenPolicyInternalID int
 
-func (i TokenPolicyInternalID) Int64() int64 {
-	return int64(i)
+func (i TokenPolicyInternalID) Int() int {
+	return int(i)
 }
 
-func NewTokenPolicyInternalID(value int64) (TokenPolicyInternalID, error) {
+func NewTokenPolicyInternalID(value int) (TokenPolicyInternalID, error) {
 	if value <= 0 {
 		return 0, errors.New("token policy internal ID must be positive")
 	}

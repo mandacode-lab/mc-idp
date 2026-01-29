@@ -17,6 +17,11 @@ type ClaimDefinition struct {
 // Fields of the ClaimDefinition.
 func (ClaimDefinition) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int("id").
+			Unique().
+			Immutable(),
+		field.Int("pool_provider_id").
+			Immutable(),
 		field.String("claim_key").
 			NotEmpty(),
 		field.Enum("claim_target").
@@ -24,7 +29,8 @@ func (ClaimDefinition) Fields() []ent.Field {
 		field.Bool("required").
 			Default(false),
 		field.Enum("claim_format").
-			GoType(poolprovider.ClaimFormat("")),
+			GoType(poolprovider.ClaimFormat("")).
+			Nillable(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -39,6 +45,8 @@ func (ClaimDefinition) Edges() []ent.Edge {
 		edge.From("pool_provider", PoolProvider.Type).
 			Ref("claim_definitions").
 			Unique().
-			Required(),
+			Required().
+			Field("pool_provider_id").
+			Immutable(),
 	}
 }

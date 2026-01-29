@@ -18,11 +18,11 @@ import (
 type PoolProvider struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// PoolID holds the value of the "pool_id" field.
-	PoolID int64 `json:"pool_id,omitempty"`
+	PoolID int `json:"pool_id,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
-	ProviderID int64 `json:"provider_id,omitempty"`
+	ProviderID int `json:"provider_id,omitempty"`
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -110,18 +110,18 @@ func (_m *PoolProvider) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
 		case entpoolprovider.FieldPoolID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
 			} else if value.Valid {
-				_m.PoolID = value.Int64
+				_m.PoolID = int(value.Int64)
 			}
 		case entpoolprovider.FieldProviderID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field provider_id", values[i])
 			} else if value.Valid {
-				_m.ProviderID = value.Int64
+				_m.ProviderID = int(value.Int64)
 			}
 		case entpoolprovider.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {

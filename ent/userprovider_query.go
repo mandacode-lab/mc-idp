@@ -474,8 +474,8 @@ func (_q *UserProviderQuery) loadUser(ctx context.Context, query *UserQuery, nod
 	return nil
 }
 func (_q *UserProviderQuery) loadProvider(ctx context.Context, query *ProviderQuery, nodes []*UserProvider, init func(*UserProvider), assign func(*UserProvider, *Provider)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*UserProvider)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*UserProvider)
 	for i := range nodes {
 		fk := nodes[i].ProviderID
 		if _, ok := nodeids[fk]; !ok {

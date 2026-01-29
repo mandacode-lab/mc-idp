@@ -11,47 +11,47 @@ import (
 )
 
 // ID filters vertices based on their ID field.
-func ID(id int64) predicate.Pool {
+func ID(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldEQ(FieldID, id))
 }
 
 // IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int64) predicate.Pool {
+func IDEQ(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldEQ(FieldID, id))
 }
 
 // IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int64) predicate.Pool {
+func IDNEQ(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldNEQ(FieldID, id))
 }
 
 // IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int64) predicate.Pool {
+func IDIn(ids ...int) predicate.Pool {
 	return predicate.Pool(sql.FieldIn(FieldID, ids...))
 }
 
 // IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int64) predicate.Pool {
+func IDNotIn(ids ...int) predicate.Pool {
 	return predicate.Pool(sql.FieldNotIn(FieldID, ids...))
 }
 
 // IDGT applies the GT predicate on the ID field.
-func IDGT(id int64) predicate.Pool {
+func IDGT(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldGT(FieldID, id))
 }
 
 // IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int64) predicate.Pool {
+func IDGTE(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldGTE(FieldID, id))
 }
 
 // IDLT applies the LT predicate on the ID field.
-func IDLT(id int64) predicate.Pool {
+func IDLT(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldLT(FieldID, id))
 }
 
 // IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int64) predicate.Pool {
+func IDLTE(id int) predicate.Pool {
 	return predicate.Pool(sql.FieldLTE(FieldID, id))
 }
 

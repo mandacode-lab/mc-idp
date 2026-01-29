@@ -28,7 +28,7 @@ func NewDeleteSigningKeyService(signingKeyRepo repo.SigningKeyRepository) Delete
 
 func (s *deleteSigningKeyService) Execute(ctx context.Context, cmd DeleteSigningKeyCmd) error {
 	if err := s.signingKeyRepo.Delete(ctx, cmd.KeyID); err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to delete signing key", err)
+		return merr.New(merr.ErrInternal, "failed to delete signing key", err)
 	}
 
 	return nil

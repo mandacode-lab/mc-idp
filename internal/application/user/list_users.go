@@ -44,7 +44,7 @@ func (s *listUsersService) Execute(ctx context.Context, cmd ListUsersCmd) (*List
 		PoolID:          cmd.PoolID,
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to list users", err)
+		return nil, merr.New(merr.ErrInternal, "failed to list users", err)
 	}
 
 	// Fetch pools for each user to get public Pool IDs
@@ -52,7 +52,7 @@ func (s *listUsersService) Execute(ctx context.Context, cmd ListUsersCmd) (*List
 	for i, u := range users {
 		p, err := s.poolRepo.FindByID(ctx, u.PoolID())
 		if err != nil {
-			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+			return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 		}
 		if p == nil {
 			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)

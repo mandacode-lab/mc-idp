@@ -24,7 +24,6 @@ type ClaimDefinitionQuery struct {
 	inters           []Interceptor
 	predicates       []predicate.ClaimDefinition
 	withPoolProvider *PoolProviderQuery
-	withFKs          bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -107,8 +106,8 @@ func (_q *ClaimDefinitionQuery) FirstX(ctx context.Context) *ClaimDefinition {
 
 // FirstID returns the first ClaimDefinition ID from the query.
 // Returns a *NotFoundError when no ClaimDefinition ID was found.
-func (_q *ClaimDefinitionQuery) FirstID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *ClaimDefinitionQuery) FirstID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -120,7 +119,7 @@ func (_q *ClaimDefinitionQuery) FirstID(ctx context.Context) (id int64, err erro
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *ClaimDefinitionQuery) FirstIDX(ctx context.Context) int64 {
+func (_q *ClaimDefinitionQuery) FirstIDX(ctx context.Context) int {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -158,8 +157,8 @@ func (_q *ClaimDefinitionQuery) OnlyX(ctx context.Context) *ClaimDefinition {
 // OnlyID is like Only, but returns the only ClaimDefinition ID in the query.
 // Returns a *NotSingularError when more than one ClaimDefinition ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *ClaimDefinitionQuery) OnlyID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *ClaimDefinitionQuery) OnlyID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -175,7 +174,7 @@ func (_q *ClaimDefinitionQuery) OnlyID(ctx context.Context) (id int64, err error
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *ClaimDefinitionQuery) OnlyIDX(ctx context.Context) int64 {
+func (_q *ClaimDefinitionQuery) OnlyIDX(ctx context.Context) int {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -203,7 +202,7 @@ func (_q *ClaimDefinitionQuery) AllX(ctx context.Context) []*ClaimDefinition {
 }
 
 // IDs executes the query and returns a list of ClaimDefinition IDs.
-func (_q *ClaimDefinitionQuery) IDs(ctx context.Context) (ids []int64, err error) {
+func (_q *ClaimDefinitionQuery) IDs(ctx context.Context) (ids []int, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -215,7 +214,7 @@ func (_q *ClaimDefinitionQuery) IDs(ctx context.Context) (ids []int64, err error
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *ClaimDefinitionQuery) IDsX(ctx context.Context) []int64 {
+func (_q *ClaimDefinitionQuery) IDsX(ctx context.Context) []int {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -299,12 +298,12 @@ func (_q *ClaimDefinitionQuery) WithPoolProvider(opts ...func(*PoolProviderQuery
 // Example:
 //
 //	var v []struct {
-//		ClaimKey string `json:"claim_key,omitempty"`
+//		PoolProviderID int `json:"pool_provider_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.ClaimDefinition.Query().
-//		GroupBy(claimdefinition.FieldClaimKey).
+//		GroupBy(claimdefinition.FieldPoolProviderID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ClaimDefinitionQuery) GroupBy(field string, fields ...string) *ClaimDefinitionGroupBy {
@@ -322,11 +321,11 @@ func (_q *ClaimDefinitionQuery) GroupBy(field string, fields ...string) *ClaimDe
 // Example:
 //
 //	var v []struct {
-//		ClaimKey string `json:"claim_key,omitempty"`
+//		PoolProviderID int `json:"pool_provider_id,omitempty"`
 //	}
 //
 //	client.ClaimDefinition.Query().
-//		Select(claimdefinition.FieldClaimKey).
+//		Select(claimdefinition.FieldPoolProviderID).
 //		Scan(ctx, &v)
 func (_q *ClaimDefinitionQuery) Select(fields ...string) *ClaimDefinitionSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -370,18 +369,11 @@ func (_q *ClaimDefinitionQuery) prepareQuery(ctx context.Context) error {
 func (_q *ClaimDefinitionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*ClaimDefinition, error) {
 	var (
 		nodes       = []*ClaimDefinition{}
-		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withPoolProvider != nil,
 		}
 	)
-	if _q.withPoolProvider != nil {
-		withFKs = true
-	}
-	if withFKs {
-		_spec.Node.Columns = append(_spec.Node.Columns, claimdefinition.ForeignKeys...)
-	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*ClaimDefinition).scanValues(nil, columns)
 	}
@@ -410,13 +402,10 @@ func (_q *ClaimDefinitionQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 }
 
 func (_q *ClaimDefinitionQuery) loadPoolProvider(ctx context.Context, query *PoolProviderQuery, nodes []*ClaimDefinition, init func(*ClaimDefinition), assign func(*ClaimDefinition, *PoolProvider)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*ClaimDefinition)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*ClaimDefinition)
 	for i := range nodes {
-		if nodes[i].pool_provider_claim_definitions == nil {
-			continue
-		}
-		fk := *nodes[i].pool_provider_claim_definitions
+		fk := nodes[i].PoolProviderID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -433,7 +422,7 @@ func (_q *ClaimDefinitionQuery) loadPoolProvider(ctx context.Context, query *Poo
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pool_provider_claim_definitions" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "pool_provider_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -452,7 +441,7 @@ func (_q *ClaimDefinitionQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ClaimDefinitionQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(claimdefinition.Table, claimdefinition.Columns, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewQuerySpec(claimdefinition.Table, claimdefinition.Columns, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -466,6 +455,9 @@ func (_q *ClaimDefinitionQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != claimdefinition.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withPoolProvider != nil {
+			_spec.Node.AddColumnOnce(claimdefinition.FieldPoolProviderID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

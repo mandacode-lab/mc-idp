@@ -18,7 +18,7 @@ import (
 type AppClient struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// ClientID holds the value of the "client_id" field.
 	ClientID string `json:"client_id,omitempty"`
 	// encrypted client secret
@@ -27,6 +27,8 @@ type AppClient struct {
 	Name string `json:"name,omitempty"`
 	// Audiences holds the value of the "audiences" field.
 	Audiences []string `json:"audiences,omitempty"`
+	// PoolID holds the value of the "pool_id" field.
+	PoolID int `json:"pool_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -34,7 +36,6 @@ type AppClient struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AppClientQuery when eager-loading is set.
 	Edges        AppClientEdges `json:"edges"`
-	pool_clients *int64
 	selectValues sql.SelectValues
 }
 
@@ -65,14 +66,12 @@ func (*AppClient) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case appclient.FieldEncryptedSecret, appclient.FieldAudiences:
 			values[i] = new([]byte)
-		case appclient.FieldID:
+		case appclient.FieldID, appclient.FieldPoolID:
 			values[i] = new(sql.NullInt64)
 		case appclient.FieldClientID, appclient.FieldName:
 			values[i] = new(sql.NullString)
 		case appclient.FieldCreatedAt, appclient.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case appclient.ForeignKeys[0]: // pool_clients
-			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -93,7 +92,7 @@ func (_m *AppClient) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
 		case appclient.FieldClientID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field client_id", values[i])
@@ -120,6 +119,12 @@ func (_m *AppClient) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field audiences: %w", err)
 				}
 			}
+		case appclient.FieldPoolID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field pool_id", values[i])
+			} else if value.Valid {
+				_m.PoolID = int(value.Int64)
+			}
 		case appclient.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -131,13 +136,6 @@ func (_m *AppClient) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
-			}
-		case appclient.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field pool_clients", value)
-			} else if value.Valid {
-				_m.pool_clients = new(int64)
-				*_m.pool_clients = int64(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -190,6 +188,9 @@ func (_m *AppClient) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("audiences=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Audiences))
+	builder.WriteString(", ")
+	builder.WriteString("pool_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PoolID))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

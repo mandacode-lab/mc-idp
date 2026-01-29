@@ -20,6 +20,12 @@ type OIDCProviderCreate struct {
 	hooks    []Hook
 }
 
+// SetProviderID sets the "provider_id" field.
+func (_c *OIDCProviderCreate) SetProviderID(v int) *OIDCProviderCreate {
+	_c.mutation.SetProviderID(v)
+	return _c
+}
+
 // SetIssuerURL sets the "issuer_url" field.
 func (_c *OIDCProviderCreate) SetIssuerURL(v string) *OIDCProviderCreate {
 	_c.mutation.SetIssuerURL(v)
@@ -50,9 +56,9 @@ func (_c *OIDCProviderCreate) SetScopes(v []string) *OIDCProviderCreate {
 	return _c
 }
 
-// SetProviderID sets the "provider" edge to the Provider entity by ID.
-func (_c *OIDCProviderCreate) SetProviderID(id int64) *OIDCProviderCreate {
-	_c.mutation.SetProviderID(id)
+// SetID sets the "id" field.
+func (_c *OIDCProviderCreate) SetID(v int) *OIDCProviderCreate {
+	_c.mutation.SetID(v)
 	return _c
 }
 
@@ -95,6 +101,9 @@ func (_c *OIDCProviderCreate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *OIDCProviderCreate) check() error {
+	if _, ok := _c.mutation.ProviderID(); !ok {
+		return &ValidationError{Name: "provider_id", err: errors.New(`ent: missing required field "OIDCProvider.provider_id"`)}
+	}
 	if _, ok := _c.mutation.IssuerURL(); !ok {
 		return &ValidationError{Name: "issuer_url", err: errors.New(`ent: missing required field "OIDCProvider.issuer_url"`)}
 	}
@@ -142,8 +151,10 @@ func (_c *OIDCProviderCreate) sqlSave(ctx context.Context) (*OIDCProvider, error
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -152,8 +163,12 @@ func (_c *OIDCProviderCreate) sqlSave(ctx context.Context) (*OIDCProvider, error
 func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec) {
 	var (
 		_node = &OIDCProvider{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(oidcprovider.Table, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(oidcprovider.Table, sqlgraph.NewFieldSpec(oidcprovider.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.IssuerURL(); ok {
 		_spec.SetField(oidcprovider.FieldIssuerURL, field.TypeString, value)
 		_node.IssuerURL = value
@@ -182,13 +197,13 @@ func (_c *OIDCProviderCreate) createSpec() (*OIDCProvider, *sqlgraph.CreateSpec)
 			Columns: []string{oidcprovider.ProviderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.provider_oidc = &nodes[0]
+		_node.ProviderID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -238,9 +253,9 @@ func (_c *OIDCProviderCreateBulk) Save(ctx context.Context) ([]*OIDCProvider, er
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

@@ -28,7 +28,7 @@ func NewDeletePoolService(poolRepo repo.PoolRepository) DeletePoolService {
 
 func (s *deletePoolService) Execute(ctx context.Context, cmd DeletePoolCmd) error {
 	if err := s.poolRepo.Delete(ctx, cmd.PoolID); err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to delete pool", err)
+		return merr.New(merr.ErrInternal, "failed to delete pool", err)
 	}
 	return nil
 }

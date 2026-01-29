@@ -10,14 +10,14 @@ import (
 var (
 	// AppClientsColumns holds the columns for the "app_clients" table.
 	AppClientsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "client_id", Type: field.TypeString, Unique: true},
 		{Name: "encrypted_secret", Type: field.TypeBytes},
 		{Name: "name", Type: field.TypeString},
 		{Name: "audiences", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_clients", Type: field.TypeInt64},
+		{Name: "pool_id", Type: field.TypeInt},
 	}
 	// AppClientsTable holds the schema information for the "app_clients" table.
 	AppClientsTable = &schema.Table{
@@ -29,7 +29,7 @@ var (
 				Symbol:     "app_clients_pools_clients",
 				Columns:    []*schema.Column{AppClientsColumns[7]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
@@ -42,14 +42,14 @@ var (
 	}
 	// ClaimDefinitionsColumns holds the columns for the "claim_definitions" table.
 	ClaimDefinitionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "claim_key", Type: field.TypeString},
 		{Name: "claim_target", Type: field.TypeEnum, Enums: []string{"USERNAME", "EMAIL", "EMAIL_VERIFIED", "NICKNAME", "FULL_NAME", "BIO", "AVATAR_URL", "CUSTOM"}},
 		{Name: "required", Type: field.TypeBool, Default: false},
 		{Name: "claim_format", Type: field.TypeEnum, Enums: []string{"STRING", "BOOL", "INTEGER"}},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_provider_claim_definitions", Type: field.TypeInt64},
+		{Name: "pool_provider_id", Type: field.TypeInt},
 	}
 	// ClaimDefinitionsTable holds the schema information for the "claim_definitions" table.
 	ClaimDefinitionsTable = &schema.Table{
@@ -61,19 +61,19 @@ var (
 				Symbol:     "claim_definitions_pool_providers_claim_definitions",
 				Columns:    []*schema.Column{ClaimDefinitionsColumns[7]},
 				RefColumns: []*schema.Column{PoolProvidersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
 	// OidcProvidersColumns holds the columns for the "oidc_providers" table.
 	OidcProvidersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "issuer_url", Type: field.TypeString},
 		{Name: "client_id", Type: field.TypeString},
 		{Name: "encrypted_client_secret", Type: field.TypeBytes},
 		{Name: "redirect_uri", Type: field.TypeString},
 		{Name: "scopes", Type: field.TypeJSON},
-		{Name: "provider_oidc", Type: field.TypeInt64, Unique: true},
+		{Name: "provider_id", Type: field.TypeInt, Unique: true},
 	}
 	// OidcProvidersTable holds the schema information for the "oidc_providers" table.
 	OidcProvidersTable = &schema.Table{
@@ -85,13 +85,13 @@ var (
 				Symbol:     "oidc_providers_providers_oidc",
 				Columns:    []*schema.Column{OidcProvidersColumns[6]},
 				RefColumns: []*schema.Column{ProvidersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
 	// PoolsColumns holds the columns for the "pools" table.
 	PoolsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "pool_id", Type: field.TypeString, Unique: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "description", Type: field.TypeString, Nullable: true},
@@ -119,12 +119,12 @@ var (
 	}
 	// PoolProvidersColumns holds the columns for the "pool_providers" table.
 	PoolProvidersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_id", Type: field.TypeInt64},
-		{Name: "provider_id", Type: field.TypeInt64},
+		{Name: "pool_id", Type: field.TypeInt},
+		{Name: "provider_id", Type: field.TypeInt},
 	}
 	// PoolProvidersTable holds the schema information for the "pool_providers" table.
 	PoolProvidersTable = &schema.Table{
@@ -165,7 +165,7 @@ var (
 		{Name: "avatar_url", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "user_profile", Type: field.TypeInt64, Unique: true},
+		{Name: "user_id", Type: field.TypeInt64, Unique: true},
 	}
 	// ProfilesTable holds the schema information for the "profiles" table.
 	ProfilesTable = &schema.Table{
@@ -177,13 +177,13 @@ var (
 				Symbol:     "profiles_users_profile",
 				Columns:    []*schema.Column{ProfilesColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
 	// ProvidersColumns holds the columns for the "providers" table.
 	ProvidersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "provider_id", Type: field.TypeString, Unique: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "provider_type", Type: field.TypeEnum, Enums: []string{"OIDC"}},
@@ -211,7 +211,7 @@ var (
 	}
 	// SigningKeysColumns holds the columns for the "signing_keys" table.
 	SigningKeysColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "key_id", Type: field.TypeString, Unique: true},
 		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512"}},
 		{Name: "encrypted_secret", Type: field.TypeBytes},
@@ -233,7 +233,7 @@ var (
 	}
 	// TokenPoliciesColumns holds the columns for the "token_policies" table.
 	TokenPoliciesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "policy_id", Type: field.TypeString, Unique: true},
 		{Name: "name", Type: field.TypeString},
 		{Name: "token_type", Type: field.TypeEnum, Enums: []string{"ACCESS", "ID", "REFRESH"}},
@@ -241,8 +241,8 @@ var (
 		{Name: "duration", Type: field.TypeInt64},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_id", Type: field.TypeInt64},
-		{Name: "current_key_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "pool_id", Type: field.TypeInt},
+		{Name: "current_key_id", Type: field.TypeInt, Nullable: true},
 	}
 	// TokenPoliciesTable holds the schema information for the "token_policies" table.
 	TokenPoliciesTable = &schema.Table{
@@ -254,7 +254,7 @@ var (
 				Symbol:     "token_policies_pools_tokenPolicies",
 				Columns:    []*schema.Column{TokenPoliciesColumns[8]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "token_policies_signing_keys_tokenPolicies",
@@ -280,10 +280,9 @@ var (
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "subject", Type: field.TypeString, Unique: true},
-		{Name: "roles", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "pool_users", Type: field.TypeInt64},
+		{Name: "pool_id", Type: field.TypeInt},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{
@@ -293,7 +292,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "users_pools_users",
-				Columns:    []*schema.Column{UsersColumns[5]},
+				Columns:    []*schema.Column{UsersColumns[4]},
 				RefColumns: []*schema.Column{PoolsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -311,7 +310,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "provider_uid", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "provider_id", Type: field.TypeInt64},
+		{Name: "provider_id", Type: field.TypeInt},
 		{Name: "user_id", Type: field.TypeInt64},
 	}
 	// UserProvidersTable holds the schema information for the "user_providers" table.
@@ -330,7 +329,7 @@ var (
 				Symbol:     "user_providers_users_providers",
 				Columns:    []*schema.Column{UserProvidersColumns[4]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{

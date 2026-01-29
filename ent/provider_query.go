@@ -155,8 +155,8 @@ func (_q *ProviderQuery) FirstX(ctx context.Context) *Provider {
 
 // FirstID returns the first Provider ID from the query.
 // Returns a *NotFoundError when no Provider ID was found.
-func (_q *ProviderQuery) FirstID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *ProviderQuery) FirstID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
@@ -168,7 +168,7 @@ func (_q *ProviderQuery) FirstID(ctx context.Context) (id int64, err error) {
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *ProviderQuery) FirstIDX(ctx context.Context) int64 {
+func (_q *ProviderQuery) FirstIDX(ctx context.Context) int {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -206,8 +206,8 @@ func (_q *ProviderQuery) OnlyX(ctx context.Context) *Provider {
 // OnlyID is like Only, but returns the only Provider ID in the query.
 // Returns a *NotSingularError when more than one Provider ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *ProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
-	var ids []int64
+func (_q *ProviderQuery) OnlyID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -223,7 +223,7 @@ func (_q *ProviderQuery) OnlyID(ctx context.Context) (id int64, err error) {
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *ProviderQuery) OnlyIDX(ctx context.Context) int64 {
+func (_q *ProviderQuery) OnlyIDX(ctx context.Context) int {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -251,7 +251,7 @@ func (_q *ProviderQuery) AllX(ctx context.Context) []*Provider {
 }
 
 // IDs executes the query and returns a list of Provider IDs.
-func (_q *ProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
+func (_q *ProviderQuery) IDs(ctx context.Context) (ids []int, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
@@ -263,7 +263,7 @@ func (_q *ProviderQuery) IDs(ctx context.Context) (ids []int64, err error) {
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *ProviderQuery) IDsX(ctx context.Context) []int64 {
+func (_q *ProviderQuery) IDsX(ctx context.Context) []int {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -492,7 +492,7 @@ func (_q *ProviderQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pro
 
 func (_q *ProviderQuery) loadPoolProviders(ctx context.Context, query *PoolProviderQuery, nodes []*Provider, init func(*Provider), assign func(*Provider, *PoolProvider)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Provider)
+	nodeids := make(map[int]*Provider)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -522,12 +522,14 @@ func (_q *ProviderQuery) loadPoolProviders(ctx context.Context, query *PoolProvi
 }
 func (_q *ProviderQuery) loadOidc(ctx context.Context, query *OIDCProviderQuery, nodes []*Provider, init func(*Provider), assign func(*Provider, *OIDCProvider)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Provider)
+	nodeids := make(map[int]*Provider)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(oidcprovider.FieldProviderID)
+	}
 	query.Where(predicate.OIDCProvider(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(entprovider.OidcColumn), fks...))
 	}))
@@ -536,13 +538,10 @@ func (_q *ProviderQuery) loadOidc(ctx context.Context, query *OIDCProviderQuery,
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.provider_oidc
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "provider_oidc" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.ProviderID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "provider_oidc" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "provider_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -550,7 +549,7 @@ func (_q *ProviderQuery) loadOidc(ctx context.Context, query *OIDCProviderQuery,
 }
 func (_q *ProviderQuery) loadUserProviders(ctx context.Context, query *UserProviderQuery, nodes []*Provider, init func(*Provider), assign func(*Provider, *UserProvider)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Provider)
+	nodeids := make(map[int]*Provider)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -589,7 +588,7 @@ func (_q *ProviderQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ProviderQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(entprovider.Table, entprovider.Columns, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewQuerySpec(entprovider.Table, entprovider.Columns, sqlgraph.NewFieldSpec(entprovider.FieldID, field.TypeInt))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique

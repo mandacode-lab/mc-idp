@@ -18,7 +18,9 @@ import (
 type ClaimDefinition struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
+	// PoolProviderID holds the value of the "pool_provider_id" field.
+	PoolProviderID int `json:"pool_provider_id,omitempty"`
 	// ClaimKey holds the value of the "claim_key" field.
 	ClaimKey string `json:"claim_key,omitempty"`
 	// ClaimTarget holds the value of the "claim_target" field.
@@ -26,16 +28,15 @@ type ClaimDefinition struct {
 	// Required holds the value of the "required" field.
 	Required bool `json:"required,omitempty"`
 	// ClaimFormat holds the value of the "claim_format" field.
-	ClaimFormat poolprovider.ClaimFormat `json:"claim_format,omitempty"`
+	ClaimFormat *poolprovider.ClaimFormat `json:"claim_format,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ClaimDefinitionQuery when eager-loading is set.
-	Edges                           ClaimDefinitionEdges `json:"edges"`
-	pool_provider_claim_definitions *int64
-	selectValues                    sql.SelectValues
+	Edges        ClaimDefinitionEdges `json:"edges"`
+	selectValues sql.SelectValues
 }
 
 // ClaimDefinitionEdges holds the relations/edges for other nodes in the graph.
@@ -65,14 +66,12 @@ func (*ClaimDefinition) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case claimdefinition.FieldRequired:
 			values[i] = new(sql.NullBool)
-		case claimdefinition.FieldID:
+		case claimdefinition.FieldID, claimdefinition.FieldPoolProviderID:
 			values[i] = new(sql.NullInt64)
 		case claimdefinition.FieldClaimKey, claimdefinition.FieldClaimTarget, claimdefinition.FieldClaimFormat:
 			values[i] = new(sql.NullString)
 		case claimdefinition.FieldCreatedAt, claimdefinition.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
-		case claimdefinition.ForeignKeys[0]: // pool_provider_claim_definitions
-			values[i] = new(sql.NullInt64)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -93,7 +92,13 @@ func (_m *ClaimDefinition) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
+		case claimdefinition.FieldPoolProviderID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field pool_provider_id", values[i])
+			} else if value.Valid {
+				_m.PoolProviderID = int(value.Int64)
+			}
 		case claimdefinition.FieldClaimKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field claim_key", values[i])
@@ -116,7 +121,8 @@ func (_m *ClaimDefinition) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field claim_format", values[i])
 			} else if value.Valid {
-				_m.ClaimFormat = poolprovider.ClaimFormat(value.String)
+				_m.ClaimFormat = new(poolprovider.ClaimFormat)
+				*_m.ClaimFormat = poolprovider.ClaimFormat(value.String)
 			}
 		case claimdefinition.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -129,13 +135,6 @@ func (_m *ClaimDefinition) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
-			}
-		case claimdefinition.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for edge-field pool_provider_claim_definitions", value)
-			} else if value.Valid {
-				_m.pool_provider_claim_definitions = new(int64)
-				*_m.pool_provider_claim_definitions = int64(value.Int64)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -178,6 +177,9 @@ func (_m *ClaimDefinition) String() string {
 	var builder strings.Builder
 	builder.WriteString("ClaimDefinition(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("pool_provider_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PoolProviderID))
+	builder.WriteString(", ")
 	builder.WriteString("claim_key=")
 	builder.WriteString(_m.ClaimKey)
 	builder.WriteString(", ")
@@ -187,8 +189,10 @@ func (_m *ClaimDefinition) String() string {
 	builder.WriteString("required=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Required))
 	builder.WriteString(", ")
-	builder.WriteString("claim_format=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ClaimFormat))
+	if v := _m.ClaimFormat; v != nil {
+		builder.WriteString("claim_format=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

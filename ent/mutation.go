@@ -56,7 +56,7 @@ type AppClientMutation struct {
 	config
 	op               Op
 	typ              string
-	id               *int64
+	id               *int
 	client_id        *string
 	encrypted_secret *[]byte
 	name             *string
@@ -65,7 +65,7 @@ type AppClientMutation struct {
 	created_at       *time.Time
 	updated_at       *time.Time
 	clearedFields    map[string]struct{}
-	pool             *int64
+	pool             *int
 	clearedpool      bool
 	done             bool
 	oldValue         func(context.Context) (*AppClient, error)
@@ -92,7 +92,7 @@ func newAppClientMutation(c config, op Op, opts ...appclientOption) *AppClientMu
 }
 
 // withAppClientID sets the ID field of the mutation.
-func withAppClientID(id int64) appclientOption {
+func withAppClientID(id int) appclientOption {
 	return func(m *AppClientMutation) {
 		var (
 			err   error
@@ -142,9 +142,15 @@ func (m AppClientMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AppClient entities.
+func (m *AppClientMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *AppClientMutation) ID() (id int64, exists bool) {
+func (m *AppClientMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -155,12 +161,12 @@ func (m *AppClientMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *AppClientMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *AppClientMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -329,6 +335,42 @@ func (m *AppClientMutation) ResetAudiences() {
 	m.appendaudiences = nil
 }
 
+// SetPoolID sets the "pool_id" field.
+func (m *AppClientMutation) SetPoolID(i int) {
+	m.pool = &i
+}
+
+// PoolID returns the value of the "pool_id" field in the mutation.
+func (m *AppClientMutation) PoolID() (r int, exists bool) {
+	v := m.pool
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPoolID returns the old "pool_id" field's value of the AppClient entity.
+// If the AppClient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AppClientMutation) OldPoolID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPoolID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPoolID: %w", err)
+	}
+	return oldValue.PoolID, nil
+}
+
+// ResetPoolID resets all changes to the "pool_id" field.
+func (m *AppClientMutation) ResetPoolID() {
+	m.pool = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *AppClientMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -401,14 +443,10 @@ func (m *AppClientMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetPoolID sets the "pool" edge to the Pool entity by id.
-func (m *AppClientMutation) SetPoolID(id int64) {
-	m.pool = &id
-}
-
 // ClearPool clears the "pool" edge to the Pool entity.
 func (m *AppClientMutation) ClearPool() {
 	m.clearedpool = true
+	m.clearedFields[appclient.FieldPoolID] = struct{}{}
 }
 
 // PoolCleared reports if the "pool" edge to the Pool entity was cleared.
@@ -416,18 +454,10 @@ func (m *AppClientMutation) PoolCleared() bool {
 	return m.clearedpool
 }
 
-// PoolID returns the "pool" edge ID in the mutation.
-func (m *AppClientMutation) PoolID() (id int64, exists bool) {
-	if m.pool != nil {
-		return *m.pool, true
-	}
-	return
-}
-
 // PoolIDs returns the "pool" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // PoolID instead. It exists only for internal usage by the builders.
-func (m *AppClientMutation) PoolIDs() (ids []int64) {
+func (m *AppClientMutation) PoolIDs() (ids []int) {
 	if id := m.pool; id != nil {
 		ids = append(ids, *id)
 	}
@@ -474,7 +504,7 @@ func (m *AppClientMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AppClientMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.client_id != nil {
 		fields = append(fields, appclient.FieldClientID)
 	}
@@ -486,6 +516,9 @@ func (m *AppClientMutation) Fields() []string {
 	}
 	if m.audiences != nil {
 		fields = append(fields, appclient.FieldAudiences)
+	}
+	if m.pool != nil {
+		fields = append(fields, appclient.FieldPoolID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, appclient.FieldCreatedAt)
@@ -509,6 +542,8 @@ func (m *AppClientMutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case appclient.FieldAudiences:
 		return m.Audiences()
+	case appclient.FieldPoolID:
+		return m.PoolID()
 	case appclient.FieldCreatedAt:
 		return m.CreatedAt()
 	case appclient.FieldUpdatedAt:
@@ -530,6 +565,8 @@ func (m *AppClientMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldName(ctx)
 	case appclient.FieldAudiences:
 		return m.OldAudiences(ctx)
+	case appclient.FieldPoolID:
+		return m.OldPoolID(ctx)
 	case appclient.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case appclient.FieldUpdatedAt:
@@ -571,6 +608,13 @@ func (m *AppClientMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAudiences(v)
 		return nil
+	case appclient.FieldPoolID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPoolID(v)
+		return nil
 	case appclient.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -592,13 +636,16 @@ func (m *AppClientMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *AppClientMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *AppClientMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -645,6 +692,9 @@ func (m *AppClientMutation) ResetField(name string) error {
 		return nil
 	case appclient.FieldAudiences:
 		m.ResetAudiences()
+		return nil
+	case appclient.FieldPoolID:
+		m.ResetPoolID()
 		return nil
 	case appclient.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -735,7 +785,7 @@ type ClaimDefinitionMutation struct {
 	config
 	op                   Op
 	typ                  string
-	id                   *int64
+	id                   *int
 	claim_key            *string
 	claim_target         *poolprovider.ClaimTarget
 	required             *bool
@@ -743,7 +793,7 @@ type ClaimDefinitionMutation struct {
 	created_at           *time.Time
 	updated_at           *time.Time
 	clearedFields        map[string]struct{}
-	pool_provider        *int64
+	pool_provider        *int
 	clearedpool_provider bool
 	done                 bool
 	oldValue             func(context.Context) (*ClaimDefinition, error)
@@ -770,7 +820,7 @@ func newClaimDefinitionMutation(c config, op Op, opts ...claimdefinitionOption) 
 }
 
 // withClaimDefinitionID sets the ID field of the mutation.
-func withClaimDefinitionID(id int64) claimdefinitionOption {
+func withClaimDefinitionID(id int) claimdefinitionOption {
 	return func(m *ClaimDefinitionMutation) {
 		var (
 			err   error
@@ -820,9 +870,15 @@ func (m ClaimDefinitionMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ClaimDefinition entities.
+func (m *ClaimDefinitionMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *ClaimDefinitionMutation) ID() (id int64, exists bool) {
+func (m *ClaimDefinitionMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -833,12 +889,12 @@ func (m *ClaimDefinitionMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *ClaimDefinitionMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *ClaimDefinitionMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -846,6 +902,42 @@ func (m *ClaimDefinitionMutation) IDs(ctx context.Context) ([]int64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetPoolProviderID sets the "pool_provider_id" field.
+func (m *ClaimDefinitionMutation) SetPoolProviderID(i int) {
+	m.pool_provider = &i
+}
+
+// PoolProviderID returns the value of the "pool_provider_id" field in the mutation.
+func (m *ClaimDefinitionMutation) PoolProviderID() (r int, exists bool) {
+	v := m.pool_provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPoolProviderID returns the old "pool_provider_id" field's value of the ClaimDefinition entity.
+// If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ClaimDefinitionMutation) OldPoolProviderID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPoolProviderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPoolProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPoolProviderID: %w", err)
+	}
+	return oldValue.PoolProviderID, nil
+}
+
+// ResetPoolProviderID resets all changes to the "pool_provider_id" field.
+func (m *ClaimDefinitionMutation) ResetPoolProviderID() {
+	m.pool_provider = nil
 }
 
 // SetClaimKey sets the "claim_key" field.
@@ -973,7 +1065,7 @@ func (m *ClaimDefinitionMutation) ClaimFormat() (r poolprovider.ClaimFormat, exi
 // OldClaimFormat returns the old "claim_format" field's value of the ClaimDefinition entity.
 // If the ClaimDefinition object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ClaimDefinitionMutation) OldClaimFormat(ctx context.Context) (v poolprovider.ClaimFormat, err error) {
+func (m *ClaimDefinitionMutation) OldClaimFormat(ctx context.Context) (v *poolprovider.ClaimFormat, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClaimFormat is only allowed on UpdateOne operations")
 	}
@@ -1064,14 +1156,10 @@ func (m *ClaimDefinitionMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetPoolProviderID sets the "pool_provider" edge to the PoolProvider entity by id.
-func (m *ClaimDefinitionMutation) SetPoolProviderID(id int64) {
-	m.pool_provider = &id
-}
-
 // ClearPoolProvider clears the "pool_provider" edge to the PoolProvider entity.
 func (m *ClaimDefinitionMutation) ClearPoolProvider() {
 	m.clearedpool_provider = true
+	m.clearedFields[claimdefinition.FieldPoolProviderID] = struct{}{}
 }
 
 // PoolProviderCleared reports if the "pool_provider" edge to the PoolProvider entity was cleared.
@@ -1079,18 +1167,10 @@ func (m *ClaimDefinitionMutation) PoolProviderCleared() bool {
 	return m.clearedpool_provider
 }
 
-// PoolProviderID returns the "pool_provider" edge ID in the mutation.
-func (m *ClaimDefinitionMutation) PoolProviderID() (id int64, exists bool) {
-	if m.pool_provider != nil {
-		return *m.pool_provider, true
-	}
-	return
-}
-
 // PoolProviderIDs returns the "pool_provider" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // PoolProviderID instead. It exists only for internal usage by the builders.
-func (m *ClaimDefinitionMutation) PoolProviderIDs() (ids []int64) {
+func (m *ClaimDefinitionMutation) PoolProviderIDs() (ids []int) {
 	if id := m.pool_provider; id != nil {
 		ids = append(ids, *id)
 	}
@@ -1137,7 +1217,10 @@ func (m *ClaimDefinitionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ClaimDefinitionMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
+	if m.pool_provider != nil {
+		fields = append(fields, claimdefinition.FieldPoolProviderID)
+	}
 	if m.claim_key != nil {
 		fields = append(fields, claimdefinition.FieldClaimKey)
 	}
@@ -1164,6 +1247,8 @@ func (m *ClaimDefinitionMutation) Fields() []string {
 // schema.
 func (m *ClaimDefinitionMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		return m.PoolProviderID()
 	case claimdefinition.FieldClaimKey:
 		return m.ClaimKey()
 	case claimdefinition.FieldClaimTarget:
@@ -1185,6 +1270,8 @@ func (m *ClaimDefinitionMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ClaimDefinitionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		return m.OldPoolProviderID(ctx)
 	case claimdefinition.FieldClaimKey:
 		return m.OldClaimKey(ctx)
 	case claimdefinition.FieldClaimTarget:
@@ -1206,6 +1293,13 @@ func (m *ClaimDefinitionMutation) OldField(ctx context.Context, name string) (en
 // type.
 func (m *ClaimDefinitionMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPoolProviderID(v)
+		return nil
 	case claimdefinition.FieldClaimKey:
 		v, ok := value.(string)
 		if !ok {
@@ -1255,13 +1349,16 @@ func (m *ClaimDefinitionMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ClaimDefinitionMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ClaimDefinitionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -1297,6 +1394,9 @@ func (m *ClaimDefinitionMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ClaimDefinitionMutation) ResetField(name string) error {
 	switch name {
+	case claimdefinition.FieldPoolProviderID:
+		m.ResetPoolProviderID()
+		return nil
 	case claimdefinition.FieldClaimKey:
 		m.ResetClaimKey()
 		return nil
@@ -1398,7 +1498,7 @@ type OIDCProviderMutation struct {
 	config
 	op                      Op
 	typ                     string
-	id                      *int64
+	id                      *int
 	issuer_url              *string
 	client_id               *string
 	encrypted_client_secret *[]byte
@@ -1406,7 +1506,7 @@ type OIDCProviderMutation struct {
 	scopes                  *[]string
 	appendscopes            []string
 	clearedFields           map[string]struct{}
-	provider                *int64
+	provider                *int
 	clearedprovider         bool
 	done                    bool
 	oldValue                func(context.Context) (*OIDCProvider, error)
@@ -1433,7 +1533,7 @@ func newOIDCProviderMutation(c config, op Op, opts ...oidcproviderOption) *OIDCP
 }
 
 // withOIDCProviderID sets the ID field of the mutation.
-func withOIDCProviderID(id int64) oidcproviderOption {
+func withOIDCProviderID(id int) oidcproviderOption {
 	return func(m *OIDCProviderMutation) {
 		var (
 			err   error
@@ -1483,9 +1583,15 @@ func (m OIDCProviderMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OIDCProvider entities.
+func (m *OIDCProviderMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *OIDCProviderMutation) ID() (id int64, exists bool) {
+func (m *OIDCProviderMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -1496,12 +1602,12 @@ func (m *OIDCProviderMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *OIDCProviderMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *OIDCProviderMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -1509,6 +1615,42 @@ func (m *OIDCProviderMutation) IDs(ctx context.Context) ([]int64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetProviderID sets the "provider_id" field.
+func (m *OIDCProviderMutation) SetProviderID(i int) {
+	m.provider = &i
+}
+
+// ProviderID returns the value of the "provider_id" field in the mutation.
+func (m *OIDCProviderMutation) ProviderID() (r int, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProviderID returns the old "provider_id" field's value of the OIDCProvider entity.
+// If the OIDCProvider object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OIDCProviderMutation) OldProviderID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
+	}
+	return oldValue.ProviderID, nil
+}
+
+// ResetProviderID resets all changes to the "provider_id" field.
+func (m *OIDCProviderMutation) ResetProviderID() {
+	m.provider = nil
 }
 
 // SetIssuerURL sets the "issuer_url" field.
@@ -1706,14 +1848,10 @@ func (m *OIDCProviderMutation) ResetScopes() {
 	m.appendscopes = nil
 }
 
-// SetProviderID sets the "provider" edge to the Provider entity by id.
-func (m *OIDCProviderMutation) SetProviderID(id int64) {
-	m.provider = &id
-}
-
 // ClearProvider clears the "provider" edge to the Provider entity.
 func (m *OIDCProviderMutation) ClearProvider() {
 	m.clearedprovider = true
+	m.clearedFields[oidcprovider.FieldProviderID] = struct{}{}
 }
 
 // ProviderCleared reports if the "provider" edge to the Provider entity was cleared.
@@ -1721,18 +1859,10 @@ func (m *OIDCProviderMutation) ProviderCleared() bool {
 	return m.clearedprovider
 }
 
-// ProviderID returns the "provider" edge ID in the mutation.
-func (m *OIDCProviderMutation) ProviderID() (id int64, exists bool) {
-	if m.provider != nil {
-		return *m.provider, true
-	}
-	return
-}
-
 // ProviderIDs returns the "provider" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // ProviderID instead. It exists only for internal usage by the builders.
-func (m *OIDCProviderMutation) ProviderIDs() (ids []int64) {
+func (m *OIDCProviderMutation) ProviderIDs() (ids []int) {
 	if id := m.provider; id != nil {
 		ids = append(ids, *id)
 	}
@@ -1779,7 +1909,10 @@ func (m *OIDCProviderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OIDCProviderMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
+	if m.provider != nil {
+		fields = append(fields, oidcprovider.FieldProviderID)
+	}
 	if m.issuer_url != nil {
 		fields = append(fields, oidcprovider.FieldIssuerURL)
 	}
@@ -1803,6 +1936,8 @@ func (m *OIDCProviderMutation) Fields() []string {
 // schema.
 func (m *OIDCProviderMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		return m.ProviderID()
 	case oidcprovider.FieldIssuerURL:
 		return m.IssuerURL()
 	case oidcprovider.FieldClientID:
@@ -1822,6 +1957,8 @@ func (m *OIDCProviderMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *OIDCProviderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		return m.OldProviderID(ctx)
 	case oidcprovider.FieldIssuerURL:
 		return m.OldIssuerURL(ctx)
 	case oidcprovider.FieldClientID:
@@ -1841,6 +1978,13 @@ func (m *OIDCProviderMutation) OldField(ctx context.Context, name string) (ent.V
 // type.
 func (m *OIDCProviderMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderID(v)
+		return nil
 	case oidcprovider.FieldIssuerURL:
 		v, ok := value.(string)
 		if !ok {
@@ -1883,13 +2027,16 @@ func (m *OIDCProviderMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *OIDCProviderMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *OIDCProviderMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -1925,6 +2072,9 @@ func (m *OIDCProviderMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *OIDCProviderMutation) ResetField(name string) error {
 	switch name {
+	case oidcprovider.FieldProviderID:
+		m.ResetProviderID()
+		return nil
 	case oidcprovider.FieldIssuerURL:
 		m.ResetIssuerURL()
 		return nil
@@ -2023,7 +2173,7 @@ type PoolMutation struct {
 	config
 	op                   Op
 	typ                  string
-	id                   *int64
+	id                   *int
 	pool_id              *string
 	name                 *string
 	description          *string
@@ -2031,17 +2181,17 @@ type PoolMutation struct {
 	created_at           *time.Time
 	updated_at           *time.Time
 	clearedFields        map[string]struct{}
-	providers            map[int64]struct{}
-	removedproviders     map[int64]struct{}
+	providers            map[int]struct{}
+	removedproviders     map[int]struct{}
 	clearedproviders     bool
-	clients              map[int64]struct{}
-	removedclients       map[int64]struct{}
+	clients              map[int]struct{}
+	removedclients       map[int]struct{}
 	clearedclients       bool
 	users                map[int64]struct{}
 	removedusers         map[int64]struct{}
 	clearedusers         bool
-	tokenPolicies        map[int64]struct{}
-	removedtokenPolicies map[int64]struct{}
+	tokenPolicies        map[int]struct{}
+	removedtokenPolicies map[int]struct{}
 	clearedtokenPolicies bool
 	done                 bool
 	oldValue             func(context.Context) (*Pool, error)
@@ -2068,7 +2218,7 @@ func newPoolMutation(c config, op Op, opts ...poolOption) *PoolMutation {
 }
 
 // withPoolID sets the ID field of the mutation.
-func withPoolID(id int64) poolOption {
+func withPoolID(id int) poolOption {
 	return func(m *PoolMutation) {
 		var (
 			err   error
@@ -2118,9 +2268,15 @@ func (m PoolMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Pool entities.
+func (m *PoolMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *PoolMutation) ID() (id int64, exists bool) {
+func (m *PoolMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -2131,12 +2287,12 @@ func (m *PoolMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *PoolMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *PoolMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -2389,9 +2545,9 @@ func (m *PoolMutation) ResetUpdatedAt() {
 }
 
 // AddProviderIDs adds the "providers" edge to the PoolProvider entity by ids.
-func (m *PoolMutation) AddProviderIDs(ids ...int64) {
+func (m *PoolMutation) AddProviderIDs(ids ...int) {
 	if m.providers == nil {
-		m.providers = make(map[int64]struct{})
+		m.providers = make(map[int]struct{})
 	}
 	for i := range ids {
 		m.providers[ids[i]] = struct{}{}
@@ -2409,9 +2565,9 @@ func (m *PoolMutation) ProvidersCleared() bool {
 }
 
 // RemoveProviderIDs removes the "providers" edge to the PoolProvider entity by IDs.
-func (m *PoolMutation) RemoveProviderIDs(ids ...int64) {
+func (m *PoolMutation) RemoveProviderIDs(ids ...int) {
 	if m.removedproviders == nil {
-		m.removedproviders = make(map[int64]struct{})
+		m.removedproviders = make(map[int]struct{})
 	}
 	for i := range ids {
 		delete(m.providers, ids[i])
@@ -2420,7 +2576,7 @@ func (m *PoolMutation) RemoveProviderIDs(ids ...int64) {
 }
 
 // RemovedProviders returns the removed IDs of the "providers" edge to the PoolProvider entity.
-func (m *PoolMutation) RemovedProvidersIDs() (ids []int64) {
+func (m *PoolMutation) RemovedProvidersIDs() (ids []int) {
 	for id := range m.removedproviders {
 		ids = append(ids, id)
 	}
@@ -2428,7 +2584,7 @@ func (m *PoolMutation) RemovedProvidersIDs() (ids []int64) {
 }
 
 // ProvidersIDs returns the "providers" edge IDs in the mutation.
-func (m *PoolMutation) ProvidersIDs() (ids []int64) {
+func (m *PoolMutation) ProvidersIDs() (ids []int) {
 	for id := range m.providers {
 		ids = append(ids, id)
 	}
@@ -2443,9 +2599,9 @@ func (m *PoolMutation) ResetProviders() {
 }
 
 // AddClientIDs adds the "clients" edge to the AppClient entity by ids.
-func (m *PoolMutation) AddClientIDs(ids ...int64) {
+func (m *PoolMutation) AddClientIDs(ids ...int) {
 	if m.clients == nil {
-		m.clients = make(map[int64]struct{})
+		m.clients = make(map[int]struct{})
 	}
 	for i := range ids {
 		m.clients[ids[i]] = struct{}{}
@@ -2463,9 +2619,9 @@ func (m *PoolMutation) ClientsCleared() bool {
 }
 
 // RemoveClientIDs removes the "clients" edge to the AppClient entity by IDs.
-func (m *PoolMutation) RemoveClientIDs(ids ...int64) {
+func (m *PoolMutation) RemoveClientIDs(ids ...int) {
 	if m.removedclients == nil {
-		m.removedclients = make(map[int64]struct{})
+		m.removedclients = make(map[int]struct{})
 	}
 	for i := range ids {
 		delete(m.clients, ids[i])
@@ -2474,7 +2630,7 @@ func (m *PoolMutation) RemoveClientIDs(ids ...int64) {
 }
 
 // RemovedClients returns the removed IDs of the "clients" edge to the AppClient entity.
-func (m *PoolMutation) RemovedClientsIDs() (ids []int64) {
+func (m *PoolMutation) RemovedClientsIDs() (ids []int) {
 	for id := range m.removedclients {
 		ids = append(ids, id)
 	}
@@ -2482,7 +2638,7 @@ func (m *PoolMutation) RemovedClientsIDs() (ids []int64) {
 }
 
 // ClientsIDs returns the "clients" edge IDs in the mutation.
-func (m *PoolMutation) ClientsIDs() (ids []int64) {
+func (m *PoolMutation) ClientsIDs() (ids []int) {
 	for id := range m.clients {
 		ids = append(ids, id)
 	}
@@ -2551,9 +2707,9 @@ func (m *PoolMutation) ResetUsers() {
 }
 
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by ids.
-func (m *PoolMutation) AddTokenPolicyIDs(ids ...int64) {
+func (m *PoolMutation) AddTokenPolicyIDs(ids ...int) {
 	if m.tokenPolicies == nil {
-		m.tokenPolicies = make(map[int64]struct{})
+		m.tokenPolicies = make(map[int]struct{})
 	}
 	for i := range ids {
 		m.tokenPolicies[ids[i]] = struct{}{}
@@ -2571,9 +2727,9 @@ func (m *PoolMutation) TokenPoliciesCleared() bool {
 }
 
 // RemoveTokenPolicyIDs removes the "tokenPolicies" edge to the TokenPolicy entity by IDs.
-func (m *PoolMutation) RemoveTokenPolicyIDs(ids ...int64) {
+func (m *PoolMutation) RemoveTokenPolicyIDs(ids ...int) {
 	if m.removedtokenPolicies == nil {
-		m.removedtokenPolicies = make(map[int64]struct{})
+		m.removedtokenPolicies = make(map[int]struct{})
 	}
 	for i := range ids {
 		delete(m.tokenPolicies, ids[i])
@@ -2582,7 +2738,7 @@ func (m *PoolMutation) RemoveTokenPolicyIDs(ids ...int64) {
 }
 
 // RemovedTokenPolicies returns the removed IDs of the "tokenPolicies" edge to the TokenPolicy entity.
-func (m *PoolMutation) RemovedTokenPoliciesIDs() (ids []int64) {
+func (m *PoolMutation) RemovedTokenPoliciesIDs() (ids []int) {
 	for id := range m.removedtokenPolicies {
 		ids = append(ids, id)
 	}
@@ -2590,7 +2746,7 @@ func (m *PoolMutation) RemovedTokenPoliciesIDs() (ids []int64) {
 }
 
 // TokenPoliciesIDs returns the "tokenPolicies" edge IDs in the mutation.
-func (m *PoolMutation) TokenPoliciesIDs() (ids []int64) {
+func (m *PoolMutation) TokenPoliciesIDs() (ids []int) {
 	for id := range m.tokenPolicies {
 		ids = append(ids, id)
 	}
@@ -3002,17 +3158,17 @@ type PoolProviderMutation struct {
 	config
 	op                       Op
 	typ                      string
-	id                       *int64
+	id                       *int
 	enabled                  *bool
 	created_at               *time.Time
 	updated_at               *time.Time
 	clearedFields            map[string]struct{}
-	pool                     *int64
+	pool                     *int
 	clearedpool              bool
-	provider                 *int64
+	provider                 *int
 	clearedprovider          bool
-	claim_definitions        map[int64]struct{}
-	removedclaim_definitions map[int64]struct{}
+	claim_definitions        map[int]struct{}
+	removedclaim_definitions map[int]struct{}
 	clearedclaim_definitions bool
 	done                     bool
 	oldValue                 func(context.Context) (*PoolProvider, error)
@@ -3039,7 +3195,7 @@ func newPoolProviderMutation(c config, op Op, opts ...poolproviderOption) *PoolP
 }
 
 // withPoolProviderID sets the ID field of the mutation.
-func withPoolProviderID(id int64) poolproviderOption {
+func withPoolProviderID(id int) poolproviderOption {
 	return func(m *PoolProviderMutation) {
 		var (
 			err   error
@@ -3089,9 +3245,15 @@ func (m PoolProviderMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PoolProvider entities.
+func (m *PoolProviderMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *PoolProviderMutation) ID() (id int64, exists bool) {
+func (m *PoolProviderMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -3102,12 +3264,12 @@ func (m *PoolProviderMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *PoolProviderMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *PoolProviderMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -3118,12 +3280,12 @@ func (m *PoolProviderMutation) IDs(ctx context.Context) ([]int64, error) {
 }
 
 // SetPoolID sets the "pool_id" field.
-func (m *PoolProviderMutation) SetPoolID(i int64) {
+func (m *PoolProviderMutation) SetPoolID(i int) {
 	m.pool = &i
 }
 
 // PoolID returns the value of the "pool_id" field in the mutation.
-func (m *PoolProviderMutation) PoolID() (r int64, exists bool) {
+func (m *PoolProviderMutation) PoolID() (r int, exists bool) {
 	v := m.pool
 	if v == nil {
 		return
@@ -3134,7 +3296,7 @@ func (m *PoolProviderMutation) PoolID() (r int64, exists bool) {
 // OldPoolID returns the old "pool_id" field's value of the PoolProvider entity.
 // If the PoolProvider object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PoolProviderMutation) OldPoolID(ctx context.Context) (v int64, err error) {
+func (m *PoolProviderMutation) OldPoolID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
 	}
@@ -3154,12 +3316,12 @@ func (m *PoolProviderMutation) ResetPoolID() {
 }
 
 // SetProviderID sets the "provider_id" field.
-func (m *PoolProviderMutation) SetProviderID(i int64) {
+func (m *PoolProviderMutation) SetProviderID(i int) {
 	m.provider = &i
 }
 
 // ProviderID returns the value of the "provider_id" field in the mutation.
-func (m *PoolProviderMutation) ProviderID() (r int64, exists bool) {
+func (m *PoolProviderMutation) ProviderID() (r int, exists bool) {
 	v := m.provider
 	if v == nil {
 		return
@@ -3170,7 +3332,7 @@ func (m *PoolProviderMutation) ProviderID() (r int64, exists bool) {
 // OldProviderID returns the old "provider_id" field's value of the PoolProvider entity.
 // If the PoolProvider object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PoolProviderMutation) OldProviderID(ctx context.Context) (v int64, err error) {
+func (m *PoolProviderMutation) OldProviderID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
 	}
@@ -3311,7 +3473,7 @@ func (m *PoolProviderMutation) PoolCleared() bool {
 // PoolIDs returns the "pool" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // PoolID instead. It exists only for internal usage by the builders.
-func (m *PoolProviderMutation) PoolIDs() (ids []int64) {
+func (m *PoolProviderMutation) PoolIDs() (ids []int) {
 	if id := m.pool; id != nil {
 		ids = append(ids, *id)
 	}
@@ -3338,7 +3500,7 @@ func (m *PoolProviderMutation) ProviderCleared() bool {
 // ProviderIDs returns the "provider" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // ProviderID instead. It exists only for internal usage by the builders.
-func (m *PoolProviderMutation) ProviderIDs() (ids []int64) {
+func (m *PoolProviderMutation) ProviderIDs() (ids []int) {
 	if id := m.provider; id != nil {
 		ids = append(ids, *id)
 	}
@@ -3352,9 +3514,9 @@ func (m *PoolProviderMutation) ResetProvider() {
 }
 
 // AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by ids.
-func (m *PoolProviderMutation) AddClaimDefinitionIDs(ids ...int64) {
+func (m *PoolProviderMutation) AddClaimDefinitionIDs(ids ...int) {
 	if m.claim_definitions == nil {
-		m.claim_definitions = make(map[int64]struct{})
+		m.claim_definitions = make(map[int]struct{})
 	}
 	for i := range ids {
 		m.claim_definitions[ids[i]] = struct{}{}
@@ -3372,9 +3534,9 @@ func (m *PoolProviderMutation) ClaimDefinitionsCleared() bool {
 }
 
 // RemoveClaimDefinitionIDs removes the "claim_definitions" edge to the ClaimDefinition entity by IDs.
-func (m *PoolProviderMutation) RemoveClaimDefinitionIDs(ids ...int64) {
+func (m *PoolProviderMutation) RemoveClaimDefinitionIDs(ids ...int) {
 	if m.removedclaim_definitions == nil {
-		m.removedclaim_definitions = make(map[int64]struct{})
+		m.removedclaim_definitions = make(map[int]struct{})
 	}
 	for i := range ids {
 		delete(m.claim_definitions, ids[i])
@@ -3383,7 +3545,7 @@ func (m *PoolProviderMutation) RemoveClaimDefinitionIDs(ids ...int64) {
 }
 
 // RemovedClaimDefinitions returns the removed IDs of the "claim_definitions" edge to the ClaimDefinition entity.
-func (m *PoolProviderMutation) RemovedClaimDefinitionsIDs() (ids []int64) {
+func (m *PoolProviderMutation) RemovedClaimDefinitionsIDs() (ids []int) {
 	for id := range m.removedclaim_definitions {
 		ids = append(ids, id)
 	}
@@ -3391,7 +3553,7 @@ func (m *PoolProviderMutation) RemovedClaimDefinitionsIDs() (ids []int64) {
 }
 
 // ClaimDefinitionsIDs returns the "claim_definitions" edge IDs in the mutation.
-func (m *PoolProviderMutation) ClaimDefinitionsIDs() (ids []int64) {
+func (m *PoolProviderMutation) ClaimDefinitionsIDs() (ids []int) {
 	for id := range m.claim_definitions {
 		ids = append(ids, id)
 	}
@@ -3502,14 +3664,14 @@ func (m *PoolProviderMutation) OldField(ctx context.Context, name string) (ent.V
 func (m *PoolProviderMutation) SetField(name string, value ent.Value) error {
 	switch name {
 	case entpoolprovider.FieldPoolID:
-		v, ok := value.(int64)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPoolID(v)
 		return nil
 	case entpoolprovider.FieldProviderID:
-		v, ok := value.(int64)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -3820,6 +3982,12 @@ func (m ProfileMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Profile entities.
+func (m *ProfileMutation) SetID(id int64) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
 func (m *ProfileMutation) ID() (id int64, exists bool) {
@@ -3901,7 +4069,7 @@ func (m *ProfileMutation) Email() (r string, exists bool) {
 // OldEmail returns the old "email" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldEmail(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldEmail(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
 	}
@@ -3986,7 +4154,7 @@ func (m *ProfileMutation) Nickname() (r string, exists bool) {
 // OldNickname returns the old "nickname" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldNickname(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldNickname(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldNickname is only allowed on UpdateOne operations")
 	}
@@ -4035,7 +4203,7 @@ func (m *ProfileMutation) FullName() (r string, exists bool) {
 // OldFullName returns the old "full_name" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldFullName(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldFullName(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldFullName is only allowed on UpdateOne operations")
 	}
@@ -4084,7 +4252,7 @@ func (m *ProfileMutation) Bio() (r string, exists bool) {
 // OldBio returns the old "bio" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldBio(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldBio(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldBio is only allowed on UpdateOne operations")
 	}
@@ -4133,7 +4301,7 @@ func (m *ProfileMutation) AvatarURL() (r string, exists bool) {
 // OldAvatarURL returns the old "avatar_url" field's value of the Profile entity.
 // If the Profile object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ProfileMutation) OldAvatarURL(ctx context.Context) (v string, err error) {
+func (m *ProfileMutation) OldAvatarURL(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAvatarURL is only allowed on UpdateOne operations")
 	}
@@ -4163,6 +4331,42 @@ func (m *ProfileMutation) AvatarURLCleared() bool {
 func (m *ProfileMutation) ResetAvatarURL() {
 	m.avatar_url = nil
 	delete(m.clearedFields, profile.FieldAvatarURL)
+}
+
+// SetUserID sets the "user_id" field.
+func (m *ProfileMutation) SetUserID(i int64) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *ProfileMutation) UserID() (r int64, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the Profile entity.
+// If the Profile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProfileMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *ProfileMutation) ResetUserID() {
+	m.user = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -4237,27 +4441,15 @@ func (m *ProfileMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetUserID sets the "user" edge to the User entity by id.
-func (m *ProfileMutation) SetUserID(id int64) {
-	m.user = &id
-}
-
 // ClearUser clears the "user" edge to the User entity.
 func (m *ProfileMutation) ClearUser() {
 	m.cleareduser = true
+	m.clearedFields[profile.FieldUserID] = struct{}{}
 }
 
 // UserCleared reports if the "user" edge to the User entity was cleared.
 func (m *ProfileMutation) UserCleared() bool {
 	return m.cleareduser
-}
-
-// UserID returns the "user" edge ID in the mutation.
-func (m *ProfileMutation) UserID() (id int64, exists bool) {
-	if m.user != nil {
-		return *m.user, true
-	}
-	return
 }
 
 // UserIDs returns the "user" edge IDs in the mutation.
@@ -4310,7 +4502,7 @@ func (m *ProfileMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProfileMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.username != nil {
 		fields = append(fields, profile.FieldUsername)
 	}
@@ -4331,6 +4523,9 @@ func (m *ProfileMutation) Fields() []string {
 	}
 	if m.avatar_url != nil {
 		fields = append(fields, profile.FieldAvatarURL)
+	}
+	if m.user != nil {
+		fields = append(fields, profile.FieldUserID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, profile.FieldCreatedAt)
@@ -4360,6 +4555,8 @@ func (m *ProfileMutation) Field(name string) (ent.Value, bool) {
 		return m.Bio()
 	case profile.FieldAvatarURL:
 		return m.AvatarURL()
+	case profile.FieldUserID:
+		return m.UserID()
 	case profile.FieldCreatedAt:
 		return m.CreatedAt()
 	case profile.FieldUpdatedAt:
@@ -4387,6 +4584,8 @@ func (m *ProfileMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldBio(ctx)
 	case profile.FieldAvatarURL:
 		return m.OldAvatarURL(ctx)
+	case profile.FieldUserID:
+		return m.OldUserID(ctx)
 	case profile.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case profile.FieldUpdatedAt:
@@ -4449,6 +4648,13 @@ func (m *ProfileMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAvatarURL(v)
 		return nil
+	case profile.FieldUserID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
 	case profile.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -4470,13 +4676,16 @@ func (m *ProfileMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ProfileMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ProfileMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -4565,6 +4774,9 @@ func (m *ProfileMutation) ResetField(name string) error {
 		return nil
 	case profile.FieldAvatarURL:
 		m.ResetAvatarURL()
+		return nil
+	case profile.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case profile.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -4655,7 +4867,7 @@ type ProviderMutation struct {
 	config
 	op                    Op
 	typ                   string
-	id                    *int64
+	id                    *int
 	provider_id           *string
 	name                  *string
 	provider_type         *provider.AuthProviderType
@@ -4663,10 +4875,10 @@ type ProviderMutation struct {
 	created_at            *time.Time
 	updated_at            *time.Time
 	clearedFields         map[string]struct{}
-	pool_providers        map[int64]struct{}
-	removedpool_providers map[int64]struct{}
+	pool_providers        map[int]struct{}
+	removedpool_providers map[int]struct{}
 	clearedpool_providers bool
-	oidc                  *int64
+	oidc                  *int
 	clearedoidc           bool
 	user_providers        map[int64]struct{}
 	removeduser_providers map[int64]struct{}
@@ -4696,7 +4908,7 @@ func newProviderMutation(c config, op Op, opts ...providerOption) *ProviderMutat
 }
 
 // withProviderID sets the ID field of the mutation.
-func withProviderID(id int64) providerOption {
+func withProviderID(id int) providerOption {
 	return func(m *ProviderMutation) {
 		var (
 			err   error
@@ -4746,9 +4958,15 @@ func (m ProviderMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Provider entities.
+func (m *ProviderMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *ProviderMutation) ID() (id int64, exists bool) {
+func (m *ProviderMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -4759,12 +4977,12 @@ func (m *ProviderMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *ProviderMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *ProviderMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -4991,9 +5209,9 @@ func (m *ProviderMutation) ResetUpdatedAt() {
 }
 
 // AddPoolProviderIDs adds the "pool_providers" edge to the PoolProvider entity by ids.
-func (m *ProviderMutation) AddPoolProviderIDs(ids ...int64) {
+func (m *ProviderMutation) AddPoolProviderIDs(ids ...int) {
 	if m.pool_providers == nil {
-		m.pool_providers = make(map[int64]struct{})
+		m.pool_providers = make(map[int]struct{})
 	}
 	for i := range ids {
 		m.pool_providers[ids[i]] = struct{}{}
@@ -5011,9 +5229,9 @@ func (m *ProviderMutation) PoolProvidersCleared() bool {
 }
 
 // RemovePoolProviderIDs removes the "pool_providers" edge to the PoolProvider entity by IDs.
-func (m *ProviderMutation) RemovePoolProviderIDs(ids ...int64) {
+func (m *ProviderMutation) RemovePoolProviderIDs(ids ...int) {
 	if m.removedpool_providers == nil {
-		m.removedpool_providers = make(map[int64]struct{})
+		m.removedpool_providers = make(map[int]struct{})
 	}
 	for i := range ids {
 		delete(m.pool_providers, ids[i])
@@ -5022,7 +5240,7 @@ func (m *ProviderMutation) RemovePoolProviderIDs(ids ...int64) {
 }
 
 // RemovedPoolProviders returns the removed IDs of the "pool_providers" edge to the PoolProvider entity.
-func (m *ProviderMutation) RemovedPoolProvidersIDs() (ids []int64) {
+func (m *ProviderMutation) RemovedPoolProvidersIDs() (ids []int) {
 	for id := range m.removedpool_providers {
 		ids = append(ids, id)
 	}
@@ -5030,7 +5248,7 @@ func (m *ProviderMutation) RemovedPoolProvidersIDs() (ids []int64) {
 }
 
 // PoolProvidersIDs returns the "pool_providers" edge IDs in the mutation.
-func (m *ProviderMutation) PoolProvidersIDs() (ids []int64) {
+func (m *ProviderMutation) PoolProvidersIDs() (ids []int) {
 	for id := range m.pool_providers {
 		ids = append(ids, id)
 	}
@@ -5045,7 +5263,7 @@ func (m *ProviderMutation) ResetPoolProviders() {
 }
 
 // SetOidcID sets the "oidc" edge to the OIDCProvider entity by id.
-func (m *ProviderMutation) SetOidcID(id int64) {
+func (m *ProviderMutation) SetOidcID(id int) {
 	m.oidc = &id
 }
 
@@ -5060,7 +5278,7 @@ func (m *ProviderMutation) OidcCleared() bool {
 }
 
 // OidcID returns the "oidc" edge ID in the mutation.
-func (m *ProviderMutation) OidcID() (id int64, exists bool) {
+func (m *ProviderMutation) OidcID() (id int, exists bool) {
 	if m.oidc != nil {
 		return *m.oidc, true
 	}
@@ -5070,7 +5288,7 @@ func (m *ProviderMutation) OidcID() (id int64, exists bool) {
 // OidcIDs returns the "oidc" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // OidcID instead. It exists only for internal usage by the builders.
-func (m *ProviderMutation) OidcIDs() (ids []int64) {
+func (m *ProviderMutation) OidcIDs() (ids []int) {
 	if id := m.oidc; id != nil {
 		ids = append(ids, *id)
 	}
@@ -5486,15 +5704,15 @@ type SigningKeyMutation struct {
 	config
 	op                   Op
 	typ                  string
-	id                   *int64
+	id                   *int
 	key_id               *string
 	algorithm            *signingkey.KeyAlgorithm
 	encrypted_secret     *[]byte
 	public_key           *[]byte
 	created_at           *time.Time
 	clearedFields        map[string]struct{}
-	tokenPolicies        map[int64]struct{}
-	removedtokenPolicies map[int64]struct{}
+	tokenPolicies        map[int]struct{}
+	removedtokenPolicies map[int]struct{}
 	clearedtokenPolicies bool
 	done                 bool
 	oldValue             func(context.Context) (*SigningKey, error)
@@ -5521,7 +5739,7 @@ func newSigningKeyMutation(c config, op Op, opts ...signingkeyOption) *SigningKe
 }
 
 // withSigningKeyID sets the ID field of the mutation.
-func withSigningKeyID(id int64) signingkeyOption {
+func withSigningKeyID(id int) signingkeyOption {
 	return func(m *SigningKeyMutation) {
 		var (
 			err   error
@@ -5571,9 +5789,15 @@ func (m SigningKeyMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SigningKey entities.
+func (m *SigningKeyMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *SigningKeyMutation) ID() (id int64, exists bool) {
+func (m *SigningKeyMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -5584,12 +5808,12 @@ func (m *SigningKeyMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *SigningKeyMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *SigningKeyMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -5793,9 +6017,9 @@ func (m *SigningKeyMutation) ResetCreatedAt() {
 }
 
 // AddTokenPolicyIDs adds the "tokenPolicies" edge to the TokenPolicy entity by ids.
-func (m *SigningKeyMutation) AddTokenPolicyIDs(ids ...int64) {
+func (m *SigningKeyMutation) AddTokenPolicyIDs(ids ...int) {
 	if m.tokenPolicies == nil {
-		m.tokenPolicies = make(map[int64]struct{})
+		m.tokenPolicies = make(map[int]struct{})
 	}
 	for i := range ids {
 		m.tokenPolicies[ids[i]] = struct{}{}
@@ -5813,9 +6037,9 @@ func (m *SigningKeyMutation) TokenPoliciesCleared() bool {
 }
 
 // RemoveTokenPolicyIDs removes the "tokenPolicies" edge to the TokenPolicy entity by IDs.
-func (m *SigningKeyMutation) RemoveTokenPolicyIDs(ids ...int64) {
+func (m *SigningKeyMutation) RemoveTokenPolicyIDs(ids ...int) {
 	if m.removedtokenPolicies == nil {
-		m.removedtokenPolicies = make(map[int64]struct{})
+		m.removedtokenPolicies = make(map[int]struct{})
 	}
 	for i := range ids {
 		delete(m.tokenPolicies, ids[i])
@@ -5824,7 +6048,7 @@ func (m *SigningKeyMutation) RemoveTokenPolicyIDs(ids ...int64) {
 }
 
 // RemovedTokenPolicies returns the removed IDs of the "tokenPolicies" edge to the TokenPolicy entity.
-func (m *SigningKeyMutation) RemovedTokenPoliciesIDs() (ids []int64) {
+func (m *SigningKeyMutation) RemovedTokenPoliciesIDs() (ids []int) {
 	for id := range m.removedtokenPolicies {
 		ids = append(ids, id)
 	}
@@ -5832,7 +6056,7 @@ func (m *SigningKeyMutation) RemovedTokenPoliciesIDs() (ids []int64) {
 }
 
 // TokenPoliciesIDs returns the "tokenPolicies" edge IDs in the mutation.
-func (m *SigningKeyMutation) TokenPoliciesIDs() (ids []int64) {
+func (m *SigningKeyMutation) TokenPoliciesIDs() (ids []int) {
 	for id := range m.tokenPolicies {
 		ids = append(ids, id)
 	}
@@ -6143,7 +6367,7 @@ type TokenPolicyMutation struct {
 	config
 	op                       Op
 	typ                      string
-	id                       *int64
+	id                       *int
 	policy_id                *string
 	name                     *string
 	token_type               *tokenpolicy.TokenType
@@ -6154,9 +6378,9 @@ type TokenPolicyMutation struct {
 	created_at               *time.Time
 	updated_at               *time.Time
 	clearedFields            map[string]struct{}
-	pool                     *int64
+	pool                     *int
 	clearedpool              bool
-	currentSigningKey        *int64
+	currentSigningKey        *int
 	clearedcurrentSigningKey bool
 	done                     bool
 	oldValue                 func(context.Context) (*TokenPolicy, error)
@@ -6183,7 +6407,7 @@ func newTokenPolicyMutation(c config, op Op, opts ...tokenpolicyOption) *TokenPo
 }
 
 // withTokenPolicyID sets the ID field of the mutation.
-func withTokenPolicyID(id int64) tokenpolicyOption {
+func withTokenPolicyID(id int) tokenpolicyOption {
 	return func(m *TokenPolicyMutation) {
 		var (
 			err   error
@@ -6233,9 +6457,15 @@ func (m TokenPolicyMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TokenPolicy entities.
+func (m *TokenPolicyMutation) SetID(id int) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *TokenPolicyMutation) ID() (id int64, exists bool) {
+func (m *TokenPolicyMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -6246,12 +6476,12 @@ func (m *TokenPolicyMutation) ID() (id int64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *TokenPolicyMutation) IDs(ctx context.Context) ([]int64, error) {
+func (m *TokenPolicyMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int64{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -6298,12 +6528,12 @@ func (m *TokenPolicyMutation) ResetPolicyID() {
 }
 
 // SetPoolID sets the "pool_id" field.
-func (m *TokenPolicyMutation) SetPoolID(i int64) {
+func (m *TokenPolicyMutation) SetPoolID(i int) {
 	m.pool = &i
 }
 
 // PoolID returns the value of the "pool_id" field in the mutation.
-func (m *TokenPolicyMutation) PoolID() (r int64, exists bool) {
+func (m *TokenPolicyMutation) PoolID() (r int, exists bool) {
 	v := m.pool
 	if v == nil {
 		return
@@ -6314,7 +6544,7 @@ func (m *TokenPolicyMutation) PoolID() (r int64, exists bool) {
 // OldPoolID returns the old "pool_id" field's value of the TokenPolicy entity.
 // If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TokenPolicyMutation) OldPoolID(ctx context.Context) (v int64, err error) {
+func (m *TokenPolicyMutation) OldPoolID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
 	}
@@ -6513,12 +6743,12 @@ func (m *TokenPolicyMutation) ResetDuration() {
 }
 
 // SetCurrentKeyID sets the "current_key_id" field.
-func (m *TokenPolicyMutation) SetCurrentKeyID(i int64) {
+func (m *TokenPolicyMutation) SetCurrentKeyID(i int) {
 	m.currentSigningKey = &i
 }
 
 // CurrentKeyID returns the value of the "current_key_id" field in the mutation.
-func (m *TokenPolicyMutation) CurrentKeyID() (r int64, exists bool) {
+func (m *TokenPolicyMutation) CurrentKeyID() (r int, exists bool) {
 	v := m.currentSigningKey
 	if v == nil {
 		return
@@ -6529,7 +6759,7 @@ func (m *TokenPolicyMutation) CurrentKeyID() (r int64, exists bool) {
 // OldCurrentKeyID returns the old "current_key_id" field's value of the TokenPolicy entity.
 // If the TokenPolicy object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TokenPolicyMutation) OldCurrentKeyID(ctx context.Context) (v *int64, err error) {
+func (m *TokenPolicyMutation) OldCurrentKeyID(ctx context.Context) (v *int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCurrentKeyID is only allowed on UpdateOne operations")
 	}
@@ -6647,7 +6877,7 @@ func (m *TokenPolicyMutation) PoolCleared() bool {
 // PoolIDs returns the "pool" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // PoolID instead. It exists only for internal usage by the builders.
-func (m *TokenPolicyMutation) PoolIDs() (ids []int64) {
+func (m *TokenPolicyMutation) PoolIDs() (ids []int) {
 	if id := m.pool; id != nil {
 		ids = append(ids, *id)
 	}
@@ -6661,7 +6891,7 @@ func (m *TokenPolicyMutation) ResetPool() {
 }
 
 // SetCurrentSigningKeyID sets the "currentSigningKey" edge to the SigningKey entity by id.
-func (m *TokenPolicyMutation) SetCurrentSigningKeyID(id int64) {
+func (m *TokenPolicyMutation) SetCurrentSigningKeyID(id int) {
 	m.currentSigningKey = &id
 }
 
@@ -6677,7 +6907,7 @@ func (m *TokenPolicyMutation) CurrentSigningKeyCleared() bool {
 }
 
 // CurrentSigningKeyID returns the "currentSigningKey" edge ID in the mutation.
-func (m *TokenPolicyMutation) CurrentSigningKeyID() (id int64, exists bool) {
+func (m *TokenPolicyMutation) CurrentSigningKeyID() (id int, exists bool) {
 	if m.currentSigningKey != nil {
 		return *m.currentSigningKey, true
 	}
@@ -6687,7 +6917,7 @@ func (m *TokenPolicyMutation) CurrentSigningKeyID() (id int64, exists bool) {
 // CurrentSigningKeyIDs returns the "currentSigningKey" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // CurrentSigningKeyID instead. It exists only for internal usage by the builders.
-func (m *TokenPolicyMutation) CurrentSigningKeyIDs() (ids []int64) {
+func (m *TokenPolicyMutation) CurrentSigningKeyIDs() (ids []int) {
 	if id := m.currentSigningKey; id != nil {
 		ids = append(ids, *id)
 	}
@@ -6832,7 +7062,7 @@ func (m *TokenPolicyMutation) SetField(name string, value ent.Value) error {
 		m.SetPolicyID(v)
 		return nil
 	case enttokenpolicy.FieldPoolID:
-		v, ok := value.(int64)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -6867,7 +7097,7 @@ func (m *TokenPolicyMutation) SetField(name string, value ent.Value) error {
 		m.SetDuration(v)
 		return nil
 	case enttokenpolicy.FieldCurrentKeyID:
-		v, ok := value.(int64)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -7090,12 +7320,10 @@ type UserMutation struct {
 	typ              string
 	id               *int64
 	subject          *string
-	roles            *[]string
-	appendroles      []string
 	created_at       *time.Time
 	updated_at       *time.Time
 	clearedFields    map[string]struct{}
-	pool             *int64
+	pool             *int
 	clearedpool      bool
 	profile          *int64
 	clearedprofile   bool
@@ -7177,6 +7405,12 @@ func (m UserMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of User entities.
+func (m *UserMutation) SetID(id int64) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
 func (m *UserMutation) ID() (id int64, exists bool) {
@@ -7241,55 +7475,40 @@ func (m *UserMutation) ResetSubject() {
 	m.subject = nil
 }
 
-// SetRoles sets the "roles" field.
-func (m *UserMutation) SetRoles(s []string) {
-	m.roles = &s
-	m.appendroles = nil
+// SetPoolID sets the "pool_id" field.
+func (m *UserMutation) SetPoolID(i int) {
+	m.pool = &i
 }
 
-// Roles returns the value of the "roles" field in the mutation.
-func (m *UserMutation) Roles() (r []string, exists bool) {
-	v := m.roles
+// PoolID returns the value of the "pool_id" field in the mutation.
+func (m *UserMutation) PoolID() (r int, exists bool) {
+	v := m.pool
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldRoles returns the old "roles" field's value of the User entity.
+// OldPoolID returns the old "pool_id" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldRoles(ctx context.Context) (v []string, err error) {
+func (m *UserMutation) OldPoolID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRoles is only allowed on UpdateOne operations")
+		return v, errors.New("OldPoolID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRoles requires an ID field in the mutation")
+		return v, errors.New("OldPoolID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRoles: %w", err)
+		return v, fmt.Errorf("querying old value for OldPoolID: %w", err)
 	}
-	return oldValue.Roles, nil
+	return oldValue.PoolID, nil
 }
 
-// AppendRoles adds s to the "roles" field.
-func (m *UserMutation) AppendRoles(s []string) {
-	m.appendroles = append(m.appendroles, s...)
-}
-
-// AppendedRoles returns the list of values that were appended to the "roles" field in this mutation.
-func (m *UserMutation) AppendedRoles() ([]string, bool) {
-	if len(m.appendroles) == 0 {
-		return nil, false
-	}
-	return m.appendroles, true
-}
-
-// ResetRoles resets all changes to the "roles" field.
-func (m *UserMutation) ResetRoles() {
-	m.roles = nil
-	m.appendroles = nil
+// ResetPoolID resets all changes to the "pool_id" field.
+func (m *UserMutation) ResetPoolID() {
+	m.pool = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -7364,14 +7583,10 @@ func (m *UserMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetPoolID sets the "pool" edge to the Pool entity by id.
-func (m *UserMutation) SetPoolID(id int64) {
-	m.pool = &id
-}
-
 // ClearPool clears the "pool" edge to the Pool entity.
 func (m *UserMutation) ClearPool() {
 	m.clearedpool = true
+	m.clearedFields[user.FieldPoolID] = struct{}{}
 }
 
 // PoolCleared reports if the "pool" edge to the Pool entity was cleared.
@@ -7379,18 +7594,10 @@ func (m *UserMutation) PoolCleared() bool {
 	return m.clearedpool
 }
 
-// PoolID returns the "pool" edge ID in the mutation.
-func (m *UserMutation) PoolID() (id int64, exists bool) {
-	if m.pool != nil {
-		return *m.pool, true
-	}
-	return
-}
-
 // PoolIDs returns the "pool" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // PoolID instead. It exists only for internal usage by the builders.
-func (m *UserMutation) PoolIDs() (ids []int64) {
+func (m *UserMutation) PoolIDs() (ids []int) {
 	if id := m.pool; id != nil {
 		ids = append(ids, *id)
 	}
@@ -7534,8 +7741,8 @@ func (m *UserMutation) Fields() []string {
 	if m.subject != nil {
 		fields = append(fields, user.FieldSubject)
 	}
-	if m.roles != nil {
-		fields = append(fields, user.FieldRoles)
+	if m.pool != nil {
+		fields = append(fields, user.FieldPoolID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
@@ -7553,8 +7760,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case user.FieldSubject:
 		return m.Subject()
-	case user.FieldRoles:
-		return m.Roles()
+	case user.FieldPoolID:
+		return m.PoolID()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	case user.FieldUpdatedAt:
@@ -7570,8 +7777,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 	switch name {
 	case user.FieldSubject:
 		return m.OldSubject(ctx)
-	case user.FieldRoles:
-		return m.OldRoles(ctx)
+	case user.FieldPoolID:
+		return m.OldPoolID(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case user.FieldUpdatedAt:
@@ -7592,12 +7799,12 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSubject(v)
 		return nil
-	case user.FieldRoles:
-		v, ok := value.([]string)
+	case user.FieldPoolID:
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetRoles(v)
+		m.SetPoolID(v)
 		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -7620,13 +7827,16 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *UserMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -7665,8 +7875,8 @@ func (m *UserMutation) ResetField(name string) error {
 	case user.FieldSubject:
 		m.ResetSubject()
 		return nil
-	case user.FieldRoles:
-		m.ResetRoles()
+	case user.FieldPoolID:
+		m.ResetPoolID()
 		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -7809,7 +8019,7 @@ type UserProviderMutation struct {
 	clearedFields   map[string]struct{}
 	user            *int64
 	cleareduser     bool
-	provider        *int64
+	provider        *int
 	clearedprovider bool
 	done            bool
 	oldValue        func(context.Context) (*UserProvider, error)
@@ -7886,6 +8096,12 @@ func (m UserProviderMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of UserProvider entities.
+func (m *UserProviderMutation) SetID(id int64) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
 func (m *UserProviderMutation) ID() (id int64, exists bool) {
@@ -7951,12 +8167,12 @@ func (m *UserProviderMutation) ResetUserID() {
 }
 
 // SetProviderID sets the "provider_id" field.
-func (m *UserProviderMutation) SetProviderID(i int64) {
+func (m *UserProviderMutation) SetProviderID(i int) {
 	m.provider = &i
 }
 
 // ProviderID returns the value of the "provider_id" field in the mutation.
-func (m *UserProviderMutation) ProviderID() (r int64, exists bool) {
+func (m *UserProviderMutation) ProviderID() (r int, exists bool) {
 	v := m.provider
 	if v == nil {
 		return
@@ -7967,7 +8183,7 @@ func (m *UserProviderMutation) ProviderID() (r int64, exists bool) {
 // OldProviderID returns the old "provider_id" field's value of the UserProvider entity.
 // If the UserProvider object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserProviderMutation) OldProviderID(ctx context.Context) (v int64, err error) {
+func (m *UserProviderMutation) OldProviderID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
 	}
@@ -8099,7 +8315,7 @@ func (m *UserProviderMutation) ProviderCleared() bool {
 // ProviderIDs returns the "provider" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // ProviderID instead. It exists only for internal usage by the builders.
-func (m *UserProviderMutation) ProviderIDs() (ids []int64) {
+func (m *UserProviderMutation) ProviderIDs() (ids []int) {
 	if id := m.provider; id != nil {
 		ids = append(ids, *id)
 	}
@@ -8209,7 +8425,7 @@ func (m *UserProviderMutation) SetField(name string, value ent.Value) error {
 		m.SetUserID(v)
 		return nil
 	case userprovider.FieldProviderID:
-		v, ok := value.(int64)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

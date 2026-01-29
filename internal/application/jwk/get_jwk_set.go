@@ -52,7 +52,7 @@ func (s *getJWKSetService) Execute(ctx context.Context, cmd GetJWKSetCmd) (*GetJ
 	cached, err := s.jwkSetStore.GetByPoolID(ctx, cmd.PoolID)
 	if err != nil {
 		log.Error("failed to get cached JWK set", logger.String("pool_id", cmd.PoolID.String()), logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to get cached JWK set", err)
+		return nil, merr.New(merr.ErrInternal, "failed to get cached JWK set", err)
 	}
 	if cached != nil {
 		log.Debug("JWK set cache hit", logger.String("pool_id", cmd.PoolID.String()), logger.Int("key_count", len(cached.Keys)))
@@ -77,7 +77,7 @@ func (s *getJWKSetService) buildAndCacheJWKSet(ctx context.Context, poolID pool.
 	policyViews, err := s.tokenPolicyRepo.FindFullByPoolID(ctx, poolID)
 	if err != nil {
 		log.Error("failed to find token policies", logger.String("pool_id", poolID.String()), logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policies", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find token policies", err)
 	}
 
 	// Collect all signing keys
@@ -92,7 +92,7 @@ func (s *getJWKSetService) buildAndCacheJWKSet(ctx context.Context, poolID pool.
 	jwks, err := s.jwkBuilder.BuildSet(signingKeys)
 	if err != nil {
 		log.Error("failed to build JWK set", logger.String("pool_id", poolID.String()), logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to build JWK set", err)
+		return nil, merr.New(merr.ErrInternal, "failed to build JWK set", err)
 	}
 
 	jwkSet := &jwkport.JWKSet{

@@ -40,7 +40,7 @@ func (_d *AppClientDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *AppClientDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewDeleteSpec(appclient.Table, sqlgraph.NewFieldSpec(appclient.FieldID, field.TypeInt))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {

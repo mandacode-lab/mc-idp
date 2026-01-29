@@ -111,6 +111,12 @@ func (_c *ProfileCreate) SetNillableAvatarURL(v *string) *ProfileCreate {
 	return _c
 }
 
+// SetUserID sets the "user_id" field.
+func (_c *ProfileCreate) SetUserID(v int64) *ProfileCreate {
+	_c.mutation.SetUserID(v)
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *ProfileCreate) SetCreatedAt(v time.Time) *ProfileCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -139,9 +145,9 @@ func (_c *ProfileCreate) SetNillableUpdatedAt(v *time.Time) *ProfileCreate {
 	return _c
 }
 
-// SetUserID sets the "user" edge to the User entity by ID.
-func (_c *ProfileCreate) SetUserID(id int64) *ProfileCreate {
-	_c.mutation.SetUserID(id)
+// SetID sets the "id" field.
+func (_c *ProfileCreate) SetID(v int64) *ProfileCreate {
+	_c.mutation.SetID(v)
 	return _c
 }
 
@@ -212,6 +218,9 @@ func (_c *ProfileCreate) check() error {
 	if _, ok := _c.mutation.EmailVerified(); !ok {
 		return &ValidationError{Name: "email_verified", err: errors.New(`ent: missing required field "Profile.email_verified"`)}
 	}
+	if _, ok := _c.mutation.UserID(); !ok {
+		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "Profile.user_id"`)}
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Profile.created_at"`)}
 	}
@@ -235,8 +244,10 @@ func (_c *ProfileCreate) sqlSave(ctx context.Context) (*Profile, error) {
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int64(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -247,13 +258,17 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 		_node = &Profile{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(profile.Table, sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt64))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.Username(); ok {
 		_spec.SetField(profile.FieldUsername, field.TypeString, value)
 		_node.Username = value
 	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(profile.FieldEmail, field.TypeString, value)
-		_node.Email = value
+		_node.Email = &value
 	}
 	if value, ok := _c.mutation.EmailVerified(); ok {
 		_spec.SetField(profile.FieldEmailVerified, field.TypeBool, value)
@@ -261,19 +276,19 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 	}
 	if value, ok := _c.mutation.Nickname(); ok {
 		_spec.SetField(profile.FieldNickname, field.TypeString, value)
-		_node.Nickname = value
+		_node.Nickname = &value
 	}
 	if value, ok := _c.mutation.FullName(); ok {
 		_spec.SetField(profile.FieldFullName, field.TypeString, value)
-		_node.FullName = value
+		_node.FullName = &value
 	}
 	if value, ok := _c.mutation.Bio(); ok {
 		_spec.SetField(profile.FieldBio, field.TypeString, value)
-		_node.Bio = value
+		_node.Bio = &value
 	}
 	if value, ok := _c.mutation.AvatarURL(); ok {
 		_spec.SetField(profile.FieldAvatarURL, field.TypeString, value)
-		_node.AvatarURL = value
+		_node.AvatarURL = &value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(profile.FieldCreatedAt, field.TypeTime, value)
@@ -297,7 +312,7 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.user_profile = &nodes[0]
+		_node.UserID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -348,7 +363,7 @@ func (_c *ProfileCreateBulk) Save(ctx context.Context) ([]*Profile, error) {
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
 					nodes[i].ID = int64(id)
 				}

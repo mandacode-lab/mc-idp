@@ -17,9 +17,12 @@ type UserProvider struct {
 // Fields of the UserProvider.
 func (UserProvider) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("id").
+			Unique().
+			Immutable(),
 		field.Int64("user_id").
 			Immutable(),
-		field.Int64("provider_id").
+		field.Int("provider_id").
 			Immutable(),
 		field.String("provider_uid").
 			NotEmpty(),

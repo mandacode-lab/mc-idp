@@ -45,7 +45,7 @@ func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*
 		NameContains: cmd.NameContains,
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to list clients", err)
+		return nil, merr.New(merr.ErrInternal, "failed to list clients", err)
 	}
 
 	// Fetch pools for each client
@@ -53,7 +53,7 @@ func (s *listClientsService) Execute(ctx context.Context, cmd ListClientsCmd) (*
 	for i, c := range clients {
 		p, err := s.poolRepo.FindByID(ctx, c.PoolID())
 		if err != nil {
-			return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+			return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 		}
 		if p == nil {
 			return nil, merr.New(merr.ErrNotFound, "pool not found", nil)

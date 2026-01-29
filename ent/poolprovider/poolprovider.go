@@ -52,7 +52,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "claimdefinition" package.
 	ClaimDefinitionsInverseTable = "claim_definitions"
 	// ClaimDefinitionsColumn is the table column denoting the claim_definitions relation/edge.
-	ClaimDefinitionsColumn = "pool_provider_claim_definitions"
+	ClaimDefinitionsColumn = "pool_provider_id"
 )
 
 // Columns holds all SQL columns for poolprovider fields.

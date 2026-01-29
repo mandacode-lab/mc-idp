@@ -18,11 +18,14 @@ type TokenPolicy struct {
 // Fields of the TokenPolicy.
 func (TokenPolicy) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int("id").
+			Unique().
+			Immutable(),
 		field.String("policy_id").
 			NotEmpty().
 			Immutable().
 			Unique(),
-		field.Int64("pool_id").
+		field.Int("pool_id").
 			Immutable(),
 		field.String("name"),
 		field.Enum("token_type").
@@ -30,7 +33,7 @@ func (TokenPolicy) Fields() []ent.Field {
 		field.JSON("audiences", []string{}),
 		field.Int64("duration").
 			Comment("Token duration in nanoseconds"),
-		field.Int64("current_key_id").
+		field.Int("current_key_id").
 			Optional().
 			Nillable(),
 		field.Time("created_at").

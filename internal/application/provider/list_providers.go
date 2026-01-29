@@ -44,7 +44,7 @@ func (s *listProvidersService) Execute(ctx context.Context, cmd ListProvidersCmd
 		Enabled:      cmd.Enabled,
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to list providers", err)
+		return nil, merr.New(merr.ErrInternal, "failed to list providers", err)
 	}
 
 	return &ListProvidersResult{

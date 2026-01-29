@@ -14,9 +14,8 @@ import (
 )
 
 type accessTokenClaims struct {
-	PoolID   string   `json:"pid"`
-	ClientID string   `json:"cid"`
-	Roles    []string `json:"rol"`
+	PoolID   string `json:"pid"`
+	ClientID string `json:"cid"`
 	jwt.RegisteredClaims
 }
 
@@ -39,15 +38,9 @@ func (a *AccessTokenIssuer) Issue(
 		audiences[i] = aud.String()
 	}
 
-	roles := make([]string, len(claims.Roles))
-	for i, r := range claims.Roles {
-		roles[i] = r.String()
-	}
-
 	jwtClaims := accessTokenClaims{
 		PoolID:   claims.PoolID.String(),
 		ClientID: claims.ClientID.String(),
-		Roles:    roles,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Issuer:    claims.Issuer.String(),
 			Subject:   claims.Subject.String(),
@@ -122,15 +115,6 @@ func convertAccessTokenClaims(claims *accessTokenClaims) (*tokenport.AccessToken
 		audiences[i] = a
 	}
 
-	roles := make([]user.Role, len(claims.Roles))
-	for i, r := range claims.Roles {
-		role, err := user.NewRole(r)
-		if err != nil {
-			return nil, fmt.Errorf("invalid role: %w", err)
-		}
-		roles[i] = role
-	}
-
 	issuer, err := pool.NewIssuer(claims.Issuer)
 	if err != nil {
 		return nil, fmt.Errorf("invalid issuer: %w", err)
@@ -157,6 +141,5 @@ func convertAccessTokenClaims(claims *accessTokenClaims) (*tokenport.AccessToken
 		Subject:  subject,
 		PoolID:   poolID,
 		ClientID: clientID,
-		Roles:    roles,
 	}, nil
 }

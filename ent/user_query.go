@@ -29,7 +29,6 @@ type UserQuery struct {
 	withPool      *PoolQuery
 	withProfile   *ProfileQuery
 	withProviders *UserProviderQuery
-	withFKs       bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -443,7 +442,6 @@ func (_q *UserQuery) prepareQuery(ctx context.Context) error {
 func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, error) {
 	var (
 		nodes       = []*User{}
-		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
 		loadedTypes = [3]bool{
 			_q.withPool != nil,
@@ -451,12 +449,6 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 			_q.withProviders != nil,
 		}
 	)
-	if _q.withPool != nil {
-		withFKs = true
-	}
-	if withFKs {
-		_spec.Node.Columns = append(_spec.Node.Columns, user.ForeignKeys...)
-	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*User).scanValues(nil, columns)
 	}
@@ -498,13 +490,10 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 }
 
 func (_q *UserQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*User, init func(*User), assign func(*User, *Pool)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*User)
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*User)
 	for i := range nodes {
-		if nodes[i].pool_users == nil {
-			continue
-		}
-		fk := *nodes[i].pool_users
+		fk := nodes[i].PoolID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -521,7 +510,7 @@ func (_q *UserQuery) loadPool(ctx context.Context, query *PoolQuery, nodes []*Us
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "pool_users" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "pool_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -536,7 +525,9 @@ func (_q *UserQuery) loadProfile(ctx context.Context, query *ProfileQuery, nodes
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(profile.FieldUserID)
+	}
 	query.Where(predicate.Profile(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(user.ProfileColumn), fks...))
 	}))
@@ -545,13 +536,10 @@ func (_q *UserQuery) loadProfile(ctx context.Context, query *ProfileQuery, nodes
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.user_profile
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "user_profile" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.UserID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "user_profile" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "user_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -612,6 +600,9 @@ func (_q *UserQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != user.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withPool != nil {
+			_spec.Node.AddColumnOnce(user.FieldPoolID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

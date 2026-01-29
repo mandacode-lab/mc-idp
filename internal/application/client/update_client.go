@@ -32,7 +32,7 @@ func NewUpdateClientService(clientRepo repo.ClientRepository) UpdateClientServic
 func (s *updateClientService) Execute(ctx context.Context, cmd UpdateClientCmd) error {
 	c, err := s.clientRepo.FindByClientID(ctx, cmd.ID)
 	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find client", err)
+		return merr.New(merr.ErrInternal, "failed to find client", err)
 	}
 
 	if c == nil {
@@ -48,7 +48,7 @@ func (s *updateClientService) Execute(ctx context.Context, cmd UpdateClientCmd) 
 	}
 
 	if err := s.clientRepo.Update(ctx, c); err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to update client", err)
+		return merr.New(merr.ErrInternal, "failed to update client", err)
 	}
 
 	return nil

@@ -31,7 +31,6 @@ type AccessTokenClaims struct {
 	PoolID   pool.PoolID
 	ClientID client.ClientID
 	Audience []domain.Audience
-	Roles    []user.Role
 }
 
 type AccessTokenIssuer interface {
@@ -54,4 +53,22 @@ type RefreshTokenIssuer interface {
 
 type RefreshTokenVerifier interface {
 	Verify(token string, key VerificationKey) (*RefreshTokenClaims, error)
+}
+
+// ID Token
+
+type IDTokenClaims struct {
+	Issuer   pool.Issuer
+	Subject  user.Subject
+	PoolID   pool.PoolID
+	ClientID client.ClientID
+	Audience []domain.Audience
+}
+
+type IDTokenIssuer interface {
+	Issue(claims IDTokenClaims, policy *tokenpolicy.TokenPolicy, key ResolvedSigningKey) (string, error)
+}
+
+type IDTokenVerifier interface {
+	Verify(token string, key VerificationKey) (*IDTokenClaims, error)
 }

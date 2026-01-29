@@ -36,7 +36,7 @@ func NewUpdatePoolService(poolRepo repo.PoolRepository) UpdatePoolService {
 func (s *updatePoolService) Execute(ctx context.Context, cmd UpdatePoolCmd) (*UpdatePoolResult, error) {
 	p, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 	}
 
 	if p == nil {
@@ -56,7 +56,7 @@ func (s *updatePoolService) Execute(ctx context.Context, cmd UpdatePoolCmd) (*Up
 	}
 
 	if err := s.poolRepo.Update(ctx, p); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to update pool", err)
+		return nil, merr.New(merr.ErrInternal, "failed to update pool", err)
 	}
 
 	return &UpdatePoolResult{

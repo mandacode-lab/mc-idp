@@ -16,7 +16,7 @@ import (
 type Pool struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID int64 `json:"id,omitempty"`
+	ID int `json:"id,omitempty"`
 	// PoolID holds the value of the "pool_id" field.
 	PoolID string `json:"pool_id,omitempty"`
 	// Name holds the value of the "name" field.
@@ -117,7 +117,7 @@ func (_m *Pool) assignValues(columns []string, values []any) error {
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
-			_m.ID = int64(value.Int64)
+			_m.ID = int(value.Int64)
 		case pool.FieldPoolID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field pool_id", values[i])

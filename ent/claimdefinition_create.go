@@ -22,6 +22,12 @@ type ClaimDefinitionCreate struct {
 	hooks    []Hook
 }
 
+// SetPoolProviderID sets the "pool_provider_id" field.
+func (_c *ClaimDefinitionCreate) SetPoolProviderID(v int) *ClaimDefinitionCreate {
+	_c.mutation.SetPoolProviderID(v)
+	return _c
+}
+
 // SetClaimKey sets the "claim_key" field.
 func (_c *ClaimDefinitionCreate) SetClaimKey(v string) *ClaimDefinitionCreate {
 	_c.mutation.SetClaimKey(v)
@@ -82,9 +88,9 @@ func (_c *ClaimDefinitionCreate) SetNillableUpdatedAt(v *time.Time) *ClaimDefini
 	return _c
 }
 
-// SetPoolProviderID sets the "pool_provider" edge to the PoolProvider entity by ID.
-func (_c *ClaimDefinitionCreate) SetPoolProviderID(id int64) *ClaimDefinitionCreate {
-	_c.mutation.SetPoolProviderID(id)
+// SetID sets the "id" field.
+func (_c *ClaimDefinitionCreate) SetID(v int) *ClaimDefinitionCreate {
+	_c.mutation.SetID(v)
 	return _c
 }
 
@@ -144,6 +150,9 @@ func (_c *ClaimDefinitionCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ClaimDefinitionCreate) check() error {
+	if _, ok := _c.mutation.PoolProviderID(); !ok {
+		return &ValidationError{Name: "pool_provider_id", err: errors.New(`ent: missing required field "ClaimDefinition.pool_provider_id"`)}
+	}
 	if _, ok := _c.mutation.ClaimKey(); !ok {
 		return &ValidationError{Name: "claim_key", err: errors.New(`ent: missing required field "ClaimDefinition.claim_key"`)}
 	}
@@ -194,8 +203,10 @@ func (_c *ClaimDefinitionCreate) sqlSave(ctx context.Context) (*ClaimDefinition,
 		}
 		return nil, err
 	}
-	id := _spec.ID.Value.(int64)
-	_node.ID = int64(id)
+	if _spec.ID.Value != _node.ID {
+		id := _spec.ID.Value.(int64)
+		_node.ID = int(id)
+	}
 	_c.mutation.id = &_node.ID
 	_c.mutation.done = true
 	return _node, nil
@@ -204,8 +215,12 @@ func (_c *ClaimDefinitionCreate) sqlSave(ctx context.Context) (*ClaimDefinition,
 func (_c *ClaimDefinitionCreate) createSpec() (*ClaimDefinition, *sqlgraph.CreateSpec) {
 	var (
 		_node = &ClaimDefinition{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(claimdefinition.Table, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64))
+		_spec = sqlgraph.NewCreateSpec(claimdefinition.Table, sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt))
 	)
+	if id, ok := _c.mutation.ID(); ok {
+		_node.ID = id
+		_spec.ID.Value = id
+	}
 	if value, ok := _c.mutation.ClaimKey(); ok {
 		_spec.SetField(claimdefinition.FieldClaimKey, field.TypeString, value)
 		_node.ClaimKey = value
@@ -220,7 +235,7 @@ func (_c *ClaimDefinitionCreate) createSpec() (*ClaimDefinition, *sqlgraph.Creat
 	}
 	if value, ok := _c.mutation.ClaimFormat(); ok {
 		_spec.SetField(claimdefinition.FieldClaimFormat, field.TypeEnum, value)
-		_node.ClaimFormat = value
+		_node.ClaimFormat = &value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(claimdefinition.FieldCreatedAt, field.TypeTime, value)
@@ -238,13 +253,13 @@ func (_c *ClaimDefinitionCreate) createSpec() (*ClaimDefinition, *sqlgraph.Creat
 			Columns: []string{claimdefinition.PoolProviderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.pool_provider_claim_definitions = &nodes[0]
+		_node.PoolProviderID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -295,9 +310,9 @@ func (_c *ClaimDefinitionCreateBulk) Save(ctx context.Context) ([]*ClaimDefiniti
 					return nil, err
 				}
 				mutation.id = &nodes[i].ID
-				if specs[i].ID.Value != nil {
+				if specs[i].ID.Value != nil && nodes[i].ID == 0 {
 					id := specs[i].ID.Value.(int64)
-					nodes[i].ID = int64(id)
+					nodes[i].ID = int(id)
 				}
 				mutation.done = true
 				return nodes[i], nil

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -18,6 +19,9 @@ type Provider struct {
 // Fields of the Provider.
 func (Provider) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int("id").
+			Unique().
+			Immutable(),
 		field.String("provider_id").
 			NotEmpty().
 			Immutable().
@@ -42,7 +46,8 @@ func (Provider) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("pool_providers", PoolProvider.Type),
 		edge.To("oidc", OIDCProvider.Type).
-			Unique(),
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("user_providers", UserProvider.Type),
 	}
 }

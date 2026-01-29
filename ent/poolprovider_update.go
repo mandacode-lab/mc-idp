@@ -64,14 +64,14 @@ func (_u *PoolProviderUpdate) SetUpdatedAt(v time.Time) *PoolProviderUpdate {
 }
 
 // AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by IDs.
-func (_u *PoolProviderUpdate) AddClaimDefinitionIDs(ids ...int64) *PoolProviderUpdate {
+func (_u *PoolProviderUpdate) AddClaimDefinitionIDs(ids ...int) *PoolProviderUpdate {
 	_u.mutation.AddClaimDefinitionIDs(ids...)
 	return _u
 }
 
 // AddClaimDefinitions adds the "claim_definitions" edges to the ClaimDefinition entity.
 func (_u *PoolProviderUpdate) AddClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -90,14 +90,14 @@ func (_u *PoolProviderUpdate) ClearClaimDefinitions() *PoolProviderUpdate {
 }
 
 // RemoveClaimDefinitionIDs removes the "claim_definitions" edge to ClaimDefinition entities by IDs.
-func (_u *PoolProviderUpdate) RemoveClaimDefinitionIDs(ids ...int64) *PoolProviderUpdate {
+func (_u *PoolProviderUpdate) RemoveClaimDefinitionIDs(ids ...int) *PoolProviderUpdate {
 	_u.mutation.RemoveClaimDefinitionIDs(ids...)
 	return _u
 }
 
 // RemoveClaimDefinitions removes "claim_definitions" edges to ClaimDefinition entities.
 func (_u *PoolProviderUpdate) RemoveClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdate {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -155,7 +155,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -180,7 +180,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -193,7 +193,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -209,7 +209,7 @@ func (_u *PoolProviderUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -272,14 +272,14 @@ func (_u *PoolProviderUpdateOne) SetUpdatedAt(v time.Time) *PoolProviderUpdateOn
 }
 
 // AddClaimDefinitionIDs adds the "claim_definitions" edge to the ClaimDefinition entity by IDs.
-func (_u *PoolProviderUpdateOne) AddClaimDefinitionIDs(ids ...int64) *PoolProviderUpdateOne {
+func (_u *PoolProviderUpdateOne) AddClaimDefinitionIDs(ids ...int) *PoolProviderUpdateOne {
 	_u.mutation.AddClaimDefinitionIDs(ids...)
 	return _u
 }
 
 // AddClaimDefinitions adds the "claim_definitions" edges to the ClaimDefinition entity.
 func (_u *PoolProviderUpdateOne) AddClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdateOne {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -298,14 +298,14 @@ func (_u *PoolProviderUpdateOne) ClearClaimDefinitions() *PoolProviderUpdateOne 
 }
 
 // RemoveClaimDefinitionIDs removes the "claim_definitions" edge to ClaimDefinition entities by IDs.
-func (_u *PoolProviderUpdateOne) RemoveClaimDefinitionIDs(ids ...int64) *PoolProviderUpdateOne {
+func (_u *PoolProviderUpdateOne) RemoveClaimDefinitionIDs(ids ...int) *PoolProviderUpdateOne {
 	_u.mutation.RemoveClaimDefinitionIDs(ids...)
 	return _u
 }
 
 // RemoveClaimDefinitions removes "claim_definitions" edges to ClaimDefinition entities.
 func (_u *PoolProviderUpdateOne) RemoveClaimDefinitions(v ...*ClaimDefinition) *PoolProviderUpdateOne {
-	ids := make([]int64, len(v))
+	ids := make([]int, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
@@ -376,7 +376,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt64))
+	_spec := sqlgraph.NewUpdateSpec(entpoolprovider.Table, entpoolprovider.Columns, sqlgraph.NewFieldSpec(entpoolprovider.FieldID, field.TypeInt))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "PoolProvider.id" for update`)}
@@ -418,7 +418,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -431,7 +431,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -447,7 +447,7 @@ func (_u *PoolProviderUpdateOne) sqlSave(ctx context.Context) (_node *PoolProvid
 			Columns: []string{entpoolprovider.ClaimDefinitionsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(claimdefinition.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

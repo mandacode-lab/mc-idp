@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -17,6 +18,9 @@ type Pool struct {
 // Fields of the Pool.
 func (Pool) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int("id").
+			Unique().
+			Immutable(),
 		field.String("pool_id").
 			NotEmpty().
 			Immutable().
@@ -39,9 +43,11 @@ func (Pool) Fields() []ent.Field {
 func (Pool) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("providers", PoolProvider.Type),
-		edge.To("clients", AppClient.Type),
+		edge.To("clients", AppClient.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("users", User.Type),
-		edge.To("tokenPolicies", TokenPolicy.Type),
+		edge.To("tokenPolicies", TokenPolicy.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

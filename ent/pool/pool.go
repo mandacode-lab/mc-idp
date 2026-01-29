@@ -49,14 +49,14 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "appclient" package.
 	ClientsInverseTable = "app_clients"
 	// ClientsColumn is the table column denoting the clients relation/edge.
-	ClientsColumn = "pool_clients"
+	ClientsColumn = "pool_id"
 	// UsersTable is the table that holds the users relation/edge.
 	UsersTable = "users"
 	// UsersInverseTable is the table name for the User entity.
 	// It exists in this package in order to avoid circular dependency with the "user" package.
 	UsersInverseTable = "users"
 	// UsersColumn is the table column denoting the users relation/edge.
-	UsersColumn = "pool_users"
+	UsersColumn = "pool_id"
 	// TokenPoliciesTable is the table that holds the tokenPolicies relation/edge.
 	TokenPoliciesTable = "token_policies"
 	// TokenPoliciesInverseTable is the table name for the TokenPolicy entity.

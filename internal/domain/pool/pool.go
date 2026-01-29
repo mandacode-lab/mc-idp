@@ -43,13 +43,13 @@ func (p *Pool) Issuer() Issuer               { return p.issuer }
 func (p *Pool) CreatedAt() time.Time         { return p.createdAt }
 func (p *Pool) UpdatedAt() time.Time         { return p.updatedAt }
 
-type PoolInternalID int64
+type PoolInternalID int
 
-func (i PoolInternalID) Int64() int64 {
-	return int64(i)
+func (i PoolInternalID) Int() int {
+	return int(i)
 }
 
-func NewPoolInternalID(value int64) (PoolInternalID, error) {
+func NewPoolInternalID(value int) (PoolInternalID, error) {
 	if value <= 0 {
 		return 0, errors.New("pool internal ID must be positive")
 	}

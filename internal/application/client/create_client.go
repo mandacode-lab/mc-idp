@@ -53,7 +53,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	// Find pool by public ID to get internal ID
 	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 	}
 	if poolEntity == nil {
 		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
@@ -62,17 +62,17 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	// Generate ClientID
 	clientIDStr, err := s.rand.GenerateRandomString(32)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate client ID", err)
+		return nil, merr.New(merr.ErrInternal, "failed to generate client ID", err)
 	}
 	clientID, err := client.NewClientID(clientIDStr)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create client ID", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create client ID", err)
 	}
 
 	// Generate Secret
 	secretStr, err := s.rand.GenerateRandomString(64)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to generate secret", err)
 	}
 	secretBytes := []byte(secretStr)
 
@@ -80,12 +80,12 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 	secureSecret := domain.NewSecureBytes(secretBytes)
 	encryptedSecret, err := s.encryptor.Encrypt(secureSecret)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to encrypt secret", err)
 	}
 
 	encSecret, err := client.NewEncryptedSecret(encryptedSecret)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create encrypted secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create encrypted secret", err)
 	}
 
 	// Create client
@@ -103,7 +103,7 @@ func (s *createClientService) Execute(ctx context.Context, cmd CreateClientCmd) 
 
 	createdClient, err := s.clientRepo.Create(ctx, newClient)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create client", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create client", err)
 	}
 
 	// Prepare result

@@ -30,5 +30,6 @@ type UserRepository interface {
 	FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error)
 	FindFullByID(ctx context.Context, id user.UserInternalID) (*FullUser, error)
 	FindFullBySubject(ctx context.Context, subject user.Subject) (*FullUser, error)
-	FindByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderInternalID, providerUID user.ProviderUID) (*user.User, error)
+	FindByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderID, providerUID user.ProviderUID) (*user.User, error)
+	FindFullByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderID, providerUID user.ProviderUID) (*FullUser, error)
 }
