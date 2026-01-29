@@ -20,7 +20,7 @@ type ResolvedSigningKey struct {
 type VerificationKey struct {
 	KeyID     signingkey.KeyID
 	Algorithm signingkey.KeyAlgorithm
-	Key       signingkey.PublicKey
+	Key       *signingkey.PublicKey
 }
 
 type TokenIssuer interface {
