@@ -1,12 +1,12 @@
 package token
 
 import (
+	"context"
+
 	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/token"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 )
 
 // Key types for token operations
@@ -23,52 +23,10 @@ type VerificationKey struct {
 	Key       signingkey.PublicKey
 }
 
-// Access Token
-
-type AccessTokenClaims struct {
-	Issuer   pool.Issuer
-	Subject  user.Subject
-	PoolID   pool.PoolID
-	ClientID client.ClientID
-	Audience []domain.Audience
+type TokenIssuer interface {
+	Issue(ctx context.Context, claims token.TokenClaims, policy *tokenpolicy.TokenPolicy, key ResolvedSigningKey) (string, error)
 }
 
-type AccessTokenIssuer interface {
-	Issue(claims AccessTokenClaims, policy *tokenpolicy.TokenPolicy, key ResolvedSigningKey) (string, error)
-}
-
-type AccessTokenVerifier interface {
-	Verify(token string, key VerificationKey) (*AccessTokenClaims, error)
-}
-
-// Refresh Token
-
-type RefreshTokenClaims struct {
-	Subject user.Subject
-}
-
-type RefreshTokenIssuer interface {
-	Issue(claims RefreshTokenClaims, policy *tokenpolicy.TokenPolicy, key ResolvedSigningKey) (string, error)
-}
-
-type RefreshTokenVerifier interface {
-	Verify(token string, key VerificationKey) (*RefreshTokenClaims, error)
-}
-
-// ID Token
-
-type IDTokenClaims struct {
-	Issuer   pool.Issuer
-	Subject  user.Subject
-	PoolID   pool.PoolID
-	ClientID client.ClientID
-	Audience []domain.Audience
-}
-
-type IDTokenIssuer interface {
-	Issue(claims IDTokenClaims, policy *tokenpolicy.TokenPolicy, key ResolvedSigningKey) (string, error)
-}
-
-type IDTokenVerifier interface {
-	Verify(token string, key VerificationKey) (*IDTokenClaims, error)
+type TokenVerifier interface {
+	Verify(ctx context.Context, tokenString string, key VerificationKey) (token.TokenClaims, error)
 }
