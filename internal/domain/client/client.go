@@ -4,7 +4,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
@@ -13,7 +12,7 @@ type Client struct {
 	clientID  ClientID
 	secret    EncryptedSecret
 	name      ClientName
-	audiences []domain.Audience
+	audiences []Audience
 	createdAt time.Time
 	updatedAt time.Time
 	// Edges
@@ -25,7 +24,7 @@ func NewClient(
 	clientID ClientID,
 	secret EncryptedSecret,
 	name ClientName,
-	audiences []domain.Audience,
+	audiences []Audience,
 	poolID pool.PoolInternalID,
 	createdAt time.Time,
 	updatedAt time.Time,
@@ -42,14 +41,14 @@ func NewClient(
 	}
 }
 
-func (c *Client) ID() *ClientInternalID        { return c.id }
-func (c *Client) ClientID() ClientID           { return c.clientID }
-func (c *Client) Secret() EncryptedSecret      { return c.secret }
-func (c *Client) Name() ClientName             { return c.name }
-func (c *Client) Audiences() []domain.Audience { return c.audiences }
-func (c *Client) CreatedAt() time.Time         { return c.createdAt }
-func (c *Client) UpdatedAt() time.Time         { return c.updatedAt }
-func (c *Client) PoolID() pool.PoolInternalID  { return c.poolID }
+func (c *Client) ID() *ClientInternalID       { return c.id }
+func (c *Client) ClientID() ClientID          { return c.clientID }
+func (c *Client) Secret() EncryptedSecret     { return c.secret }
+func (c *Client) Name() ClientName            { return c.name }
+func (c *Client) Audiences() []Audience       { return c.audiences }
+func (c *Client) CreatedAt() time.Time        { return c.createdAt }
+func (c *Client) UpdatedAt() time.Time        { return c.updatedAt }
+func (c *Client) PoolID() pool.PoolInternalID { return c.poolID }
 
 type ClientInternalID int
 
@@ -101,4 +100,17 @@ func NewEncryptedSecret(value []byte) (EncryptedSecret, error) {
 		return nil, errors.New("encrypted secret cannot be empty")
 	}
 	return EncryptedSecret(value), nil
+}
+
+type Audience string
+
+func (a Audience) String() string {
+	return string(a)
+}
+
+func NewAudience(value string) (Audience, error) {
+	if value == "" {
+		return "", errors.New("audience cannot be empty")
+	}
+	return Audience(value), nil
 }

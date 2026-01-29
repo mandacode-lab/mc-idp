@@ -3,7 +3,6 @@ package client
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
 
@@ -22,7 +21,7 @@ func (c *Client) UpdateSecret(secret EncryptedSecret) {
 	c.updatedAt = time.Now()
 }
 
-func (c *Client) UpdateAudiences(audiences []domain.Audience) {
+func (c *Client) UpdateAudiences(audiences []Audience) {
 	c.audiences = audiences
 	c.updatedAt = time.Now()
 }
