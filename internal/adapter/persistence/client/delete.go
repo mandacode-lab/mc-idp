@@ -11,7 +11,7 @@ import (
 )
 
 // Delete implements [repo.ClientRepository].
-func (r *ClientRepository) Delete(ctx context.Context, clientID client.ClientID) error {
+func (r *clientRepository) Delete(ctx context.Context, clientID client.ClientID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *ClientRepository) Delete(ctx context.Context, clientID client.ClientID)
 }
 
 // DeleteTx implements [repo.ClientRepository].
-func (r *ClientRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, clientID client.ClientID) error {
+func (r *clientRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, clientID client.ClientID) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Delete(ctx, clientID)
@@ -40,7 +40,7 @@ func (r *ClientRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, clientI
 }
 
 // delete handles the actual deletion logic within a transaction
-func (r *ClientRepository) delete(ctx context.Context, tx *ent.Tx, clientID client.ClientID) error {
+func (r *clientRepository) delete(ctx context.Context, tx *ent.Tx, clientID client.ClientID) error {
 	// Find the client to get the ID
 	c, err := tx.AppClient.Query().
 		Where(entclient.ClientIDEQ(clientID.String())).

@@ -11,7 +11,7 @@ import (
 )
 
 // Delete implements [repo.PoolRepository].
-func (r *PoolRepository) Delete(ctx context.Context, poolID pool.PoolID) error {
+func (r *poolRepository) Delete(ctx context.Context, poolID pool.PoolID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *PoolRepository) Delete(ctx context.Context, poolID pool.PoolID) error {
 }
 
 // DeleteTx implements [repo.PoolRepository].
-func (r *PoolRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, poolID pool.PoolID) error {
+func (r *poolRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, poolID pool.PoolID) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Delete(ctx, poolID)
@@ -40,7 +40,7 @@ func (r *PoolRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, poolID po
 }
 
 // delete handles the actual deletion logic within a transaction
-func (r *PoolRepository) delete(ctx context.Context, tx *ent.Tx, poolID pool.PoolID) error {
+func (r *poolRepository) delete(ctx context.Context, tx *ent.Tx, poolID pool.PoolID) error {
 	// Find the pool to get the ID
 	p, err := tx.Pool.Query().
 		Where(entpool.PoolIDEQ(poolID.String())).

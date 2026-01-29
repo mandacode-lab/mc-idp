@@ -13,7 +13,7 @@ import (
 )
 
 // Update implements [repo.ProviderRepository].
-func (r *ProviderRepository) Update(ctx context.Context, p *provider.Provider) error {
+func (r *providerRepository) Update(ctx context.Context, p *provider.Provider) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -32,7 +32,7 @@ func (r *ProviderRepository) Update(ctx context.Context, p *provider.Provider) e
 }
 
 // UpdateTx implements [repo.ProviderRepository].
-func (r *ProviderRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *provider.Provider) error {
+func (r *providerRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *provider.Provider) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, p)
@@ -42,7 +42,7 @@ func (r *ProviderRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *pr
 }
 
 // update handles the actual update logic within a transaction
-func (r *ProviderRepository) update(ctx context.Context, tx *ent.Tx, p *provider.Provider) error {
+func (r *providerRepository) update(ctx context.Context, tx *ent.Tx, p *provider.Provider) error {
 	if p.ID() == nil {
 		return &providerError{message: "provider ID is required for update"}
 	}
@@ -66,7 +66,7 @@ func (r *ProviderRepository) update(ctx context.Context, tx *ent.Tx, p *provider
 }
 
 // syncOIDCProvider synchronizes the OIDC provider with the domain model
-func (r *ProviderRepository) syncOIDCProvider(ctx context.Context, tx *ent.Tx, p *provider.Provider) error {
+func (r *providerRepository) syncOIDCProvider(ctx context.Context, tx *ent.Tx, p *provider.Provider) error {
 	// Get current OIDC provider from database
 	currentOIDC, err := tx.OIDCProvider.Query().
 		Where(entoidc.HasProviderWith(entprovider.IDEQ(p.ID().Int()))).

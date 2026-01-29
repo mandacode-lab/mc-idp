@@ -110,12 +110,12 @@ func (i *issuer) issueIDToken(
 }
 
 func (i *issuer) signJWT(claims jwt.Claims, key tokenport.ResolvedSigningKey) (string, error) {
-	signingMethod, err := AlgorithmToSigningMethod(key.Algorithm)
+	signingMethod, err := algorithmToSigningMethod(key.Algorithm)
 	if err != nil {
 		return "", err
 	}
 
-	privateKey, err := ParsePrivateKey(key.Secret, key.Algorithm)
+	privateKey, err := parsePrivateKey(key.Secret, key.Algorithm)
 	if err != nil {
 		return "", err
 	}

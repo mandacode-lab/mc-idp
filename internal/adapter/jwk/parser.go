@@ -12,14 +12,14 @@ import (
 	jwkport "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
 )
 
-// JWKParser implements jwkport.JWKParser.
-type JWKParser struct{}
+// jwkParser implements jwkport.JWKParser.
+type jwkParser struct{}
 
-func NewJWKParser() *JWKParser {
-	return &JWKParser{}
+func NewJWKParser() jwkport.JWKParser {
+	return &jwkParser{}
 }
 
-func (p *JWKParser) Parse(jwk jwkport.JWK) (*signingkey.PublicKey, error) {
+func (p *jwkParser) Parse(jwk jwkport.JWK) (*signingkey.PublicKey, error) {
 	switch jwk.Kty {
 	case "RSA":
 		return p.parseRSA(jwk)
@@ -28,7 +28,7 @@ func (p *JWKParser) Parse(jwk jwkport.JWK) (*signingkey.PublicKey, error) {
 	}
 }
 
-func (p *JWKParser) parseRSA(jwk jwkport.JWK) (*signingkey.PublicKey, error) {
+func (p *jwkParser) parseRSA(jwk jwkport.JWK) (*signingkey.PublicKey, error) {
 	// Decode modulus (N)
 	nBytes, err := base64.RawURLEncoding.DecodeString(jwk.N)
 	if err != nil {
@@ -75,5 +75,3 @@ func bytesToInt(b []byte) int {
 	}
 	return result
 }
-
-var _ jwkport.JWKParser = (*JWKParser)(nil)

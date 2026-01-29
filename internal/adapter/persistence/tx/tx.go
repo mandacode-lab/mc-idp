@@ -8,18 +8,18 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
-type TxManager struct {
+type txManager struct {
 	client *ent.Client
 }
 
-func NewTxManager(client *ent.Client) *TxManager {
-	return &TxManager{
+func NewTxManager(client *ent.Client) repo.TxManager {
+	return &txManager{
 		client: client,
 	}
 }
 
 // WithTx executes a function within a transaction
-func (m *TxManager) WithTx(ctx context.Context, fn func(tx repo.Tx) error) error {
+func (m *txManager) WithTx(ctx context.Context, fn func(tx repo.Tx) error) error {
 	tx, err := m.client.Tx(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to start transaction: %w", err)

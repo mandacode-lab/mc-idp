@@ -11,7 +11,7 @@ import (
 )
 
 // Delete implements [repo.ProviderRepository].
-func (r *ProviderRepository) Delete(ctx context.Context, providerID provider.ProviderID) error {
+func (r *providerRepository) Delete(ctx context.Context, providerID provider.ProviderID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *ProviderRepository) Delete(ctx context.Context, providerID provider.Pro
 }
 
 // DeleteTx implements [repo.ProviderRepository].
-func (r *ProviderRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, providerID provider.ProviderID) error {
+func (r *providerRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, providerID provider.ProviderID) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Delete(ctx, providerID)
@@ -40,7 +40,7 @@ func (r *ProviderRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, provi
 }
 
 // delete handles the actual deletion logic within a transaction
-func (r *ProviderRepository) delete(ctx context.Context, tx *ent.Tx, providerID provider.ProviderID) error {
+func (r *providerRepository) delete(ctx context.Context, tx *ent.Tx, providerID provider.ProviderID) error {
 	// Find the provider to get the ID
 	p, err := tx.Provider.Query().
 		Where(entprovider.ProviderIDEQ(providerID.String())).

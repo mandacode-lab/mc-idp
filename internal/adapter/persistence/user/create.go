@@ -11,7 +11,7 @@ import (
 )
 
 // Create implements [repo.UserRepository].
-func (r *UserRepository) Create(ctx context.Context, u *user.User) (*user.User, error) {
+func (r *userRepository) Create(ctx context.Context, u *user.User) (*user.User, error) {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -32,7 +32,7 @@ func (r *UserRepository) Create(ctx context.Context, u *user.User) (*user.User, 
 }
 
 // CreateTx implements [repo.UserRepository].
-func (r *UserRepository) CreateTx(ctx context.Context, repoTx repo.Tx, u *user.User) (*user.User, error) {
+func (r *userRepository) CreateTx(ctx context.Context, repoTx repo.Tx, u *user.User) (*user.User, error) {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, u)
@@ -48,7 +48,7 @@ func (r *UserRepository) CreateTx(ctx context.Context, repoTx repo.Tx, u *user.U
 }
 
 // create handles the actual creation logic within a transaction
-func (r *UserRepository) create(ctx context.Context, tx *ent.Tx, u *user.User) (*ent.User, error) {
+func (r *userRepository) create(ctx context.Context, tx *ent.Tx, u *user.User) (*ent.User, error) {
 	created, err := tx.User.Create().
 		SetSubject(u.Subject().String()).
 		SetPoolID(u.PoolID().Int()).
@@ -79,7 +79,7 @@ func (r *UserRepository) create(ctx context.Context, tx *ent.Tx, u *user.User) (
 }
 
 // reloadUser reloads the user with providers edge
-func (r *UserRepository) reloadUser(ctx context.Context, u *ent.User) (*user.User, error) {
+func (r *userRepository) reloadUser(ctx context.Context, u *ent.User) (*user.User, error) {
 	result, err := r.client.User.Query().
 		Where(entuser.IDEQ(u.ID)).
 		WithProviders().

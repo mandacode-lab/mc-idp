@@ -14,7 +14,7 @@ import (
 )
 
 // FindByPoolID implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID) ([]*poolprovider.PoolProvider, error) {
+func (r *poolProviderRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID) ([]*poolprovider.PoolProvider, error) {
 	pps, err := r.client.PoolProvider.Query().
 		Where(entpp.HasPoolWith(entpool.PoolIDEQ(poolID.String()))).
 		WithClaimDefinitions().
@@ -27,7 +27,7 @@ func (r *PoolProviderRepository) FindByPoolID(ctx context.Context, poolID pool.P
 }
 
 // FindByPoolAndProvider implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) FindByPoolAndProvider(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*poolprovider.PoolProvider, error) {
+func (r *poolProviderRepository) FindByPoolAndProvider(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*poolprovider.PoolProvider, error) {
 	pp, err := r.client.PoolProvider.Query().
 		Where(
 			entpp.HasPoolWith(entpool.PoolIDEQ(poolID.String())),
@@ -46,7 +46,7 @@ func (r *PoolProviderRepository) FindByPoolAndProvider(ctx context.Context, pool
 }
 
 // FindFullByPoolID implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) FindFullByPoolID(ctx context.Context, poolID pool.PoolID) ([]*repo.FullPoolProvider, error) {
+func (r *poolProviderRepository) FindFullByPoolID(ctx context.Context, poolID pool.PoolID) ([]*repo.FullPoolProvider, error) {
 	pps, err := r.client.PoolProvider.Query().
 		Where(entpp.HasPoolWith(entpool.PoolIDEQ(poolID.String()))).
 		WithPool().
@@ -61,7 +61,7 @@ func (r *PoolProviderRepository) FindFullByPoolID(ctx context.Context, poolID po
 }
 
 // FindFullByPoolAndProvider implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) FindFullByPoolAndProvider(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*repo.FullPoolProvider, error) {
+func (r *poolProviderRepository) FindFullByPoolAndProvider(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) (*repo.FullPoolProvider, error) {
 	pp, err := r.client.PoolProvider.Query().
 		Where(
 			entpp.HasPoolWith(entpool.PoolIDEQ(poolID.String())),
@@ -82,7 +82,7 @@ func (r *PoolProviderRepository) FindFullByPoolAndProvider(ctx context.Context, 
 }
 
 // List implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error) {
+func (r *poolProviderRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.PoolProviderRepositoryListFilter) ([]*poolprovider.PoolProvider, error) {
 	query := r.client.PoolProvider.Query().
 		WithClaimDefinitions()
 

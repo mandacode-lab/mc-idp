@@ -12,7 +12,7 @@ import (
 )
 
 // Update implements [repo.UserRepository].
-func (r *UserRepository) Update(ctx context.Context, u *user.User) error {
+func (r *userRepository) Update(ctx context.Context, u *user.User) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -31,7 +31,7 @@ func (r *UserRepository) Update(ctx context.Context, u *user.User) error {
 }
 
 // UpdateTx implements [repo.UserRepository].
-func (r *UserRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, u *user.User) error {
+func (r *userRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, u *user.User) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, u)
@@ -41,7 +41,7 @@ func (r *UserRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, u *user.U
 }
 
 // update handles the actual update logic within a transaction
-func (r *UserRepository) update(ctx context.Context, tx *ent.Tx, u *user.User) error {
+func (r *userRepository) update(ctx context.Context, tx *ent.Tx, u *user.User) error {
 	if u.ID() == nil {
 		return &userError{message: "user ID is required for update"}
 	}
@@ -58,7 +58,7 @@ func (r *UserRepository) update(ctx context.Context, tx *ent.Tx, u *user.User) e
 }
 
 // syncUserProviders synchronizes UserProviders with the domain model
-func (r *UserRepository) syncUserProviders(ctx context.Context, tx *ent.Tx, u *user.User) error {
+func (r *userRepository) syncUserProviders(ctx context.Context, tx *ent.Tx, u *user.User) error {
 	// Get current UserProviders from DB
 	dbProviders, err := tx.UserProvider.Query().
 		Where(entuserprovider.UserIDEQ(u.ID().Int64())).

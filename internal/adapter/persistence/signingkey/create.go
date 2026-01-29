@@ -11,7 +11,7 @@ import (
 )
 
 // Create implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) Create(ctx context.Context, key *signingkey.SigningKey) (*signingkey.SigningKey, error) {
+func (r *signingKeyRepository) Create(ctx context.Context, key *signingkey.SigningKey) (*signingkey.SigningKey, error) {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -31,7 +31,7 @@ func (r *SigningKeyRepository) Create(ctx context.Context, key *signingkey.Signi
 }
 
 // CreateTx implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, key *signingkey.SigningKey) (*signingkey.SigningKey, error) {
+func (r *signingKeyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, key *signingkey.SigningKey) (*signingkey.SigningKey, error) {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, key)
@@ -46,7 +46,7 @@ func (r *SigningKeyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, key
 }
 
 // create handles the actual creation logic within a transaction
-func (r *SigningKeyRepository) create(ctx context.Context, tx *ent.Tx, key *signingkey.SigningKey) (*ent.SigningKey, error) {
+func (r *signingKeyRepository) create(ctx context.Context, tx *ent.Tx, key *signingkey.SigningKey) (*ent.SigningKey, error) {
 	builder := tx.SigningKey.Create().
 		SetKeyID(key.KID().String()).
 		SetAlgorithm(key.Algorithm()).

@@ -11,14 +11,14 @@ import (
 	jwkport "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
 )
 
-// JWKBuilder implements jwkport.JWKBuilder.
-type JWKBuilder struct{}
+// jwkBuilder implements jwkport.JWKBuilder.
+type jwkBuilder struct{}
 
-func NewJWKBuilder() *JWKBuilder {
-	return &JWKBuilder{}
+func NewJWKBuilder() jwkport.JWKBuilder {
+	return &jwkBuilder{}
 }
 
-func (b *JWKBuilder) Build(key *signingkey.SigningKey) (jwkport.JWK, error) {
+func (b *jwkBuilder) Build(key *signingkey.SigningKey) (jwkport.JWK, error) {
 	if key.Public() == nil {
 		return jwkport.JWK{}, fmt.Errorf("signing key has no public key")
 	}
@@ -31,7 +31,7 @@ func (b *JWKBuilder) Build(key *signingkey.SigningKey) (jwkport.JWK, error) {
 	return buildJWKFromRSAPublicKey(publicKey, key.KID(), key.Algorithm())
 }
 
-func (b *JWKBuilder) BuildSet(keys []*signingkey.SigningKey) ([]jwkport.JWK, error) {
+func (b *jwkBuilder) BuildSet(keys []*signingkey.SigningKey) ([]jwkport.JWK, error) {
 	jwks := make([]jwkport.JWK, 0, len(keys))
 	for _, key := range keys {
 		jwk, err := b.Build(key)
@@ -43,8 +43,6 @@ func (b *JWKBuilder) BuildSet(keys []*signingkey.SigningKey) ([]jwkport.JWK, err
 	}
 	return jwks, nil
 }
-
-var _ jwkport.JWKBuilder = (*JWKBuilder)(nil)
 
 func parsePublicKeyFromBytes(data []byte, alg signingkey.KeyAlgorithm) (*rsa.PublicKey, error) {
 	block, _ := pem.Decode(data)

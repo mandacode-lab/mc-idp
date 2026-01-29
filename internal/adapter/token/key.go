@@ -11,8 +11,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
 )
 
-// AlgorithmToSigningMethod converts a signing key algorithm to a JWT signing method.
-func AlgorithmToSigningMethod(algorithm signingkey.KeyAlgorithm) (jwt.SigningMethod, error) {
+// algorithmToSigningMethod converts a signing key algorithm to a JWT signing method.
+func algorithmToSigningMethod(algorithm signingkey.KeyAlgorithm) (jwt.SigningMethod, error) {
 	switch algorithm {
 	case signingkey.AlgorithmRS256:
 		return jwt.SigningMethodRS256, nil
@@ -25,8 +25,8 @@ func AlgorithmToSigningMethod(algorithm signingkey.KeyAlgorithm) (jwt.SigningMet
 	}
 }
 
-// ParsePrivateKey parses a private key from SecureBytes based on the algorithm.
-func ParsePrivateKey(secret *domain.SecureBytes, algorithm signingkey.KeyAlgorithm) (any, error) {
+// parsePrivateKey parses a private key from SecureBytes based on the algorithm.
+func parsePrivateKey(secret *domain.SecureBytes, algorithm signingkey.KeyAlgorithm) (any, error) {
 	bytes, err := secret.Bytes()
 	if err != nil {
 		return nil, fmt.Errorf("failed to read secret: %w", err)
@@ -51,8 +51,8 @@ func ParsePrivateKey(secret *domain.SecureBytes, algorithm signingkey.KeyAlgorit
 	}
 }
 
-// ParsePublicKey parses a public key from *signingkey.PublicKey based on the algorithm.
-func ParsePublicKey(key *signingkey.PublicKey, algorithm signingkey.KeyAlgorithm) (any, error) {
+// parsePublicKey parses a public key from *signingkey.PublicKey based on the algorithm.
+func parsePublicKey(key *signingkey.PublicKey, algorithm signingkey.KeyAlgorithm) (any, error) {
 	if key == nil {
 		return nil, errors.New("public key is nil")
 	}

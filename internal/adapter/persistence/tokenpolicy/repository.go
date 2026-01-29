@@ -5,14 +5,14 @@ import (
 	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
-// TokenPolicyRepository implements [repo.TokenPolicyRepository].
-type TokenPolicyRepository struct {
+// tokenPolicyRepository implements [repo.TokenPolicyRepository].
+type tokenPolicyRepository struct {
 	client *ent.Client
 }
 
 // NewTokenPolicyRepository creates a new TokenPolicyRepository.
 func NewTokenPolicyRepository(client *ent.Client) repo.TokenPolicyRepository {
-	return &TokenPolicyRepository{
+	return &tokenPolicyRepository{
 		client: client,
 	}
 }

@@ -12,7 +12,7 @@ import (
 )
 
 // Create implements [repo.ClientRepository].
-func (r *ClientRepository) Create(ctx context.Context, c *client.Client) (*client.Client, error) {
+func (r *clientRepository) Create(ctx context.Context, c *client.Client) (*client.Client, error) {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -40,7 +40,7 @@ func (r *ClientRepository) Create(ctx context.Context, c *client.Client) (*clien
 }
 
 // CreateTx implements [repo.ClientRepository].
-func (r *ClientRepository) CreateTx(ctx context.Context, repoTx repo.Tx, c *client.Client) (*client.Client, error) {
+func (r *clientRepository) CreateTx(ctx context.Context, repoTx repo.Tx, c *client.Client) (*client.Client, error) {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, c)
@@ -63,7 +63,7 @@ func (r *ClientRepository) CreateTx(ctx context.Context, repoTx repo.Tx, c *clie
 }
 
 // create handles the actual creation logic within a transaction
-func (r *ClientRepository) create(ctx context.Context, tx *ent.Tx, c *client.Client) (*ent.AppClient, error) {
+func (r *clientRepository) create(ctx context.Context, tx *ent.Tx, c *client.Client) (*ent.AppClient, error) {
 	now := time.Now()
 	audiences := audienceToStringList(c.Audiences())
 

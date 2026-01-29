@@ -11,15 +11,13 @@ import (
 	"golang.org/x/oauth2"
 )
 
-type Provider struct{}
+type oidcProvider struct{}
 
-func NewProvider() *Provider {
-	return &Provider{}
+func NewProvider() portoidc.OIDCProvider {
+	return &oidcProvider{}
 }
 
-var _ portoidc.OIDCProvider = (*Provider)(nil)
-
-func (p *Provider) ExchangeCode(ctx context.Context, input *portoidc.ExchangeCodeInput) (*portoidc.ExchangeCodeResult, error) {
+func (p *oidcProvider) ExchangeCode(ctx context.Context, input *portoidc.ExchangeCodeInput) (*portoidc.ExchangeCodeResult, error) {
 	// Create OIDC provider for discovery
 	oidcProvider, err := oidc.NewProvider(ctx, input.IssureURL.String())
 	if err != nil {

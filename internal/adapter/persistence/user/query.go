@@ -14,7 +14,7 @@ import (
 )
 
 // FindByID implements [repo.UserRepository].
-func (r *UserRepository) FindByID(ctx context.Context, id user.UserInternalID) (*user.User, error) {
+func (r *userRepository) FindByID(ctx context.Context, id user.UserInternalID) (*user.User, error) {
 	u, err := r.client.User.Query().
 		Where(entuser.IDEQ(id.Int64())).
 		Only(ctx)
@@ -29,7 +29,7 @@ func (r *UserRepository) FindByID(ctx context.Context, id user.UserInternalID) (
 }
 
 // FindBySubject implements [repo.UserRepository].
-func (r *UserRepository) FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error) {
+func (r *userRepository) FindBySubject(ctx context.Context, subject user.Subject) (*user.User, error) {
 	u, err := r.client.User.Query().
 		Where(entuser.SubjectEQ(subject.String())).
 		Only(ctx)
@@ -44,7 +44,7 @@ func (r *UserRepository) FindBySubject(ctx context.Context, subject user.Subject
 }
 
 // FindByProviderAndProviderUID implements [repo.UserRepository].
-func (r *UserRepository) FindByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderID, providerUID user.ProviderUID) (*user.User, error) {
+func (r *userRepository) FindByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderID, providerUID user.ProviderUID) (*user.User, error) {
 	// First find the Provider to get its internal ID
 	prov, err := r.client.Provider.Query().
 		Where(entprovider.ProviderIDEQ(providerID.String())).
@@ -75,7 +75,7 @@ func (r *UserRepository) FindByProviderAndProviderUID(ctx context.Context, provi
 }
 
 // FindFullByID implements [repo.UserRepository].
-func (r *UserRepository) FindFullByID(ctx context.Context, id user.UserInternalID) (*repo.FullUser, error) {
+func (r *userRepository) FindFullByID(ctx context.Context, id user.UserInternalID) (*repo.FullUser, error) {
 	u, err := r.client.User.Query().
 		Where(entuser.IDEQ(id.Int64())).
 		WithProviders().
@@ -98,7 +98,7 @@ func (r *UserRepository) FindFullByID(ctx context.Context, id user.UserInternalI
 }
 
 // FindFullBySubject implements [repo.UserRepository].
-func (r *UserRepository) FindFullBySubject(ctx context.Context, subject user.Subject) (*repo.FullUser, error) {
+func (r *userRepository) FindFullBySubject(ctx context.Context, subject user.Subject) (*repo.FullUser, error) {
 	u, err := r.client.User.Query().
 		Where(entuser.SubjectEQ(subject.String())).
 		WithProviders().
@@ -121,7 +121,7 @@ func (r *UserRepository) FindFullBySubject(ctx context.Context, subject user.Sub
 }
 
 // FindFullByProviderAndProviderUID implements [repo.UserRepository].
-func (r *UserRepository) FindFullByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderID, providerUID user.ProviderUID) (*repo.FullUser, error) {
+func (r *userRepository) FindFullByProviderAndProviderUID(ctx context.Context, providerID provider.ProviderID, providerUID user.ProviderUID) (*repo.FullUser, error) {
 	// First find the Provider to get its internal ID
 	prov, err := r.client.Provider.Query().
 		Where(entprovider.ProviderIDEQ(providerID.String())).
@@ -160,7 +160,7 @@ func (r *UserRepository) FindFullByProviderAndProviderUID(ctx context.Context, p
 }
 
 // List implements [repo.UserRepository].
-func (r *UserRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.UserRepositoryListFilter) ([]*user.User, error) {
+func (r *userRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.UserRepositoryListFilter) ([]*user.User, error) {
 	query := r.client.User.Query().
 		WithProviders()
 

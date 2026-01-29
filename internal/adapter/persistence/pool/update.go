@@ -10,7 +10,7 @@ import (
 )
 
 // Update implements [repo.PoolRepository].
-func (r *PoolRepository) Update(ctx context.Context, p *pool.Pool) error {
+func (r *poolRepository) Update(ctx context.Context, p *pool.Pool) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -29,7 +29,7 @@ func (r *PoolRepository) Update(ctx context.Context, p *pool.Pool) error {
 }
 
 // UpdateTx implements [repo.PoolRepository].
-func (r *PoolRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *pool.Pool) error {
+func (r *poolRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *pool.Pool) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, p)
@@ -39,7 +39,7 @@ func (r *PoolRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *pool.P
 }
 
 // update handles the actual update logic within a transaction
-func (r *PoolRepository) update(ctx context.Context, tx *ent.Tx, p *pool.Pool) error {
+func (r *poolRepository) update(ctx context.Context, tx *ent.Tx, p *pool.Pool) error {
 	if p.ID() == nil {
 		return &poolError{message: "pool ID is required for update"}
 	}

@@ -13,25 +13,22 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// RefreshTokenStore implements sessionport.RefreshTokenStore using Redis.
-type RefreshTokenStore struct {
+// refreshTokenStore implements sessionport.RefreshTokenStore using Redis.
+type refreshTokenStore struct {
 	client *redis.Client
 	ttl    time.Duration
 }
 
 // NewRefreshTokenStore creates a new Redis refresh token store.
-func NewRefreshTokenStore(client *redis.Client, ttl time.Duration) *RefreshTokenStore {
-	return &RefreshTokenStore{
+func NewRefreshTokenStore(client *redis.Client, ttl time.Duration) sessionport.RefreshTokenStore {
+	return &refreshTokenStore{
 		client: client,
 		ttl:    ttl,
 	}
 }
 
-// Ensure RefreshTokenStore implements sessionport.RefreshTokenStore.
-var _ sessionport.RefreshTokenStore = (*RefreshTokenStore)(nil)
-
 // Set stores a refresh token session with the token as key.
-func (s *RefreshTokenStore) Set(ctx context.Context, token string, data *sessionport.RefreshSessionData) error {
+func (s *refreshTokenStore) Set(ctx context.Context, token string, data *sessionport.RefreshSessionData) error {
 	key := s.key(token)
 
 	bytes, err := s.serialize(data)
@@ -47,7 +44,7 @@ func (s *RefreshTokenStore) Set(ctx context.Context, token string, data *session
 }
 
 // Get retrieves a refresh token session by token.
-func (s *RefreshTokenStore) Get(ctx context.Context, token string) (*sessionport.RefreshSessionData, error) {
+func (s *refreshTokenStore) Get(ctx context.Context, token string) (*sessionport.RefreshSessionData, error) {
 	key := s.key(token)
 
 	bytes, err := s.client.Get(ctx, key).Bytes()
@@ -62,7 +59,7 @@ func (s *RefreshTokenStore) Get(ctx context.Context, token string) (*sessionport
 }
 
 // Del removes a refresh token session.
-func (s *RefreshTokenStore) Del(ctx context.Context, token string) error {
+func (s *refreshTokenStore) Del(ctx context.Context, token string) error {
 	key := s.key(token)
 	if err := s.client.Del(ctx, key).Err(); err != nil {
 		return fmt.Errorf("failed to delete session: %w", err)
@@ -71,7 +68,7 @@ func (s *RefreshTokenStore) Del(ctx context.Context, token string) error {
 }
 
 // key generates the Redis key for a refresh token session.
-func (s *RefreshTokenStore) key(token string) string {
+func (s *refreshTokenStore) key(token string) string {
 	return fmt.Sprintf("refresh:%s", token)
 }
 
@@ -86,7 +83,7 @@ type redisSession struct {
 }
 
 // serialize converts RefreshSessionData to JSON bytes.
-func (s *RefreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]byte, error) {
+func (s *refreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]byte, error) {
 	audiences := make([]string, len(data.Audience))
 	for i, a := range data.Audience {
 		audiences[i] = a.String()
@@ -105,7 +102,7 @@ func (s *RefreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]b
 }
 
 // deserialize converts JSON bytes to RefreshSessionData.
-func (s *RefreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessionData, error) {
+func (s *refreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessionData, error) {
 	var rs redisSession
 	if err := json.Unmarshal(bytes, &rs); err != nil {
 		return nil, fmt.Errorf("failed to deserialize session: %w", err)

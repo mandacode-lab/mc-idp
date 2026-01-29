@@ -10,7 +10,7 @@ import (
 )
 
 // FindByID implements [repo.ProviderRepository].
-func (r *ProviderRepository) FindByID(ctx context.Context, id provider.ProviderInternalID) (*provider.Provider, error) {
+func (r *providerRepository) FindByID(ctx context.Context, id provider.ProviderInternalID) (*provider.Provider, error) {
 	p, err := r.client.Provider.Query().
 		Where(entprovider.IDEQ(id.Int())).
 		WithOidc().
@@ -26,7 +26,7 @@ func (r *ProviderRepository) FindByID(ctx context.Context, id provider.ProviderI
 }
 
 // FindByProviderID implements [repo.ProviderRepository].
-func (r *ProviderRepository) FindByProviderID(ctx context.Context, providerID provider.ProviderID) (*provider.Provider, error) {
+func (r *providerRepository) FindByProviderID(ctx context.Context, providerID provider.ProviderID) (*provider.Provider, error) {
 	p, err := r.client.Provider.Query().
 		Where(entprovider.ProviderIDEQ(providerID.String())).
 		WithOidc().
@@ -42,7 +42,7 @@ func (r *ProviderRepository) FindByProviderID(ctx context.Context, providerID pr
 }
 
 // List implements [repo.ProviderRepository].
-func (r *ProviderRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ProviderRepositoryListFilter) ([]*provider.Provider, error) {
+func (r *providerRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ProviderRepositoryListFilter) ([]*provider.Provider, error) {
 	query := r.client.Provider.Query().
 		WithOidc()
 

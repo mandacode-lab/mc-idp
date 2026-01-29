@@ -11,7 +11,7 @@ import (
 )
 
 // Update implements [repo.ClientRepository].
-func (r *ClientRepository) Update(ctx context.Context, c *client.Client) error {
+func (r *clientRepository) Update(ctx context.Context, c *client.Client) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *ClientRepository) Update(ctx context.Context, c *client.Client) error {
 }
 
 // UpdateTx implements [repo.ClientRepository].
-func (r *ClientRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, c *client.Client) error {
+func (r *clientRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, c *client.Client) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, c)
@@ -40,7 +40,7 @@ func (r *ClientRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, c *clie
 }
 
 // update handles the actual update logic within a transaction
-func (r *ClientRepository) update(ctx context.Context, tx *ent.Tx, c *client.Client) error {
+func (r *clientRepository) update(ctx context.Context, tx *ent.Tx, c *client.Client) error {
 	if c.ID() == nil {
 		return &clientError{message: "client ID is required for update"}
 	}

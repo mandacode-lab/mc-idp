@@ -14,7 +14,7 @@ import (
 )
 
 // Delete implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) Delete(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) error {
+func (r *poolProviderRepository) Delete(ctx context.Context, poolID pool.PoolID, providerID provider.ProviderID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -33,7 +33,7 @@ func (r *PoolProviderRepository) Delete(ctx context.Context, poolID pool.PoolID,
 }
 
 // DeleteTx implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, poolID pool.PoolID, providerID provider.ProviderID) error {
+func (r *poolProviderRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, poolID pool.PoolID, providerID provider.ProviderID) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Delete(ctx, poolID, providerID)
@@ -43,7 +43,7 @@ func (r *PoolProviderRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, p
 }
 
 // delete handles the actual deletion logic within a transaction
-func (r *PoolProviderRepository) delete(ctx context.Context, tx *ent.Tx, poolID pool.PoolID, providerID provider.ProviderID) error {
+func (r *poolProviderRepository) delete(ctx context.Context, tx *ent.Tx, poolID pool.PoolID, providerID provider.ProviderID) error {
 	// Find the pool to get the internal ID
 	poolEntity, err := tx.Pool.Query().
 		Where(entpool.PoolIDEQ(poolID.String())).

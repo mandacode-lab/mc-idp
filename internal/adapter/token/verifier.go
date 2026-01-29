@@ -26,7 +26,7 @@ func (v *verifier) Verify(
 	key tokenport.VerificationKey,
 	tokenString string,
 ) (token.TokenClaims, error) {
-	publicKey, err := ParsePublicKey(key.Key, key.Algorithm)
+	publicKey, err := parsePublicKey(key.Key, key.Algorithm)
 	if err != nil {
 		return nil, err
 	}

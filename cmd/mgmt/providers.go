@@ -236,12 +236,12 @@ func NewEncryptor(cfg *Config, logger *zerolog.Logger) (portencrypt.Encryptor, e
 
 // NewRandomGenerator creates a new random generator
 func NewRandomGenerator() portrand.Generator {
-	return &rand.Generator{}
+	return rand.NewGenerator()
 }
 
 // NewKeyGenerator creates a new key generator
 func NewKeyGenerator() portcrypto.KeyGenerator {
-	return &crypto.KeyGenerator{}
+	return crypto.NewKeyGenerator()
 }
 
 // NewOIDCProvider creates a new OIDC provider
