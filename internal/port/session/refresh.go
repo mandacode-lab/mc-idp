@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
@@ -18,7 +17,7 @@ type RefreshSessionData struct {
 	PoolID     pool.PoolID
 	ProviderID provider.ProviderID
 	ClientID   client.ClientID
-	Audience   []domain.Audience
+	Audience   []client.Audience
 	IssuedAt   time.Time
 }
 

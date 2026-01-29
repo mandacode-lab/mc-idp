@@ -31,6 +31,7 @@ import (
 	appersistencetokenpolicy "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tokenpolicy"
 	appersistencetx "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/rand"
+	appadaptertoken "github.com/mandacode-com/mandacode-idp/internal/adapter/token"
 	appclient "github.com/mandacode-com/mandacode-idp/internal/application/client"
 	appoidc "github.com/mandacode-com/mandacode-idp/internal/application/oidc"
 	apppool "github.com/mandacode-com/mandacode-idp/internal/application/pool"
@@ -41,7 +42,7 @@ import (
 	appuser "github.com/mandacode-com/mandacode-idp/internal/application/user"
 	"github.com/mandacode-com/mandacode-idp/internal/component/auth"
 	"github.com/mandacode-com/mandacode-idp/internal/component/profile"
-	"github.com/mandacode-com/mandacode-idp/internal/component/token"
+	appcomponenttoken "github.com/mandacode-com/mandacode-idp/internal/component/token"
 	appcomponentuser "github.com/mandacode-com/mandacode-idp/internal/component/user"
 	redisinfra "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
 	portcrypto "github.com/mandacode-com/mandacode-idp/internal/port/crypto"
@@ -49,6 +50,7 @@ import (
 	portjwk "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
 	portoidc "github.com/mandacode-com/mandacode-idp/internal/port/oidc"
 	portrand "github.com/mandacode-com/mandacode-idp/internal/port/rand"
+	porttoken "github.com/mandacode-com/mandacode-idp/internal/port/token"
 )
 
 // Providers lists all dependency providers for fx
@@ -69,6 +71,8 @@ var Providers = fx.Options(
 	fx.Provide(NewJWKBuilder),
 	fx.Provide(NewJWKParser),
 	fx.Provide(NewJWKSetStore),
+	fx.Provide(NewTokenIssuer),
+	fx.Provide(NewTokenVerifier),
 
 	// Repositories
 	fx.Provide(appersistencepool.NewPoolRepository),
@@ -83,7 +87,7 @@ var Providers = fx.Options(
 	fx.Provide(auth.NewAuthSessionManagerComponent),
 	fx.Provide(appcomponentuser.NewUserCreatorComponent),
 	fx.Provide(profile.NewClaimMapperComponent),
-	fx.Provide(token.NewTokenSetIssuerComponent),
+	fx.Provide(appcomponenttoken.NewTokenSetIssuerComponent),
 
 	// Application Services - Pool
 	fx.Provide(apppool.NewListPoolsService),
@@ -258,6 +262,16 @@ func NewJWKParser() portjwk.JWKParser {
 // NewJWKSetStore creates a new JWK set store
 func NewJWKSetStore(rdb *redis.Client) portjwk.JWKSetStore {
 	return jwk.NewRedisJWKSetStore(rdb)
+}
+
+// NewTokenIssuer creates a new token issuer
+func NewTokenIssuer() porttoken.TokenIssuer {
+	return appadaptertoken.NewIssuer()
+}
+
+// NewTokenVerifier creates a new token verifier
+func NewTokenVerifier() porttoken.TokenVerifier {
+	return appadaptertoken.NewVerifier()
 }
 
 // NewMgmtRouterConfig creates the mgmt router configuration

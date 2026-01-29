@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-com/mandacode-idp/internal/domain/token"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
 	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
@@ -21,7 +21,7 @@ type IssueTokenSetInput struct {
 	Subject   user.Subject
 	PoolID    pool.PoolID
 	ClientID  client.ClientID
-	Audiences []domain.Audience
+	Audiences []client.Audience
 }
 
 type IssueTokenSetResult struct {
@@ -35,9 +35,7 @@ type TokenSetIssuerComponent interface {
 }
 
 type tokenSetIssuerComponent struct {
-	accessTokenIssuer  tokenport.AccessTokenIssuer
-	refreshTokenIssuer tokenport.RefreshTokenIssuer
-	idTokenIssuer      tokenport.IDTokenIssuer
+	tokenIssuer tokenport.TokenIssuer
 
 	tokenPolicyRepo repo.TokenPolicyRepository
 	encryptor       encrypt.Encryptor
@@ -60,19 +58,19 @@ func (t *tokenSetIssuerComponent) IssueTokenSet(
 	}
 
 	// Issue Access Token
-	accessToken, err := t.issueAccessToken(input, fullPolicies)
+	accessToken, err := t.issueAccessToken(ctx, input, fullPolicies)
 	if err != nil {
 		return nil, fmt.Errorf("failed to issue access token: %w", err)
 	}
 
 	// Issue Refresh Token
-	refreshToken, err := t.issueRefreshToken(input, fullPolicies)
+	refreshToken, err := t.issueRefreshToken(ctx, input, fullPolicies)
 	if err != nil {
 		return nil, fmt.Errorf("failed to issue refresh token: %w", err)
 	}
 
 	// Issue ID Token
-	idToken, err := t.issueIDToken(input, fullPolicies)
+	idToken, err := t.issueIDToken(ctx, input, fullPolicies)
 	if err != nil {
 		return nil, fmt.Errorf("failed to issue ID token: %w", err)
 	}
@@ -104,6 +102,7 @@ func (t *tokenSetIssuerComponent) validateInput(input *IssueTokenSetInput) error
 }
 
 func (t *tokenSetIssuerComponent) issueAccessToken(
+	ctx context.Context,
 	input *IssueTokenSetInput,
 	fullPolicies map[tokenpolicy.TokenType]*repo.FullTokenPolicy,
 ) (string, error) {
@@ -121,7 +120,7 @@ func (t *tokenSetIssuerComponent) issueAccessToken(
 		return "", err
 	}
 
-	claims := tokenport.AccessTokenClaims{
+	claims := token.AccessTokenClaims{
 		Issuer:   input.Issuer,
 		Subject:  input.Subject,
 		PoolID:   input.PoolID,
@@ -129,7 +128,7 @@ func (t *tokenSetIssuerComponent) issueAccessToken(
 		Audience: input.Audiences,
 	}
 
-	token, err := t.accessTokenIssuer.Issue(claims, fullPolicy.TokenPolicy, resolvedKey)
+	token, err := t.tokenIssuer.Issue(ctx, claims, fullPolicy.TokenPolicy, resolvedKey)
 	if err != nil {
 		return "", err
 	}
@@ -138,6 +137,7 @@ func (t *tokenSetIssuerComponent) issueAccessToken(
 }
 
 func (t *tokenSetIssuerComponent) issueRefreshToken(
+	ctx context.Context,
 	input *IssueTokenSetInput,
 	fullPolicies map[tokenpolicy.TokenType]*repo.FullTokenPolicy,
 ) (string, error) {
@@ -155,11 +155,11 @@ func (t *tokenSetIssuerComponent) issueRefreshToken(
 		return "", err
 	}
 
-	claims := tokenport.RefreshTokenClaims{
+	claims := token.RefreshTokenClaims{
 		Subject: input.Subject,
 	}
 
-	token, err := t.refreshTokenIssuer.Issue(claims, fullPolicy.TokenPolicy, resolvedKey)
+	token, err := t.tokenIssuer.Issue(ctx, claims, fullPolicy.TokenPolicy, resolvedKey)
 	if err != nil {
 		return "", err
 	}
@@ -168,6 +168,7 @@ func (t *tokenSetIssuerComponent) issueRefreshToken(
 }
 
 func (t *tokenSetIssuerComponent) issueIDToken(
+	ctx context.Context,
 	input *IssueTokenSetInput,
 	fullPolicies map[tokenpolicy.TokenType]*repo.FullTokenPolicy,
 ) (string, error) {
@@ -185,7 +186,7 @@ func (t *tokenSetIssuerComponent) issueIDToken(
 		return "", err
 	}
 
-	claims := tokenport.IDTokenClaims{
+	claims := token.IDTokenClaims{
 		Issuer:   input.Issuer,
 		Subject:  input.Subject,
 		PoolID:   input.PoolID,
@@ -193,7 +194,7 @@ func (t *tokenSetIssuerComponent) issueIDToken(
 		Audience: input.Audiences,
 	}
 
-	token, err := t.idTokenIssuer.Issue(claims, fullPolicy.TokenPolicy, resolvedKey)
+	token, err := t.tokenIssuer.Issue(ctx, claims, fullPolicy.TokenPolicy, resolvedKey)
 	if err != nil {
 		return "", err
 	}
@@ -217,17 +218,13 @@ func (t *tokenSetIssuerComponent) resolveSigningKey(
 }
 
 func NewTokenSetIssuerComponent(
-	accessTokenIssuer tokenport.AccessTokenIssuer,
-	refreshTokenIssuer tokenport.RefreshTokenIssuer,
-	idTokenIssuer tokenport.IDTokenIssuer,
+	tokenIssuer tokenport.TokenIssuer,
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	encryptor encrypt.Encryptor,
 ) TokenSetIssuerComponent {
 	return &tokenSetIssuerComponent{
-		accessTokenIssuer:  accessTokenIssuer,
-		refreshTokenIssuer: refreshTokenIssuer,
-		idTokenIssuer:      idTokenIssuer,
-		tokenPolicyRepo:    tokenPolicyRepo,
-		encryptor:          encryptor,
+		tokenIssuer:     tokenIssuer,
+		tokenPolicyRepo: tokenPolicyRepo,
+		encryptor:       encryptor,
 	}
 }

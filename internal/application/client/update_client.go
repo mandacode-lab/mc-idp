@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/go-mandacode/merr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -12,7 +11,7 @@ import (
 type UpdateClientCmd struct {
 	ID        client.ClientID
 	Name      *client.ClientName
-	Audiences *[]domain.Audience
+	Audiences *[]client.Audience
 }
 
 type UpdateClientService interface {

@@ -16,7 +16,7 @@ import (
 type CreateClientCmd struct {
 	PoolID    pool.PoolID
 	Name      client.ClientName
-	Audiences []domain.Audience
+	Audiences []client.Audience
 }
 
 type CreateClientResult struct {
