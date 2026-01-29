@@ -58,8 +58,8 @@ var Providers = fx.Options(
 	fx.Provide(NewJWKBuilder),
 	fx.Provide(NewJWKParser),
 	fx.Provide(NewJWKSetStore),
-	fx.Provide(NewAccessTokenIssuer),
-	fx.Provide(NewRefreshTokenIssuer),
+	fx.Provide(NewTokenIssuer),
+	fx.Provide(NewTokenVerifier),
 	fx.Provide(NewRefreshTokenStore),
 
 	// Repositories
@@ -162,14 +162,14 @@ func NewJWKSetStore(rdb *redis.Client) portjwk.JWKSetStore {
 	return jwk.NewRedisJWKSetStore(rdb)
 }
 
-// NewAccessTokenIssuer creates a new access token issuer
-func NewAccessTokenIssuer() porttoken.AccessTokenIssuer {
-	return appadaptertoken.NewAccessTokenIssuer()
+// NewTokenIssuer creates a new token issuer
+func NewTokenIssuer() porttoken.TokenIssuer {
+	return appadaptertoken.NewIssuer()
 }
 
-// NewRefreshTokenIssuer creates a new refresh token issuer
-func NewRefreshTokenIssuer() porttoken.RefreshTokenIssuer {
-	return appadaptertoken.NewRefreshTokenIssuer()
+// NewTokenVerifier creates a new token verifier
+func NewTokenVerifier() porttoken.TokenVerifier {
+	return appadaptertoken.NewVerifier()
 }
 
 // NewRefreshTokenStore creates a new refresh token store
