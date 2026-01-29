@@ -21,7 +21,3 @@ type jwtIDTokenClaims struct {
 	ClientID string `json:"cid"`
 	jwt.RegisteredClaims
 }
-
-type jwtPendingTokenClaims struct {
-	jwt.RegisteredClaims
-}

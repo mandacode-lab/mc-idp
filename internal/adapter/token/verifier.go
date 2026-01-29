@@ -31,6 +31,7 @@ func (v *verifier) Verify(
 		return nil, err
 	}
 
+	// Verify based on token type
 	switch tokenType {
 	case token.TokenTypeAccess:
 		return v.parseAccessTokenClaims(tokenString, publicKey)
@@ -39,19 +40,15 @@ func (v *verifier) Verify(
 	case token.TokenTypeIDToken:
 		return v.parseIDTokenClaims(tokenString, publicKey)
 	case token.TokenTypePending:
-		claims, err := v.parseRefreshTokenClaims(tokenString, publicKey)
-		if err != nil {
-			return nil, err
-		}
-		return token.PendingTokenClaims{Subject: claims.Subject}, nil
+		return v.parseRefreshTokenClaims(tokenString, publicKey)
 	default:
 		return nil, fmt.Errorf("unsupported token type: %s", tokenType)
 	}
 }
 
 func (v *verifier) parseAccessTokenClaims(tokenString string, publicKey interface{}) (token.AccessTokenClaims, error) {
-	claims := &jwtAccessTokenClaims{}
-	parsedToken, err := jwt.ParseWithClaims(tokenString, claims, func(t *jwt.Token) (interface{}, error) {
+	jwtClaims := &jwtAccessTokenClaims{}
+	parsedToken, err := jwt.ParseWithClaims(tokenString, jwtClaims, func(t *jwt.Token) (interface{}, error) {
 		return publicKey, nil
 	})
 	if err != nil {
@@ -61,8 +58,8 @@ func (v *verifier) parseAccessTokenClaims(tokenString string, publicKey interfac
 		return token.AccessTokenClaims{}, fmt.Errorf("invalid access token")
 	}
 
-	audiences := make([]client.Audience, len(claims.Audience))
-	for idx, aud := range claims.Audience {
+	audiences := make([]client.Audience, len(jwtClaims.Audience))
+	for idx, aud := range jwtClaims.Audience {
 		a, err := client.NewAudience(aud)
 		if err != nil {
 			return token.AccessTokenClaims{}, fmt.Errorf("invalid audience: %w", err)
@@ -70,22 +67,22 @@ func (v *verifier) parseAccessTokenClaims(tokenString string, publicKey interfac
 		audiences[idx] = a
 	}
 
-	issuer, err := pool.NewIssuer(claims.Issuer)
+	issuer, err := pool.NewIssuer(jwtClaims.Issuer)
 	if err != nil {
 		return token.AccessTokenClaims{}, fmt.Errorf("invalid issuer: %w", err)
 	}
 
-	subject, err := user.NewSubject(claims.Subject)
+	subject, err := user.NewSubject(jwtClaims.Subject)
 	if err != nil {
 		return token.AccessTokenClaims{}, fmt.Errorf("invalid subject: %w", err)
 	}
 
-	poolID, err := pool.NewPoolID(claims.PoolID)
+	poolID, err := pool.NewPoolID(jwtClaims.PoolID)
 	if err != nil {
 		return token.AccessTokenClaims{}, fmt.Errorf("invalid pool ID: %w", err)
 	}
 
-	clientID, err := client.NewClientID(claims.ClientID)
+	clientID, err := client.NewClientID(jwtClaims.ClientID)
 	if err != nil {
 		return token.AccessTokenClaims{}, fmt.Errorf("invalid client ID: %w", err)
 	}
@@ -122,8 +119,8 @@ func (v *verifier) parseRefreshTokenClaims(tokenString string, publicKey interfa
 }
 
 func (v *verifier) parseIDTokenClaims(tokenString string, publicKey interface{}) (token.IDTokenClaims, error) {
-	claims := &jwtIDTokenClaims{}
-	parsedToken, err := jwt.ParseWithClaims(tokenString, claims, func(t *jwt.Token) (interface{}, error) {
+	jwtClaims := &jwtIDTokenClaims{}
+	parsedToken, err := jwt.ParseWithClaims(tokenString, jwtClaims, func(t *jwt.Token) (interface{}, error) {
 		return publicKey, nil
 	})
 	if err != nil {
@@ -133,8 +130,8 @@ func (v *verifier) parseIDTokenClaims(tokenString string, publicKey interface{})
 		return token.IDTokenClaims{}, fmt.Errorf("invalid ID token")
 	}
 
-	audiences := make([]client.Audience, len(claims.Audience))
-	for idx, aud := range claims.Audience {
+	audiences := make([]client.Audience, len(jwtClaims.Audience))
+	for idx, aud := range jwtClaims.Audience {
 		a, err := client.NewAudience(aud)
 		if err != nil {
 			return token.IDTokenClaims{}, fmt.Errorf("invalid audience: %w", err)
@@ -142,22 +139,22 @@ func (v *verifier) parseIDTokenClaims(tokenString string, publicKey interface{})
 		audiences[idx] = a
 	}
 
-	issuer, err := pool.NewIssuer(claims.Issuer)
+	issuer, err := pool.NewIssuer(jwtClaims.Issuer)
 	if err != nil {
 		return token.IDTokenClaims{}, fmt.Errorf("invalid issuer: %w", err)
 	}
 
-	subject, err := user.NewSubject(claims.Subject)
+	subject, err := user.NewSubject(jwtClaims.Subject)
 	if err != nil {
 		return token.IDTokenClaims{}, fmt.Errorf("invalid subject: %w", err)
 	}
 
-	poolID, err := pool.NewPoolID(claims.PoolID)
+	poolID, err := pool.NewPoolID(jwtClaims.PoolID)
 	if err != nil {
 		return token.IDTokenClaims{}, fmt.Errorf("invalid pool ID: %w", err)
 	}
 
-	clientID, err := client.NewClientID(claims.ClientID)
+	clientID, err := client.NewClientID(jwtClaims.ClientID)
 	if err != nil {
 		return token.IDTokenClaims{}, fmt.Errorf("invalid client ID: %w", err)
 	}
