@@ -2,7 +2,6 @@ package client
 
 import (
 	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
@@ -17,9 +16,15 @@ func toDomain(c *ent.AppClient) *client.Client {
 
 	poolID := pool.PoolInternalID(c.PoolID)
 
-	audiences := make([]domain.Audience, len(c.Audiences))
+	audiences := make([]client.Audience, len(c.Audiences))
 	for i, a := range c.Audiences {
-		audiences[i] = domain.Audience(a)
+		aud, err := client.NewAudience(a)
+		if err != nil {
+			// For now, we'll just skip invalid audiences
+			// In a production environment, you might want to log this
+			continue
+		}
+		audiences[i] = aud
 	}
 
 	return client.NewClient(

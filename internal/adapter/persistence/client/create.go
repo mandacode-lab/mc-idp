@@ -7,7 +7,6 @@ import (
 	"github.com/mandacode-com/mandacode-idp/ent"
 	entappclient "github.com/mandacode-com/mandacode-idp/ent/appclient"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
@@ -84,7 +83,7 @@ func (r *ClientRepository) create(ctx context.Context, tx *ent.Tx, c *client.Cli
 	return created, nil
 }
 
-func audienceToStringList(audiences []domain.Audience) []string {
+func audienceToStringList(audiences []client.Audience) []string {
 	result := make([]string, len(audiences))
 	for i, a := range audiences {
 		result[i] = a.String()

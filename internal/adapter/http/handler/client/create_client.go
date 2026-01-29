@@ -7,7 +7,6 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
 	appclient "github.com/mandacode-com/mandacode-idp/internal/application/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 )
@@ -51,9 +50,14 @@ func (h *CreateClientHandler) Handle(c *gin.Context) {
 		return
 	}
 
-	audiences := make([]domain.Audience, len(req.Audiences))
+	audiences := make([]client.Audience, len(req.Audiences))
 	for i, a := range req.Audiences {
-		audiences[i] = domain.Audience(a)
+		aud, err := client.NewAudience(a)
+		if err != nil {
+			_ = c.Error(merr.New(merr.ErrBadRequest, "invalid audience", err))
+			return
+		}
+		audiences[i] = aud
 	}
 
 	cmd := appclient.CreateClientCmd{
