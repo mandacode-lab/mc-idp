@@ -43,68 +43,33 @@ endif
 	@echo "✅ Migration generated: $(MIGRATIONS_DIR)/$(MIGRATE_NAME).sql"
 
 # =============================================================================
-# Docker Build Commands
+# Swagger Documentation Commands
 # =============================================================================
 
-.PHONY: docker-build
-docker-build: docker-build-auth docker-build-mgmt docker-build-mig
-	@echo "✅ All Docker images built successfully!"
+.PHONY: swagger-gen
+swagger-gen:
+	@echo "📚 Generating Swagger documentation..."
+	@echo "  - Management API..."
+	@swag init \
+		--parseDependency \
+		--parseInternal \
+		--generalInfo cmd/mgmt/main.go \
+		--tags "mgmt" \
+		--output docs/mgmt
+	@echo "  - Auth API..."
+	@swag init \
+		--parseDependency \
+		--parseInternal \
+		--generalInfo cmd/auth/main.go \
+		--tags "auth" \
+		--output docs/auth
+	@echo "✅ Swagger documentation generated successfully!"
 
-.PHONY: docker-build-auth
-docker-build-auth:
-	@echo "🐳 Building auth Docker image..."
-	@docker build -f build/auth.Dockerfile -t $(AUTH_IMAGE):$(TAG) .
-	@echo "✅ Auth image built: $(AUTH_IMAGE):$(TAG)"
-
-.PHONY: docker-build-mgmt
-docker-build-mgmt:
-	@echo "🐳 Building mgmt Docker image..."
-	@docker build -f build/mgmt.Dockerfile -t $(MGMT_IMAGE):$(TAG) .
-	@echo "✅ Mgmt image built: $(MGMT_IMAGE):$(TAG)"
-
-.PHONY: docker-build-mig
-docker-build-mig:
-	@echo "🐳 Building migration Docker image..."
-	@docker build -f build/mig.Dockerfile -t $(MIG_IMAGE):$(TAG) .
-	@echo "✅ Migration image built: $(MIG_IMAGE):$(TAG)"
-
-# =============================================================================
-# Docker Buildx (Multi-platform) Commands
-# =============================================================================
-
-.PHONY: docker-buildx
-docker-buildx: docker-buildx-auth docker-buildx-mgmt docker-buildx-mig
-	@echo "✅ All multi-platform Docker images built successfully!"
-
-.PHONY: docker-buildx-auth
-docker-buildx-auth:
-	@echo "🐳 Building multi-platform auth Docker image..."
-	@docker buildx build \
-		--platform linux/amd64,linux/arm64 \
-		-f build/auth.Dockerfile \
-		-t $(AUTH_IMAGE):$(TAG) \
-		--push .
-	@echo "✅ Auth multi-platform image built: $(AUTH_IMAGE):$(TAG)"
-
-.PHONY: docker-buildx-mgmt
-docker-buildx-mgmt:
-	@echo "🐳 Building multi-platform mgmt Docker image..."
-	@docker buildx build \
-		--platform linux/amd64,linux/arm64 \
-		-f build/mgmt.Dockerfile \
-		-t $(MGMT_IMAGE):$(TAG) \
-		--push .
-	@echo "✅ Mgmt multi-platform image built: $(MGMT_IMAGE):$(TAG)"
-
-.PHONY: docker-buildx-mig
-docker-buildx-mig:
-	@echo "🐳 Building multi-platform migration Docker image..."
-	@docker buildx build \
-		--platform linux/amd64,linux/arm64 \
-		-f build/mig.Dockerfile \
-		-t $(MIG_IMAGE):$(TAG) \
-		--push .
-	@echo "✅ Migration multi-platform image built: $(MIG_IMAGE):$(TAG)"
+.PHONY: swagger-clean
+swagger-clean:
+	@echo "🧹 Cleaning Swagger documentation..."
+	@rm -rf docs/
+	@echo "✅ Swagger docs cleaned"
 
 # =============================================================================
 # Help
@@ -120,28 +85,16 @@ help:
 	@echo "Migration Commands:"
 	@echo "  make migrate MIGRATE_NAME=name          - Generate migration"
 	@echo ""
-	@echo "Docker Build Commands:"
-	@echo "  make docker-build                       - Build all Docker images"
-	@echo "  make docker-build-auth                  - Build auth Docker image"
-	@echo "  make docker-build-mgmt                  - Build mgmt Docker image"
-	@echo "  make docker-build-mig                   - Build migration Docker image"
-	@echo ""
-	@echo "Docker Buildx (Multi-platform) Commands:"
-	@echo "  make docker-buildx                      - Build all multi-platform Docker images"
-	@echo "  make docker-buildx-auth                 - Build multi-platform auth image"
-	@echo "  make docker-buildx-mgmt                 - Build multi-platform mgmt image"
-	@echo "  make docker-buildx-mig                  - Build multi-platform migration image"
+	@echo "Swagger Documentation Commands:"
+	@echo "  make swagger-gen                       - Generate Swagger documentation for all services"
+	@echo "  make swagger-clean                     - Clean generated Swagger files"
 	@echo ""
 	@echo "Examples:"
 	@echo "  make generate-ent"
 	@echo "  make migrate MIGRATE_NAME=add_user_column"
-	@echo "  make docker-build-auth"
+	@echo "  make swagger-gen"
 	@echo ""
 	@echo "Using .make.env file:"
-	@echo "  Create .make.env with your configuration"
-	@echo "  Example:"
-	@echo "    TAG=latest"
-	@echo "    AUTH_IMAGE=registry.example.com/mc-idp/auth"
-	@echo "    MGMT_IMAGE=registry.example.com/mc-idp/mgmt"
-	@echo "    MIG_IMAGE=registry.example.com/mc-idp/migration"
+	@echo "  Create .make.env with: MIGRATE_NAME=your_migration_name"
+	@echo "  Then run: make migrate"
 	@echo ""
