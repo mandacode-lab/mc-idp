@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
@@ -112,9 +111,9 @@ func (s *RefreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessi
 		return nil, fmt.Errorf("failed to deserialize session: %w", err)
 	}
 
-	audiences := make([]domain.Audience, len(rs.Audience))
+	audiences := make([]client.Audience, len(rs.Audience))
 	for i, a := range rs.Audience {
-		aud, err := domain.NewAudience(a)
+		aud, err := client.NewAudience(a)
 		if err != nil {
 			return nil, fmt.Errorf("invalid audience: %w", err)
 		}
