@@ -10,7 +10,7 @@ import (
 )
 
 // Update implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) Update(ctx context.Context, key signingkey.SigningKey) error {
+func (r *signingKeyRepository) Update(ctx context.Context, key signingkey.SigningKey) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -29,7 +29,7 @@ func (r *SigningKeyRepository) Update(ctx context.Context, key signingkey.Signin
 }
 
 // UpdateTx implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, key signingkey.SigningKey) error {
+func (r *signingKeyRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, key signingkey.SigningKey) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, key)
@@ -39,7 +39,7 @@ func (r *SigningKeyRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, key
 }
 
 // update handles the actual update logic within a transaction
-func (r *SigningKeyRepository) update(ctx context.Context, tx *ent.Tx, key signingkey.SigningKey) error {
+func (r *signingKeyRepository) update(ctx context.Context, tx *ent.Tx, key signingkey.SigningKey) error {
 	if key.ID() == nil {
 		return &signingKeyError{message: "signing key ID is required for update"}
 	}

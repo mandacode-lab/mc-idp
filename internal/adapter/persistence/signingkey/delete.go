@@ -11,7 +11,7 @@ import (
 )
 
 // Delete implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) Delete(ctx context.Context, keyID signingkey.KeyID) error {
+func (r *signingKeyRepository) Delete(ctx context.Context, keyID signingkey.KeyID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *SigningKeyRepository) Delete(ctx context.Context, keyID signingkey.KeyI
 }
 
 // DeleteTx implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, keyID signingkey.KeyID) error {
+func (r *signingKeyRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, keyID signingkey.KeyID) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Delete(ctx, keyID)
@@ -40,7 +40,7 @@ func (r *SigningKeyRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, key
 }
 
 // delete handles the actual deletion logic within a transaction
-func (r *SigningKeyRepository) delete(ctx context.Context, tx *ent.Tx, keyID signingkey.KeyID) error {
+func (r *signingKeyRepository) delete(ctx context.Context, tx *ent.Tx, keyID signingkey.KeyID) error {
 	// Find the signing key to get the ID
 	k, err := tx.SigningKey.Query().
 		Where(entkey.KeyIDEQ(keyID.String())).

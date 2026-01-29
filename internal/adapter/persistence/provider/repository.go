@@ -5,14 +5,14 @@ import (
 	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
-// ProviderRepository implements [repo.ProviderRepository].
-type ProviderRepository struct {
+// providerRepository implements [repo.ProviderRepository].
+type providerRepository struct {
 	client *ent.Client
 }
 
 // NewProviderRepository creates a new ProviderRepository.
 func NewProviderRepository(client *ent.Client) repo.ProviderRepository {
-	return &ProviderRepository{
+	return &providerRepository{
 		client: client,
 	}
 }

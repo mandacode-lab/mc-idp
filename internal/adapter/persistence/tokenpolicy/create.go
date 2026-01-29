@@ -12,7 +12,7 @@ import (
 )
 
 // Create implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) Create(ctx context.Context, tp *tokenpolicy.TokenPolicy) (*tokenpolicy.TokenPolicy, error) {
+func (r *tokenPolicyRepository) Create(ctx context.Context, tp *tokenpolicy.TokenPolicy) (*tokenpolicy.TokenPolicy, error) {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -32,7 +32,7 @@ func (r *TokenPolicyRepository) Create(ctx context.Context, tp *tokenpolicy.Toke
 }
 
 // CreateTx implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, tp *tokenpolicy.TokenPolicy) (*tokenpolicy.TokenPolicy, error) {
+func (r *tokenPolicyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, tp *tokenpolicy.TokenPolicy) (*tokenpolicy.TokenPolicy, error) {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, tp)
@@ -47,7 +47,7 @@ func (r *TokenPolicyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, tp
 }
 
 // create handles the actual creation logic within a transaction
-func (r *TokenPolicyRepository) create(ctx context.Context, tx *ent.Tx, tp *tokenpolicy.TokenPolicy) (*ent.TokenPolicy, error) {
+func (r *tokenPolicyRepository) create(ctx context.Context, tx *ent.Tx, tp *tokenpolicy.TokenPolicy) (*ent.TokenPolicy, error) {
 	now := time.Now()
 
 	// Get current signing key ID if set

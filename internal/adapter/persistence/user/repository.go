@@ -5,12 +5,12 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
 )
 
-type UserRepository struct {
+type userRepository struct {
 	client *ent.Client
 }
 
 func NewUserRepository(client *ent.Client) repo.UserRepository {
-	return &UserRepository{
+	return &userRepository{
 		client: client,
 	}
 }

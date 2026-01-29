@@ -9,7 +9,7 @@ import (
 )
 
 // FindByID implements [repo.PoolRepository].
-func (r *PoolRepository) FindByID(ctx context.Context, id pool.PoolInternalID) (*pool.Pool, error) {
+func (r *poolRepository) FindByID(ctx context.Context, id pool.PoolInternalID) (*pool.Pool, error) {
 	p, err := r.client.Pool.Query().
 		Where(entpool.IDEQ(id.Int())).
 		Only(ctx)
@@ -24,7 +24,7 @@ func (r *PoolRepository) FindByID(ctx context.Context, id pool.PoolInternalID) (
 }
 
 // FindByPoolID implements [repo.PoolRepository].
-func (r *PoolRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID) (*pool.Pool, error) {
+func (r *poolRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID) (*pool.Pool, error) {
 	p, err := r.client.Pool.Query().
 		Where(entpool.PoolIDEQ(poolID.String())).
 		Only(ctx)

@@ -12,7 +12,7 @@ import (
 )
 
 // FindByID implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) FindByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*tokenpolicy.TokenPolicy, error) {
+func (r *tokenPolicyRepository) FindByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*tokenpolicy.TokenPolicy, error) {
 	tp, err := r.client.TokenPolicy.Query().
 		Where(enttp.PolicyIDEQ(id.String())).
 		Only(ctx)
@@ -27,7 +27,7 @@ func (r *TokenPolicyRepository) FindByID(ctx context.Context, id tokenpolicy.Tok
 }
 
 // FindByPoolID implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID, opts repo.ListOptions, filter *repo.TokenPolicyRepositoryListFilter) ([]*tokenpolicy.TokenPolicy, error) {
+func (r *tokenPolicyRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID, opts repo.ListOptions, filter *repo.TokenPolicyRepositoryListFilter) ([]*tokenpolicy.TokenPolicy, error) {
 	query := r.client.TokenPolicy.Query().
 		Where(enttp.HasPoolWith(entpool.PoolIDEQ(poolID.String())))
 
@@ -58,7 +58,7 @@ func (r *TokenPolicyRepository) FindByPoolID(ctx context.Context, poolID pool.Po
 }
 
 // FindFullByID implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) FindFullByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*repo.FullTokenPolicy, error) {
+func (r *tokenPolicyRepository) FindFullByID(ctx context.Context, id tokenpolicy.TokenPolicyID) (*repo.FullTokenPolicy, error) {
 	tp, err := r.client.TokenPolicy.Query().
 		Where(enttp.PolicyIDEQ(id.String())).
 		WithCurrentSigningKey().
@@ -74,7 +74,7 @@ func (r *TokenPolicyRepository) FindFullByID(ctx context.Context, id tokenpolicy
 }
 
 // FindFullByPoolID implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) FindFullByPoolID(ctx context.Context, poolID pool.PoolID) (map[tokenpolicy.TokenType]*repo.FullTokenPolicy, error) {
+func (r *tokenPolicyRepository) FindFullByPoolID(ctx context.Context, poolID pool.PoolID) (map[tokenpolicy.TokenType]*repo.FullTokenPolicy, error) {
 	policies, err := r.client.TokenPolicy.Query().
 		Where(enttp.HasPoolWith(entpool.PoolIDEQ(poolID.String()))).
 		WithCurrentSigningKey().
@@ -93,7 +93,7 @@ func (r *TokenPolicyRepository) FindFullByPoolID(ctx context.Context, poolID poo
 }
 
 // FindFullByPoolIDAndType implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) FindFullByPoolIDAndType(ctx context.Context, poolID pool.PoolID, tokenType tokenpolicy.TokenType) (*repo.FullTokenPolicy, error) {
+func (r *tokenPolicyRepository) FindFullByPoolIDAndType(ctx context.Context, poolID pool.PoolID, tokenType tokenpolicy.TokenType) (*repo.FullTokenPolicy, error) {
 	tp, err := r.client.TokenPolicy.Query().
 		Where(
 			enttp.HasPoolWith(entpool.PoolIDEQ(poolID.String())),

@@ -13,25 +13,22 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-// TransactionStore implements sessionport.AuthTransactionStore using Redis.
-type TransactionStore struct {
+// transactionStore implements sessionport.AuthTransactionStore using Redis.
+type transactionStore struct {
 	client *redis.Client
 	ttl    time.Duration
 }
 
 // NewTransactionStore creates a new Redis transaction store.
-func NewTransactionStore(client *redis.Client, ttl time.Duration) *TransactionStore {
-	return &TransactionStore{
+func NewTransactionStore(client *redis.Client, ttl time.Duration) sessionport.AuthTransactionStore {
+	return &transactionStore{
 		client: client,
 		ttl:    ttl,
 	}
 }
 
-// Ensure TransactionStore implements sessionport.AuthTransactionStore.
-var _ sessionport.AuthTransactionStore = (*TransactionStore)(nil)
-
 // Save saves an auth transaction to Redis with TTL.
-func (s *TransactionStore) Save(ctx context.Context, tx *sessionport.AuthTransaction) error {
+func (s *transactionStore) Save(ctx context.Context, tx *sessionport.AuthTransaction) error {
 	key := s.key(tx.State)
 
 	data, err := s.serialize(tx)
@@ -43,7 +40,7 @@ func (s *TransactionStore) Save(ctx context.Context, tx *sessionport.AuthTransac
 }
 
 // Get retrieves an auth transaction from Redis by state.
-func (s *TransactionStore) Get(ctx context.Context, state string) (*sessionport.AuthTransaction, error) {
+func (s *transactionStore) Get(ctx context.Context, state string) (*sessionport.AuthTransaction, error) {
 	key := s.key(state)
 
 	data, err := s.client.Get(ctx, key).Bytes()
@@ -58,13 +55,13 @@ func (s *TransactionStore) Get(ctx context.Context, state string) (*sessionport.
 }
 
 // Delete removes an auth transaction from Redis.
-func (s *TransactionStore) Delete(ctx context.Context, state string) error {
+func (s *transactionStore) Delete(ctx context.Context, state string) error {
 	key := s.key(state)
 	return s.client.Del(ctx, key).Err()
 }
 
 // key generates the Redis key for an auth transaction.
-func (s *TransactionStore) key(state string) string {
+func (s *transactionStore) key(state string) string {
 	return fmt.Sprintf("auth:tx:%s", state)
 }
 
@@ -80,7 +77,7 @@ type redisTx struct {
 }
 
 // serialize converts an AuthTransaction to JSON bytes.
-func (s *TransactionStore) serialize(tx *sessionport.AuthTransaction) ([]byte, error) {
+func (s *transactionStore) serialize(tx *sessionport.AuthTransaction) ([]byte, error) {
 	rtx := &redisTx{
 		PoolID:       tx.PoolID.String(),
 		ProviderID:   tx.ProviderID.String(),
@@ -95,7 +92,7 @@ func (s *TransactionStore) serialize(tx *sessionport.AuthTransaction) ([]byte, e
 }
 
 // deserialize converts JSON bytes to an AuthTransaction.
-func (s *TransactionStore) deserialize(data []byte) (*sessionport.AuthTransaction, error) {
+func (s *transactionStore) deserialize(data []byte) (*sessionport.AuthTransaction, error) {
 	var rtx redisTx
 	if err := json.Unmarshal(data, &rtx); err != nil {
 		return nil, err

@@ -11,7 +11,7 @@ import (
 )
 
 // Create implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) Create(ctx context.Context, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) Create(ctx context.Context, pp *poolprovider.PoolProvider) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *PoolProviderRepository) Create(ctx context.Context, pp *poolprovider.Po
 }
 
 // CreateTx implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) CreateTx(ctx context.Context, repoTx repo.Tx, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) CreateTx(ctx context.Context, repoTx repo.Tx, pp *poolprovider.PoolProvider) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, pp)
@@ -40,7 +40,7 @@ func (r *PoolProviderRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p
 }
 
 // create handles the actual creation logic within a transaction
-func (r *PoolProviderRepository) create(ctx context.Context, tx *ent.Tx, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) create(ctx context.Context, tx *ent.Tx, pp *poolprovider.PoolProvider) error {
 	now := time.Now()
 
 	created, err := tx.PoolProvider.Create().

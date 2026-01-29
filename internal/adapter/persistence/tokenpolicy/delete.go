@@ -13,7 +13,7 @@ import (
 )
 
 // Delete implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) Delete(ctx context.Context, id tokenpolicy.TokenPolicyID) error {
+func (r *tokenPolicyRepository) Delete(ctx context.Context, id tokenpolicy.TokenPolicyID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -32,7 +32,7 @@ func (r *TokenPolicyRepository) Delete(ctx context.Context, id tokenpolicy.Token
 }
 
 // DeleteTx implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, id tokenpolicy.TokenPolicyID) error {
+func (r *tokenPolicyRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, id tokenpolicy.TokenPolicyID) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Delete(ctx, id)
@@ -42,7 +42,7 @@ func (r *TokenPolicyRepository) DeleteTx(ctx context.Context, repoTx repo.Tx, id
 }
 
 // delete handles the actual deletion logic within a transaction
-func (r *TokenPolicyRepository) delete(ctx context.Context, tx *ent.Tx, id tokenpolicy.TokenPolicyID) error {
+func (r *tokenPolicyRepository) delete(ctx context.Context, tx *ent.Tx, id tokenpolicy.TokenPolicyID) error {
 	// Find the token policy to get the ID
 	tp, err := tx.TokenPolicy.Query().
 		Where(enttp.PolicyIDEQ(id.String())).
@@ -58,7 +58,7 @@ func (r *TokenPolicyRepository) delete(ctx context.Context, tx *ent.Tx, id token
 }
 
 // DeleteByPoolID implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error {
+func (r *tokenPolicyRepository) DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err

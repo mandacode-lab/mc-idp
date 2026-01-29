@@ -9,7 +9,7 @@ import (
 )
 
 // FindByID implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) FindByID(ctx context.Context, id signingkey.SigningKeyInternalID) (*signingkey.SigningKey, error) {
+func (r *signingKeyRepository) FindByID(ctx context.Context, id signingkey.SigningKeyInternalID) (*signingkey.SigningKey, error) {
 	k, err := r.client.SigningKey.Query().
 		Where(entkey.IDEQ(id.Int())).
 		Only(ctx)
@@ -24,7 +24,7 @@ func (r *SigningKeyRepository) FindByID(ctx context.Context, id signingkey.Signi
 }
 
 // FindByKeyID implements [repo.SigningKeyRepository].
-func (r *SigningKeyRepository) FindByKeyID(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error) {
+func (r *signingKeyRepository) FindByKeyID(ctx context.Context, keyID signingkey.KeyID) (*signingkey.SigningKey, error) {
 	k, err := r.client.SigningKey.Query().
 		Where(entkey.KeyIDEQ(keyID.String())).
 		Only(ctx)

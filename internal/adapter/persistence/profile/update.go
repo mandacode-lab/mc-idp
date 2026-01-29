@@ -11,7 +11,7 @@ import (
 )
 
 // Update implements [repo.ProfileRepository].
-func (r *ProfileRepository) Update(ctx context.Context, p *profile.Profile) error {
+func (r *profileRepository) Update(ctx context.Context, p *profile.Profile) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -30,7 +30,7 @@ func (r *ProfileRepository) Update(ctx context.Context, p *profile.Profile) erro
 }
 
 // UpdateTx implements [repo.ProfileRepository].
-func (r *ProfileRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *profile.Profile) error {
+func (r *profileRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *profile.Profile) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, p)
@@ -40,7 +40,7 @@ func (r *ProfileRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p *pro
 }
 
 // update handles the actual update logic within a transaction
-func (r *ProfileRepository) update(ctx context.Context, tx *ent.Tx, p *profile.Profile) error {
+func (r *profileRepository) update(ctx context.Context, tx *ent.Tx, p *profile.Profile) error {
 	if p.ID() == nil {
 		return &profileError{message: "profile ID is required for update"}
 	}

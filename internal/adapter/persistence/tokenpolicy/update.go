@@ -12,7 +12,7 @@ import (
 )
 
 // Update implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) Update(ctx context.Context, tp *tokenpolicy.TokenPolicy) error {
+func (r *tokenPolicyRepository) Update(ctx context.Context, tp *tokenpolicy.TokenPolicy) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -31,7 +31,7 @@ func (r *TokenPolicyRepository) Update(ctx context.Context, tp *tokenpolicy.Toke
 }
 
 // UpdateTx implements [repo.TokenPolicyRepository].
-func (r *TokenPolicyRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, tp *tokenpolicy.TokenPolicy) error {
+func (r *tokenPolicyRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, tp *tokenpolicy.TokenPolicy) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, tp)
@@ -41,7 +41,7 @@ func (r *TokenPolicyRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, tp
 }
 
 // update handles the actual update logic within a transaction
-func (r *TokenPolicyRepository) update(ctx context.Context, tx *ent.Tx, tp *tokenpolicy.TokenPolicy) error {
+func (r *tokenPolicyRepository) update(ctx context.Context, tx *ent.Tx, tp *tokenpolicy.TokenPolicy) error {
 	if tp.ID() == nil {
 		return &tokenPolicyError{message: "token policy ID is required for update"}
 	}

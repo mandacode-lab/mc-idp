@@ -13,7 +13,7 @@ import (
 )
 
 // Update implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) Update(ctx context.Context, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) Update(ctx context.Context, pp *poolprovider.PoolProvider) error {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -32,7 +32,7 @@ func (r *PoolProviderRepository) Update(ctx context.Context, pp *poolprovider.Po
 }
 
 // UpdateTx implements [repo.PoolProviderRepository].
-func (r *PoolProviderRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, pp *poolprovider.PoolProvider) error {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Update(ctx, pp)
@@ -42,7 +42,7 @@ func (r *PoolProviderRepository) UpdateTx(ctx context.Context, repoTx repo.Tx, p
 }
 
 // update handles the actual update logic within a transaction
-func (r *PoolProviderRepository) update(ctx context.Context, tx *ent.Tx, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) update(ctx context.Context, tx *ent.Tx, pp *poolprovider.PoolProvider) error {
 	// Update PoolProvider fields
 	_, err := tx.PoolProvider.Update().
 		Where(
@@ -61,7 +61,7 @@ func (r *PoolProviderRepository) update(ctx context.Context, tx *ent.Tx, pp *poo
 }
 
 // syncClaimDefinitions synchronizes the claim definitions with the domain model
-func (r *PoolProviderRepository) syncClaimDefinitions(ctx context.Context, tx *ent.Tx, pp *poolprovider.PoolProvider) error {
+func (r *poolProviderRepository) syncClaimDefinitions(ctx context.Context, tx *ent.Tx, pp *poolprovider.PoolProvider) error {
 	// Get current claim definitions from database
 	currentCDs, err := tx.ClaimDefinition.Query().
 		Where(entcd.HasPoolProviderWith(

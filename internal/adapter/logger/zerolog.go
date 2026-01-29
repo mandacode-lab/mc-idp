@@ -9,13 +9,13 @@ import (
 	"github.com/rs/zerolog"
 )
 
-// ZerologLogger implements logger.Logger using zerolog.
-type ZerologLogger struct {
+// zerologLogger implements logger.Logger using zerolog.
+type zerologLogger struct {
 	log zerolog.Logger
 }
 
 // NewZerologLogger creates a new zerolog-based logger.
-func NewZerologLogger(opts ...Option) *ZerologLogger {
+func NewZerologLogger(opts ...Option) logger.Logger {
 	cfg := &config{
 		output: os.Stdout,
 		level:  zerolog.InfoLevel,
@@ -37,28 +37,26 @@ func NewZerologLogger(opts ...Option) *ZerologLogger {
 		Timestamp().
 		Logger()
 
-	return &ZerologLogger{log: log}
+	return &zerologLogger{log: log}
 }
 
-var _ logger.Logger = (*ZerologLogger)(nil)
-
-func (l *ZerologLogger) Debug(msg string, fields ...logger.Field) {
+func (l *zerologLogger) Debug(msg string, fields ...logger.Field) {
 	l.logWithFields(l.log.Debug(), fields).Msg(msg)
 }
 
-func (l *ZerologLogger) Info(msg string, fields ...logger.Field) {
+func (l *zerologLogger) Info(msg string, fields ...logger.Field) {
 	l.logWithFields(l.log.Info(), fields).Msg(msg)
 }
 
-func (l *ZerologLogger) Warn(msg string, fields ...logger.Field) {
+func (l *zerologLogger) Warn(msg string, fields ...logger.Field) {
 	l.logWithFields(l.log.Warn(), fields).Msg(msg)
 }
 
-func (l *ZerologLogger) Error(msg string, fields ...logger.Field) {
+func (l *zerologLogger) Error(msg string, fields ...logger.Field) {
 	l.logWithFields(l.log.Error(), fields).Msg(msg)
 }
 
-func (l *ZerologLogger) WithContext(ctx context.Context) logger.Logger {
+func (l *zerologLogger) WithContext(ctx context.Context) logger.Logger {
 	// Extract context values (e.g., request ID, trace ID)
 	newLog := l.log.With().Logger()
 
@@ -69,25 +67,25 @@ func (l *ZerologLogger) WithContext(ctx context.Context) logger.Logger {
 		newLog = newLog.With().Str("trace_id", traceID).Logger()
 	}
 
-	return &ZerologLogger{log: newLog}
+	return &zerologLogger{log: newLog}
 }
 
-func (l *ZerologLogger) WithFields(fields ...logger.Field) logger.Logger {
+func (l *zerologLogger) WithFields(fields ...logger.Field) logger.Logger {
 	ctx := l.log.With()
 	for _, f := range fields {
 		ctx = l.addField(ctx, f)
 	}
-	return &ZerologLogger{log: ctx.Logger()}
+	return &zerologLogger{log: ctx.Logger()}
 }
 
-func (l *ZerologLogger) logWithFields(event *zerolog.Event, fields []logger.Field) *zerolog.Event {
+func (l *zerologLogger) logWithFields(event *zerolog.Event, fields []logger.Field) *zerolog.Event {
 	for _, f := range fields {
 		event = l.addFieldToEvent(event, f)
 	}
 	return event
 }
 
-func (l *ZerologLogger) addField(ctx zerolog.Context, f logger.Field) zerolog.Context {
+func (l *zerologLogger) addField(ctx zerolog.Context, f logger.Field) zerolog.Context {
 	switch v := f.Value.(type) {
 	case string:
 		return ctx.Str(f.Key, v)
@@ -106,7 +104,7 @@ func (l *ZerologLogger) addField(ctx zerolog.Context, f logger.Field) zerolog.Co
 	}
 }
 
-func (l *ZerologLogger) addFieldToEvent(event *zerolog.Event, f logger.Field) *zerolog.Event {
+func (l *zerologLogger) addFieldToEvent(event *zerolog.Event, f logger.Field) *zerolog.Event {
 	switch v := f.Value.(type) {
 	case string:
 		return event.Str(f.Key, v)

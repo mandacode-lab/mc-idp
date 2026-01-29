@@ -8,19 +8,16 @@ import (
 	"github.com/oklog/ulid/v2"
 )
 
-// Generator implements randport.Generator using crypto/rand.
-type Generator struct{}
+// generator implements randport.Generator using crypto/rand.
+type generator struct{}
 
 // NewGenerator creates a new random generator.
-func NewGenerator() *Generator {
-	return &Generator{}
+func NewGenerator() randport.Generator {
+	return &generator{}
 }
 
-// Ensure Generator implements randport.Generator.
-var _ randport.Generator = (*Generator)(nil)
-
 // GenerateUUID creates and returns a new UUID v4 as a string.
-func (g *Generator) GenerateUUID() (string, error) {
+func (g *generator) GenerateUUID() (string, error) {
 	id, err := uuid.NewRandom()
 	if err != nil {
 		return "", err
@@ -29,13 +26,13 @@ func (g *Generator) GenerateUUID() (string, error) {
 }
 
 // GenerateULID creates and returns a new ULID as a string.
-func (g *Generator) GenerateULID() (string, error) {
+func (g *generator) GenerateULID() (string, error) {
 	id := ulid.Make()
 	return id.String(), nil
 }
 
 // GenerateRandomString creates a random alphanumeric string of the specified length.
-func (g *Generator) GenerateRandomString(length int) (string, error) {
+func (g *generator) GenerateRandomString(length int) (string, error) {
 	if length <= 0 {
 		return "", nil
 	}

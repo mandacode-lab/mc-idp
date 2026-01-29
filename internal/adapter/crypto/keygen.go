@@ -11,19 +11,16 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/port/crypto"
 )
 
-// KeyGenerator implements crypto.KeyGenerator for JWT signing key generation.
-type KeyGenerator struct{}
+// keyGenerator implements crypto.KeyGenerator for JWT signing key generation.
+type keyGenerator struct{}
 
 // NewKeyGenerator creates a new key generator.
-func NewKeyGenerator() *KeyGenerator {
-	return &KeyGenerator{}
+func NewKeyGenerator() crypto.KeyGenerator {
+	return &keyGenerator{}
 }
 
-// Ensure KeyGenerator implements crypto.KeyGenerator.
-var _ crypto.KeyGenerator = (*KeyGenerator)(nil)
-
 // GenerateKeyPair generates a new key pair for the specified algorithm.
-func (g *KeyGenerator) GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*crypto.GeneratedKeyPair, error) {
+func (g *keyGenerator) GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*crypto.GeneratedKeyPair, error) {
 	keyID, err := g.generateKeyID()
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate key ID: %w", err)
@@ -42,7 +39,7 @@ func (g *KeyGenerator) GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*cryp
 }
 
 // generateKeyID generates a unique key ID (kid) for JWT header.
-func (g *KeyGenerator) generateKeyID() (signingkey.KeyID, error) {
+func (g *keyGenerator) generateKeyID() (signingkey.KeyID, error) {
 	id, err := uuid.NewRandom()
 	if err != nil {
 		return "", err
@@ -51,7 +48,7 @@ func (g *KeyGenerator) generateKeyID() (signingkey.KeyID, error) {
 }
 
 // generateRSAKeyPair generates an RSA key pair with the specified bit size.
-func (g *KeyGenerator) generateRSAKeyPair(keyID signingkey.KeyID, bits int) (*crypto.GeneratedKeyPair, error) {
+func (g *keyGenerator) generateRSAKeyPair(keyID signingkey.KeyID, bits int) (*crypto.GeneratedKeyPair, error) {
 	privateKey, err := rsa.GenerateKey(rand.Reader, bits)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate RSA key: %w", err)

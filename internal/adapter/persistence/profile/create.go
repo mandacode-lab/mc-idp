@@ -12,7 +12,7 @@ import (
 )
 
 // Create implements [repo.ProfileRepository].
-func (r *ProfileRepository) Create(ctx context.Context, p *profile.Profile) (*profile.Profile, error) {
+func (r *profileRepository) Create(ctx context.Context, p *profile.Profile) (*profile.Profile, error) {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -40,7 +40,7 @@ func (r *ProfileRepository) Create(ctx context.Context, p *profile.Profile) (*pr
 }
 
 // CreateTx implements [repo.ProfileRepository].
-func (r *ProfileRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *profile.Profile) (*profile.Profile, error) {
+func (r *profileRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *profile.Profile) (*profile.Profile, error) {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, p)
@@ -63,7 +63,7 @@ func (r *ProfileRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pro
 }
 
 // create handles the actual creation logic within a transaction
-func (r *ProfileRepository) create(ctx context.Context, tx *ent.Tx, p *profile.Profile) (*ent.Profile, error) {
+func (r *profileRepository) create(ctx context.Context, tx *ent.Tx, p *profile.Profile) (*ent.Profile, error) {
 	now := time.Now()
 
 	builder := tx.Profile.Create().

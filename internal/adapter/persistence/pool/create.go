@@ -10,7 +10,7 @@ import (
 )
 
 // Create implements [repo.PoolRepository].
-func (r *PoolRepository) Create(ctx context.Context, p *pool.Pool) (*pool.Pool, error) {
+func (r *poolRepository) Create(ctx context.Context, p *pool.Pool) (*pool.Pool, error) {
 	tx, err := r.client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -30,7 +30,7 @@ func (r *PoolRepository) Create(ctx context.Context, p *pool.Pool) (*pool.Pool, 
 }
 
 // CreateTx implements [repo.PoolRepository].
-func (r *PoolRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pool.Pool) (*pool.Pool, error) {
+func (r *poolRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pool.Pool) (*pool.Pool, error) {
 	entTx := tx.ExtractEntTx(repoTx)
 	if entTx == nil {
 		return r.Create(ctx, p)
@@ -45,7 +45,7 @@ func (r *PoolRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pool.P
 }
 
 // create handles the actual creation logic within a transaction
-func (r *PoolRepository) create(ctx context.Context, tx *ent.Tx, p *pool.Pool) (*ent.Pool, error) {
+func (r *poolRepository) create(ctx context.Context, tx *ent.Tx, p *pool.Pool) (*ent.Pool, error) {
 	created, err := tx.Pool.Create().
 		SetPoolID(p.PoolID().String()).
 		SetName(p.Name().String()).

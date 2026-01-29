@@ -24,13 +24,13 @@ var (
 	ErrDecryptionFailed = errors.New("decryption failed")
 )
 
-// Encryptor implements encrypt.Encryptor using AES-256-GCM.
-type Encryptor struct {
+// encryptor implements encrypt.Encryptor using AES-256-GCM.
+type encryptor struct {
 	key []byte
 }
 
 // NewEncryptor creates a new AES-256-GCM encryptor from encryption config.
-func NewEncryptor(cfg config.Encryptor) (*Encryptor, error) {
+func NewEncryptor(cfg config.Encryptor) (encrypt.Encryptor, error) {
 	key, err := hex.DecodeString(cfg.Key)
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode key: %w", err)
@@ -40,15 +40,12 @@ func NewEncryptor(cfg config.Encryptor) (*Encryptor, error) {
 		return nil, ErrInvalidKeyLength
 	}
 
-	return &Encryptor{key: key}, nil
+	return &encryptor{key: key}, nil
 }
-
-// Ensure Encryptor implements encrypt.Encryptor.
-var _ encrypt.Encryptor = (*Encryptor)(nil)
 
 // Encrypt encrypts the given plaintext using AES-256-GCM.
 // Returns base64-encoded ciphertext (nonce + ciphertext + tag).
-func (e *Encryptor) Encrypt(plainText *domain.SecureBytes) ([]byte, error) {
+func (e *encryptor) Encrypt(plainText *domain.SecureBytes) ([]byte, error) {
 	if plainText == nil {
 		return nil, errors.New("plaintext cannot be nil")
 	}
@@ -85,7 +82,7 @@ func (e *Encryptor) Encrypt(plainText *domain.SecureBytes) ([]byte, error) {
 
 // Decrypt decrypts the given ciphertext using AES-256-GCM.
 // Expects base64-encoded ciphertext (nonce + ciphertext + tag).
-func (e *Encryptor) Decrypt(cipherText []byte) (*domain.SecureBytes, error) {
+func (e *encryptor) Decrypt(cipherText []byte) (*domain.SecureBytes, error) {
 	if len(cipherText) == 0 {
 		return nil, ErrInvalidCiphertext
 	}

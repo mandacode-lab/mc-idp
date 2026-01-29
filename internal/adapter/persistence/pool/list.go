@@ -10,7 +10,7 @@ import (
 )
 
 // List implements [repo.PoolRepository].
-func (r *PoolRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.PoolRepositoryListFilter) ([]*pool.Pool, error) {
+func (r *poolRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.PoolRepositoryListFilter) ([]*pool.Pool, error) {
 	query := r.client.Pool.Query()
 
 	// Apply filters

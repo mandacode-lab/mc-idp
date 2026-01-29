@@ -11,7 +11,7 @@ import (
 )
 
 // FindByID implements [repo.ClientRepository].
-func (r *ClientRepository) FindByID(ctx context.Context, id client.ClientInternalID) (*client.Client, error) {
+func (r *clientRepository) FindByID(ctx context.Context, id client.ClientInternalID) (*client.Client, error) {
 	c, err := r.client.AppClient.Query().
 		Where(entclient.IDEQ(id.Int())).
 		Only(ctx)
@@ -26,7 +26,7 @@ func (r *ClientRepository) FindByID(ctx context.Context, id client.ClientInterna
 }
 
 // FindByClientID implements [repo.ClientRepository].
-func (r *ClientRepository) FindByClientID(ctx context.Context, clientID client.ClientID) (*client.Client, error) {
+func (r *clientRepository) FindByClientID(ctx context.Context, clientID client.ClientID) (*client.Client, error) {
 	c, err := r.client.AppClient.Query().
 		Where(entclient.ClientIDEQ(clientID.String())).
 		Only(ctx)
@@ -41,7 +41,7 @@ func (r *ClientRepository) FindByClientID(ctx context.Context, clientID client.C
 }
 
 // FindFullByClientID implements [repo.ClientRepository].
-func (r *ClientRepository) FindFullByClientID(ctx context.Context, clientID client.ClientID) (*repo.FullClient, error) {
+func (r *clientRepository) FindFullByClientID(ctx context.Context, clientID client.ClientID) (*repo.FullClient, error) {
 	c, err := r.client.AppClient.Query().
 		Where(entclient.ClientIDEQ(clientID.String())).
 		WithPool().
@@ -57,7 +57,7 @@ func (r *ClientRepository) FindFullByClientID(ctx context.Context, clientID clie
 }
 
 // List implements [repo.ClientRepository].
-func (r *ClientRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ClientRepositoryListFilter) ([]*client.Client, error) {
+func (r *clientRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ClientRepositoryListFilter) ([]*client.Client, error) {
 	query := r.client.AppClient.Query()
 
 	// Apply filters
