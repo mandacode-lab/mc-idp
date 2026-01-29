@@ -38,7 +38,7 @@ func NewGetTokenPolicyService(
 func (s *getTokenPolicyService) Execute(ctx context.Context, cmd GetTokenPolicyCmd) (*GetTokenPolicyResult, error) {
 	fullPolicy, err := s.tokenPolicyRepo.FindFullByID(ctx, cmd.PolicyID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policy", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find token policy", err)
 	}
 
 	if fullPolicy == nil {
@@ -48,7 +48,7 @@ func (s *getTokenPolicyService) Execute(ctx context.Context, cmd GetTokenPolicyC
 	// Find pool to get public PoolID
 	poolEntity, err := s.poolRepo.FindByID(ctx, fullPolicy.TokenPolicy.PoolID())
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 	}
 	if poolEntity == nil {
 		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)

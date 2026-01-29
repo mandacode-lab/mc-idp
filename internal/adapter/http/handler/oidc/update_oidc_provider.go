@@ -84,7 +84,7 @@ func (h *UpdateOIDCProviderHandler) Handle(c *gin.Context) {
 		secureSecret := domain.NewSecureBytes([]byte(*req.ClientSecret))
 		encryptedSecret, err := h.encryptor.Encrypt(secureSecret)
 		if err != nil {
-			_ = c.Error(merr.New(merr.ErrInternalServerError, "failed to encrypt client secret", err))
+			_ = c.Error(merr.New(merr.ErrInternal, "failed to encrypt client secret", err))
 			return
 		}
 

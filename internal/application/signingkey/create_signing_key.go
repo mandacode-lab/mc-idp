@@ -55,19 +55,19 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	// Generate key pair (includes key ID, private key, and public key)
 	keyPair, err := s.keyGen.GenerateKeyPair(cmd.Algorithm)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to generate key pair", err)
+		return nil, merr.New(merr.ErrInternal, "failed to generate key pair", err)
 	}
 
 	// Encrypt the private key
 	securePrivateKey := domain.NewSecureBytes(keyPair.PrivateKey)
 	encryptedSecret, err := s.encryptor.Encrypt(securePrivateKey)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to encrypt private key", err)
+		return nil, merr.New(merr.ErrInternal, "failed to encrypt private key", err)
 	}
 
 	encSecret, err := signingkey.NewEncryptedSecret(encryptedSecret)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create encrypted secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create encrypted secret", err)
 	}
 
 	// Prepare public key (nil for symmetric algorithms)
@@ -75,7 +75,7 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	if len(keyPair.PublicKey) > 0 {
 		pk, err := signingkey.NewPublicKey(keyPair.PublicKey)
 		if err != nil {
-			return nil, merr.New(merr.ErrInternalServerError, "failed to create public key", err)
+			return nil, merr.New(merr.ErrInternal, "failed to create public key", err)
 		}
 		publicKey = &pk
 	}
@@ -93,7 +93,7 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	// Save to repository
 	createdKey, err := s.signingKeyRepo.Create(ctx, newSigningKey)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create signing key", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create signing key", err)
 	}
 
 	return &CreateSigningKeyResult{

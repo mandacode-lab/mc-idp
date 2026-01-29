@@ -53,7 +53,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	// Get session data from refresh token
 	sessionData, err := s.refreshTokenStore.Get(ctx, cmd.RefreshToken)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to get refresh session", err)
+		return nil, merr.New(merr.ErrInternal, "failed to get refresh session", err)
 	}
 	if sessionData == nil {
 		return nil, merr.New(merr.ErrUnauthorized, "invalid or expired refresh token", nil)
@@ -62,7 +62,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	// Get token policies
 	policyFull, err := s.tokenPolicyRepo.FindFullByPoolID(ctx, sessionData.PoolID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find token policies", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find token policies", err)
 	}
 
 	accessPolicyView := policyFull[tokenpolicy.TokenTypeAccess]
@@ -70,7 +70,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrNotFound, "access token policy not found", nil)
 	}
 	if accessPolicyView.CurrentSigningKey == nil {
-		return nil, merr.New(merr.ErrInternalServerError, "no signing key for access token", nil)
+		return nil, merr.New(merr.ErrInternal, "no signing key for access token", nil)
 	}
 
 	refreshPolicyView := policyFull[tokenpolicy.TokenTypeRefresh]
@@ -78,17 +78,17 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrNotFound, "refresh token policy not found", nil)
 	}
 	if refreshPolicyView.CurrentSigningKey == nil {
-		return nil, merr.New(merr.ErrInternalServerError, "no signing key for refresh token", nil)
+		return nil, merr.New(merr.ErrInternal, "no signing key for refresh token", nil)
 	}
 
 	// Decrypt signing keys
 	accessSecret, err := s.encryptor.Decrypt(accessPolicyView.CurrentSigningKey.Secret())
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt access signing key", err)
+		return nil, merr.New(merr.ErrInternal, "failed to decrypt access signing key", err)
 	}
 	refreshSecret, err := s.encryptor.Decrypt(refreshPolicyView.CurrentSigningKey.Secret())
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt refresh signing key", err)
+		return nil, merr.New(merr.ErrInternal, "failed to decrypt refresh signing key", err)
 	}
 
 	// Issue access token
@@ -106,7 +106,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 	accessToken, err := s.accessTokenIssuer.Issue(accessClaims, accessPolicyView.TokenPolicy, accessSigningKey)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to issue access token", err)
+		return nil, merr.New(merr.ErrInternal, "failed to issue access token", err)
 	}
 
 	// Issue refresh token
@@ -120,12 +120,12 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 	newRefreshToken, err := s.refreshTokenIssuer.Issue(refreshClaims, refreshPolicyView.TokenPolicy, refreshSigningKey)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to issue refresh token", err)
+		return nil, merr.New(merr.ErrInternal, "failed to issue refresh token", err)
 	}
 
 	// Delete old session
 	if err := s.refreshTokenStore.Del(ctx, cmd.RefreshToken); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to delete old refresh session", err)
+		return nil, merr.New(merr.ErrInternal, "failed to delete old refresh session", err)
 	}
 
 	// Create new session
@@ -139,7 +139,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		IssuedAt:   time.Now(),
 	}
 	if err := s.refreshTokenStore.Set(ctx, newRefreshToken, newSessionData); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to save new refresh session", err)
+		return nil, merr.New(merr.ErrInternal, "failed to save new refresh session", err)
 	}
 
 	return &RefreshTokenResult{

@@ -48,7 +48,7 @@ func (s *listTokenPoliciesService) Execute(ctx context.Context, cmd ListTokenPol
 		TokenType: cmd.TokenType,
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to list token policies", err)
+		return nil, merr.New(merr.ErrInternal, "failed to list token policies", err)
 	}
 
 	// Create a map of internal pool IDs to public PoolIDs
@@ -57,7 +57,7 @@ func (s *listTokenPoliciesService) Execute(ctx context.Context, cmd ListTokenPol
 		if _, exists := poolMap[p.PoolID()]; !exists {
 			poolEntity, err := s.poolRepo.FindByID(ctx, p.PoolID())
 			if err != nil {
-				return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+				return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 			}
 			if poolEntity == nil {
 				return nil, merr.New(merr.ErrNotFound, "pool not found", nil)

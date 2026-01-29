@@ -78,7 +78,7 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	key, err := s.signingKeyRepo.FindByKeyID(ctx, cmd.KeyID)
 	if err != nil {
 		log.Error("failed to find signing key", logger.String("key_id", cmd.KeyID.String()), logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find signing key", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find signing key", err)
 	}
 	if key == nil {
 		log.Warn("signing key not found", logger.String("key_id", cmd.KeyID.String()))
@@ -90,7 +90,7 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	policyID, err := tokenpolicy.NewTokenPolicyID(ulid.Make().String())
 	if err != nil {
 		log.Error("failed to create token policy ID", logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create token policy ID", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create token policy ID", err)
 	}
 
 	policy := tokenpolicy.NewTokenPolicy(
@@ -109,7 +109,7 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 	createdPolicy, err := s.tokenPolicyRepo.Create(ctx, policy)
 	if err != nil {
 		log.Error("failed to create token policy", logger.String("pool_id", cmd.PoolID.String()), logger.Err(err))
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create token policy", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create token policy", err)
 	}
 
 	// Delete existing JWK Set to force rebuild

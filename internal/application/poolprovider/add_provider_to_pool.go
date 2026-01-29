@@ -47,7 +47,7 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 	// Check for existing pool provider using public IDs
 	existing, err := s.poolProviderRepo.FindByPoolAndProvider(ctx, cmd.PoolID, cmd.ProviderID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool provider", err)
 	}
 	if existing != nil {
 		return nil, merr.New(merr.ErrConflict, "pool-provider already exists", nil)
@@ -56,7 +56,7 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 	// Find pool and provider to get internal IDs for creation
 	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool", err)
 	}
 	if poolEntity == nil {
 		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
@@ -64,7 +64,7 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 
 	providerEntity, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find provider", err)
 	}
 	if providerEntity == nil {
 		return nil, merr.New(merr.ErrNotFound, "provider not found", nil)
@@ -81,7 +81,7 @@ func (s *addProviderToPoolService) Execute(ctx context.Context, cmd AddProviderT
 	)
 
 	if err := s.poolProviderRepo.Create(ctx, newPoolProvider); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create pool provider", err)
 	}
 
 	return &AddProviderToPoolResult{

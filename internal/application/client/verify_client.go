@@ -46,7 +46,7 @@ func (s *verifyClientService) Execute(ctx context.Context, cmd VerifyClientCmd) 
 	// Find client by ClientID
 	c, err := s.clientRepo.FindByClientID(ctx, clientID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find client", err)
 	}
 
 	if c == nil {
@@ -58,7 +58,7 @@ func (s *verifyClientService) Execute(ctx context.Context, cmd VerifyClientCmd) 
 	// Decrypt stored secret
 	decryptedSecret, err := s.encryptor.Decrypt([]byte(c.Secret()))
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to decrypt secret", err)
 	}
 
 	// Compare with input secret bytes (this will consume decryptedSecret)

@@ -49,7 +49,7 @@ func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenP
 	policy, err := s.tokenPolicyRepo.FindByID(ctx, cmd.PolicyID)
 	if err != nil {
 		log.Error("failed to find token policy", logger.String("policy_id", cmd.PolicyID.String()), logger.Err(err))
-		return merr.New(merr.ErrInternalServerError, "failed to find token policy", err)
+		return merr.New(merr.ErrInternal, "failed to find token policy", err)
 	}
 	if policy == nil {
 		log.Warn("token policy not found", logger.String("policy_id", cmd.PolicyID.String()))
@@ -59,7 +59,7 @@ func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenP
 	// Get pool to get PoolID
 	poolEntity, err := s.poolRepo.FindByID(ctx, policy.PoolID())
 	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+		return merr.New(merr.ErrInternal, "failed to find pool", err)
 	}
 	if poolEntity == nil {
 		return merr.New(merr.ErrNotFound, "pool not found", nil)
@@ -68,7 +68,7 @@ func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenP
 	// Delete the policy
 	if err := s.tokenPolicyRepo.Delete(ctx, cmd.PolicyID); err != nil {
 		log.Error("failed to delete token policy", logger.String("policy_id", cmd.PolicyID.String()), logger.Err(err))
-		return merr.New(merr.ErrInternalServerError, "failed to delete token policy", err)
+		return merr.New(merr.ErrInternal, "failed to delete token policy", err)
 	}
 
 	// Clear JWK Set store

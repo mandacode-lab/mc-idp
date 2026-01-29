@@ -33,7 +33,7 @@ func NewGetClientService(clientRepo repo.ClientRepository) GetClientService {
 func (s *getClientService) Execute(ctx context.Context, cmd GetClientCmd) (*GetClientResult, error) {
 	fullClient, err := s.clientRepo.FindFullByClientID(ctx, cmd.ClientID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find client", err)
 	}
 
 	if fullClient == nil {

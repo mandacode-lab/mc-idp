@@ -39,7 +39,7 @@ func (s *listPoolsService) Execute(ctx context.Context, cmd ListPoolsCmd) (*List
 		NameContains: cmd.NameContains,
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to list pools", err)
+		return nil, merr.New(merr.ErrInternal, "failed to list pools", err)
 	}
 
 	return &ListPoolsResult{

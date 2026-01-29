@@ -57,7 +57,7 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 	policy, err := s.tokenPolicyRepo.FindByID(ctx, cmd.PolicyID)
 	if err != nil {
 		log.Error("failed to find token policy", logger.String("policy_id", cmd.PolicyID.String()), logger.Err(err))
-		return merr.New(merr.ErrInternalServerError, "failed to find token policy", err)
+		return merr.New(merr.ErrInternal, "failed to find token policy", err)
 	}
 	if policy == nil {
 		log.Warn("token policy not found", logger.String("policy_id", cmd.PolicyID.String()))
@@ -69,7 +69,7 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 		key, err := s.signingKeyRepo.FindByKeyID(ctx, *cmd.KeyID)
 		if err != nil {
 			log.Error("failed to find signing key", logger.String("key_id", cmd.KeyID.String()), logger.Err(err))
-			return merr.New(merr.ErrInternalServerError, "failed to find signing key", err)
+			return merr.New(merr.ErrInternal, "failed to find signing key", err)
 		}
 		if key == nil {
 			log.Warn("signing key not found", logger.String("key_id", cmd.KeyID.String()))
@@ -93,7 +93,7 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 
 	if err := s.tokenPolicyRepo.Update(ctx, policy); err != nil {
 		log.Error("failed to update token policy", logger.String("policy_id", cmd.PolicyID.String()), logger.Err(err))
-		return merr.New(merr.ErrInternalServerError, "failed to update token policy", err)
+		return merr.New(merr.ErrInternal, "failed to update token policy", err)
 	}
 
 	// Rebuild JWK Set if signing key was changed
@@ -101,7 +101,7 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 		poolEntity, err := s.poolRepo.FindByID(ctx, policy.PoolID())
 		if err != nil {
 			log.Error("failed to find pool", logger.Err(err))
-			return merr.New(merr.ErrInternalServerError, "failed to find pool", err)
+			return merr.New(merr.ErrInternal, "failed to find pool", err)
 		}
 		if poolEntity == nil {
 			log.Warn("pool not found")

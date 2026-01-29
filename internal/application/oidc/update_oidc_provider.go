@@ -34,7 +34,7 @@ func NewUpdateOIDCProviderService(providerRepo repo.ProviderRepository) UpdateOI
 func (s *updateOIDCProviderService) Execute(ctx context.Context, cmd UpdateOIDCProviderCmd) error {
 	p, err := s.providerRepo.FindByProviderID(ctx, cmd.ProviderID)
 	if err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to find provider", err)
+		return merr.New(merr.ErrInternal, "failed to find provider", err)
 	}
 
 	if p == nil {
@@ -60,7 +60,7 @@ func (s *updateOIDCProviderService) Execute(ctx context.Context, cmd UpdateOIDCP
 	p.UpdateOIDC(updatedOIDC)
 
 	if err := s.providerRepo.Update(ctx, p); err != nil {
-		return merr.New(merr.ErrInternalServerError, "failed to update provider", err)
+		return merr.New(merr.ErrInternal, "failed to update provider", err)
 	}
 
 	return nil

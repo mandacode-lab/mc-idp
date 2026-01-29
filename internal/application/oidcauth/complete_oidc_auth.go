@@ -94,7 +94,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	// Resolve pool, provider, and pool provider
 	fullPoolProvider, err := s.poolProviderRepo.FindFullByPoolAndProvider(ctx, authTx.PoolID, authTx.ProviderID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find pool provider", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find pool provider", err)
 	}
 	if fullPoolProvider == nil {
 		return nil, merr.New(merr.ErrNotFound, "pool provider not found", nil)
@@ -120,7 +120,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	encryptedClientSecret := providerOIDC.ClientSecret()
 	clientSecret, err := s.encryptor.Decrypt(encryptedClientSecret.Bytes())
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to decrypt client secret", err)
+		return nil, merr.New(merr.ErrInternal, "failed to decrypt client secret", err)
 	}
 
 	exResult, err := s.oidcProvider.ExchangeCode(ctx, &oidc.ExchangeCodeInput{
@@ -145,7 +145,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	// Find client
 	clientEntity, err := s.clientRepo.FindByClientID(ctx, authTx.ClientID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find client", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find client", err)
 	}
 	if clientEntity == nil {
 		return nil, merr.New(merr.ErrNotFound, "client not found", nil)
@@ -161,7 +161,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		Audiences: audiences,
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to issue token set", err)
+		return nil, merr.New(merr.ErrInternal, "failed to issue token set", err)
 	}
 
 	// Save refresh session
@@ -175,7 +175,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		IssuedAt:   time.Now(),
 	}
 	if err := s.refreshTokenStore.Set(ctx, tokenSet.RefreshToken, sessionData); err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to save refresh session", err)
+		return nil, merr.New(merr.ErrInternal, "failed to save refresh session", err)
 	}
 
 	return &CompleteOIDCAuthResult{
@@ -196,7 +196,7 @@ func (s *completeOIDCAuthService) findOrCreateUserWithClaims(
 	// Try to find existing user
 	usr, err := s.userRepo.FindByProviderAndProviderUID(ctx, providerID, providerUID)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to find user", err)
+		return nil, merr.New(merr.ErrInternal, "failed to find user", err)
 	}
 
 	// If user exists, just return it
@@ -230,7 +230,7 @@ func (s *completeOIDCAuthService) findOrCreateUserWithClaims(
 		return nil
 	})
 	if err != nil {
-		return nil, merr.New(merr.ErrInternalServerError, "failed to create user with claims", err)
+		return nil, merr.New(merr.ErrInternal, "failed to create user with claims", err)
 	}
 
 	return newUser, nil
