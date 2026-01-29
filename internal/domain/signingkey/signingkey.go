@@ -42,13 +42,13 @@ func (s *SigningKey) Secret() EncryptedSecret   { return s.secret }
 func (s *SigningKey) Public() *PublicKey        { return s.public }
 func (s *SigningKey) CreatedAt() time.Time      { return s.createdAt }
 
-type SigningKeyInternalID int64
+type SigningKeyInternalID int
 
-func (i SigningKeyInternalID) Int64() int64 {
-	return int64(i)
+func (i SigningKeyInternalID) Int() int {
+	return int(i)
 }
 
-func NewSigningKeyInternalID(value int64) (SigningKeyInternalID, error) {
+func NewSigningKeyInternalID(value int) (SigningKeyInternalID, error) {
 	if value <= 0 {
 		return 0, errors.New("signing key internal ID must be positive")
 	}

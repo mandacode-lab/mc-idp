@@ -11,7 +11,7 @@ import (
 // FindByID implements [repo.SigningKeyRepository].
 func (r *SigningKeyRepository) FindByID(ctx context.Context, id signingkey.SigningKeyInternalID) (*signingkey.SigningKey, error) {
 	k, err := r.client.SigningKey.Query().
-		Where(entkey.IDEQ(id.Int64())).
+		Where(entkey.IDEQ(id.Int())).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

@@ -46,8 +46,8 @@ func (r *PoolProviderRepository) update(ctx context.Context, tx *ent.Tx, pp *poo
 	// Update PoolProvider fields
 	_, err := tx.PoolProvider.Update().
 		Where(
-			entpp.PoolIDEQ(pp.PoolID().Int64()),
-			entpp.ProviderIDEQ(pp.ProviderID().Int64()),
+			entpp.PoolIDEQ(pp.PoolID().Int()),
+			entpp.ProviderIDEQ(pp.ProviderID().Int()),
 		).
 		SetEnabled(pp.Enabled()).
 		SetUpdatedAt(time.Now()).
@@ -65,8 +65,8 @@ func (r *PoolProviderRepository) syncClaimDefinitions(ctx context.Context, tx *e
 	// Get current claim definitions from database
 	currentCDs, err := tx.ClaimDefinition.Query().
 		Where(entcd.HasPoolProviderWith(
-			entpp.PoolIDEQ(pp.PoolID().Int64()),
-			entpp.ProviderIDEQ(pp.ProviderID().Int64()),
+			entpp.PoolIDEQ(pp.PoolID().Int()),
+			entpp.ProviderIDEQ(pp.ProviderID().Int()),
 		)).
 		All(ctx)
 	if err != nil {
@@ -102,8 +102,8 @@ func (r *PoolProviderRepository) syncClaimDefinitions(ctx context.Context, tx *e
 			// Create new
 			ppEntity, err := tx.PoolProvider.Query().
 				Where(
-					entpp.PoolIDEQ(pp.PoolID().Int64()),
-					entpp.ProviderIDEQ(pp.ProviderID().Int64()),
+					entpp.PoolIDEQ(pp.PoolID().Int()),
+					entpp.ProviderIDEQ(pp.ProviderID().Int()),
 				).
 				Only(ctx)
 			if err != nil {

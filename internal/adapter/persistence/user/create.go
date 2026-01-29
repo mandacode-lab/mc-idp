@@ -51,7 +51,7 @@ func (r *UserRepository) CreateTx(ctx context.Context, repoTx repo.Tx, u *user.U
 func (r *UserRepository) create(ctx context.Context, tx *ent.Tx, u *user.User) (*ent.User, error) {
 	created, err := tx.User.Create().
 		SetSubject(u.Subject().String()).
-		SetPoolID(u.PoolID().Int64()).
+		SetPoolID(u.PoolID().Int()).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -63,7 +63,7 @@ func (r *UserRepository) create(ctx context.Context, tx *ent.Tx, u *user.User) (
 		for providerID, up := range u.Providers() {
 			creates = append(creates, tx.UserProvider.Create().
 				SetUserID(created.ID).
-				SetProviderID(providerID.Int64()).
+				SetProviderID(providerID.Int()).
 				SetProviderUID(up.ProviderUID().String()))
 		}
 

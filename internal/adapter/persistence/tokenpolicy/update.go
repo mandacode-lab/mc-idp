@@ -46,7 +46,7 @@ func (r *TokenPolicyRepository) update(ctx context.Context, tx *ent.Tx, tp *toke
 		return &tokenPolicyError{message: "token policy ID is required for update"}
 	}
 
-	builder := tx.TokenPolicy.UpdateOneID(tp.ID().Int64()).
+	builder := tx.TokenPolicy.UpdateOneID(tp.ID().Int()).
 		SetName(tp.Name().String()).
 		SetAudiences(audienceToStringList(tp.Audiences())).
 		SetDuration(int64(tp.Duration())).

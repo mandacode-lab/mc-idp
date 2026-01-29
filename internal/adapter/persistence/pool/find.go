@@ -11,7 +11,7 @@ import (
 // FindByID implements [repo.PoolRepository].
 func (r *PoolRepository) FindByID(ctx context.Context, id pool.PoolInternalID) (*pool.Pool, error) {
 	p, err := r.client.Pool.Query().
-		Where(entpool.IDEQ(id.Int64())).
+		Where(entpool.IDEQ(id.Int())).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

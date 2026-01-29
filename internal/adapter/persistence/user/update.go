@@ -68,7 +68,7 @@ func (r *UserRepository) syncUserProviders(ctx context.Context, tx *ent.Tx, u *u
 	}
 
 	// Build map of DB providers by provider ID
-	dbProviderMap := make(map[int64]*ent.UserProvider)
+	dbProviderMap := make(map[int]*ent.UserProvider)
 	for _, up := range dbProviders {
 		dbProviderMap[up.ProviderID] = up
 	}
@@ -78,11 +78,11 @@ func (r *UserRepository) syncUserProviders(ctx context.Context, tx *ent.Tx, u *u
 
 	// Find and create new providers
 	for providerID := range domainProviders {
-		if _, exists := dbProviderMap[int64(providerID)]; !exists {
+		if _, exists := dbProviderMap[providerID.Int()]; !exists {
 			up := domainProviders[providerID]
 			_, err := tx.UserProvider.Create().
 				SetUserID(u.ID().Int64()).
-				SetProviderID(int64(providerID)).
+				SetProviderID(providerID.Int()).
 				SetProviderUID(up.ProviderUID().String()).
 				Save(ctx)
 			if err != nil {

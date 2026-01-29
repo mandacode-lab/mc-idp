@@ -48,13 +48,13 @@ func (p *Provider) OIDC() *OIDCProvider        { return p.oidc }
 func (p *Provider) CreatedAt() time.Time       { return p.createdAt }
 func (p *Provider) UpdatedAt() time.Time       { return p.updatedAt }
 
-type ProviderInternalID int64
+type ProviderInternalID int
 
-func (i ProviderInternalID) Int64() int64 {
-	return int64(i)
+func (i ProviderInternalID) Int() int {
+	return int(i)
 }
 
-func NewProviderInternalID(value int64) (ProviderInternalID, error) {
+func NewProviderInternalID(value int) (ProviderInternalID, error) {
 	if value <= 0 {
 		return 0, errors.New("provider internal ID must be positive")
 	}

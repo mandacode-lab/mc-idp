@@ -44,7 +44,7 @@ func (r *SigningKeyRepository) update(ctx context.Context, tx *ent.Tx, key signi
 		return &signingKeyError{message: "signing key ID is required for update"}
 	}
 
-	builder := tx.SigningKey.UpdateOneID(key.ID().Int64()).
+	builder := tx.SigningKey.UpdateOneID(key.ID().Int()).
 		SetEncryptedSecret(key.Secret().Bytes())
 
 	if key.Public() != nil {

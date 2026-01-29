@@ -47,7 +47,7 @@ func (r *ClientRepository) update(ctx context.Context, tx *ent.Tx, c *client.Cli
 
 	audiences := audienceToStringList(c.Audiences())
 
-	_, err := tx.AppClient.UpdateOneID(c.ID().Int64()).
+	_, err := tx.AppClient.UpdateOneID(c.ID().Int()).
 		SetEncryptedSecret(c.Secret().Bytes()).
 		SetName(c.Name().String()).
 		SetAudiences(audiences).

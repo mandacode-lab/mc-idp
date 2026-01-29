@@ -44,7 +44,7 @@ func (r *PoolRepository) update(ctx context.Context, tx *ent.Tx, p *pool.Pool) e
 		return &poolError{message: "pool ID is required for update"}
 	}
 
-	_, err := tx.Pool.UpdateOneID(p.ID().Int64()).
+	_, err := tx.Pool.UpdateOneID(p.ID().Int()).
 		SetName(p.Name().String()).
 		SetDescription(p.Description().String()).
 		SetIssuer(p.Issuer().String()).

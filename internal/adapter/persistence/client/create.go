@@ -73,7 +73,7 @@ func (r *ClientRepository) create(ctx context.Context, tx *ent.Tx, c *client.Cli
 		SetEncryptedSecret(c.Secret().Bytes()).
 		SetName(c.Name().String()).
 		SetAudiences(audiences).
-		SetPoolID(c.PoolID().Int64()).
+		SetPoolID(c.PoolID().Int()).
 		SetCreatedAt(now).
 		SetUpdatedAt(now).
 		Save(ctx)

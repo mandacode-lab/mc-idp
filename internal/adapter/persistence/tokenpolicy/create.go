@@ -51,7 +51,7 @@ func (r *TokenPolicyRepository) create(ctx context.Context, tx *ent.Tx, tp *toke
 	now := time.Now()
 
 	// Get current signing key ID if set
-	var currentKeyID *int64
+	var currentKeyID *int
 	if tp.CurrentKeyID() != "" {
 		key, err := tx.SigningKey.Query().
 			Where(entkey.KeyIDEQ(tp.CurrentKeyID().String())).
@@ -64,7 +64,7 @@ func (r *TokenPolicyRepository) create(ctx context.Context, tx *ent.Tx, tp *toke
 
 	builder := tx.TokenPolicy.Create().
 		SetPolicyID(tp.PolicyID().String()).
-		SetPoolID(tp.PoolID().Int64()).
+		SetPoolID(tp.PoolID().Int()).
 		SetName(tp.Name().String()).
 		SetTokenType(tp.TokenType()).
 		SetAudiences(audienceToStringList(tp.Audiences())).

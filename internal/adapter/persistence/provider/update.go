@@ -48,7 +48,7 @@ func (r *ProviderRepository) update(ctx context.Context, tx *ent.Tx, p *provider
 	}
 
 	// Update provider fields
-	_, err := tx.Provider.UpdateOneID(p.ID().Int64()).
+	_, err := tx.Provider.UpdateOneID(p.ID().Int()).
 		SetName(p.Name().String()).
 		SetEnabled(p.Enabled()).
 		SetUpdatedAt(time.Now()).
@@ -69,7 +69,7 @@ func (r *ProviderRepository) update(ctx context.Context, tx *ent.Tx, p *provider
 func (r *ProviderRepository) syncOIDCProvider(ctx context.Context, tx *ent.Tx, p *provider.Provider) error {
 	// Get current OIDC provider from database
 	currentOIDC, err := tx.OIDCProvider.Query().
-		Where(entoidc.HasProviderWith(entprovider.IDEQ(p.ID().Int64()))).
+		Where(entoidc.HasProviderWith(entprovider.IDEQ(p.ID().Int()))).
 		Only(ctx)
 
 	if err != nil {
@@ -82,7 +82,7 @@ func (r *ProviderRepository) syncOIDCProvider(ctx context.Context, tx *ent.Tx, p
 	// If domain model has OIDC and DB doesn't, create it
 	if p.OIDC() != nil && currentOIDC == nil {
 		_, err := tx.OIDCProvider.Create().
-			SetProviderID(p.ID().Int64()).
+			SetProviderID(p.ID().Int()).
 			SetIssuerURL(p.OIDC().IssuerURL().String()).
 			SetClientID(p.OIDC().ClientID().String()).
 			SetEncryptedClientSecret(p.OIDC().ClientSecret().Bytes()).

@@ -13,7 +13,7 @@ import (
 // FindByID implements [repo.ClientRepository].
 func (r *ClientRepository) FindByID(ctx context.Context, id client.ClientInternalID) (*client.Client, error) {
 	c, err := r.client.AppClient.Query().
-		Where(entclient.IDEQ(id.Int64())).
+		Where(entclient.IDEQ(id.Int())).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {

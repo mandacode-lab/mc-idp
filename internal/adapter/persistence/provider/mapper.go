@@ -60,7 +60,7 @@ func oidcToDomain(o *ent.OIDCProvider) *provider.OIDCProvider {
 	return &oidc
 }
 
-func newProviderInternalID(id int64) *provider.ProviderInternalID {
+func newProviderInternalID(id int) *provider.ProviderInternalID {
 	pid := provider.ProviderInternalID(id)
 	return &pid
 }

@@ -44,8 +44,8 @@ func (r *PoolProviderRepository) create(ctx context.Context, tx *ent.Tx, pp *poo
 	now := time.Now()
 
 	created, err := tx.PoolProvider.Create().
-		SetPoolID(pp.PoolID().Int64()).
-		SetProviderID(pp.ProviderID().Int64()).
+		SetPoolID(pp.PoolID().Int()).
+		SetProviderID(pp.ProviderID().Int()).
 		SetEnabled(pp.Enabled()).
 		SetCreatedAt(now).
 		SetUpdatedAt(now).

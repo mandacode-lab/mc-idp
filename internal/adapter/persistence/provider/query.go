@@ -12,7 +12,7 @@ import (
 // FindByID implements [repo.ProviderRepository].
 func (r *ProviderRepository) FindByID(ctx context.Context, id provider.ProviderInternalID) (*provider.Provider, error) {
 	p, err := r.client.Provider.Query().
-		Where(entprovider.IDEQ(id.Int64())).
+		Where(entprovider.IDEQ(id.Int())).
 		WithOidc().
 		Only(ctx)
 	if err != nil {

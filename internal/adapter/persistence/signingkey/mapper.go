@@ -27,7 +27,7 @@ func toDomain(k *ent.SigningKey) *signingkey.SigningKey {
 	)
 }
 
-func newSigningKeyInternalID(id int64) *signingkey.SigningKeyInternalID {
+func newSigningKeyInternalID(id int) *signingkey.SigningKeyInternalID {
 	kid := signingkey.SigningKeyInternalID(id)
 	return &kid
 }

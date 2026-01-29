@@ -112,20 +112,20 @@ func providerToDomain(p *ent.Provider) *provider.Provider {
 	)
 }
 
-func newPoolInternalID(id int64) pool.PoolInternalID {
+func newPoolInternalID(id int) pool.PoolInternalID {
 	return pool.PoolInternalID(id)
 }
 
-func newPoolInternalIDPtr(id int64) *pool.PoolInternalID {
+func newPoolInternalIDPtr(id int) *pool.PoolInternalID {
 	pid := pool.PoolInternalID(id)
 	return &pid
 }
 
-func newProviderInternalID(id int64) provider.ProviderInternalID {
+func newProviderInternalID(id int) provider.ProviderInternalID {
 	return provider.ProviderInternalID(id)
 }
 
-func newProviderInternalIDPtr(id int64) *provider.ProviderInternalID {
+func newProviderInternalIDPtr(id int) *provider.ProviderInternalID {
 	pid := provider.ProviderInternalID(id)
 	return &pid
 }

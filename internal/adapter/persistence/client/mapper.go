@@ -72,12 +72,12 @@ func poolToDomain(p *ent.Pool) *pool.Pool {
 	)
 }
 
-func newClientInternalID(id int64) *client.ClientInternalID {
+func newClientInternalID(id int) *client.ClientInternalID {
 	cid := client.ClientInternalID(id)
 	return &cid
 }
 
-func newPoolInternalIDPtr(id int64) *pool.PoolInternalID {
+func newPoolInternalIDPtr(id int) *pool.PoolInternalID {
 	pid := pool.PoolInternalID(id)
 	return &pid
 }

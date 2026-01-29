@@ -92,12 +92,12 @@ func signingKeyToDomain(k *ent.SigningKey) *signingkey.SigningKey {
 	)
 }
 
-func newTokenPolicyInternalID(id int64) *tokenpolicy.TokenPolicyInternalID {
+func newTokenPolicyInternalID(id int) *tokenpolicy.TokenPolicyInternalID {
 	tid := tokenpolicy.TokenPolicyInternalID(id)
 	return &tid
 }
 
-func newSigningKeyInternalID(id int64) *signingkey.SigningKeyInternalID {
+func newSigningKeyInternalID(id int) *signingkey.SigningKeyInternalID {
 	kid := signingkey.SigningKeyInternalID(id)
 	return &kid
 }

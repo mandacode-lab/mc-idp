@@ -51,10 +51,10 @@ func (c *Client) CreatedAt() time.Time         { return c.createdAt }
 func (c *Client) UpdatedAt() time.Time         { return c.updatedAt }
 func (c *Client) PoolID() pool.PoolInternalID  { return c.poolID }
 
-type ClientInternalID int64
+type ClientInternalID int
 
-func (i ClientInternalID) Int64() int64 {
-	return int64(i)
+func (i ClientInternalID) Int() int {
+	return int(i)
 }
 
 func NewClientInternalID(value int64) (ClientInternalID, error) {
