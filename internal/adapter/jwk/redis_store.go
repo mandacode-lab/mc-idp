@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/internal/config"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	redisinfra "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
 	jwkport "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
 	"github.com/redis/go-redis/v9"
 )
@@ -15,11 +17,13 @@ import (
 // redisJWKSetStore implements jwkport.JWKSetStore using Redis.
 type redisJWKSetStore struct {
 	client *redis.Client
+	ttl    time.Duration
 }
 
-func NewRedisJWKSetStore(client *redis.Client) jwkport.JWKSetStore {
+func NewRedisJWKSetStore(client *redisinfra.Client, cfg config.JWK) jwkport.JWKSetStore {
 	return &redisJWKSetStore{
-		client: client,
+		client: client.Client,
+		ttl:    cfg.TTL,
 	}
 }
 
