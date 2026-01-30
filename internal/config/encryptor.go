@@ -12,8 +12,6 @@ const (
 
 // Encryptor represents encryption configuration
 type Encryptor struct {
-	// Source determines where to fetch the encryption key from (local or aws)
-	// Default: local
 	Source EncryptorSource `mapstructure:"source" validate:"required,oneof=local aws"`
 	Local  LocalEncryptor  `mapstructure:"local" validate:"required_if=Source local"`
 	AWS    AWSEncryptor    `mapstructure:"aws" validate:"required_if=Source aws"`
