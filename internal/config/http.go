@@ -4,12 +4,12 @@ import "time"
 
 // HTTP represents HTTP server configuration
 type HTTP struct {
-	Port            string        `env:"PORT" envDefault:"8080"`
-	ReadTimeout     time.Duration `env:"READ_TIMEOUT" envDefault:"10s"`
-	WriteTimeout    time.Duration `env:"WRITE_TIMEOUT" envDefault:"10s"`
-	IdleTimeout     time.Duration `env:"IDLE_TIMEOUT" envDefault:"60s"`
-	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" envDefault:"5s"`
-	Host            string        `env:"HOST" envDefault:"0.0.0.0"`
+	Port            string        `mapstructure:"port" validate:"required,numeric"`
+	ReadTimeout     time.Duration `mapstructure:"read_timeout"`
+	WriteTimeout    time.Duration `mapstructure:"write_timeout"`
+	IdleTimeout     time.Duration `mapstructure:"idle_timeout"`
+	ShutdownTimeout time.Duration `mapstructure:"shutdown_timeout"`
+	Host            string        `mapstructure:"host" validate:"required"`
 }
 
 // Address returns the server address

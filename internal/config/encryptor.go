@@ -14,16 +14,16 @@ const (
 type Encryptor struct {
 	// Source determines where to fetch the encryption key from (local or aws)
 	// Default: local
-	Source EncryptorSource `env:"ENCRYPTOR_SOURCE" envDefault:"local"`
-	Local  LocalEncryptor  `envPrefix:"LOCAL_"`
-	AWS    AWSEncryptor    `envPrefix:"AWS_"`
+	Source EncryptorSource `mapstructure:"source" validate:"required,oneof=local aws"`
+	Local  LocalEncryptor  `mapstructure:"local" validate:"required_if=Source local"`
+	AWS    AWSEncryptor    `mapstructure:"aws" validate:"required_if=Source aws"`
 }
 
 type LocalEncryptor struct {
-	Key string `env:"KEY" envDefault:""`
+	Key string `mapstructure:"key"`
 }
 
 type AWSEncryptor struct {
-	Region     string `env:"REGION"`
-	SecretName string `env:"SECRET_NAME"`
+	Region     string `mapstructure:"region"`
+	SecretName string `mapstructure:"secret_name"`
 }

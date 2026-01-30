@@ -2,12 +2,12 @@ package config
 
 // Postgres represents PostgreSQL database configuration
 type DB struct {
-	Host     string `env:"HOST" envDefault:"localhost"`
-	Port     string `env:"PORT" envDefault:"5432"`
-	Username string `env:"USERNAME" envDefault:"postgres"`
-	Password string `env:"PASSWORD" envDefault:"postgres"`
-	Database string `env:"DATABASE" envDefault:"postgres"`
-	SSLMode  string `env:"SSL_MODE" envDefault:"disable"`
+	Host     string `mapstructure:"host" validate:"required"`
+	Port     string `mapstructure:"port" validate:"required,numeric"`
+	Username string `mapstructure:"username" validate:"required"`
+	Password string `mapstructure:"password" validate:"required"`
+	Database string `mapstructure:"database" validate:"required"`
+	SSLMode  string `mapstructure:"sslmode" validate:"required,oneof=disable require verify-ca verify-full"`
 }
 
 // Address returns the PostgreSQL connection string
