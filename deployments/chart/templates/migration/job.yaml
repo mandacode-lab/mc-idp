@@ -1,0 +1,93 @@
+{{- if .Values.migration.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "mc-idp.fullname" . }}-migration
+  labels:
+    {{- include "mc-idp.componentLabels" (dict "root" . "component" "migration") | nindent 4 }}
+  annotations:
+    {{- with .Values.migration.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  backoffLimit: {{ .Values.migration.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds }}
+  ttlSecondsAfterFinished: {{ .Values.migration.ttlSecondsAfterFinished }}
+  template:
+    metadata:
+      annotations:
+        {{- with .Values.migration.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "mc-idp.componentSelectorLabels" (dict "root" . "component" "migration") | nindent 8 }}
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: Never
+      serviceAccountName: {{ include "mc-idp.serviceAccountName" . }}
+      containers:
+      - name: migration
+        image: "{{ include "mc-idp.image" (dict "image" .Values.migration.image "chart" .Chart) }}"
+        imagePullPolicy: {{ .Values.migration.image.pullPolicy }}
+
+        env:
+        # Database configuration
+        - name: DB_HOST
+          value: {{ .Values.config.db.host | quote }}
+        - name: DB_PORT
+          value: {{ .Values.config.db.port | quote }}
+        - name: DB_USERNAME
+          value: {{ .Values.config.db.username | quote }}
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "mc-idp.dbSecretName" . }}
+              key: {{ include "mc-idp.dbSecretKey" . }}
+        - name: DB_DATABASE
+          value: {{ .Values.config.db.database | quote }}
+        - name: DB_SSL_MODE
+          value: {{ .Values.config.db.sslmode | quote }}
+
+        # Migration options
+        - name: ALLOW_DIRTY
+          value: {{ .Values.migration.allowDirty | quote }}
+        - name: DRY_RUN
+          value: {{ .Values.migration.dryRun | quote }}
+
+        {{- with .Values.migration.env }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+
+        {{- with .Values.securityContext }}
+        securityContext:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+
+        {{- with .Values.migration.resources }}
+        resources:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.migration.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.migration.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+
+      {{- with .Values.migration.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

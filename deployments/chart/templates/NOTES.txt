@@ -1,0 +1,57 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your release is named {{ .Release.Name }}.
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }}
+  $ helm get all {{ .Release.Name }}
+
+AUTH SERVICE:
+  The Auth service is now available.
+
+  Get the Auth service URL by running these commands:
+  {{- if .Values.auth.service.type }}
+    {{- if contains "NodePort" .Values.auth.service.type }}
+      export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "mc-idp.fullname" . }}-auth)
+      export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+      echo http://$NODE_IP:$NODE_PORT
+    {{- else if contains "LoadBalancer" .Values.auth.service.type }}
+      export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "mc-idp.fullname" . }}-auth --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+      echo http://$SERVICE_IP:{{ .Values.auth.service.port }}
+    {{- else if contains "ClusterIP" .Values.auth.service.type }}
+      export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "mc-idp.name" . }},app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=auth" -o jsonpath="{.items[0].metadata.name}")
+      export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+      echo "Visit http://127.0.0.1:8080 to use your application"
+      kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+    {{- end }}
+  {{- end }}
+
+MGMT SERVICE:
+  The Mgmt service is now available.
+
+  Get the Mgmt service URL by running these commands:
+  {{- if .Values.mgmt.service.type }}
+    {{- if contains "NodePort" .Values.mgmt.service.type }}
+      export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "mc-idp.fullname" . }}-mgmt)
+      export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+      echo http://$NODE_IP:$NODE_PORT
+    {{- else if contains "LoadBalancer" .Values.mgmt.service.type }}
+      export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "mc-idp.fullname" . }}-mgmt --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+      echo http://$SERVICE_IP:{{ .Values.mgmt.service.port }}
+    {{- else if contains "ClusterIP" .Values.mgmt.service.type }}
+      export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "mc-idp.name" . }},app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=mgmt" -o jsonpath="{.items[0].metadata.name}")
+      export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+      echo "Visit http://127.0.0.1:8081 to use your application"
+      kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8081:$CONTAINER_PORT
+    {{- end }}
+  {{- end }}
+
+To check the status of the migration job:
+
+  $ kubectl get jobs --namespace {{ .Release.Namespace }} {{ include "mc-idp.fullname" . }}-migration
+
+To view the logs:
+
+  $ kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "mc-idp.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -c auth
+  $ kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "mc-idp.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -c mgmt

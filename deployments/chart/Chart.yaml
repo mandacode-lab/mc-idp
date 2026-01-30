@@ -1,0 +1,9 @@
+apiVersion: v2
+name: mc-idp
+description: Mandacode IDP Service Helm Chart
+
+type: application
+
+version: 0.2.0
+
+appVersion: "0.1.0"

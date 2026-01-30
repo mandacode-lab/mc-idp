@@ -1,0 +1,346 @@
+# Chart name overrides
+nameOverride: ""
+fullnameOverride: ""
+
+# Image pull secrets for private registries
+imagePullSecrets: []
+
+# Service Account
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+# Pod annotations and labels
+podAnnotations: {}
+podLabels: {}
+
+# Pod security context
+podSecurityContext: {}
+  # fsGroup: 2000
+
+# Container security context
+securityContext: {}
+  # capabilities:
+  #   drop:
+  #   - ALL
+  # readOnlyRootFilesystem: true
+  # runAsNonRoot: true
+  # runAsUser: 1000
+
+# ============================================
+# Application Configuration (config.yaml)
+# ============================================
+config:
+  logLevel: info
+
+  auth:
+    http:
+      host: "0.0.0.0"
+      port: 8080
+      readTimeout: 10s
+      writeTimeout: 10s
+      idleTimeout: 60s
+      shutdownTimeout: 5s
+    cors:
+      enabled: false
+      allowedOrigins: []
+      allowedMethods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+      exposeHeaders:
+        - Content-Length
+      allowCredentials: true
+      maxAge: 86400
+
+  mgmt:
+    http:
+      host: "0.0.0.0"
+      port: 8081
+      readTimeout: 10s
+      writeTimeout: 10s
+      idleTimeout: 60s
+      shutdownTimeout: 5s
+    cors:
+      enabled: false
+      allowedOrigins: []
+      allowedMethods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+      exposeHeaders:
+        - Content-Length
+      allowCredentials: true
+      maxAge: 86400
+
+  db:
+    host: localhost
+    port: 5432
+    username: postgres
+    password: ""  # Overridden by DB_PASSWORD env var
+    database: mandacode_idp
+    sslmode: disable
+
+  encryptor:
+    source: local  # local or aws
+    local:
+      key: ""  # Overridden by ENCRYPTOR_LOCAL_KEY env var
+    aws:
+      region: us-east-1
+      secret_name: ""  # Overridden by ENCRYPTOR_AWS_SECRET_NAME env var
+
+  jwk:
+    ttl: 24h
+    store:
+      redis:
+        host: localhost
+        port: 6379
+        password: ""  # Overridden by JWK_STORE_REDIS_PASSWORD env var
+        db: 0
+
+  refresh_session:
+    ttl: 168h
+    store:
+      redis:
+        host: localhost
+        port: 6379
+        password: ""  # Overridden by REFRESH_SESSION_STORE_REDIS_PASSWORD env var
+        db: 1
+
+  tx_session:
+    ttl: 1h
+    store:
+      redis:
+        host: localhost
+        port: 6379
+        password: ""  # Overridden by TX_SESSION_STORE_REDIS_PASSWORD env var
+        db: 2
+
+# ============================================
+# Secret Settings
+# ============================================
+secrets:
+  # Database Secret
+  db:
+    password: "change-me"  # Set directly in values (for development)
+    existingSecret: ""  # Use existing secret (for production)
+    secretKey: password
+
+  # Encryptor Secret
+  encryptor:
+    local:
+      key: "change-me-32-byte-hex-key-0123456789abcdef"  # Set directly in values (must be 32 bytes hex-encoded)
+    aws:
+      region: "us-east-1"
+      secret_name: "change-me-secret-name"
+    existingSecret: ""  # Use existing secret
+    secretKeys:
+      local_key: key
+      aws_region: region
+      aws_secret_name: secret_name
+
+  # JWK Redis Secret
+  jwk:
+    password: "change-me"
+    existingSecret: ""
+    secretKey: password
+
+  # Refresh Session Redis Secret
+  refresh_session:
+    password: "change-me"
+    existingSecret: ""
+    secretKey: password
+
+  # TX Session Redis Secret
+  tx_session:
+    password: "change-me"
+    existingSecret: ""
+    secretKey: password
+
+# ============================================
+# Auth Server Configuration
+# ============================================
+auth:
+  replicaCount: 1
+
+  image:
+    repository: registry.mandacode.com/mandacode/mc-idp/auth
+    pullPolicy: IfNotPresent
+    tag: ""
+
+  service:
+    type: ClusterIP
+    port: 8080
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: http
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  resources: {}
+    # limits:
+    #   cpu: 500m
+    #   memory: 512Mi
+    # requests:
+    #   cpu: 250m
+    #   memory: 256Mi
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+    # targetMemoryUtilizationPercentage: 80
+
+  # Additional environment variables
+  env: []
+
+  # Volume mounts and volumes
+  volumeMounts: []
+  volumes: []
+
+  # Node selection and scheduling
+  nodeSelector: {}
+  affinity: {}
+  tolerations: []
+
+# ============================================
+# Mgmt Server Configuration
+# ============================================
+mgmt:
+  replicaCount: 1
+
+  image:
+    repository: registry.mandacode.com/mandacode/mc-idp/mgmt
+    pullPolicy: IfNotPresent
+    tag: ""
+
+  service:
+    type: ClusterIP
+    port: 8081
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+  readinessProbe:
+    httpGet:
+      path: /ready
+      port: http
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+  resources: {}
+    # limits:
+    #   cpu: 500m
+    #   memory: 512Mi
+    # requests:
+    #   cpu: 250m
+    #   memory: 256Mi
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+    # targetMemoryUtilizationPercentage: 80
+
+  # Additional environment variables
+  env: []
+
+  # Volume mounts and volumes
+  volumeMounts: []
+  volumes: []
+
+  # Node selection and scheduling
+  nodeSelector: {}
+  affinity: {}
+  tolerations: []
+
+# ============================================
+# Migration Job Configuration
+# ============================================
+migration:
+  enabled: true
+
+  image:
+    repository: registry.mandacode.com/mandacode/mc-idp/migration
+    pullPolicy: IfNotPresent
+    tag: ""
+
+  # Migration options
+  allowDirty: false
+  dryRun: false
+
+  backoffLimit: 4
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+
+  # Additional annotations for the job
+  annotations: {}
+
+  # Additional environment variables
+  env: []
+
+  # Resource requests and limits
+  resources: {}
+    # limits:
+    #   cpu: 200m
+    #   memory: 256Mi
+    # requests:
+    #   cpu: 100m
+    #   memory: 128Mi
+
+  # Pod configuration
+  podAnnotations: {}
+
+  # Node selection and scheduling
+  nodeSelector: {}
+  affinity: {}
+  tolerations: []
+
+# ============================================
+# Gateway API HTTPRoute (Optional)
+# ============================================
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs:
+    - name: gateway
+      sectionName: http
+      # namespace: default
+  hostnames:
+    - idp.mandacode.com
+  pathPrefix: "/"

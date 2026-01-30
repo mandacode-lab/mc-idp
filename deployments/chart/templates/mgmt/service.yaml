@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mc-idp.fullname" . }}-mgmt
+  labels:
+    {{- include "mc-idp.componentLabels" (dict "root" . "component" "mgmt") | nindent 4 }}
+spec:
+  type: {{ .Values.mgmt.service.type }}
+  ports:
+  - port: {{ .Values.mgmt.service.port }}
+    targetPort: http
+    protocol: TCP
+    name: http
+  selector:
+    {{- include "mc-idp.componentSelectorLabels" (dict "root" . "component" "mgmt") | nindent 4 }}
