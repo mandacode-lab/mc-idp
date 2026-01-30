@@ -80,10 +80,6 @@ func bindEnvVars(v *viper.Viper) {
 	// Encryptor - Local
 	_ = v.BindEnv("encryptor.local.key", "ENCRYPTOR_LOCAL_KEY")
 
-	// Encryptor - AWS
-	_ = v.BindEnv("encryptor.aws.region", "ENCRYPTOR_AWS_REGION")
-	_ = v.BindEnv("encryptor.aws.secret_name", "ENCRYPTOR_AWS_SECRET_NAME")
-
 	// JWK Store Redis
 	_ = v.BindEnv("jwk.store.redis.password", "JWK_STORE_REDIS_PASSWORD")
 
