@@ -15,7 +15,6 @@ on:
   push:
     tags:
       - "v*"
-      - "mig-v*"
 
 permissions:
   contents: read
@@ -48,6 +47,8 @@ jobs:
       # aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
       #
   docker-build-ecr-mig:
+    # only if tag is not suffixed with '-rc' or '-dev'
+    if: "!contains(github.ref_name, '-rc') && !contains(github.ref_name, '-dev')"
     name: Build and Push Migration Image to ECR
     uses: mandacode-lab/workflows/.github/workflows/docker-build-ecr.yml@v0.2.1
     with:
