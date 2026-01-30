@@ -13,20 +13,20 @@ spec:
   minReplicas: {{ .Values.auth.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.auth.autoscaling.maxReplicas }}
   metrics:
-    {{- if .Values.auth.autoscaling.targetCPUUtilizationPercentage }}
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: {{ .Values.auth.autoscaling.targetCPUUtilizationPercentage }}
-    {{- end }}
-    {{- if .Values.auth.autoscaling.targetMemoryUtilizationPercentage }}
-    - type: Resource
-      resource:
-        name: memory
-        target:
-          type: Utilization
-          averageUtilization: {{ .Values.auth.autoscaling.targetMemoryUtilizationPercentage }}
-    {{- end }}
+  {{- if .Values.auth.autoscaling.targetCPUUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.auth.autoscaling.targetCPUUtilizationPercentage }}
+  {{- end }}
+  {{- if .Values.auth.autoscaling.targetMemoryUtilizationPercentage }}
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: {{ .Values.auth.autoscaling.targetMemoryUtilizationPercentage }}
+  {{- end }}
 {{- end }}

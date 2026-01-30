@@ -7,7 +7,6 @@ import (
 	"time"
 
 	_ "github.com/lib/pq"
-	"github.com/redis/go-redis/v9"
 	"github.com/rs/zerolog"
 	"go.uber.org/fx"
 
@@ -100,27 +99,19 @@ func NewLogger(cfg *Config) *zerolog.Logger {
 }
 
 // NewRedisClient creates a new Redis client
-func NewRedisClient(cfg *Config, logger *zerolog.Logger) *redis.Client {
-	rdb := redisinfra.NewClient(cfg.Redis)
-
-	// Ping Redis to check connection
-	if err := rdb.Ping(5 * time.Second); err != nil {
-		logger.Warn().Err(err).Msg("Redis ping failed, continuing without cache")
-	} else {
-		logger.Info().Str("addr", cfg.Redis.Address()).Msg("Redis connected")
-	}
-
-	return rdb.Client
+func NewRedisClient(cfg *Config) *redisinfra.Client {
+	return redisinfra.NewClient(cfg.RefreshSession.Store.Redis)
 }
 
 // NewEntClient creates a new Ent client
-func NewEntClient(cfg *Config, logger *zerolog.Logger) (*ent.Client, error) {
+func NewEntClient(cfg *Config) (*ent.Client, error) {
 	client, err := ent.Open("postgres", cfg.DB.Address())
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
-
-	logger.Info().Str("addr", cfg.DB.Address()).Msg("Database connected")
+	if err := client.Ping(context.Background()); err != nil {
+		return nil, fmt.Errorf("failed to ping database: %w", err)
+	}
 
 	return client, nil
 }
@@ -173,8 +164,8 @@ func NewJWKParser() portjwk.JWKParser {
 }
 
 // NewJWKSetStore creates a new JWK set store
-func NewJWKSetStore(rdb *redis.Client) portjwk.JWKSetStore {
-	return jwk.NewRedisJWKSetStore(rdb)
+func NewJWKSetStore(client *redisinfra.Client, cfg *Config) portjwk.JWKSetStore {
+	return jwk.NewRedisJWKSetStore(client, cfg.JWK)
 }
 
 // NewTokenIssuer creates a new token issuer
@@ -188,8 +179,8 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 }
 
 // NewRefreshTokenStore creates a new refresh token store
-func NewRefreshTokenStore(rdb *redis.Client) portsession.RefreshTokenStore {
-	return appadaptersession.NewRefreshTokenStore(rdb, 24*7*time.Hour) // 7 days TTL
+func NewRefreshTokenStore(cfg *Config, client *redisinfra.Client) portsession.RefreshTokenStore {
+	return appadaptersession.NewRefreshTokenStore(client, cfg.RefreshSession)
 }
 
 // NewAuthRouterConfig creates the auth router configuration

@@ -4,10 +4,10 @@ import "fmt"
 
 // Redis represents Redis configuration
 type Redis struct {
-	Host     string `env:"HOST" envDefault:"localhost"`
-	Port     string `env:"PORT" envDefault:"6379"`
-	Password string `env:"PASSWORD" envDefault:""`
-	DB       int    `env:"DB" envDefault:"0"`
+	Host     string `mapstructure:"host" validate:"required"`
+	Port     string `mapstructure:"port" validate:"required,numeric"`
+	Password string `mapstructure:"password"`
+	DB       int    `mapstructure:"db" validate:"min=0,max=15"`
 }
 
 // Address returns the Redis connection address

@@ -29,15 +29,157 @@ securityContext: {}
   # runAsNonRoot: true
   # runAsUser: 1000
 
-# Auth Server
+# ============================================
+# Application Configuration (config.yaml)
+# ============================================
+config:
+  logLevel: info
+
+  auth:
+    http:
+      host: "0.0.0.0"
+      port: 8080
+      readTimeout: 10s
+      writeTimeout: 10s
+      idleTimeout: 60s
+      shutdownTimeout: 5s
+    cors:
+      enabled: false
+      allowedOrigins: []
+      allowedMethods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+      exposeHeaders:
+        - Content-Length
+      allowCredentials: true
+      maxAge: 86400
+
+  mgmt:
+    http:
+      host: "0.0.0.0"
+      port: 8081
+      readTimeout: 10s
+      writeTimeout: 10s
+      idleTimeout: 60s
+      shutdownTimeout: 5s
+    cors:
+      enabled: false
+      allowedOrigins: []
+      allowedMethods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      allowedHeaders:
+        - Content-Type
+        - Authorization
+      exposeHeaders:
+        - Content-Length
+      allowCredentials: true
+      maxAge: 86400
+
+  db:
+    host: localhost
+    port: 5432
+    username: postgres
+    password: ""  # Overridden by DB_PASSWORD env var
+    database: mandacode_idp
+    sslmode: disable
+
+  encryptor:
+    source: local  # local or aws
+    local:
+      key: ""  # Overridden by ENCRYPTOR_LOCAL_KEY env var
+    aws:
+      region: us-east-1
+      secret_name: ""  # Overridden by ENCRYPTOR_AWS_SECRET_NAME env var
+
+  jwk:
+    ttl: 24h
+    store:
+      redis:
+        host: localhost
+        port: 6379
+        password: ""  # Overridden by JWK_STORE_REDIS_PASSWORD env var
+        db: 0
+
+  refresh_session:
+    ttl: 168h
+    store:
+      redis:
+        host: localhost
+        port: 6379
+        password: ""  # Overridden by REFRESH_SESSION_STORE_REDIS_PASSWORD env var
+        db: 1
+
+  tx_session:
+    ttl: 1h
+    store:
+      redis:
+        host: localhost
+        port: 6379
+        password: ""  # Overridden by TX_SESSION_STORE_REDIS_PASSWORD env var
+        db: 2
+
+# ============================================
+# Secret Settings
+# ============================================
+secrets:
+  # Database Secret
+  db:
+    password: "change-me"  # Set directly in values (for development)
+    existingSecret: ""  # Use existing secret (for production)
+    secretKey: password
+
+  # Encryptor Secret
+  encryptor:
+    local:
+      key: "change-me-32-byte-hex-key-0123456789abcdef"  # Set directly in values (must be 32 bytes hex-encoded)
+    aws:
+      region: "us-east-1"
+      secret_name: "change-me-secret-name"
+    existingSecret: ""  # Use existing secret
+    secretKeys:
+      local_key: key
+      aws_region: region
+      aws_secret_name: secret_name
+
+  # JWK Redis Secret
+  jwk:
+    password: "change-me"
+    existingSecret: ""
+    secretKey: password
+
+  # Refresh Session Redis Secret
+  refresh_session:
+    password: "change-me"
+    existingSecret: ""
+    secretKey: password
+
+  # TX Session Redis Secret
+  tx_session:
+    password: "change-me"
+    existingSecret: ""
+    secretKey: password
+
+# ============================================
+# Auth Server Configuration
+# ============================================
 auth:
+  replicaCount: 1
+
   image:
     repository: registry.mandacode.com/mandacode/mc-idp/auth
     pullPolicy: IfNotPresent
     tag: ""
 
-  replicaCount: 1
-
   service:
     type: ClusterIP
     port: 8080
@@ -68,18 +210,6 @@ auth:
     #   cpu: 250m
     #   memory: 256Mi
 
-  http:
-    host: "0.0.0.0"
-    port: 8080
-    readTimeout: 10s
-    writeTimeout: 10s
-    idleTimeout: 60s
-    shutdownTimeout: 5s
-
-  cors:
-    enabled: false
-    allowedOrigins: []
-
   autoscaling:
     enabled: false
     minReplicas: 1
@@ -99,15 +229,17 @@ auth:
   affinity: {}
   tolerations: []
 
-# Mgmt Server
+# ============================================
+# Mgmt Server Configuration
+# ============================================
 mgmt:
+  replicaCount: 1
+
   image:
     repository: registry.mandacode.com/mandacode/mc-idp/mgmt
     pullPolicy: IfNotPresent
     tag: ""
 
-  replicaCount: 1
-
   service:
     type: ClusterIP
     port: 8081
@@ -138,18 +270,6 @@ mgmt:
     #   cpu: 250m
     #   memory: 256Mi
 
-  http:
-    host: "0.0.0.0"
-    port: 8081
-    readTimeout: 10s
-    writeTimeout: 10s
-    idleTimeout: 60s
-    shutdownTimeout: 5s
-
-  cors:
-    enabled: false
-    allowedOrigins: []
-
   autoscaling:
     enabled: false
     minReplicas: 1
@@ -169,61 +289,24 @@ mgmt:
   affinity: {}
   tolerations: []
 
-# Gateway API HTTPRoute configuration
-httpRoute:
-  enabled: false
-  annotations: {}
-  parentRefs:
-    - name: gateway
-      sectionName: http
-      # namespace: default
-  hostnames:
-    - idp.mandacode.com
-  pathPrefix: "/"
-
-# Database Configuration (shared by all servers)
-database:
-  host: "localhost"
-  port: "5432"
-  username: "postgres"
-  password: "postgres"
-  database: "mandacode_idp"
-  sslMode: "disable"
-  # Use existing secret instead of creating new one
-  existingSecret: ""
-
-# Redis Configuration (shared by all servers)
-redis:
-  host: "localhost"
-  port: "6379"
-  password: ""
-  db: 0
-  # Use existing secret for Redis password
-  existingSecret: ""
-  secretKeys:
-    password: "password"
-
-# Encryptor Configuration (shared by all servers)
-encryptor:
-  key: "key"  # 32 bytes hex-encoded encryption key for AES-256
-  # Use existing secret instead of creating new one
-  existingSecret: ""
-
-# Migration
+# ============================================
+# Migration Job Configuration
+# ============================================
 migration:
+  enabled: true
+
   image:
     repository: registry.mandacode.com/mandacode/mc-idp/migration
     pullPolicy: IfNotPresent
     tag: ""
 
-  enabled: true
-  backoffLimit: 4
-  activeDeadlineSeconds: 600
-  ttlSecondsAfterFinished: 86400  # 24 hours
-
   # Migration options
   allowDirty: false
   dryRun: false
+
+  backoffLimit: 4
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
 
   # Additional annotations for the job
   annotations: {}
@@ -231,7 +314,7 @@ migration:
   # Additional environment variables
   env: []
 
-  # Resource requests and limits for migration job
+  # Resource requests and limits
   resources: {}
     # limits:
     #   cpu: 200m
@@ -247,3 +330,17 @@ migration:
   nodeSelector: {}
   affinity: {}
   tolerations: []
+
+# ============================================
+# Gateway API HTTPRoute (Optional)
+# ============================================
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs:
+    - name: gateway
+      sectionName: http
+      # namespace: default
+  hostnames:
+    - idp.mandacode.com
+  pathPrefix: "/"

@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/mandacode-com/mandacode-idp/internal/config"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
 	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	infraredis "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
 	sessionport "github.com/mandacode-com/mandacode-idp/internal/port/session"
 	"github.com/redis/go-redis/v9"
 )
@@ -20,10 +22,10 @@ type refreshTokenStore struct {
 }
 
 // NewRefreshTokenStore creates a new Redis refresh token store.
-func NewRefreshTokenStore(client *redis.Client, ttl time.Duration) sessionport.RefreshTokenStore {
+func NewRefreshTokenStore(client *infraredis.Client, cfg config.Session) sessionport.RefreshTokenStore {
 	return &refreshTokenStore{
-		client: client,
-		ttl:    ttl,
+		client: client.Client,
+		ttl:    cfg.TTL,
 	}
 }
 

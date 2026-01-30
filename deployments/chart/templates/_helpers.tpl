@@ -89,9 +89,110 @@ Usage: {{ include "mc-idp.image" (dict "image" .Values.auth.image "chart" .Chart
 {{- end }}
 
 {{/*
-Encryptor Key Secret Name
-Usage: {{ include "mc-idp.encryptorKeySecretName" (dict "root" $ "component" "auth") }}
+Secret Name Helpers - Database
+Returns either existingSecret or generated secret name
 */}}
-{{- define "mc-idp.encryptorKeySecretName" -}}
-{{- printf "%s-%s-encryptor" (include "mc-idp.fullname" .root) .component | trunc 63 | trimSuffix "-" }}
+{{- define "mc-idp.dbSecretName" -}}
+{{- if .Values.secrets.db.existingSecret }}
+{{- .Values.secrets.db.existingSecret }}
+{{- else }}
+{{- printf "%s-db" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+
+{{/*
+Secret Key Helpers - Database
+*/}}
+{{- define "mc-idp.dbSecretKey" -}}
+{{- .Values.secrets.db.secretKey | default "password" }}
+{{- end }}
+
+{{/*
+Secret Name Helpers - Encryptor
+Returns either existingSecret or generated secret name
+*/}}
+{{- define "mc-idp.encryptorSecretName" -}}
+{{- if .Values.secrets.encryptor.existingSecret }}
+{{- .Values.secrets.encryptor.existingSecret }}
+{{- else }}
+{{- printf "%s-encryptor" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+
+{{/*
+Encryptor Local Key Secret Key
+*/}}
+{{- define "mc-idp.encryptorLocalKeySecretKey" -}}
+{{- .Values.secrets.encryptor.secretKeys.local_key | default "key" }}
+{{- end }}
+
+{{/*
+Encryptor AWS Region Secret Key
+*/}}
+{{- define "mc-idp.encryptorAWSRegionSecretKey" -}}
+{{- .Values.secrets.encryptor.secretKeys.aws_region | default "region" }}
+{{- end }}
+
+{{/*
+Encryptor AWS Secret Name Secret Key
+*/}}
+{{- define "mc-idp.encryptorAWSSecretNameSecretKey" -}}
+{{- .Values.secrets.encryptor.secretKeys.aws_secret_name | default "secret_name" }}
+{{- end }}
+
+{{/*
+Secret Name Helpers - JWK Redis
+Returns either existingSecret or generated secret name
+*/}}
+{{- define "mc-idp.jwkRedisSecretName" -}}
+{{- if .Values.secrets.jwk.existingSecret }}
+{{- .Values.secrets.jwk.existingSecret }}
+{{- else }}
+{{- printf "%s-jwk-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+
+{{/*
+JWK Redis Password Secret Key
+*/}}
+{{- define "mc-idp.jwkRedisSecretKey" -}}
+{{- .Values.secrets.jwk.secretKey | default "password" }}
+{{- end }}
+
+{{/*
+Secret Name Helpers - Refresh Session Redis
+Returns either existingSecret or generated secret name
+*/}}
+{{- define "mc-idp.refreshSessionRedisSecretName" -}}
+{{- if .Values.secrets.refresh_session.existingSecret }}
+{{- .Values.secrets.refresh_session.existingSecret }}
+{{- else }}
+{{- printf "%s-refresh-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+
+{{/*
+Refresh Session Redis Password Secret Key
+*/}}
+{{- define "mc-idp.refreshSessionRedisSecretKey" -}}
+{{- .Values.secrets.refresh_session.secretKey | default "password" }}
+{{- end }}
+
+{{/*
+Secret Name Helpers - TX Session Redis
+Returns either existingSecret or generated secret name
+*/}}
+{{- define "mc-idp.txSessionRedisSecretName" -}}
+{{- if .Values.secrets.tx_session.existingSecret }}
+{{- .Values.secrets.tx_session.existingSecret }}
+{{- else }}
+{{- printf "%s-tx-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+
+{{/*
+TX Session Redis Password Secret Key
+*/}}
+{{- define "mc-idp.txSessionRedisSecretKey" -}}
+{{- .Values.secrets.tx_session.secretKey | default "password" }}
 {{- end }}

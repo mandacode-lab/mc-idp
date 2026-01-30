@@ -1,0 +1,13 @@
+{{/*
+Generate ConfigMap containing the full config.yaml
+Sensitive fields should be set to empty strings in values and overridden via environment variables
+*/}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mc-idp.fullname" . }}-config
+  labels:
+    {{- include "mc-idp.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+{{ .Values.config | toYaml | indent 4 }}
