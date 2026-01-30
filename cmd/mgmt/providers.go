@@ -223,14 +223,14 @@ func NewEncryptor(cfg *Config, logger *zerolog.Logger) (portencrypt.Encryptor, e
 	switch cfg.Encryptor.Source {
 	case appconfig.EncryptorSourceAWS:
 		logger.Info().Msg("Using AWS Secrets Manager for encryption key")
-		enc, err := encrypt.NewAwsEncryptor(context.Background(), cfg.Encryptor.AWS)
+		enc, err := encrypt.NewAwsEncryptor(context.Background(), *cfg.Encryptor.AWS)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create AWS encryptor: %w", err)
 		}
 		return enc, nil
 	case appconfig.EncryptorSourceLocal:
 		logger.Info().Msg("Using local encryption key")
-		enc, err := encrypt.NewLocalEncryptor(cfg.Encryptor.Local)
+		enc, err := encrypt.NewLocalEncryptor(*cfg.Encryptor.Local)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create local encryptor: %w", err)
 		}

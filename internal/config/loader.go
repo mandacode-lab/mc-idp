@@ -54,6 +54,15 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("failed to unmarshal config: %w", err)
 	}
 
+	switch cfg.Encryptor.Source {
+	case EncryptorSourceLocal:
+		cfg.Encryptor.AWS = nil
+	case EncryptorSourceAWS:
+		cfg.Encryptor.Local = nil
+	default:
+		return nil, fmt.Errorf("unsupported encryptor source: %s", cfg.Encryptor.Source)
+	}
+
 	// Validate configuration
 	if err := validate.Struct(cfg); err != nil {
 		return nil, fmt.Errorf("config validation failed: %w", err)

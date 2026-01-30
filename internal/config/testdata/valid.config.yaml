@@ -64,6 +64,9 @@ encryptor:
   source: local
   local:
     key: test-encryption-key-32-bytes-long
+  aws:
+    region: us-west-2
+    secret_name: my/encryption/key
 
 jwk:
   ttl: 24h
