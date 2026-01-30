@@ -22,6 +22,9 @@ const (
 func Load() (*Config, error) {
 	v := viper.New()
 
+	// Enable automatic env reading
+	v.AutomaticEnv()
+
 	// Get config path from environment variable or use default
 	configPath := os.Getenv(ConfigPathEnv)
 	if configPath == "" {
@@ -35,6 +38,10 @@ func Load() (*Config, error) {
 	if err := v.ReadInConfig(); err != nil {
 		return nil, fmt.Errorf("failed to read config file: %w", err)
 	}
+
+	// Bind environment variables for sensitive fields
+	// Environment variables take precedence over YAML values
+	bindEnvVars(v)
 
 	// Unmarshal into config struct
 	cfg := &Config{}
@@ -53,4 +60,27 @@ func Load() (*Config, error) {
 	}
 
 	return cfg, nil
+}
+
+// bindEnvVars binds environment variables to config fields
+// Env vars take precedence over YAML values
+func bindEnvVars(v *viper.Viper) {
+	// Database
+	_ = v.BindEnv("db.password", "DB_PASSWORD")
+
+	// Encryptor - Local
+	_ = v.BindEnv("encryptor.local.key", "ENCRYPTOR_LOCAL_KEY")
+
+	// Encryptor - AWS
+	_ = v.BindEnv("encryptor.aws.region", "ENCRYPTOR_AWS_REGION")
+	_ = v.BindEnv("encryptor.aws.secret_name", "ENCRYPTOR_AWS_SECRET_NAME")
+
+	// JWK Store Redis
+	_ = v.BindEnv("jwk.store.redis.password", "JWK_STORE_REDIS_PASSWORD")
+
+	// Refresh Session Store Redis
+	_ = v.BindEnv("refresh_session.store.redis.password", "REFRESH_SESSION_STORE_REDIS_PASSWORD")
+
+	// TX Session Store Redis
+	_ = v.BindEnv("tx_session.store.redis.password", "TX_SESSION_STORE_REDIS_PASSWORD")
 }
