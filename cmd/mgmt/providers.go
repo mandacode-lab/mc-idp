@@ -216,13 +216,14 @@ func NewRedisClient(cfg *Config, logger *zerolog.Logger) *redis.Client {
 }
 
 // NewEntClient creates a new Ent client
-func NewEntClient(cfg *Config, logger *zerolog.Logger) (*ent.Client, error) {
+func NewEntClient(cfg *Config) (*ent.Client, error) {
 	client, err := ent.Open("postgres", cfg.DB.Address())
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
-
-	logger.Info().Str("addr", cfg.DB.Address()).Msg("Database connected")
+	if err := client.Ping(context.Background()); err != nil {
+		return nil, fmt.Errorf("failed to ping database: %w", err)
+	}
 
 	return client, nil
 }
