@@ -6,25 +6,16 @@ import (
 	"time"
 )
 
-var testConfigPath = filepath.Join("testdata", "test.config.yaml")
+var validConfigPath = filepath.Join("testdata", "valid.config.yaml")
 
-// loadTestConfig loads the test config
-func loadTestConfig(t *testing.T) *Config {
-	t.Helper()
-	t.Setenv(ConfigPathEnv, testConfigPath)
+// Load Tests
+func TestLoad_ValidConfig(t *testing.T) {
+	t.Setenv(ConfigPathEnv, validConfigPath)
 
 	cfg, err := Load()
 	if err != nil {
 		t.Fatalf("Load() failed: %v", err)
 	}
-
-	return cfg
-}
-
-// Load Tests
-
-func TestLoad_ValidConfig(t *testing.T) {
-	cfg := loadTestConfig(t)
 
 	// Check log level
 	if cfg.LogLevel != "info" {
