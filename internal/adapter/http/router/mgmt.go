@@ -2,14 +2,14 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/client"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/oidc"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/user"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/oidc"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/provider"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/user"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )

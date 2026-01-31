@@ -4,12 +4,12 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entcd "github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	entpp "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entcd "github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	entpp "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Update implements [repo.PoolProviderRepository].

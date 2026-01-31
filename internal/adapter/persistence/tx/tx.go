@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 type txManager struct {

@@ -5,10 +5,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appoidcauth "github.com/mandacode-com/mandacode-idp/internal/application/oidcauth"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	appoidcauth "github.com/mandacode-lab/mc-idp/internal/application/oidcauth"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 type InitOIDCAuthRequest struct {

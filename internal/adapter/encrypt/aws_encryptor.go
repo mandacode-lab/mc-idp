@@ -14,9 +14,9 @@ import (
 
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
-	"github.com/mandacode-com/mandacode-idp/internal/config"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	encryptport "github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
+	"github.com/mandacode-lab/mc-idp/internal/config"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
+	encryptport "github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 )
 
 // awsEncryptor implements encrypt.Encryptor using AES-256-GCM with a key fetched from AWS Secrets Manager.

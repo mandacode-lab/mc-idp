@@ -5,15 +5,15 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/token"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
-	tokenport "github.com/mandacode-com/mandacode-idp/internal/port/token"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/token"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
+	tokenport "github.com/mandacode-lab/mc-idp/internal/port/token"
 )
 
 type IssueTokenSetInput struct {

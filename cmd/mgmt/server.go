@@ -6,10 +6,10 @@ import (
 	"github.com/rs/zerolog/log"
 	"go.uber.org/fx"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/router"
-	"github.com/mandacode-com/mandacode-idp/internal/infra/http"
-	redisinfra "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/router"
+	"github.com/mandacode-lab/mc-idp/internal/infra/http"
+	redisinfra "github.com/mandacode-lab/mc-idp/internal/infra/redis"
 )
 
 // NewServer creates and configures the HTTP server

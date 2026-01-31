@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/go-mandacode/merr"
-	providerapp "github.com/mandacode-com/mandacode-idp/internal/application/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	providerapp "github.com/mandacode-lab/mc-idp/internal/application/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/port/rand"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 type CreateOIDCProviderCmd struct {

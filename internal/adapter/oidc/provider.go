@@ -5,9 +5,9 @@ import (
 	"fmt"
 
 	"github.com/coreos/go-oidc/v3/oidc"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	portoidc "github.com/mandacode-com/mandacode-idp/internal/port/oidc"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
+	portoidc "github.com/mandacode-lab/mc-idp/internal/port/oidc"
 	"golang.org/x/oauth2"
 )
 

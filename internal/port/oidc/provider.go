@@ -3,9 +3,9 @@ package oidc
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
 type ExchangeCodeInput struct {

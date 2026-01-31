@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appclient "github.com/mandacode-com/mandacode-idp/internal/application/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	appclient "github.com/mandacode-lab/mc-idp/internal/application/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 )
 
 type CreateClientRequest struct {

@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entprofile "github.com/mandacode-com/mandacode-idp/ent/profile"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/profile"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entprofile "github.com/mandacode-lab/mc-idp/ent/profile"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/profile"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Create implements [repo.ProfileRepository].

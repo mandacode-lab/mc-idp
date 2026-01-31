@@ -11,10 +11,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
 )
 
 // TokenPolicyQuery is the builder for querying TokenPolicy entities.

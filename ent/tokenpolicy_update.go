@@ -12,10 +12,10 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
 )
 
 // TokenPolicyUpdate is the builder for updating TokenPolicy entities.

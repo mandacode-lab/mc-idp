@@ -1,7 +1,7 @@
 package encrypt
 
 import (
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
 )
 
 type Encryptor interface {

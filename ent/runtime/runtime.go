@@ -2,7 +2,7 @@
 
 package runtime
 
-// The schema-stitching logic is generated in github.com/mandacode-com/mandacode-idp/ent/runtime.go
+// The schema-stitching logic is generated in github.com/mandacode-lab/mc-idp/ent/runtime.go
 
 const (
 	Version = "v0.14.5"                                         // Version of ent codegen.

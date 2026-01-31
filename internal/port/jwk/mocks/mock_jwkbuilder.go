@@ -5,8 +5,8 @@
 package jwkMocks
 
 import (
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/port/jwk"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/port/jwk"
 	mock "github.com/stretchr/testify/mock"
 )
 

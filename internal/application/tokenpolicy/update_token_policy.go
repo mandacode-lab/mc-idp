@@ -5,11 +5,11 @@ import (
 	"time"
 
 	"github.com/go-mandacode/merr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/port/jwk"
-	"github.com/mandacode-com/mandacode-idp/internal/port/logger"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/port/jwk"
+	"github.com/mandacode-lab/mc-idp/internal/port/logger"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 type UpdateTokenPolicyCmd struct {

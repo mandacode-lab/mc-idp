@@ -12,11 +12,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
 )
 
 // PoolProviderQuery is the builder for querying PoolProvider entities.

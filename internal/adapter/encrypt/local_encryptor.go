@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/mandacode-com/mandacode-idp/internal/config"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
+	"github.com/mandacode-lab/mc-idp/internal/config"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
+	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 )
 
 // localEncryptor implements encrypt.Encryptor using AES-256-GCM with a local key.

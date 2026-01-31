@@ -10,9 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/userprovider"
 )
 
 // UserProviderCreate is the builder for creating a UserProvider entity.

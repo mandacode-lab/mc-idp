@@ -10,9 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // SigningKeyCreate is the builder for creating a SigningKey entity.

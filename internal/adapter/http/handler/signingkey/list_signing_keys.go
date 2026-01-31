@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	appsigningkey "github.com/mandacode-com/mandacode-idp/internal/application/signingkey"
+	appsigningkey "github.com/mandacode-lab/mc-idp/internal/application/signingkey"
 )
 
 type ListSigningKeysResponse struct {

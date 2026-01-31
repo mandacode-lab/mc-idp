@@ -9,9 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
+	"github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
 )
 
 // ClaimDefinition is the model entity for the ClaimDefinition schema.

@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/appclient"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 )
 
 // AppClientQuery is the builder for querying AppClient entities.

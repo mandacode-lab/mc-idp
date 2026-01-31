@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 )
 
 // ClaimDefinitionQuery is the builder for querying ClaimDefinition entities.

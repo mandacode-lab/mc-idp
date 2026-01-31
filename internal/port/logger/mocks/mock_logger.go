@@ -7,7 +7,7 @@ package loggerMocks
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/port/logger"
+	"github.com/mandacode-lab/mc-idp/internal/port/logger"
 	mock "github.com/stretchr/testify/mock"
 )
 

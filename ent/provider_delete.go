@@ -8,9 +8,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
 )
 
 // ProviderDelete is the builder for deleting a Provider entity.

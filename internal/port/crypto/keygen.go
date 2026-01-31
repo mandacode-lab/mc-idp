@@ -1,7 +1,7 @@
 package crypto
 
 import (
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // GeneratedKeyPair contains the generated key material for signing keys.

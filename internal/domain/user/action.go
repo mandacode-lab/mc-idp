@@ -3,7 +3,7 @@ package user
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 func (u *User) AddUserProvider(up *UserProvider) {

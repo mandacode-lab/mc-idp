@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appoidc "github.com/mandacode-com/mandacode-idp/internal/application/oidc"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	appoidc "github.com/mandacode-lab/mc-idp/internal/application/oidc"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 type DeleteOIDCProviderResponse struct {

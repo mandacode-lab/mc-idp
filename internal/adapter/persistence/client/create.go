@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entappclient "github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entappclient "github.com/mandacode-lab/mc-idp/ent/appclient"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Create implements [repo.ClientRepository].

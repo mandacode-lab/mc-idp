@@ -3,8 +3,8 @@ package repo
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/profile"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/domain/profile"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
 type ProfileRepositoryListFilter struct {

@@ -1,8 +1,8 @@
 package signingkey
 
 import (
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // toDomain converts an ent.SigningKey to a domain signingkey.SigningKey

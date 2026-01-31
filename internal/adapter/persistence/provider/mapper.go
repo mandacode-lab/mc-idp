@@ -1,8 +1,8 @@
 package provider
 
 import (
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 // toDomain converts an ent.Provider to a domain provider.Provider

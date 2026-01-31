@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	"github.com/mandacode-com/mandacode-idp/ent/profile"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/profile"
+	"github.com/mandacode-lab/mc-idp/ent/user"
 )
 
 // ProfileQuery is the builder for querying Profile entities.

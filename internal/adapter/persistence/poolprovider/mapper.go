@@ -1,11 +1,11 @@
 package poolprovider
 
 import (
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // toDomain converts an ent.PoolProvider to a domain poolprovider.PoolProvider

@@ -3,11 +3,11 @@ package pool
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entpool "github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entpool "github.com/mandacode-lab/mc-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Delete implements [repo.PoolRepository].

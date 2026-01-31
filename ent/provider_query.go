@@ -12,11 +12,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
-	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
+	"github.com/mandacode-lab/mc-idp/ent/oidcprovider"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/userprovider"
 )
 
 // ProviderQuery is the builder for querying Provider entities.

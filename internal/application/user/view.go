@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
 type UserView struct {

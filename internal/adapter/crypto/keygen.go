@@ -7,8 +7,8 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/port/crypto"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/port/crypto"
 )
 
 // keyGenerator implements crypto.KeyGenerator for JWT signing key generation.

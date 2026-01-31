@@ -9,8 +9,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // SigningKey is the model entity for the SigningKey schema.

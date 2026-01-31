@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/go-mandacode/merr"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 type ListPoolsCmd struct {

@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/user"
 )
 
 // UserDelete is the builder for deleting a User entity.

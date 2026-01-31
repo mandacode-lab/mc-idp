@@ -8,9 +8,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
 )
 
 // TokenPolicyDelete is the builder for deleting a TokenPolicy entity.

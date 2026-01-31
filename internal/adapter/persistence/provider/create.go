@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Create implements [repo.ProviderRepository].

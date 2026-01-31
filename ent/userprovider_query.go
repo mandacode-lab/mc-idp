@@ -11,10 +11,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/userprovider"
 )
 
 // UserProviderQuery is the builder for querying UserProvider entities.

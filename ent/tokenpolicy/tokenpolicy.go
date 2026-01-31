@@ -8,7 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
 )
 
 const (

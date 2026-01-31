@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
+	"github.com/mandacode-lab/mc-idp/ent"
 )
 
 // The AppClientFunc type is an adapter to allow the use of ordinary

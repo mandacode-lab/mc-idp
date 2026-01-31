@@ -5,7 +5,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/mandacode-com/mandacode-idp/internal/port/logger"
+	"github.com/mandacode-lab/mc-idp/internal/port/logger"
 	"github.com/rs/zerolog"
 )
 

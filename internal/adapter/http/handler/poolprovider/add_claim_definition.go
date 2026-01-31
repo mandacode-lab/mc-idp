@@ -5,10 +5,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	apppoolprovider "github.com/mandacode-com/mandacode-idp/internal/application/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	apppoolprovider "github.com/mandacode-lab/mc-idp/internal/application/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 type AddClaimDefinitionRequest struct {

@@ -3,12 +3,12 @@ package profile
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entprofile "github.com/mandacode-com/mandacode-idp/ent/profile"
-	entuser "github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/profile"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entprofile "github.com/mandacode-lab/mc-idp/ent/profile"
+	entuser "github.com/mandacode-lab/mc-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/internal/domain/profile"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // FindByID implements [repo.ProfileRepository].

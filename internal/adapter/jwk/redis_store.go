@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/config"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	redisinfra "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
-	jwkport "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
+	"github.com/mandacode-lab/mc-idp/internal/config"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	redisinfra "github.com/mandacode-lab/mc-idp/internal/infra/redis"
+	jwkport "github.com/mandacode-lab/mc-idp/internal/port/jwk"
 	"github.com/redis/go-redis/v9"
 )
 

@@ -3,11 +3,11 @@ package tokenpolicy
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // toDomain converts an ent.TokenPolicy to a domain tokenpolicy.TokenPolicy

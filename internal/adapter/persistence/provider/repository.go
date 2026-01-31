@@ -1,8 +1,8 @@
 package provider
 
 import (
-	"github.com/mandacode-com/mandacode-idp/ent"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // providerRepository implements [repo.ProviderRepository].

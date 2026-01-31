@@ -3,9 +3,9 @@ package signingkey
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // FindByID implements [repo.SigningKeyRepository].

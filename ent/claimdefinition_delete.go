@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 )
 
 // ClaimDefinitionDelete is the builder for deleting a ClaimDefinition entity.

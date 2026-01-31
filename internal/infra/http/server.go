@@ -7,7 +7,7 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
-	"github.com/mandacode-com/mandacode-idp/internal/config"
+	"github.com/mandacode-lab/mc-idp/internal/config"
 	"github.com/rs/zerolog"
 
 	merrmid "github.com/go-mandacode/merr/middleware"
