@@ -122,15 +122,15 @@ Secret Helpers - Encryptor
 Secret Helpers - JWK Redis
 */}}
 {{- define "mc-idp.jwkRedisSecretName" -}}
-{{- if .Values.secrets.jwk.existingSecret }}
-{{- .Values.secrets.jwk.existingSecret }}
+{{- if .Values.secrets.jwk.store.redis.existingSecret }}
+{{- .Values.secrets.jwk.store.redis.existingSecret }}
 {{- else }}
 {{- printf "%s-jwk-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
 {{- define "mc-idp.jwkRedisSecretKey" -}}
-{{- .Values.secrets.jwk.secretKey | default "password" }}
+{{- .Values.secrets.jwk.store.redis.secretKey | default "password" }}
 {{- end }}
 
 {{/*

@@ -142,9 +142,11 @@ secrets:
 
   # JWK Redis Secret
   jwk:
-    password: "change-me"
-    existingSecret: ""
-    secretKey: password
+    store:
+      redis:
+        password: "change-me"
+        existingSecret: ""
+        secretKey: password
 
   # Refresh Session Redis Secret
   refresh_session:
