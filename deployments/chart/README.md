@@ -129,11 +129,17 @@ secrets:
     local:
       key: "dev-32-byte-hex-key"
   jwk:
-    password: "dev-redis-pass"
-  refresh_session:
-    password: "dev-redis-pass"
-  tx_session:
-    password: "dev-redis-pass"
+    store:
+      redis:
+        password: "dev-redis-pass"
+  refreshSession:
+    store:
+      redis:
+        password: "dev-redis-pass"
+  txSession:
+    store:
+      redis:
+        password: "dev-redis-pass"
 
 migration:
   allowDirty: true  # 개발에서는 dirty 허용
@@ -165,16 +171,22 @@ secrets:
       aws_secret_name: "secret_name"
 
   jwk:
-    existingSecret: "prod-redis-credentials"
-    secretKey: "jwk-password"
+    store:
+      redis:
+        existingSecret: "prod-redis-credentials"
+        secretKey: "jwk-password"
 
-  refresh_session:
-    existingSecret: "prod-redis-credentials"
-    secretKey: "refresh-password"
+  refreshSession:
+    store:
+      redis:
+        existingSecret: "prod-redis-credentials"
+        secretKey: "refresh-password"
 
-  tx_session:
-    existingSecret: "prod-redis-credentials"
-    secretKey: "tx-password"
+  txSession:
+    store:
+      redis:
+        existingSecret: "prod-redis-credentials"
+        secretKey: "tx-password"
 
 auth:
   replicaCount: 3

@@ -49,7 +49,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.dbSecretName" . }}
-              key: {{ .Values.secrets.db.secretKey | default "password" }}
+              key: {{ include "mc-idp.dbSecretKey" . }}
         - name: DB_DATABASE
           value: {{ .Values.config.db.database | quote }}
         - name: DB_SSL_MODE
