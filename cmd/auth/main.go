@@ -2,6 +2,8 @@ package main
 
 import (
 	"go.uber.org/fx"
+
+	_ "github.com/mandacode-com/mandacode-idp/docs/mgmt"
 )
 
 // @title			MandaCode IDP Auth API

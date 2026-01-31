@@ -2,7 +2,6 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-	_ "github.com/mandacode-com/mandacode-idp/docs/auth"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/jwk"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/oidcauth"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/token"
