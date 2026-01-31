@@ -23,6 +23,18 @@ func NewDeleteProviderHandler(svc appprovider.DeleteProviderService) *DeleteProv
 	}
 }
 
+// Handle deletes a provider
+// @Summary Delete provider
+// @Description Delete a provider by its ID
+// @Tags Provider
+// @Accept json
+// @Produce json
+// @Param provider_id path string true "Provider ID"
+// @Success 200 {object} DeleteProviderResponse "Provider deleted successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/providers/{provider_id} [delete]
 func (h *DeleteProviderHandler) Handle(c *gin.Context) {
 	providerIDStr := c.Param("provider_id")
 	if providerIDStr == "" {

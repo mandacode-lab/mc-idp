@@ -27,6 +27,18 @@ func NewRefreshTokenHandler(svc apptoken.RefreshTokenService) *RefreshTokenHandl
 	}
 }
 
+// Handle refreshes the access token using a refresh token
+// @Summary Refresh access token
+// @Description Refresh the access token using a valid refresh token
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body RefreshTokenRequest true "Refresh token request"
+// @Success 200 {object} RefreshTokenResponse "Token refreshed successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 401 {object} merrmid.ErrorResponse "Unauthorized"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/token/refresh [post]
 func (h *RefreshTokenHandler) Handle(c *gin.Context) {
 	var req RefreshTokenRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

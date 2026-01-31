@@ -35,6 +35,18 @@ func NewGetJWKSetHandler(svc appjwk.GetJWKSetService) *GetJWKSetHandler {
 	}
 }
 
+// Handle retrieves the JSON Web Key Set for a pool
+// @Summary Get JWK Set
+// @Description Retrieve the JSON Web Key Set for the specified pool
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Success 200 {object} JWKSetResponse "JWK Set retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Pool not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/jwks/{pool_id} [get]
 func (h *GetJWKSetHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

@@ -35,6 +35,19 @@ func NewUpdatePoolHandler(svc apppool.UpdatePoolService) *UpdatePoolHandler {
 	}
 }
 
+// Handle updates an existing pool
+// @Summary Update pool
+// @Description Update an existing pool with new configuration
+// @Tags Pool
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Param request body UpdatePoolRequest true "Update pool request"
+// @Success 200 {object} UpdatePoolResponse "Pool updated successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Pool not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id} [put]
 func (h *UpdatePoolHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

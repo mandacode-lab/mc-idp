@@ -32,6 +32,19 @@ func NewUpdateTokenPolicyHandler(svc apptokenpolicy.UpdateTokenPolicyService) *U
 	}
 }
 
+// Handle updates an existing token policy
+// @Summary Update token policy
+// @Description Update an existing token policy with new configuration
+// @Tags TokenPolicy
+// @Accept json
+// @Produce json
+// @Param policy_id path string true "Policy ID"
+// @Param request body UpdateTokenPolicyRequest true "Update token policy request"
+// @Success 200 {object} UpdateTokenPolicyResponse "Token policy updated successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Token policy not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/token-policies/{policy_id} [put]
 func (h *UpdateTokenPolicyHandler) Handle(c *gin.Context) {
 	policyIDStr := c.Param("policy_id")
 	if policyIDStr == "" {

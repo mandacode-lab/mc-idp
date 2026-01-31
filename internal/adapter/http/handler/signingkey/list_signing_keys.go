@@ -26,6 +26,15 @@ func NewListSigningKeysHandler(svc appsigningkey.GetSigningKeyService) *ListSign
 	}
 }
 
+// Handle retrieves a list of signing keys
+// @Summary List signing keys
+// @Description Retrieve a list of signing keys
+// @Tags SigningKey
+// @Accept json
+// @Produce json
+// @Success 200 {object} ListSigningKeysResponse "Signing keys retrieved successfully"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/signing-keys [get]
 func (h *ListSigningKeysHandler) Handle(c *gin.Context) {
 	// For list, we'll use the GetSigningKeyService to fetch each key
 	// This is a simplified approach - ideally, you'd have a dedicated ListSigningKeysService

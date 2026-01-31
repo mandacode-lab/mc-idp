@@ -32,6 +32,18 @@ func NewGetTokenPolicyHandler(svc apptokenpolicy.GetTokenPolicyService) *GetToke
 	}
 }
 
+// Handle retrieves a token policy by ID
+// @Summary Get token policy
+// @Description Retrieve a token policy by its ID
+// @Tags TokenPolicy
+// @Accept json
+// @Produce json
+// @Param policy_id path string true "Policy ID"
+// @Success 200 {object} GetTokenPolicyResponse "Token policy retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Token policy not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/token-policies/{policy_id} [get]
 func (h *GetTokenPolicyHandler) Handle(c *gin.Context) {
 	policyIDStr := c.Param("policy_id")
 	if policyIDStr == "" {

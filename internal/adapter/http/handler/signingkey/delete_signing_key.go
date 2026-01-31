@@ -23,6 +23,18 @@ func NewDeleteSigningKeyHandler(svc appsigningkey.DeleteSigningKeyService) *Dele
 	}
 }
 
+// Handle deletes a signing key
+// @Summary Delete signing key
+// @Description Delete a signing key by its ID
+// @Tags SigningKey
+// @Accept json
+// @Produce json
+// @Param key_id path string true "Key ID"
+// @Success 200 {object} DeleteSigningKeyResponse "Signing key deleted successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Signing key not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/signing-keys/{key_id} [delete]
 func (h *DeleteSigningKeyHandler) Handle(c *gin.Context) {
 	keyIDStr := c.Param("key_id")
 	if keyIDStr == "" {

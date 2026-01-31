@@ -67,7 +67,7 @@ type MgmtRouterConfig struct {
 }
 
 func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
-	v1Group := r.Group("/v1/mgmt")
+	v1Group := r.Group("/v1")
 	{
 		// Pool routes
 		poolGroup := v1Group.Group("/pools")

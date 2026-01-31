@@ -34,6 +34,19 @@ func NewUpdateProviderHandler(svc appprovider.UpdateProviderService) *UpdateProv
 	}
 }
 
+// Handle updates an existing provider
+// @Summary Update provider
+// @Description Update an existing provider with new configuration
+// @Tags Provider
+// @Accept json
+// @Produce json
+// @Param provider_id path string true "Provider ID"
+// @Param request body UpdateProviderRequest true "Update provider request"
+// @Success 200 {object} UpdateProviderResponse "Provider updated successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/providers/{provider_id} [put]
 func (h *UpdateProviderHandler) Handle(c *gin.Context) {
 	providerIDStr := c.Param("provider_id")
 	if providerIDStr == "" {

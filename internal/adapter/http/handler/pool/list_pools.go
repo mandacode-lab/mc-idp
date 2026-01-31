@@ -38,6 +38,19 @@ func NewListPoolsHandler(svc apppool.ListPoolsService) *ListPoolsHandler {
 	}
 }
 
+// Handle retrieves a list of pools
+// @Summary List pools
+// @Description Retrieve a list of pools with optional filtering
+// @Tags Pool
+// @Accept json
+// @Produce json
+// @Param name_contains query string false "Filter pools by name containing this string"
+// @Param limit query int false "Maximum number of pools to return (default: 20, min: 1, max: 100)"
+// @Param offset query int false "Number of pools to skip (min: 0)"
+// @Success 200 {object} ListPoolsResponse "Pools retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools [get]
 func (h *ListPoolsHandler) Handle(c *gin.Context) {
 	var req ListPoolsRequest
 	if err := c.ShouldBindQuery(&req); err != nil {

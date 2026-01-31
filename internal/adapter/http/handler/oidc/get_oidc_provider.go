@@ -26,6 +26,18 @@ func NewGetOIDCProviderHandler(svc appoidc.GetOIDCProviderService) *GetOIDCProvi
 	}
 }
 
+// Handle retrieves OIDC configuration for a provider
+// @Summary Get OIDC provider
+// @Description Retrieve OIDC configuration for a provider by its ID
+// @Tags OIDC Provider
+// @Accept json
+// @Produce json
+// @Param provider_id path string true "Provider ID"
+// @Success 200 {object} GetOIDCProviderResponse "OIDC provider retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "OIDC provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/oidc-providers/{provider_id} [get]
 func (h *GetOIDCProviderHandler) Handle(c *gin.Context) {
 	providerIDStr := c.Param("provider_id")
 	if providerIDStr == "" {

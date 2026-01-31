@@ -1,0 +1,269 @@
+definitions:
+  internal_adapter_http_handler_jwk.JWKResponse:
+    properties:
+      alg:
+        type: string
+      crv:
+        type: string
+      e:
+        type: string
+      kid:
+        type: string
+      kty:
+        type: string
+      "n":
+        type: string
+      use:
+        type: string
+      x:
+        type: string
+      "y":
+        type: string
+    type: object
+  internal_adapter_http_handler_jwk.JWKSetResponse:
+    properties:
+      keys:
+        items:
+          $ref: '#/definitions/internal_adapter_http_handler_jwk.JWKResponse'
+        type: array
+    type: object
+  internal_adapter_http_handler_oidcauth.CompleteOIDCAuthRequest:
+    properties:
+      client_id:
+        type: string
+      code:
+        type: string
+      state:
+        type: string
+    required:
+    - client_id
+    - code
+    - state
+    type: object
+  internal_adapter_http_handler_oidcauth.CompleteOIDCAuthResponse:
+    properties:
+      access_token:
+        type: string
+      id_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  internal_adapter_http_handler_oidcauth.InitOIDCAuthRequest:
+    properties:
+      client_id:
+        type: string
+      pool_id:
+        type: string
+      provider_id:
+        type: string
+      redirect_uri:
+        type: string
+    required:
+    - client_id
+    - pool_id
+    - provider_id
+    - redirect_uri
+    type: object
+  internal_adapter_http_handler_oidcauth.InitOIDCAuthResponse:
+    properties:
+      nonce:
+        type: string
+      state:
+        type: string
+    type: object
+  internal_adapter_http_handler_token.RefreshTokenRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  internal_adapter_http_handler_token.RefreshTokenResponse:
+    properties:
+      access_token:
+        type: string
+      refresh_token:
+        type: string
+    type: object
+  merr.ErrCode:
+    enum:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    type: integer
+    x-enum-varnames:
+    - ErrUnknown
+    - ErrInternal
+    - ErrNotFound
+    - ErrTimeout
+    - ErrInvalidInput
+    - ErrPermissionDenied
+    - ErrForbidden
+    - ErrConflict
+    - ErrUnauthorized
+    - ErrBadRequest
+    - ErrServiceUnavailable
+    - ErrTooManyRequests
+    - ErrNotImplemented
+    - ErrLoopDetected
+    - errCodeEnd
+  merrmid.ErrorResponse:
+    properties:
+      code:
+        $ref: '#/definitions/merr.ErrCode'
+      error:
+        type: string
+    type: object
+info:
+  contact: {}
+paths:
+  /v1/jwks/{pool_id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve the JSON Web Key Set for the specified pool
+      parameters:
+      - description: Pool ID
+        in: path
+        name: pool_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: JWK Set retrieved successfully
+          schema:
+            $ref: '#/definitions/internal_adapter_http_handler_jwk.JWKSetResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "404":
+          description: Pool not found
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Get JWK Set
+      tags:
+      - auth
+  /v1/oidc/complete:
+    post:
+      consumes:
+      - application/json
+      description: Complete the OIDC authentication flow and exchange the authorization
+        code for tokens
+      parameters:
+      - description: Complete OIDC auth request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_adapter_http_handler_oidcauth.CompleteOIDCAuthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OIDC authentication completed successfully
+          schema:
+            $ref: '#/definitions/internal_adapter_http_handler_oidcauth.CompleteOIDCAuthResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Complete OIDC authentication
+      tags:
+      - auth
+  /v1/oidc/init:
+    post:
+      consumes:
+      - application/json
+      description: Initiate the OIDC authentication flow with the specified provider
+      parameters:
+      - description: Initiate OIDC auth request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_adapter_http_handler_oidcauth.InitOIDCAuthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OIDC authentication initiated successfully
+          schema:
+            $ref: '#/definitions/internal_adapter_http_handler_oidcauth.InitOIDCAuthResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Initiate OIDC authentication
+      tags:
+      - auth
+  /v1/token/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Refresh the access token using a valid refresh token
+      parameters:
+      - description: Refresh token request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_adapter_http_handler_token.RefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token refreshed successfully
+          schema:
+            $ref: '#/definitions/internal_adapter_http_handler_token.RefreshTokenResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Refresh access token
+      tags:
+      - auth
+swagger: "2.0"

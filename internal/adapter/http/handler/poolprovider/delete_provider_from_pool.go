@@ -24,6 +24,19 @@ func NewDeleteProviderFromPoolHandler(svc apppoolprovider.DeleteProviderFromPool
 	}
 }
 
+// Handle removes a provider from a pool
+// @Summary Delete provider from pool
+// @Description Remove a provider from a pool
+// @Tags PoolProvider
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Param provider_id path string true "Provider ID"
+// @Success 200 {object} DeleteProviderFromPoolResponse "Provider removed from pool successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Pool provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id}/providers/{provider_id} [delete]
 func (h *DeleteProviderFromPoolHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

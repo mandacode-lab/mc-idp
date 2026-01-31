@@ -39,6 +39,20 @@ func NewListUsersHandler(svc appuser.ListUsersService) *ListUsersHandler {
 	}
 }
 
+// Handle retrieves a list of users
+// @Summary List users
+// @Description Retrieve a list of users with optional filtering
+// @Tags User
+// @Accept json
+// @Produce json
+// @Param subject_contains query string false "Filter users by subject containing this string"
+// @Param pool_id query string false "Filter users by pool ID"
+// @Param limit query int false "Maximum number of users to return (default: 20, min: 1, max: 100)"
+// @Param offset query int false "Number of users to skip (min: 0)"
+// @Success 200 {object} ListUsersResponse "Users retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/users [get]
 func (h *ListUsersHandler) Handle(c *gin.Context) {
 	var req ListUsersRequest
 	if err := c.ShouldBindQuery(&req); err != nil {

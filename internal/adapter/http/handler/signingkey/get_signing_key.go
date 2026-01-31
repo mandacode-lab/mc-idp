@@ -26,6 +26,18 @@ func NewGetSigningKeyHandler(svc appsigningkey.GetSigningKeyService) *GetSigning
 	}
 }
 
+// Handle retrieves a signing key by ID
+// @Summary Get signing key
+// @Description Retrieve a signing key by its ID
+// @Tags SigningKey
+// @Accept json
+// @Produce json
+// @Param key_id path string true "Key ID"
+// @Success 200 {object} GetSigningKeyResponse "Signing key retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Signing key not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/signing-keys/{key_id} [get]
 func (h *GetSigningKeyHandler) Handle(c *gin.Context) {
 	keyIDStr := c.Param("key_id")
 	if keyIDStr == "" {

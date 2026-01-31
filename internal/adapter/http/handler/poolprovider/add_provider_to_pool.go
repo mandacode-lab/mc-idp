@@ -42,6 +42,18 @@ func NewAddProviderToPoolHandler(svc apppoolprovider.AddProviderToPoolService) *
 	}
 }
 
+// Handle adds a provider to a pool
+// @Summary Add provider to pool
+// @Description Add an authentication provider to a pool
+// @Tags PoolProvider
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Param request body AddProviderToPoolRequest true "Add provider to pool request"
+// @Success 201 {object} AddProviderToPoolResponse "Provider added to pool successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id}/providers [post]
 func (h *AddProviderToPoolHandler) Handle(c *gin.Context) {
 	var req AddProviderToPoolRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

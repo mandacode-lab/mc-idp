@@ -33,6 +33,18 @@ func NewGetUserHandler(svc appuser.GetUserService) *GetUserHandler {
 	}
 }
 
+// Handle retrieves a user by subject
+// @Summary Get user
+// @Description Retrieve a user by their subject
+// @Tags User
+// @Accept json
+// @Produce json
+// @Param subject path string true "User subject"
+// @Success 200 {object} GetUserResponse "User retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "User not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/users/{subject} [get]
 func (h *GetUserHandler) Handle(c *gin.Context) {
 	subjectStr := c.Param("subject")
 	if subjectStr == "" {
