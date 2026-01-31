@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	_ "github.com/lib/pq"
 	"go.uber.org/fx"
 
 	"github.com/mandacode-lab/mc-idp/ent"
