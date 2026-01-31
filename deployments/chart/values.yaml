@@ -97,7 +97,7 @@ config:
     source: local  # local or aws
     aws:
       region: us-east-1
-      secret_name: ""  # Overridden by ENCRYPTOR_AWS_SECRET_NAME env var
+      secretName: ""  # Overridden by ENCRYPTOR_AWS_SECRET_NAME env var
 
   jwk:
     ttl: 24h
@@ -328,12 +328,23 @@ migration:
 # Gateway API HTTPRoute (Optional)
 # ============================================
 httpRoute:
-  enabled: false
-  annotations: {}
-  parentRefs:
-    - name: gateway
-      sectionName: http
-      # namespace: default
-  hostnames:
-    - idp.mandacode.com
-  pathPrefix: "/"
+  auth:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: gateway
+        sectionName: http
+        # namespace: default
+    hostnames:
+      - idp.mandacode.com
+    pathPrefix: "/"
+  mgmt:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: gateway
+        sectionName: http
+        # namespace: default
+    hostnames:
+      - idp.mandacode.com
+    pathPrefix: "/"
