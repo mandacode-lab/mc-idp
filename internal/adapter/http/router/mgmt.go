@@ -2,7 +2,6 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-	_ "github.com/mandacode-com/mandacode-idp/docs/mgmt"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/client"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/pool"

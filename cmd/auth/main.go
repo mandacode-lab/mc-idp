@@ -1,6 +1,7 @@
 package main
 
 import (
+	_ "github.com/mandacode-com/mandacode-idp/docs/auth"
 	"go.uber.org/fx"
 )
 
