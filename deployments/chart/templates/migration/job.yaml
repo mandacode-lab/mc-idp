@@ -6,6 +6,10 @@ metadata:
   labels:
     {{- include "mc-idp.componentLabels" (dict "root" . "component" "migration") | nindent 4 }}
   annotations:
+    # Helm hook annotations for ArgoCD compatibility
+    "helm.sh/hook": post-install
+    "helm.sh/hook-weight": "-5"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
     {{- with .Values.migration.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
