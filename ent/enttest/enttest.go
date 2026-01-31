@@ -5,12 +5,12 @@ package enttest
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
+	"github.com/mandacode-lab/mc-idp/ent"
 	// required by schema hooks.
-	_ "github.com/mandacode-com/mandacode-idp/ent/runtime"
+	_ "github.com/mandacode-lab/mc-idp/ent/runtime"
 
 	"entgo.io/ent/dialect/sql/schema"
-	"github.com/mandacode-com/mandacode-idp/ent/migrate"
+	"github.com/mandacode-lab/mc-idp/ent/migrate"
 )
 
 type (

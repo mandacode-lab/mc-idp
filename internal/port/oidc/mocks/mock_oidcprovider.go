@@ -7,7 +7,7 @@ package oidcMocks
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/port/oidc"
+	"github.com/mandacode-lab/mc-idp/internal/port/oidc"
 	mock "github.com/stretchr/testify/mock"
 )
 

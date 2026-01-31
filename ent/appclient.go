@@ -10,8 +10,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/ent/appclient"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
 )
 
 // AppClient is the model entity for the AppClient schema.

@@ -2,9 +2,9 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/jwk"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/oidcauth"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/token"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/jwk"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/oidcauth"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/token"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )

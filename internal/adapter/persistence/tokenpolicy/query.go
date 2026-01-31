@@ -3,12 +3,12 @@ package tokenpolicy
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entpool "github.com/mandacode-com/mandacode-idp/ent/pool"
-	enttp "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entpool "github.com/mandacode-lab/mc-idp/ent/pool"
+	enttp "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // FindByID implements [repo.TokenPolicyRepository].

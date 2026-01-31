@@ -12,21 +12,21 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/ent/appclient"
+	"github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	"github.com/mandacode-lab/mc-idp/ent/oidcprovider"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
 
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/profile"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/ent/profile"
 
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
 
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
 
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/userprovider"
 )
 
 // ent aliases to avoid import conflicts in user's code.

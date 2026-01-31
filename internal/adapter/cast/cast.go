@@ -1,7 +1,7 @@
 package cast
 
 import (
-	castport "github.com/mandacode-com/mandacode-idp/internal/port/cast"
+	castport "github.com/mandacode-lab/mc-idp/internal/port/cast"
 	"github.com/spf13/cast"
 )
 

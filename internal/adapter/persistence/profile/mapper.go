@@ -1,9 +1,9 @@
 package profile
 
 import (
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/profile"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/domain/profile"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
 // toDomain converts an ent.Profile to a domain profile.Profile

@@ -7,8 +7,8 @@ import (
 	"encoding/pem"
 	"fmt"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	jwkport "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	jwkport "github.com/mandacode-lab/mc-idp/internal/port/jwk"
 )
 
 // jwkBuilder implements jwkport.JWKBuilder.

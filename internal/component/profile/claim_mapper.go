@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/profile"
-	"github.com/mandacode-com/mandacode-idp/internal/port/cast"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/profile"
+	"github.com/mandacode-lab/mc-idp/internal/port/cast"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 type MapClaimsInput struct {

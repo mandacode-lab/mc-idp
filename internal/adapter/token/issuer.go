@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/token"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	tokenport "github.com/mandacode-com/mandacode-idp/internal/port/token"
+	"github.com/mandacode-lab/mc-idp/internal/domain/token"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
+	tokenport "github.com/mandacode-lab/mc-idp/internal/port/token"
 )
 
 // issuer implements tokenport.TokenIssuer.

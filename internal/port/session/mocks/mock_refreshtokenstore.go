@@ -7,7 +7,7 @@ package sessionMocks
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/port/session"
+	"github.com/mandacode-lab/mc-idp/internal/port/session"
 	mock "github.com/stretchr/testify/mock"
 )
 

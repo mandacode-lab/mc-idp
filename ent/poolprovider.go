@@ -9,9 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
 )
 
 // PoolProvider is the model entity for the PoolProvider schema.

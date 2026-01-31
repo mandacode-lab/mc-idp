@@ -1,4 +1,4 @@
-module github.com/mandacode-com/mandacode-idp
+module github.com/mandacode-lab/mc-idp
 
 go 1.25.6
 

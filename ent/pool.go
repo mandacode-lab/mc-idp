@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
 )
 
 // Pool is the model entity for the Pool schema.

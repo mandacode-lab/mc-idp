@@ -5,18 +5,18 @@ package ent
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/claimdefinition"
-	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	"github.com/mandacode-com/mandacode-idp/ent/profile"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
-	"github.com/mandacode-com/mandacode-idp/ent/schema"
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/ent/userprovider"
+	"github.com/mandacode-lab/mc-idp/ent/appclient"
+	"github.com/mandacode-lab/mc-idp/ent/claimdefinition"
+	"github.com/mandacode-lab/mc-idp/ent/oidcprovider"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	"github.com/mandacode-lab/mc-idp/ent/profile"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/schema"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/userprovider"
 )
 
 // The init function reads all schema descriptors with runtime code

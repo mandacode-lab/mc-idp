@@ -7,8 +7,8 @@ import (
 	"fmt"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // algorithmToSigningMethod converts a signing key algorithm to a JWT signing method.

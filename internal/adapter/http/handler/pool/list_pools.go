@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	apppool "github.com/mandacode-com/mandacode-idp/internal/application/pool"
+	apppool "github.com/mandacode-lab/mc-idp/internal/application/pool"
 )
 
 type ListPoolsRequest struct {

@@ -4,7 +4,7 @@ import (
 	"crypto/rand"
 
 	"github.com/google/uuid"
-	randport "github.com/mandacode-com/mandacode-idp/internal/port/rand"
+	randport "github.com/mandacode-lab/mc-idp/internal/port/rand"
 	"github.com/oklog/ulid/v2"
 )
 

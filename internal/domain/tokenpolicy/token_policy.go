@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 type TokenPolicy struct {

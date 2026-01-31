@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appsigningkey "github.com/mandacode-com/mandacode-idp/internal/application/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	appsigningkey "github.com/mandacode-lab/mc-idp/internal/application/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 type CreateSigningKeyRequest struct {

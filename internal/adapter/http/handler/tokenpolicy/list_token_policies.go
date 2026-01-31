@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	apptokenpolicy "github.com/mandacode-com/mandacode-idp/internal/application/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
+	apptokenpolicy "github.com/mandacode-lab/mc-idp/internal/application/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
 )
 
 type ListTokenPoliciesRequest struct {

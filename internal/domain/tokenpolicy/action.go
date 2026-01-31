@@ -3,7 +3,7 @@ package tokenpolicy
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 )
 
 // SetName updates the policy name.

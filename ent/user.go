@@ -9,9 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/ent/profile"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/ent/profile"
+	"github.com/mandacode-lab/mc-idp/ent/user"
 )
 
 // User is the model entity for the User schema.

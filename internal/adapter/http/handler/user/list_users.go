@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appuser "github.com/mandacode-com/mandacode-idp/internal/application/user"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	appuser "github.com/mandacode-lab/mc-idp/internal/application/user"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 )
 
 type ListUsersRequest struct {

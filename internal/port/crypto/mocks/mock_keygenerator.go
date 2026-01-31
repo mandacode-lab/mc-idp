@@ -5,8 +5,8 @@
 package cryptoMocks
 
 import (
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/port/crypto"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/port/crypto"
 	mock "github.com/stretchr/testify/mock"
 )
 

@@ -9,8 +9,8 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/oidcprovider"
-	entprovider "github.com/mandacode-com/mandacode-idp/ent/provider"
+	"github.com/mandacode-lab/mc-idp/ent/oidcprovider"
+	entprovider "github.com/mandacode-lab/mc-idp/ent/provider"
 )
 
 // OIDCProviderCreate is the builder for creating a OIDCProvider entity.

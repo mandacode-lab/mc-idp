@@ -3,7 +3,7 @@ package client
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 )
 
 func (c *Client) UpdateName(name ClientName) {

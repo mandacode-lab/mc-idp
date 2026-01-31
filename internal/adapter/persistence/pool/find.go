@@ -3,9 +3,9 @@ package pool
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entpool "github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entpool "github.com/mandacode-lab/mc-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 )
 
 // FindByID implements [repo.PoolRepository].

@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appuser "github.com/mandacode-com/mandacode-idp/internal/application/user"
-	userdomain "github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	appuser "github.com/mandacode-lab/mc-idp/internal/application/user"
+	userdomain "github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
 type GetUserResponse struct {

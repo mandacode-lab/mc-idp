@@ -10,11 +10,11 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/appclient"
-	"github.com/mandacode-com/mandacode-idp/ent/pool"
-	entpoolprovider "github.com/mandacode-com/mandacode-idp/ent/poolprovider"
-	enttokenpolicy "github.com/mandacode-com/mandacode-idp/ent/tokenpolicy"
-	"github.com/mandacode-com/mandacode-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/ent/appclient"
+	"github.com/mandacode-lab/mc-idp/ent/pool"
+	entpoolprovider "github.com/mandacode-lab/mc-idp/ent/poolprovider"
+	enttokenpolicy "github.com/mandacode-lab/mc-idp/ent/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/ent/user"
 )
 
 // PoolCreate is the builder for creating a Pool entity.

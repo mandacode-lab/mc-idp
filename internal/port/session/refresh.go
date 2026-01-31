@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
 // RefreshSessionData represents a refresh token session.

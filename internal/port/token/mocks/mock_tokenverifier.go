@@ -7,8 +7,8 @@ package tokenMocks
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/token"
-	token0 "github.com/mandacode-com/mandacode-idp/internal/port/token"
+	"github.com/mandacode-lab/mc-idp/internal/domain/token"
+	token0 "github.com/mandacode-lab/mc-idp/internal/port/token"
 	mock "github.com/stretchr/testify/mock"
 )
 

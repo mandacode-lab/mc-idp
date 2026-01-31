@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	apptoken "github.com/mandacode-com/mandacode-idp/internal/application/token"
+	apptoken "github.com/mandacode-lab/mc-idp/internal/application/token"
 )
 
 type RefreshTokenRequest struct {

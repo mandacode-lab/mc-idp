@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
-	appoidcauth "github.com/mandacode-com/mandacode-idp/internal/application/oidcauth"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
+	appoidcauth "github.com/mandacode-lab/mc-idp/internal/application/oidcauth"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
 )
 
 type CompleteOIDCAuthRequest struct {

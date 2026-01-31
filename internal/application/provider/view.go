@@ -3,7 +3,7 @@ package provider
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 type ProviderView struct {

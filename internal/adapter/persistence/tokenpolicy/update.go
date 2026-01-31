@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Update implements [repo.TokenPolicyRepository].

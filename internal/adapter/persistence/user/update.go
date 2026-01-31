@@ -3,12 +3,12 @@ package user
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entuserprovider "github.com/mandacode-com/mandacode-idp/ent/userprovider"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entuserprovider "github.com/mandacode-lab/mc-idp/ent/userprovider"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Update implements [repo.UserRepository].

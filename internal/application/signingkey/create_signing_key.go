@@ -5,12 +5,12 @@ import (
 	"time"
 
 	"github.com/go-mandacode/merr"
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/port/crypto"
-	"github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
-	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/port/crypto"
+	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
+	"github.com/mandacode-lab/mc-idp/internal/port/rand"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 type CreateSigningKeyCmd struct {

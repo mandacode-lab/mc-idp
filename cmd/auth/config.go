@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/mandacode-com/mandacode-idp/internal/config"
+	"github.com/mandacode-lab/mc-idp/internal/config"
 )
 
 // Config represents the application configuration

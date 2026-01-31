@@ -3,10 +3,10 @@ package oidcauth
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/component/auth"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/component/auth"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
 type InitOIDCAuthCmd struct {

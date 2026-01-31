@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/config"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	infraredis "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
-	sessionport "github.com/mandacode-com/mandacode-idp/internal/port/session"
+	"github.com/mandacode-lab/mc-idp/internal/config"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
+	infraredis "github.com/mandacode-lab/mc-idp/internal/infra/redis"
+	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
 	"github.com/redis/go-redis/v9"
 )
 

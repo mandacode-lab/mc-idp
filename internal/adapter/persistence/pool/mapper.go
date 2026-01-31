@@ -1,8 +1,8 @@
 package pool
 
 import (
-	"github.com/mandacode-com/mandacode-idp/ent"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 )
 
 func toDomain(p *ent.Pool) *pool.Pool {

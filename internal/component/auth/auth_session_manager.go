@@ -3,11 +3,11 @@ package auth
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/provider"
-	"github.com/mandacode-com/mandacode-idp/internal/port/rand"
-	"github.com/mandacode-com/mandacode-idp/internal/port/session"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/port/rand"
+	"github.com/mandacode-lab/mc-idp/internal/port/session"
 )
 
 type AuthSessionManagerComponent struct {

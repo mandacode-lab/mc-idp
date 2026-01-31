@@ -8,9 +8,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 
-	entsigningkey "github.com/mandacode-com/mandacode-idp/ent/signingkey"
+	entsigningkey "github.com/mandacode-lab/mc-idp/ent/signingkey"
 )
 
 // SigningKeyDelete is the builder for deleting a SigningKey entity.

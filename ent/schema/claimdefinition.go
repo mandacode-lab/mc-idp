@@ -6,7 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/poolprovider"
+	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
 )
 
 // ClaimDefinition holds the schema definition for the ClaimDefinition entity.

@@ -1,6 +1,6 @@
 package jwk
 
-import "github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
+import "github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 
 type JWK struct {
 	Kty string // Key type (e.g., "RSA", "EC", "oct")

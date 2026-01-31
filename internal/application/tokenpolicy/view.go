@@ -3,7 +3,7 @@ package tokenpolicy
 import (
 	"time"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
 )
 
 type TokenPolicyView struct {

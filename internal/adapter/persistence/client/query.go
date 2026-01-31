@@ -3,11 +3,11 @@ package client
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entclient "github.com/mandacode-com/mandacode-idp/ent/appclient"
-	entpool "github.com/mandacode-com/mandacode-idp/ent/pool"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/client"
-	"github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entclient "github.com/mandacode-lab/mc-idp/ent/appclient"
+	entpool "github.com/mandacode-lab/mc-idp/ent/pool"
+	"github.com/mandacode-lab/mc-idp/internal/domain/client"
+	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // FindByID implements [repo.ClientRepository].

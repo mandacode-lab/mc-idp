@@ -3,10 +3,10 @@ package token
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/internal/domain"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/signingkey"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/token"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/tokenpolicy"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
+	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
+	"github.com/mandacode-lab/mc-idp/internal/domain/token"
+	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
 )
 
 // Key types for token operations

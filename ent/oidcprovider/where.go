@@ -5,7 +5,7 @@ package oidcprovider
 import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/mandacode-com/mandacode-idp/ent/predicate"
+	"github.com/mandacode-lab/mc-idp/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.

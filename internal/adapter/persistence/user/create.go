@@ -3,11 +3,11 @@ package user
 import (
 	"context"
 
-	"github.com/mandacode-com/mandacode-idp/ent"
-	entuser "github.com/mandacode-com/mandacode-idp/ent/user"
-	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
-	"github.com/mandacode-com/mandacode-idp/internal/domain/user"
-	repo "github.com/mandacode-com/mandacode-idp/internal/port/repo"
+	"github.com/mandacode-lab/mc-idp/ent"
+	entuser "github.com/mandacode-lab/mc-idp/ent/user"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
+	"github.com/mandacode-lab/mc-idp/internal/domain/user"
+	repo "github.com/mandacode-lab/mc-idp/internal/port/repo"
 )
 
 // Create implements [repo.UserRepository].
