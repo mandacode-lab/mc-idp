@@ -128,7 +128,12 @@ definitions:
         type: string
     type: object
 info:
-  contact: {}
+  contact:
+    email: sauce@mandacode.com
+    name: API Support
+  description: Authentication API for MandaCode IDP
+  title: MandaCode IDP Auth API
+  version: "1.0"
 paths:
   /v1/jwks/{pool_id}:
     get:

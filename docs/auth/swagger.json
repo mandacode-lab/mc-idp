@@ -1,7 +1,13 @@
 {
     "swagger": "2.0",
     "info": {
-        "contact": {}
+        "description": "Authentication API for MandaCode IDP",
+        "title": "MandaCode IDP Auth API",
+        "contact": {
+            "name": "API Support",
+            "email": "sauce@mandacode.com"
+        },
+        "version": "1.0"
     },
     "paths": {
         "/v1/jwks/{pool_id}": {

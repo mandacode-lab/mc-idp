@@ -4,6 +4,12 @@ import (
 	"go.uber.org/fx"
 )
 
+// @title			MandaCode IDP Auth API
+// @version		1.0
+// @description	Authentication API for MandaCode IDP
+// @contact.name	API Support
+// @contact.email	sauce@mandacode.com
+
 func main() {
 	app := fx.New(
 		// Dependency providers

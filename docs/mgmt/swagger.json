@@ -1,7 +1,13 @@
 {
     "swagger": "2.0",
     "info": {
-        "contact": {}
+        "description": "Management API for MandaCode IDP",
+        "title": "MandaCode IDP Management API",
+        "contact": {
+            "name": "API Support",
+            "email": "support@mandacode.com"
+        },
+        "version": "1.0"
     },
     "paths": {}
 }

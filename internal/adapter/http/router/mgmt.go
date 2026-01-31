@@ -2,6 +2,7 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	_ "github.com/mandacode-com/mandacode-idp/docs/mgmt"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/client"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/oidc"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/pool"
@@ -10,6 +11,8 @@ import (
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/signingkey"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/tokenpolicy"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/user"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 type MgmtRouterConfig struct {
@@ -67,6 +70,9 @@ type MgmtRouterConfig struct {
 }
 
 func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
+	// Swagger documentation
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
 	v1Group := r.Group("/v1")
 	{
 		// Pool routes

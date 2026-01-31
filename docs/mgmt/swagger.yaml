@@ -1,4 +1,9 @@
 info:
-  contact: {}
+  contact:
+    email: support@mandacode.com
+    name: API Support
+  description: Management API for MandaCode IDP
+  title: MandaCode IDP Management API
+  version: "1.0"
 paths: {}
 swagger: "2.0"

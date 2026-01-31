@@ -2,9 +2,12 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	_ "github.com/mandacode-com/mandacode-idp/docs/auth"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/jwk"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/oidcauth"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/token"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 type AuthRouterConfig struct {
@@ -20,6 +23,9 @@ type AuthRouterConfig struct {
 }
 
 func SetupAuthRouter(r *gin.Engine, config *AuthRouterConfig) {
+	// Swagger documentation
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
 	v1Group := r.Group("/v1")
 	{
 		// Token routes
