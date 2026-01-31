@@ -56,44 +56,31 @@ spec:
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.dbSecretName" . }}
-              key: {{ include "mc-idp.dbSecretKey" . }}
+              key: {{ .Values.secrets.db.secretKey | default "password" }}
 
-        {{- if eq .Values.config.encryptor.source "local" }}
         - name: ENCRYPTOR_LOCAL_KEY
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.encryptorSecretName" . }}
-              key: {{ include "mc-idp.encryptorLocalKeySecretKey" . }}
-        {{- else if eq .Values.config.encryptor.source "aws" }}
-        - name: ENCRYPTOR_AWS_REGION
-          valueFrom:
-            secretKeyRef:
-              name: {{ include "mc-idp.encryptorSecretName" . }}
-              key: {{ include "mc-idp.encryptorAWSRegionSecretKey" . }}
-        - name: ENCRYPTOR_AWS_SECRET_NAME
-          valueFrom:
-            secretKeyRef:
-              name: {{ include "mc-idp.encryptorSecretName" . }}
-              key: {{ include "mc-idp.encryptorAWSSecretNameSecretKey" . }}
-        {{- end }}
+              key: {{ .Values.secrets.encryptor.secretKey | default "key" }}
 
         - name: JWK_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.jwkRedisSecretName" . }}
-              key: {{ include "mc-idp.jwkRedisSecretKey" . }}
+              key: {{ .Values.secrets.jwk.secretKey | default "password" }}
 
         - name: REFRESH_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.refreshSessionRedisSecretName" . }}
-              key: {{ include "mc-idp.refreshSessionRedisSecretKey" . }}
+              key: {{ .Values.secrets.refresh_session.store.redis.secretKey | default "password" }}
 
         - name: TX_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.txSessionRedisSecretName" . }}
-              key: {{ include "mc-idp.txSessionRedisSecretKey" . }}
+              key: {{ .Values.secrets.tx_session.store.redis.secretKey | default "password" }}
 
         {{- with .Values.auth.env }}
         {{- toYaml . | nindent 8 }}

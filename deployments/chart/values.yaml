@@ -95,11 +95,9 @@ config:
 
   encryptor:
     source: local  # local or aws
-    local:
-      key: ""  # Overridden by ENCRYPTOR_LOCAL_KEY env var
     aws:
       region: us-east-1
-      secret_name: ""  # Overridden by ENCRYPTOR_AWS_SECRET_NAME env var
+      secretName: ""  # Overridden by ENCRYPTOR_AWS_SECRET_NAME env var
 
   jwk:
     ttl: 24h
@@ -107,7 +105,6 @@ config:
       redis:
         host: localhost
         port: 6379
-        password: ""  # Overridden by JWK_STORE_REDIS_PASSWORD env var
         db: 0
 
   refresh_session:
@@ -116,7 +113,6 @@ config:
       redis:
         host: localhost
         port: 6379
-        password: ""  # Overridden by REFRESH_SESSION_STORE_REDIS_PASSWORD env var
         db: 1
 
   tx_session:
@@ -125,7 +121,6 @@ config:
       redis:
         host: localhost
         port: 6379
-        password: ""  # Overridden by TX_SESSION_STORE_REDIS_PASSWORD env var
         db: 2
 
 # ============================================
@@ -142,14 +137,8 @@ secrets:
   encryptor:
     local:
       key: "change-me-32-byte-hex-key-0123456789abcdef"  # Set directly in values (must be 32 bytes hex-encoded)
-    aws:
-      region: "us-east-1"
-      secret_name: "change-me-secret-name"
     existingSecret: ""  # Use existing secret
-    secretKeys:
-      local_key: key
-      aws_region: region
-      aws_secret_name: secret_name
+    secretKey: key
 
   # JWK Redis Secret
   jwk:
@@ -159,15 +148,19 @@ secrets:
 
   # Refresh Session Redis Secret
   refresh_session:
-    password: "change-me"
-    existingSecret: ""
-    secretKey: password
+    store:
+      redis:
+        password: "change-me"
+        existingSecret: ""
+        secretKey: password
 
   # TX Session Redis Secret
   tx_session:
-    password: "change-me"
-    existingSecret: ""
-    secretKey: password
+    store:
+      redis:
+        password: "change-me"
+        existingSecret: ""
+        secretKey: password
 
 # ============================================
 # Auth Server Configuration
@@ -335,12 +328,23 @@ migration:
 # Gateway API HTTPRoute (Optional)
 # ============================================
 httpRoute:
-  enabled: false
-  annotations: {}
-  parentRefs:
-    - name: gateway
-      sectionName: http
-      # namespace: default
-  hostnames:
-    - idp.mandacode.com
-  pathPrefix: "/"
+  auth:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: gateway
+        sectionName: http
+        # namespace: default
+    hostnames:
+      - idp.mandacode.com
+    pathPrefix: "/"
+  mgmt:
+    enabled: false
+    annotations: {}
+    parentRefs:
+      - name: gateway
+        sectionName: http
+        # namespace: default
+    hostnames:
+      - idp.mandacode.com
+    pathPrefix: "/"

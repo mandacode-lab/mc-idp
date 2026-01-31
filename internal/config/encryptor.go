@@ -13,8 +13,8 @@ const (
 // Encryptor represents encryption configuration
 type Encryptor struct {
 	Source EncryptorSource `mapstructure:"source" validate:"required,oneof=local aws"`
-	Local  LocalEncryptor  `mapstructure:"local" validate:"required_if=Source local"`
-	AWS    AWSEncryptor    `mapstructure:"aws" validate:"required_if=Source aws"`
+	Local  *LocalEncryptor `mapstructure:"local" validate:"required_if=Source local"`
+	AWS    *AWSEncryptor   `mapstructure:"aws" validate:"required_if=Source aws"`
 }
 
 type LocalEncryptor struct {

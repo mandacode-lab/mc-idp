@@ -101,13 +101,6 @@ Returns either existingSecret or generated secret name
 {{- end }}
 
 {{/*
-Secret Key Helpers - Database
-*/}}
-{{- define "mc-idp.dbSecretKey" -}}
-{{- .Values.secrets.db.secretKey | default "password" }}
-{{- end }}
-
-{{/*
 Secret Name Helpers - Encryptor
 Returns either existingSecret or generated secret name
 */}}
@@ -117,27 +110,6 @@ Returns either existingSecret or generated secret name
 {{- else }}
 {{- printf "%s-encryptor" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
-{{- end }}
-
-{{/*
-Encryptor Local Key Secret Key
-*/}}
-{{- define "mc-idp.encryptorLocalKeySecretKey" -}}
-{{- .Values.secrets.encryptor.secretKeys.local_key | default "key" }}
-{{- end }}
-
-{{/*
-Encryptor AWS Region Secret Key
-*/}}
-{{- define "mc-idp.encryptorAWSRegionSecretKey" -}}
-{{- .Values.secrets.encryptor.secretKeys.aws_region | default "region" }}
-{{- end }}
-
-{{/*
-Encryptor AWS Secret Name Secret Key
-*/}}
-{{- define "mc-idp.encryptorAWSSecretNameSecretKey" -}}
-{{- .Values.secrets.encryptor.secretKeys.aws_secret_name | default "secret_name" }}
 {{- end }}
 
 {{/*
@@ -153,13 +125,6 @@ Returns either existingSecret or generated secret name
 {{- end }}
 
 {{/*
-JWK Redis Password Secret Key
-*/}}
-{{- define "mc-idp.jwkRedisSecretKey" -}}
-{{- .Values.secrets.jwk.secretKey | default "password" }}
-{{- end }}
-
-{{/*
 Secret Name Helpers - Refresh Session Redis
 Returns either existingSecret or generated secret name
 */}}
@@ -172,13 +137,6 @@ Returns either existingSecret or generated secret name
 {{- end }}
 
 {{/*
-Refresh Session Redis Password Secret Key
-*/}}
-{{- define "mc-idp.refreshSessionRedisSecretKey" -}}
-{{- .Values.secrets.refresh_session.secretKey | default "password" }}
-{{- end }}
-
-{{/*
 Secret Name Helpers - TX Session Redis
 Returns either existingSecret or generated secret name
 */}}
@@ -188,11 +146,4 @@ Returns either existingSecret or generated secret name
 {{- else }}
 {{- printf "%s-tx-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
-{{- end }}
-
-{{/*
-TX Session Redis Password Secret Key
-*/}}
-{{- define "mc-idp.txSessionRedisSecretKey" -}}
-{{- .Values.secrets.tx_session.secretKey | default "password" }}
 {{- end }}

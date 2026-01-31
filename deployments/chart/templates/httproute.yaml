@@ -1,0 +1,73 @@
+{{- if .Values.httpRoute.auth.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "mc-idp.fullname" . }}
+  labels:
+    {{- include "mc-idp.labels" . | nindent 4 }}
+  annotations:
+    {{- with .Values.httpRoute.auth.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  parentRefs:
+  {{- range .Values.httpRoute.auth.parentRefs }}
+  - name: {{ .name }}
+    {{- if .sectionName }}
+    sectionName: {{ .sectionName }}
+    {{- end }}
+    {{- if .namespace }}
+    namespace: {{ .namespace }}
+    {{- end }}
+  {{- end }}
+  hostnames:
+  {{- range .Values.httpRoute.auth.hostnames }}
+  - {{ . | quote }}
+  {{- end }}
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: {{ .Values.httpRoute.auth.pathPrefix | quote }}
+    backendRefs:
+    - name: {{ include "mc-idp.fullname" . }}-auth
+      port: {{ .Values.auth.service.port }}
+      kind: Service
+{{- end }}
+---
+{{- if .Values.httpRoute.mgmt.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "mc-idp.fullname" . }}-mgmt
+  labels:
+    {{- include "mc-idp.labels" . | nindent 4 }}
+  annotations:
+    {{- with .Values.httpRoute.mgmt.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  parentRefs:
+  {{- range .Values.httpRoute.mgmt.parentRefs }}
+  - name: {{ .name }}
+    {{- if .sectionName }}
+    sectionName: {{ .sectionName }}
+    {{- end }}
+    {{- if .namespace }}
+    namespace: {{ .namespace }}
+    {{- end }}
+  {{- end }}
+  hostnames:
+  {{- range .Values.httpRoute.mgmt.hostnames }}
+  - {{ . | quote }}
+  {{- end }}
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: {{ .Values.httpRoute.mgmt.pathPrefix | quote }}
+    backendRefs:
+    - name: {{ include "mc-idp.fullname" . }}-mgmt
+      port: {{ .Values.mgmt.service.port }}
+      kind: Service
+{{- end }}
