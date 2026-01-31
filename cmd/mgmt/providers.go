@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"time"
 
 	_ "github.com/lib/pq"
 	"go.uber.org/fx"
@@ -46,7 +47,6 @@ import (
 	appcomponenttoken "github.com/mandacode-lab/mc-idp/internal/component/token"
 	appcomponentuser "github.com/mandacode-lab/mc-idp/internal/component/user"
 	appconfig "github.com/mandacode-lab/mc-idp/internal/config"
-	redisinfra "github.com/mandacode-lab/mc-idp/internal/infra/redis"
 	portcrypto "github.com/mandacode-lab/mc-idp/internal/port/crypto"
 	portencrypt "github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 	portjwk "github.com/mandacode-lab/mc-idp/internal/port/jwk"
@@ -54,6 +54,7 @@ import (
 	portoidc "github.com/mandacode-lab/mc-idp/internal/port/oidc"
 	portrand "github.com/mandacode-lab/mc-idp/internal/port/rand"
 	porttoken "github.com/mandacode-lab/mc-idp/internal/port/token"
+	"github.com/redis/go-redis/v9"
 )
 
 // Providers lists all dependency providers for fx
@@ -203,8 +204,21 @@ func NewLogger(cfg *Config) portlogger.Logger {
 }
 
 // NewRedisClient creates a new Redis client
-func NewRedisClient(cfg *Config) *redisinfra.Client {
-	return redisinfra.NewClient(cfg.TxSession.Store.Redis)
+func NewRedisClient(cfg *Config) (*redis.Client, error) {
+	rdb := redis.NewClient(&redis.Options{
+		Addr:     cfg.TxSession.Store.Redis.Address(),
+		Password: cfg.TxSession.Store.Redis.Password,
+		DB:       cfg.TxSession.Store.Redis.DB,
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := rdb.Ping(ctx).Err(); err != nil {
+		return nil, fmt.Errorf("failed to ping redis: %w", err)
+	}
+
+	return rdb, nil
 }
 
 // NewEntClient creates a new Ent client
@@ -268,7 +282,7 @@ func NewJWKParser() portjwk.JWKParser {
 }
 
 // NewJWKSetStore creates a new JWK set store
-func NewJWKSetStore(client *redisinfra.Client, cfg *Config) portjwk.JWKSetStore {
+func NewJWKSetStore(client *redis.Client, cfg *Config) portjwk.JWKSetStore {
 	return jwk.NewRedisJWKSetStore(client, cfg.JWK)
 }
 

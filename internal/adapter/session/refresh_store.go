@@ -10,7 +10,7 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/client"
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/user"
-	infraredis "github.com/mandacode-lab/mc-idp/internal/infra/redis"
+
 	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
 	"github.com/redis/go-redis/v9"
 )
@@ -22,9 +22,9 @@ type refreshTokenStore struct {
 }
 
 // NewRefreshTokenStore creates a new Redis refresh token store.
-func NewRefreshTokenStore(client *infraredis.Client, cfg config.Session) sessionport.RefreshTokenStore {
+func NewRefreshTokenStore(client *redis.Client, cfg config.Session) sessionport.RefreshTokenStore {
 	return &refreshTokenStore{
-		client: client.Client,
+		client: client,
 		ttl:    cfg.TTL,
 	}
 }
