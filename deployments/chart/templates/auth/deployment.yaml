@@ -58,11 +58,13 @@ spec:
               name: {{ include "mc-idp.dbSecretName" . }}
               key: {{ .Values.secrets.db.secretKey | default "password" }}
 
+        {{- if eq .Values.config.encryptor.source "local" }}
         - name: ENCRYPTOR_LOCAL_KEY
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.encryptorSecretName" . }}
               key: {{ .Values.secrets.encryptor.secretKey | default "key" }}
+        {{- end }}
 
         - name: JWK_STORE_REDIS_PASSWORD
           valueFrom:
