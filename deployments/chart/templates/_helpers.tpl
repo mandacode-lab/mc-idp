@@ -89,8 +89,7 @@ Usage: {{ include "mc-idp.image" (dict "image" .Values.auth.image "chart" .Chart
 {{- end }}
 
 {{/*
-Secret Name Helpers - Database
-Returns either existingSecret or generated secret name
+Secret Helpers - Database
 */}}
 {{- define "mc-idp.dbSecretName" -}}
 {{- if .Values.secrets.db.existingSecret }}
@@ -100,9 +99,12 @@ Returns either existingSecret or generated secret name
 {{- end }}
 {{- end }}
 
+{{- define "mc-idp.dbSecretKey" -}}
+{{- .Values.secrets.db.secretKey | default "password" }}
+{{- end }}
+
 {{/*
-Secret Name Helpers - Encryptor
-Returns either existingSecret or generated secret name
+Secret Helpers - Encryptor
 */}}
 {{- define "mc-idp.encryptorSecretName" -}}
 {{- if .Values.secrets.encryptor.existingSecret }}
@@ -112,9 +114,12 @@ Returns either existingSecret or generated secret name
 {{- end }}
 {{- end }}
 
+{{- define "mc-idp.encryptorSecretKey" -}}
+{{- .Values.secrets.encryptor.secretKey | default "key" }}
+{{- end }}
+
 {{/*
-Secret Name Helpers - JWK Redis
-Returns either existingSecret or generated secret name
+Secret Helpers - JWK Redis
 */}}
 {{- define "mc-idp.jwkRedisSecretName" -}}
 {{- if .Values.secrets.jwk.existingSecret }}
@@ -124,26 +129,36 @@ Returns either existingSecret or generated secret name
 {{- end }}
 {{- end }}
 
+{{- define "mc-idp.jwkRedisSecretKey" -}}
+{{- .Values.secrets.jwk.secretKey | default "password" }}
+{{- end }}
+
 {{/*
-Secret Name Helpers - Refresh Session Redis
-Returns either existingSecret or generated secret name
+Secret Helpers - Refresh Session Redis
 */}}
 {{- define "mc-idp.refreshSessionRedisSecretName" -}}
-{{- if .Values.secrets.refresh_session.existingSecret }}
-{{- .Values.secrets.refresh_session.existingSecret }}
+{{- if .Values.secrets.refresh_session.store.redis.existingSecret }}
+{{- .Values.secrets.refresh_session.store.redis.existingSecret }}
 {{- else }}
 {{- printf "%s-refresh-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
+{{- define "mc-idp.refreshSessionRedisSecretKey" -}}
+{{- .Values.secrets.refresh_session.store.redis.secretKey | default "password" }}
+{{- end }}
+
 {{/*
-Secret Name Helpers - TX Session Redis
-Returns either existingSecret or generated secret name
+Secret Helpers - TX Session Redis
 */}}
 {{- define "mc-idp.txSessionRedisSecretName" -}}
-{{- if .Values.secrets.tx_session.existingSecret }}
-{{- .Values.secrets.tx_session.existingSecret }}
+{{- if .Values.secrets.tx_session.store.redis.existingSecret }}
+{{- .Values.secrets.tx_session.store.redis.existingSecret }}
 {{- else }}
 {{- printf "%s-tx-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
+{{- end }}
+
+{{- define "mc-idp.txSessionRedisSecretKey" -}}
+{{- .Values.secrets.tx_session.store.redis.secretKey | default "password" }}
 {{- end }}

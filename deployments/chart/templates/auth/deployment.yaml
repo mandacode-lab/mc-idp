@@ -56,33 +56,33 @@ spec:
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.dbSecretName" . }}
-              key: {{ .Values.secrets.db.secretKey | default "password" }}
+              key: {{ include "mc-idp.dbSecretKey" . }}
 
         {{- if eq .Values.config.encryptor.source "local" }}
         - name: ENCRYPTOR_LOCAL_KEY
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.encryptorSecretName" . }}
-              key: {{ .Values.secrets.encryptor.secretKey | default "key" }}
+              key: {{ include "mc-idp.encryptorSecretKey" . }}
         {{- end }}
 
         - name: JWK_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.jwkRedisSecretName" . }}
-              key: {{ .Values.secrets.jwk.secretKey | default "password" }}
+              key: {{ include "mc-idp.jwkRedisSecretKey" . }}
 
         - name: REFRESH_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.refreshSessionRedisSecretName" . }}
-              key: {{ .Values.secrets.refresh_session.store.redis.secretKey | default "password" }}
+              key: {{ include "mc-idp.refreshSessionRedisSecretKey" . }}
 
         - name: TX_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.txSessionRedisSecretName" . }}
-              key: {{ .Values.secrets.tx_session.store.redis.secretKey | default "password" }}
+              key: {{ include "mc-idp.txSessionRedisSecretKey" . }}
 
         {{- with .Values.auth.env }}
         {{- toYaml . | nindent 8 }}
