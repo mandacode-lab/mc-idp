@@ -12,6 +12,7 @@ type Config struct {
 	DB             config.DB
 	Encryptor      config.Encryptor
 	RefreshSession config.Session
+	TxSession      config.Session
 	JWK            config.JWK
 }
 
@@ -29,6 +30,7 @@ func LoadConfig() (*Config, error) {
 		DB:             rawCfg.DB,
 		Encryptor:      rawCfg.Encryptor,
 		RefreshSession: rawCfg.RefreshSession,
+		TxSession:      rawCfg.TxSession,
 		JWK:            rawCfg.JWK,
 	}, nil
 }
