@@ -28,6 +28,17 @@ func NewCreateSigningKeyHandler(svc appsigningkey.CreateSigningKeyService) *Crea
 	}
 }
 
+// Handle creates a new signing key
+// @Summary Create signing key
+// @Description Create a new signing key with the specified algorithm
+// @Tags SigningKey
+// @Accept json
+// @Produce json
+// @Param request body CreateSigningKeyRequest true "Create signing key request"
+// @Success 201 {object} CreateSigningKeyResponse "Signing key created successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/signing-keys [post]
 func (h *CreateSigningKeyHandler) Handle(c *gin.Context) {
 	var req CreateSigningKeyRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

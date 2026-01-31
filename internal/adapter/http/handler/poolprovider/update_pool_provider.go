@@ -33,6 +33,20 @@ func NewUpdatePoolProviderHandler(svc apppoolprovider.UpdatePoolProviderService)
 	}
 }
 
+// Handle updates a pool provider configuration
+// @Summary Update pool provider
+// @Description Update the configuration of a provider in a pool
+// @Tags PoolProvider
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Param provider_id path string true "Provider ID"
+// @Param request body UpdatePoolProviderRequest true "Update pool provider request"
+// @Success 200 {object} UpdatePoolProviderResponse "Pool provider updated successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Pool provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id}/providers/{provider_id} [put]
 func (h *UpdatePoolProviderHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

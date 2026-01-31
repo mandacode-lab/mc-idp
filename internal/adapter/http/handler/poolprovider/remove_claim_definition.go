@@ -30,6 +30,20 @@ func NewRemoveClaimDefinitionHandler(svc apppoolprovider.RemoveClaimDefinitionSe
 	}
 }
 
+// Handle removes a claim definition from a pool provider
+// @Summary Remove claim definition
+// @Description Remove a claim definition from a pool provider
+// @Tags PoolProvider
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Param provider_id path string true "Provider ID"
+// @Param claim_key path string true "Claim Key"
+// @Success 200 {object} RemoveClaimDefinitionResponse "Claim definition removed successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Claim definition not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id}/providers/{provider_id}/claims/{claim_key} [delete]
 func (h *RemoveClaimDefinitionHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

@@ -35,6 +35,17 @@ func NewCreatePoolHandler(svc apppool.CreatePoolService) *CreatePoolHandler {
 	}
 }
 
+// Handle creates a new pool
+// @Summary Create pool
+// @Description Create a new pool with the specified configuration
+// @Tags Pool
+// @Accept json
+// @Produce json
+// @Param request body CreatePoolRequest true "Create pool request"
+// @Success 201 {object} CreatePoolResponse "Pool created successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools [post]
 func (h *CreatePoolHandler) Handle(c *gin.Context) {
 	var req CreatePoolRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

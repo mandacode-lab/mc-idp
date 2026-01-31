@@ -23,6 +23,18 @@ func NewDeletePoolHandler(svc apppool.DeletePoolService) *DeletePoolHandler {
 	}
 }
 
+// Handle deletes a pool
+// @Summary Delete pool
+// @Description Delete a pool by its ID
+// @Tags Pool
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Success 200 {object} DeletePoolResponse "Pool deleted successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Pool not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id} [delete]
 func (h *DeletePoolHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

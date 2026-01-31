@@ -33,6 +33,18 @@ func NewInitOIDCAuthHandler(svc appoidcauth.InitOIDCAuthService) *InitOIDCAuthHa
 	}
 }
 
+// Handle initiates the OIDC authentication flow
+// @Summary Initiate OIDC authentication
+// @Description Initiate the OIDC authentication flow with the specified provider
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body InitOIDCAuthRequest true "Initiate OIDC auth request"
+// @Success 200 {object} InitOIDCAuthResponse "OIDC authentication initiated successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 401 {object} merrmid.ErrorResponse "Unauthorized"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/oidc/init [post]
 func (h *InitOIDCAuthHandler) Handle(c *gin.Context) {
 	var req InitOIDCAuthRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

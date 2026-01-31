@@ -29,6 +29,18 @@ func NewGetProviderHandler(svc appprovider.GetProviderService) *GetProviderHandl
 	}
 }
 
+// Handle retrieves a provider by ID
+// @Summary Get provider
+// @Description Retrieve a provider by its ID
+// @Tags Provider
+// @Accept json
+// @Produce json
+// @Param provider_id path string true "Provider ID"
+// @Success 200 {object} GetProviderResponse "Provider retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "Provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/providers/{provider_id} [get]
 func (h *GetProviderHandler) Handle(c *gin.Context) {
 	providerIDStr := c.Param("provider_id")
 	if providerIDStr == "" {

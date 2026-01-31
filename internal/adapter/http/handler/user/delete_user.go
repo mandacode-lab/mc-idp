@@ -23,6 +23,18 @@ func NewDeleteUserHandler(svc appuser.DeleteUserService) *DeleteUserHandler {
 	}
 }
 
+// Handle deletes a user
+// @Summary Delete user
+// @Description Delete a user by their subject
+// @Tags User
+// @Accept json
+// @Produce json
+// @Param subject path string true "User subject"
+// @Success 200 {object} DeleteUserResponse "User deleted successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "User not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/users/{subject} [delete]
 func (h *DeleteUserHandler) Handle(c *gin.Context) {
 	subjectStr := c.Param("subject")
 	if subjectStr == "" {

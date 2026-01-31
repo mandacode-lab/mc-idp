@@ -38,6 +38,19 @@ func NewUpdateOIDCProviderHandler(
 	}
 }
 
+// Handle updates an existing OIDC provider
+// @Summary Update OIDC provider
+// @Description Update an existing OIDC provider with new configuration
+// @Tags OIDC Provider
+// @Accept json
+// @Produce json
+// @Param provider_id path string true "Provider ID"
+// @Param request body UpdateOIDCProviderRequest true "Update OIDC provider request"
+// @Success 200 {object} UpdateOIDCProviderResponse "OIDC provider updated successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "OIDC provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/oidc-providers/{provider_id} [put]
 func (h *UpdateOIDCProviderHandler) Handle(c *gin.Context) {
 	providerIDStr := c.Param("provider_id")
 	if providerIDStr == "" {

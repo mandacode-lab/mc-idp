@@ -1,8 +1,15 @@
 package main
 
 import (
+	_ "github.com/mandacode-com/mandacode-idp/docs/mgmt"
 	"go.uber.org/fx"
 )
+
+// @title			MandaCode IDP Management API
+// @version		1.0
+// @description	Management API for MandaCode IDP
+// @contact.name	API Support
+// @contact.email	support@mandacode.com
 
 func main() {
 	app := fx.New(

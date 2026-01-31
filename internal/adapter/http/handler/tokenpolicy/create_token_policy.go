@@ -35,6 +35,17 @@ func NewCreateTokenPolicyHandler(svc apptokenpolicy.CreateTokenPolicyService) *C
 	}
 }
 
+// Handle creates a new token policy
+// @Summary Create token policy
+// @Description Create a new token policy with the specified configuration
+// @Tags TokenPolicy
+// @Accept json
+// @Produce json
+// @Param request body CreateTokenPolicyRequest true "Create token policy request"
+// @Success 201 {object} CreateTokenPolicyResponse "Token policy created successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/token-policies [post]
 func (h *CreateTokenPolicyHandler) Handle(c *gin.Context) {
 	var req CreateTokenPolicyRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

@@ -23,6 +23,18 @@ func NewDeleteOIDCProviderHandler(svc appoidc.DeleteOIDCProviderService) *Delete
 	}
 }
 
+// Handle deletes an OIDC provider
+// @Summary Delete OIDC provider
+// @Description Delete an OIDC provider by its ID
+// @Tags OIDC Provider
+// @Accept json
+// @Produce json
+// @Param provider_id path string true "Provider ID"
+// @Success 200 {object} DeleteOIDCProviderResponse "OIDC provider deleted successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 404 {object} merrmid.ErrorResponse "OIDC provider not found"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/oidc-providers/{provider_id} [delete]
 func (h *DeleteOIDCProviderHandler) Handle(c *gin.Context) {
 	providerIDStr := c.Param("provider_id")
 	if providerIDStr == "" {

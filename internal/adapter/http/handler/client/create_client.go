@@ -37,6 +37,17 @@ func NewCreateClientHandler(svc appclient.CreateClientService) *CreateClientHand
 	}
 }
 
+// Handle creates a new client
+// @Summary Create client
+// @Description Create a new client with the specified configuration
+// @Tags Client
+// @Accept json
+// @Produce json
+// @Param request body CreateClientRequest true "Create client request"
+// @Success 201 {object} CreateClientResponse "Client created successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/clients [post]
 func (h *CreateClientHandler) Handle(c *gin.Context) {
 	var req CreateClientRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

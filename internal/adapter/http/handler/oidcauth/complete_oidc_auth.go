@@ -31,6 +31,18 @@ func NewCompleteOIDCAuthHandler(svc appoidcauth.CompleteOIDCAuthService) *Comple
 	}
 }
 
+// Handle completes the OIDC authentication flow
+// @Summary Complete OIDC authentication
+// @Description Complete the OIDC authentication flow and exchange the authorization code for tokens
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body CompleteOIDCAuthRequest true "Complete OIDC auth request"
+// @Success 200 {object} CompleteOIDCAuthResponse "OIDC authentication completed successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 401 {object} merrmid.ErrorResponse "Unauthorized"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/oidc/complete [post]
 func (h *CompleteOIDCAuthHandler) Handle(c *gin.Context) {
 	var req CompleteOIDCAuthRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

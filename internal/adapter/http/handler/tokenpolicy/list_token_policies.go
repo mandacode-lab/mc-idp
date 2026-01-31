@@ -44,6 +44,20 @@ func NewListTokenPoliciesHandler(svc apptokenpolicy.ListTokenPoliciesService) *L
 	}
 }
 
+// Handle retrieves a list of token policies
+// @Summary List token policies
+// @Description Retrieve a list of token policies with optional filtering
+// @Tags TokenPolicy
+// @Accept json
+// @Produce json
+// @Param pool_id query string false "Filter token policies by pool ID"
+// @Param token_type query string false "Filter token policies by token type"
+// @Param limit query int false "Maximum number of token policies to return (default: 20, min: 1, max: 100)"
+// @Param offset query int false "Number of token policies to skip (min: 0)"
+// @Success 200 {object} ListTokenPoliciesResponse "Token policies retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/token-policies [get]
 func (h *ListTokenPoliciesHandler) Handle(c *gin.Context) {
 	var req ListTokenPoliciesRequest
 	if err := c.ShouldBindQuery(&req); err != nil {

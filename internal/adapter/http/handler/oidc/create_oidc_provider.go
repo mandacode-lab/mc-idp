@@ -45,6 +45,17 @@ func NewCreateOIDCProviderHandler(
 	}
 }
 
+// Handle creates a new OIDC provider
+// @Summary Create OIDC provider
+// @Description Create a new OIDC provider with the specified configuration
+// @Tags OIDC Provider
+// @Accept json
+// @Produce json
+// @Param request body CreateOIDCProviderRequest true "Create OIDC provider request"
+// @Success 201 {object} CreateOIDCProviderResponse "OIDC provider created successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/oidc-providers [post]
 func (h *CreateOIDCProviderHandler) Handle(c *gin.Context) {
 	var req CreateOIDCProviderRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

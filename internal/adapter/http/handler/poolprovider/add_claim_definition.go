@@ -37,6 +37,19 @@ func NewAddClaimDefinitionHandler(svc apppoolprovider.AddClaimDefinitionService)
 	}
 }
 
+// Handle adds a claim definition to a pool provider
+// @Summary Add claim definition
+// @Description Add a claim definition to map provider claims to pool claims
+// @Tags PoolProvider
+// @Accept json
+// @Produce json
+// @Param pool_id path string true "Pool ID"
+// @Param provider_id path string true "Provider ID"
+// @Param request body AddClaimDefinitionRequest true "Add claim definition request"
+// @Success 201 {object} AddClaimDefinitionResponse "Claim definition added successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/pools/{pool_id}/providers/{provider_id}/claims [post]
 func (h *AddClaimDefinitionHandler) Handle(c *gin.Context) {
 	poolIDStr := c.Param("pool_id")
 	if poolIDStr == "" {

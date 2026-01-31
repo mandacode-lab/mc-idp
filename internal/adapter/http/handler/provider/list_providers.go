@@ -41,6 +41,21 @@ func NewListProvidersHandler(svc appprovider.ListProvidersService) *ListProvider
 	}
 }
 
+// Handle retrieves a list of providers
+// @Summary List providers
+// @Description Retrieve a list of providers with optional filtering
+// @Tags Provider
+// @Accept json
+// @Produce json
+// @Param provider_type query string false "Filter providers by type (e.g., 'oidc')"
+// @Param name_contains query string false "Filter providers by name containing this string"
+// @Param enabled query boolean false "Filter providers by enabled status"
+// @Param limit query int false "Maximum number of providers to return (default: 20, min: 1, max: 100)"
+// @Param offset query int false "Number of providers to skip (min: 0)"
+// @Success 200 {object} ListProvidersResponse "Providers retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/providers [get]
 func (h *ListProvidersHandler) Handle(c *gin.Context) {
 	var req ListProvidersRequest
 	if err := c.ShouldBindQuery(&req); err != nil {

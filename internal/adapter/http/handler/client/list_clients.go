@@ -41,6 +41,20 @@ func NewListClientsHandler(svc appclient.ListClientsService) *ListClientsHandler
 	}
 }
 
+// Handle retrieves a list of clients
+// @Summary List clients
+// @Description Retrieve a list of clients with optional filtering
+// @Tags Client
+// @Accept json
+// @Produce json
+// @Param pool_id query string false "Filter clients by pool ID"
+// @Param name_contains query string false "Filter clients by name containing this string"
+// @Param limit query int false "Maximum number of clients to return (default: 20, min: 1, max: 100)"
+// @Param offset query int false "Number of clients to skip (min: 0)"
+// @Success 200 {object} ListClientsResponse "Clients retrieved successfully"
+// @Failure 400 {object} merrmid.ErrorResponse "Bad request"
+// @Failure 500 {object} merrmid.ErrorResponse "Internal server error"
+// @Router /v1/clients [get]
 func (h *ListClientsHandler) Handle(c *gin.Context) {
 	var req ListClientsRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
