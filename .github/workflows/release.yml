@@ -61,7 +61,7 @@ jobs:
       ecr-registry: ${{ vars.REGISTRY }}
       ecr-repository-prefix: ${{ vars.REPOSITORY }}
       tag: ${{ github.ref_name }}
-      tag-prefix: "mig-v"
+      tag-prefix: "v"
       platforms: "linux/amd64"
       create-repository: true
     secrets:
