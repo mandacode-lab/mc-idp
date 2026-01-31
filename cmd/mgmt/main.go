@@ -1,7 +1,6 @@
 package main
 
 import (
-	_ "github.com/mandacode-lab/mc-idp/docs/mgmt"
 	"go.uber.org/fx"
 
 	_ "github.com/mandacode-lab/mc-idp/docs/mgmt"
