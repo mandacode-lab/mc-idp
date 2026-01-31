@@ -137,28 +137,28 @@ Secret Helpers - JWK Redis
 Secret Helpers - Refresh Session Redis
 */}}
 {{- define "mc-idp.refreshSessionRedisSecretName" -}}
-{{- if .Values.secrets.refresh_session.store.redis.existingSecret }}
-{{- .Values.secrets.refresh_session.store.redis.existingSecret }}
+{{- if .Values.secrets.refreshSession.store.redis.existingSecret }}
+{{- .Values.secrets.refreshSession.store.redis.existingSecret }}
 {{- else }}
 {{- printf "%s-refresh-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
 {{- define "mc-idp.refreshSessionRedisSecretKey" -}}
-{{- .Values.secrets.refresh_session.store.redis.secretKey | default "password" }}
+{{- .Values.secrets.refreshSession.store.redis.secretKey | default "password" }}
 {{- end }}
 
 {{/*
 Secret Helpers - TX Session Redis
 */}}
 {{- define "mc-idp.txSessionRedisSecretName" -}}
-{{- if .Values.secrets.tx_session.store.redis.existingSecret }}
-{{- .Values.secrets.tx_session.store.redis.existingSecret }}
+{{- if .Values.secrets.txSession.store.redis.existingSecret }}
+{{- .Values.secrets.txSession.store.redis.existingSecret }}
 {{- else }}
 {{- printf "%s-tx-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
 {{- define "mc-idp.txSessionRedisSecretKey" -}}
-{{- .Values.secrets.tx_session.store.redis.secretKey | default "password" }}
+{{- .Values.secrets.txSession.store.redis.secretKey | default "password" }}
 {{- end }}

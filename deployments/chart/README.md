@@ -132,11 +132,11 @@ secrets:
     store:
       redis:
         password: "dev-redis-pass"
-  refresh_session:
+  refreshSession:
     store:
       redis:
         password: "dev-redis-pass"
-  tx_session:
+  txSession:
     store:
       redis:
         password: "dev-redis-pass"
@@ -176,13 +176,13 @@ secrets:
         existingSecret: "prod-redis-credentials"
         secretKey: "jwk-password"
 
-  refresh_session:
+  refreshSession:
     store:
       redis:
         existingSecret: "prod-redis-credentials"
         secretKey: "refresh-password"
 
-  tx_session:
+  txSession:
     store:
       redis:
         existingSecret: "prod-redis-credentials"
