@@ -4,10 +4,8 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"time"
 
 	_ "github.com/lib/pq"
-	"github.com/rs/zerolog"
 	"go.uber.org/fx"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
@@ -18,8 +16,14 @@ import (
 	apphandlertoken "github.com/mandacode-com/mandacode-idp/internal/adapter/http/handler/token"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/router"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/jwk"
+	appadapterlogger "github.com/mandacode-com/mandacode-idp/internal/adapter/logger"
 	appadapteroidc "github.com/mandacode-com/mandacode-idp/internal/adapter/oidc"
+	appersistenceclient "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/client"
+	appersistencepoolprovider "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/poolprovider"
+	appersistenceprofile "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/profile"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tokenpolicy"
+	appersistencetx "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/tx"
+	appersistenceuser "github.com/mandacode-com/mandacode-idp/internal/adapter/persistence/user"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/rand"
 	appadaptersession "github.com/mandacode-com/mandacode-idp/internal/adapter/session"
 	appadaptertoken "github.com/mandacode-com/mandacode-idp/internal/adapter/token"
@@ -35,6 +39,7 @@ import (
 	portcrypto "github.com/mandacode-com/mandacode-idp/internal/port/crypto"
 	portencrypt "github.com/mandacode-com/mandacode-idp/internal/port/encrypt"
 	portjwk "github.com/mandacode-com/mandacode-idp/internal/port/jwk"
+	portlogger "github.com/mandacode-com/mandacode-idp/internal/port/logger"
 	portoidc "github.com/mandacode-com/mandacode-idp/internal/port/oidc"
 	portrand "github.com/mandacode-com/mandacode-idp/internal/port/rand"
 	portsession "github.com/mandacode-com/mandacode-idp/internal/port/session"
@@ -62,9 +67,15 @@ var Providers = fx.Options(
 	fx.Provide(NewTokenIssuer),
 	fx.Provide(NewTokenVerifier),
 	fx.Provide(NewRefreshTokenStore),
+	fx.Provide(NewAuthTransactionStore),
 
 	// Repositories
 	fx.Provide(tokenpolicy.NewTokenPolicyRepository),
+	fx.Provide(appersistenceuser.NewUserRepository),
+	fx.Provide(appersistenceprofile.NewProfileRepository),
+	fx.Provide(appersistencepoolprovider.NewPoolProviderRepository),
+	fx.Provide(appersistenceclient.NewClientRepository),
+	fx.Provide(appersistencetx.NewTxManager),
 
 	// Components
 	fx.Provide(auth.NewAuthSessionManagerComponent),
@@ -88,14 +99,13 @@ var Providers = fx.Options(
 	fx.Provide(NewAuthRouterConfig),
 )
 
-// NewLogger creates a new zerolog logger
-func NewLogger(cfg *Config) *zerolog.Logger {
-	level, err := zerolog.ParseLevel(cfg.LogLevel)
-	if err != nil {
-		level = zerolog.InfoLevel
-	}
-	logger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339}).Level(level).With().Timestamp().Logger()
-	return &logger
+// NewLogger creates a new logger
+func NewLogger(cfg *Config) portlogger.Logger {
+	return appadapterlogger.NewZerologLogger(
+		appadapterlogger.WithOutput(os.Stderr),
+		appadapterlogger.WithLevel(cfg.LogLevel),
+		appadapterlogger.WithPretty(true),
+	)
 }
 
 // NewRedisClient creates a new Redis client
@@ -117,17 +127,17 @@ func NewEntClient(cfg *Config) (*ent.Client, error) {
 }
 
 // NewEncryptor creates a new encryptor
-func NewEncryptor(cfg *Config, logger *zerolog.Logger) (portencrypt.Encryptor, error) {
+func NewEncryptor(cfg *Config, logger portlogger.Logger) (portencrypt.Encryptor, error) {
 	switch cfg.Encryptor.Source {
 	case appconfig.EncryptorSourceAWS:
-		logger.Info().Msg("Using AWS Secrets Manager for encryption key")
+		logger.Info("Using AWS Secrets Manager for encryption key")
 		enc, err := encrypt.NewAwsEncryptor(context.Background(), *cfg.Encryptor.AWS)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create AWS encryptor: %w", err)
 		}
 		return enc, nil
 	case appconfig.EncryptorSourceLocal:
-		logger.Info().Msg("Using local encryption key")
+		logger.Info("Using local encryption key")
 		enc, err := encrypt.NewLocalEncryptor(*cfg.Encryptor.Local)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create local encryptor: %w", err)
@@ -181,6 +191,11 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 // NewRefreshTokenStore creates a new refresh token store
 func NewRefreshTokenStore(cfg *Config, client *redisinfra.Client) portsession.RefreshTokenStore {
 	return appadaptersession.NewRefreshTokenStore(client, cfg.RefreshSession)
+}
+
+// NewAuthTransactionStore creates a new auth transaction store
+func NewAuthTransactionStore(cfg *Config, client *redisinfra.Client) portsession.AuthTransactionStore {
+	return appadaptersession.NewTransactionStore(client, cfg.TxSession)
 }
 
 // NewAuthRouterConfig creates the auth router configuration

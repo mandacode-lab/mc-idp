@@ -59,7 +59,7 @@ db:
   username: testuser
   password: testpass
   database: testdb
-  sslMode: disable
+  sslmode: disable
 
 encryptor:
   source: local

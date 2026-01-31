@@ -1,6 +1,7 @@
 .*
 !.github
 !.gitignore
+!.mockery.yaml
 
 bin/
 *.tgz

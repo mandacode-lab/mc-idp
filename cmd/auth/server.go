@@ -3,13 +3,13 @@ package main
 import (
 	"context"
 
-	"github.com/redis/go-redis/v9"
 	"github.com/rs/zerolog/log"
 	"go.uber.org/fx"
 
 	"github.com/mandacode-com/mandacode-idp/ent"
 	"github.com/mandacode-com/mandacode-idp/internal/adapter/http/router"
 	"github.com/mandacode-com/mandacode-idp/internal/infra/http"
+	redisinfra "github.com/mandacode-com/mandacode-idp/internal/infra/redis"
 )
 
 // NewServer creates and configures the HTTP server
@@ -47,7 +47,7 @@ func StartServer(lc fx.Lifecycle, server *http.Server, cfg *Config) {
 }
 
 // RegisterHooks registers lifecycle hooks for database and Redis
-func RegisterHooks(lc fx.Lifecycle, entClient *ent.Client, redisClient *redis.Client) {
+func RegisterHooks(lc fx.Lifecycle, entClient *ent.Client, redisClient *redisinfra.Client) {
 	lc.Append(fx.Hook{
 		OnStart: func(ctx context.Context) error {
 			log.Info().Msg("Starting dependencies")
