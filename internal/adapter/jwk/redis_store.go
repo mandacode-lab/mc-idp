@@ -9,7 +9,6 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/config"
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
-	redisinfra "github.com/mandacode-lab/mc-idp/internal/infra/redis"
 	jwkport "github.com/mandacode-lab/mc-idp/internal/port/jwk"
 	"github.com/redis/go-redis/v9"
 )
@@ -20,9 +19,9 @@ type redisJWKSetStore struct {
 	ttl    time.Duration
 }
 
-func NewRedisJWKSetStore(client *redisinfra.Client, cfg config.JWK) jwkport.JWKSetStore {
+func NewRedisJWKSetStore(client *redis.Client, cfg config.JWK) jwkport.JWKSetStore {
 	return &redisJWKSetStore{
-		client: client.Client,
+		client: client,
 		ttl:    cfg.TTL,
 	}
 }

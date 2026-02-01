@@ -10,7 +10,6 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/client"
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
-	infraredis "github.com/mandacode-lab/mc-idp/internal/infra/redis"
 	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
 	"github.com/redis/go-redis/v9"
 )
@@ -22,9 +21,9 @@ type transactionStore struct {
 }
 
 // NewTransactionStore creates a new Redis transaction store.
-func NewTransactionStore(client *infraredis.Client, cfg config.Session) sessionport.AuthTransactionStore {
+func NewTransactionStore(client *redis.Client, cfg config.Session) sessionport.AuthTransactionStore {
 	return &transactionStore{
-		client: client.Client,
+		client: client,
 		ttl:    cfg.TTL,
 	}
 }
