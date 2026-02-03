@@ -7,8 +7,9 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/middleware"
 	"github.com/mandacode-lab/mc-idp/internal/config"
-	"github.com/rs/zerolog"
+	"github.com/mandacode-lab/mc-idp/internal/port/logger"
 
 	merrmid "github.com/go-mandacode/merr/middleware"
 )
@@ -17,7 +18,7 @@ import (
 type Server struct {
 	http   *http.Server
 	engine *gin.Engine
-	logger *zerolog.Logger
+	logger logger.Logger
 }
 
 // ServerOption is a function that configures the Server
@@ -57,7 +58,7 @@ func (s *Server) GetEngine() *gin.Engine {
 }
 
 // NewServer creates a new HTTP server with the given configuration and options
-func NewServer(httpCfg *config.HTTP, corsCfg *config.CORS, logger *zerolog.Logger, opts ...ServerOption) *Server {
+func NewServer(httpCfg *config.HTTP, corsCfg *config.CORS, log logger.Logger, opts ...ServerOption) *Server {
 	engine := gin.New()
 
 	// Disable automatic redirects
@@ -75,14 +76,14 @@ func NewServer(httpCfg *config.HTTP, corsCfg *config.CORS, logger *zerolog.Logge
 			MaxAge:           time.Duration(corsCfg.MaxAge) * time.Second,
 		}
 		engine.Use(cors.New(corsConfig))
-		logger.Info().
+		log.Info().
 			Strs("allowed_origins", corsCfg.AllowedOrigins).
 			Bool("allow_credentials", corsCfg.AllowCredentials).
 			Msg("CORS middleware enabled")
 	}
 
 	// Default middleware stack
-	engine.Use(ginLoggerMiddleware(logger))
+	engine.Use(middleware.LoggingMiddleware(log))
 	engine.Use(merrmid.GinErrorHandler())
 	engine.Use(gin.Recovery())
 
@@ -102,7 +103,7 @@ func NewServer(httpCfg *config.HTTP, corsCfg *config.CORS, logger *zerolog.Logge
 	// Apply additional options
 	server := &Server{
 		engine: engine,
-		logger: logger,
+		logger: log,
 		http: &http.Server{
 			Addr:         httpCfg.Address(),
 			Handler:      engine,
@@ -117,26 +118,4 @@ func NewServer(httpCfg *config.HTTP, corsCfg *config.CORS, logger *zerolog.Logge
 	}
 
 	return server
-}
-
-// ginLoggerMiddleware is a gin middleware that logs requests using zerolog
-func ginLoggerMiddleware(logger *zerolog.Logger) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		start := time.Now()
-		path := c.Request.URL.Path
-		query := c.Request.URL.RawQuery
-
-		c.Next()
-
-		latency := time.Since(start)
-		status := c.Writer.Status()
-
-		logger.Info().
-			Str("method", c.Request.Method).
-			Str("path", path).
-			Str("query", query).
-			Int("status", status).
-			Dur("latency", latency).
-			Msg("HTTP request")
-	}
 }
