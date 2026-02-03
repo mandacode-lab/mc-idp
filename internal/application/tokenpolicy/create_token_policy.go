@@ -57,31 +57,41 @@ func NewCreateTokenPolicyService(
 
 func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenPolicyCmd) (*CreateTokenPolicyResult, error) {
 	log := s.logger.WithContext(ctx)
-	log.Info("creating token policy",
-		logger.String("pool_id", cmd.PoolID.String()),
-		logger.String("name", string(cmd.Name)),
-		logger.String("token_type", string(cmd.TokenType)),
-	)
+	log.Info().
+		Str("pool_id", cmd.PoolID.String()).
+		Str("name", string(cmd.Name)).
+		Str("token_type", string(cmd.TokenType)).
+		Msg("creating token policy")
 
 	// Find pool by public ID to get internal ID
 	poolEntity, err := s.poolRepo.FindByPoolID(ctx, cmd.PoolID)
 	if err != nil {
-		log.Error("failed to find pool", logger.String("pool_id", cmd.PoolID.String()), logger.Err(err))
+		log.Error().
+			Str("pool_id", cmd.PoolID.String()).
+			Err(err).
+			Msg("failed to find pool")
 		return nil, merr.New(merr.ErrNotFound, "pool not found", err)
 	}
 	if poolEntity == nil {
-		log.Warn("pool not found", logger.String("pool_id", cmd.PoolID.String()))
+		log.Warn().
+			Str("pool_id", cmd.PoolID.String()).
+			Msg("pool not found")
 		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
 	}
 
 	// Verify signing key exists
 	key, err := s.signingKeyRepo.FindByKeyID(ctx, cmd.KeyID)
 	if err != nil {
-		log.Error("failed to find signing key", logger.String("key_id", cmd.KeyID.String()), logger.Err(err))
+		log.Error().
+			Str("key_id", cmd.KeyID.String()).
+			Err(err).
+			Msg("failed to find signing key")
 		return nil, merr.New(merr.ErrInternal, "failed to find signing key", err)
 	}
 	if key == nil {
-		log.Warn("signing key not found", logger.String("key_id", cmd.KeyID.String()))
+		log.Warn().
+			Str("key_id", cmd.KeyID.String()).
+			Msg("signing key not found")
 		return nil, merr.New(merr.ErrNotFound, "signing key not found", nil)
 	}
 
@@ -89,7 +99,9 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 
 	policyID, err := tokenpolicy.NewTokenPolicyID(ulid.Make().String())
 	if err != nil {
-		log.Error("failed to create token policy ID", logger.Err(err))
+		log.Error().
+			Err(err).
+			Msg("failed to create token policy ID")
 		return nil, merr.New(merr.ErrInternal, "failed to create token policy ID", err)
 	}
 
@@ -108,19 +120,25 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 
 	createdPolicy, err := s.tokenPolicyRepo.Create(ctx, policy)
 	if err != nil {
-		log.Error("failed to create token policy", logger.String("pool_id", cmd.PoolID.String()), logger.Err(err))
+		log.Error().
+			Str("pool_id", cmd.PoolID.String()).
+			Err(err).
+			Msg("failed to create token policy")
 		return nil, merr.New(merr.ErrInternal, "failed to create token policy", err)
 	}
 
 	// Delete existing JWK Set to force rebuild
 	if err := s.jwkSetStore.DeleteByPoolID(ctx, poolEntity.PoolID()); err != nil {
-		log.Warn("failed to delete existing JWK set", logger.String("pool_id", poolEntity.PoolID().String()), logger.Err(err))
+		log.Warn().
+			Str("pool_id", poolEntity.PoolID().String()).
+			Err(err).
+			Msg("failed to delete existing JWK set")
 	}
 
-	log.Info("token policy created",
-		logger.String("policy_id", createdPolicy.PolicyID().String()),
-		logger.String("pool_id", poolEntity.PoolID().String()),
-	)
+	log.Info().
+		Str("policy_id", createdPolicy.PolicyID().String()).
+		Str("pool_id", poolEntity.PoolID().String()).
+		Msg("token policy created")
 
 	return &CreateTokenPolicyResult{
 		PolicyID: createdPolicy.PolicyID(),
