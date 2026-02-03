@@ -265,10 +265,10 @@ func TestLoggingMiddleware_WithError(t *testing.T) {
 	assert.Equal(t, 404, event.fields["status"])
 
 	// Should include error details
-	errors, ok := event.fields["errors"].([]string)
+	errs, ok := event.fields["errors"].([]string)
 	require.True(t, ok)
-	assert.Len(t, errors, 1)
-	assert.Contains(t, errors[0], "test error")
+	assert.Len(t, errs, 1)
+	assert.Contains(t, errs[0], "test error")
 	assert.NotNil(t, event.fields["error"])
 }
 
@@ -299,10 +299,10 @@ func TestLoggingMiddleware_WithError500(t *testing.T) {
 	assert.Equal(t, 500, event.fields["status"])
 
 	// Should include error details
-	errors, ok := event.fields["errors"].([]string)
+	errs, ok := event.fields["errors"].([]string)
 	require.True(t, ok)
-	assert.Len(t, errors, 1)
-	assert.Contains(t, errors[0], "database error")
+	assert.Len(t, errs, 1)
+	assert.Contains(t, errs[0], "database error")
 	assert.NotNil(t, event.fields["error"])
 }
 
