@@ -39,14 +39,22 @@ func (_m *LoggerMock) EXPECT() *LoggerMock_Expecter {
 }
 
 // Debug provides a mock function for the type LoggerMock
-func (_mock *LoggerMock) Debug(msg string, fields ...logger.Field) {
-	if len(fields) > 0 {
-		_mock.Called(msg, fields)
-	} else {
-		_mock.Called(msg)
+func (_mock *LoggerMock) Debug() logger.LogEvent {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for Debug")
 	}
 
-	return
+	var r0 logger.LogEvent
+	if returnFunc, ok := ret.Get(0).(func() logger.LogEvent); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(logger.LogEvent)
+		}
+	}
+	return r0
 }
 
 // LoggerMock_Debug_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Debug'
@@ -55,52 +63,44 @@ type LoggerMock_Debug_Call struct {
 }
 
 // Debug is a helper method to define mock.On call
-//   - msg string
-//   - fields ...logger.Field
-func (_e *LoggerMock_Expecter) Debug(msg interface{}, fields ...interface{}) *LoggerMock_Debug_Call {
-	return &LoggerMock_Debug_Call{Call: _e.mock.On("Debug",
-		append([]interface{}{msg}, fields...)...)}
+func (_e *LoggerMock_Expecter) Debug() *LoggerMock_Debug_Call {
+	return &LoggerMock_Debug_Call{Call: _e.mock.On("Debug")}
 }
 
-func (_c *LoggerMock_Debug_Call) Run(run func(msg string, fields ...logger.Field)) *LoggerMock_Debug_Call {
+func (_c *LoggerMock_Debug_Call) Run(run func()) *LoggerMock_Debug_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		var arg1 []logger.Field
-		var variadicArgs []logger.Field
-		if len(args) > 1 {
-			variadicArgs = args[1].([]logger.Field)
-		}
-		arg1 = variadicArgs
-		run(
-			arg0,
-			arg1...,
-		)
+		run()
 	})
 	return _c
 }
 
-func (_c *LoggerMock_Debug_Call) Return() *LoggerMock_Debug_Call {
-	_c.Call.Return()
+func (_c *LoggerMock_Debug_Call) Return(logEvent logger.LogEvent) *LoggerMock_Debug_Call {
+	_c.Call.Return(logEvent)
 	return _c
 }
 
-func (_c *LoggerMock_Debug_Call) RunAndReturn(run func(msg string, fields ...logger.Field)) *LoggerMock_Debug_Call {
-	_c.Run(run)
+func (_c *LoggerMock_Debug_Call) RunAndReturn(run func() logger.LogEvent) *LoggerMock_Debug_Call {
+	_c.Call.Return(run)
 	return _c
 }
 
 // Error provides a mock function for the type LoggerMock
-func (_mock *LoggerMock) Error(msg string, fields ...logger.Field) {
-	if len(fields) > 0 {
-		_mock.Called(msg, fields)
-	} else {
-		_mock.Called(msg)
+func (_mock *LoggerMock) Error() logger.LogEvent {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for Error")
 	}
 
-	return
+	var r0 logger.LogEvent
+	if returnFunc, ok := ret.Get(0).(func() logger.LogEvent); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(logger.LogEvent)
+		}
+	}
+	return r0
 }
 
 // LoggerMock_Error_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Error'
@@ -109,52 +109,44 @@ type LoggerMock_Error_Call struct {
 }
 
 // Error is a helper method to define mock.On call
-//   - msg string
-//   - fields ...logger.Field
-func (_e *LoggerMock_Expecter) Error(msg interface{}, fields ...interface{}) *LoggerMock_Error_Call {
-	return &LoggerMock_Error_Call{Call: _e.mock.On("Error",
-		append([]interface{}{msg}, fields...)...)}
+func (_e *LoggerMock_Expecter) Error() *LoggerMock_Error_Call {
+	return &LoggerMock_Error_Call{Call: _e.mock.On("Error")}
 }
 
-func (_c *LoggerMock_Error_Call) Run(run func(msg string, fields ...logger.Field)) *LoggerMock_Error_Call {
+func (_c *LoggerMock_Error_Call) Run(run func()) *LoggerMock_Error_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		var arg1 []logger.Field
-		var variadicArgs []logger.Field
-		if len(args) > 1 {
-			variadicArgs = args[1].([]logger.Field)
-		}
-		arg1 = variadicArgs
-		run(
-			arg0,
-			arg1...,
-		)
+		run()
 	})
 	return _c
 }
 
-func (_c *LoggerMock_Error_Call) Return() *LoggerMock_Error_Call {
-	_c.Call.Return()
+func (_c *LoggerMock_Error_Call) Return(logEvent logger.LogEvent) *LoggerMock_Error_Call {
+	_c.Call.Return(logEvent)
 	return _c
 }
 
-func (_c *LoggerMock_Error_Call) RunAndReturn(run func(msg string, fields ...logger.Field)) *LoggerMock_Error_Call {
-	_c.Run(run)
+func (_c *LoggerMock_Error_Call) RunAndReturn(run func() logger.LogEvent) *LoggerMock_Error_Call {
+	_c.Call.Return(run)
 	return _c
 }
 
 // Info provides a mock function for the type LoggerMock
-func (_mock *LoggerMock) Info(msg string, fields ...logger.Field) {
-	if len(fields) > 0 {
-		_mock.Called(msg, fields)
-	} else {
-		_mock.Called(msg)
+func (_mock *LoggerMock) Info() logger.LogEvent {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for Info")
 	}
 
-	return
+	var r0 logger.LogEvent
+	if returnFunc, ok := ret.Get(0).(func() logger.LogEvent); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(logger.LogEvent)
+		}
+	}
+	return r0
 }
 
 // LoggerMock_Info_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Info'
@@ -163,52 +155,44 @@ type LoggerMock_Info_Call struct {
 }
 
 // Info is a helper method to define mock.On call
-//   - msg string
-//   - fields ...logger.Field
-func (_e *LoggerMock_Expecter) Info(msg interface{}, fields ...interface{}) *LoggerMock_Info_Call {
-	return &LoggerMock_Info_Call{Call: _e.mock.On("Info",
-		append([]interface{}{msg}, fields...)...)}
+func (_e *LoggerMock_Expecter) Info() *LoggerMock_Info_Call {
+	return &LoggerMock_Info_Call{Call: _e.mock.On("Info")}
 }
 
-func (_c *LoggerMock_Info_Call) Run(run func(msg string, fields ...logger.Field)) *LoggerMock_Info_Call {
+func (_c *LoggerMock_Info_Call) Run(run func()) *LoggerMock_Info_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		var arg1 []logger.Field
-		var variadicArgs []logger.Field
-		if len(args) > 1 {
-			variadicArgs = args[1].([]logger.Field)
-		}
-		arg1 = variadicArgs
-		run(
-			arg0,
-			arg1...,
-		)
+		run()
 	})
 	return _c
 }
 
-func (_c *LoggerMock_Info_Call) Return() *LoggerMock_Info_Call {
-	_c.Call.Return()
+func (_c *LoggerMock_Info_Call) Return(logEvent logger.LogEvent) *LoggerMock_Info_Call {
+	_c.Call.Return(logEvent)
 	return _c
 }
 
-func (_c *LoggerMock_Info_Call) RunAndReturn(run func(msg string, fields ...logger.Field)) *LoggerMock_Info_Call {
-	_c.Run(run)
+func (_c *LoggerMock_Info_Call) RunAndReturn(run func() logger.LogEvent) *LoggerMock_Info_Call {
+	_c.Call.Return(run)
 	return _c
 }
 
 // Warn provides a mock function for the type LoggerMock
-func (_mock *LoggerMock) Warn(msg string, fields ...logger.Field) {
-	if len(fields) > 0 {
-		_mock.Called(msg, fields)
-	} else {
-		_mock.Called(msg)
+func (_mock *LoggerMock) Warn() logger.LogEvent {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for Warn")
 	}
 
-	return
+	var r0 logger.LogEvent
+	if returnFunc, ok := ret.Get(0).(func() logger.LogEvent); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(logger.LogEvent)
+		}
+	}
+	return r0
 }
 
 // LoggerMock_Warn_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Warn'
@@ -217,40 +201,24 @@ type LoggerMock_Warn_Call struct {
 }
 
 // Warn is a helper method to define mock.On call
-//   - msg string
-//   - fields ...logger.Field
-func (_e *LoggerMock_Expecter) Warn(msg interface{}, fields ...interface{}) *LoggerMock_Warn_Call {
-	return &LoggerMock_Warn_Call{Call: _e.mock.On("Warn",
-		append([]interface{}{msg}, fields...)...)}
+func (_e *LoggerMock_Expecter) Warn() *LoggerMock_Warn_Call {
+	return &LoggerMock_Warn_Call{Call: _e.mock.On("Warn")}
 }
 
-func (_c *LoggerMock_Warn_Call) Run(run func(msg string, fields ...logger.Field)) *LoggerMock_Warn_Call {
+func (_c *LoggerMock_Warn_Call) Run(run func()) *LoggerMock_Warn_Call {
 	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 string
-		if args[0] != nil {
-			arg0 = args[0].(string)
-		}
-		var arg1 []logger.Field
-		var variadicArgs []logger.Field
-		if len(args) > 1 {
-			variadicArgs = args[1].([]logger.Field)
-		}
-		arg1 = variadicArgs
-		run(
-			arg0,
-			arg1...,
-		)
+		run()
 	})
 	return _c
 }
 
-func (_c *LoggerMock_Warn_Call) Return() *LoggerMock_Warn_Call {
-	_c.Call.Return()
+func (_c *LoggerMock_Warn_Call) Return(logEvent logger.LogEvent) *LoggerMock_Warn_Call {
+	_c.Call.Return(logEvent)
 	return _c
 }
 
-func (_c *LoggerMock_Warn_Call) RunAndReturn(run func(msg string, fields ...logger.Field)) *LoggerMock_Warn_Call {
-	_c.Run(run)
+func (_c *LoggerMock_Warn_Call) RunAndReturn(run func() logger.LogEvent) *LoggerMock_Warn_Call {
+	_c.Call.Return(run)
 	return _c
 }
 
@@ -303,68 +271,6 @@ func (_c *LoggerMock_WithContext_Call) Return(logger1 logger.Logger) *LoggerMock
 }
 
 func (_c *LoggerMock_WithContext_Call) RunAndReturn(run func(ctx context.Context) logger.Logger) *LoggerMock_WithContext_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// WithFields provides a mock function for the type LoggerMock
-func (_mock *LoggerMock) WithFields(fields ...logger.Field) logger.Logger {
-	var tmpRet mock.Arguments
-	if len(fields) > 0 {
-		tmpRet = _mock.Called(fields)
-	} else {
-		tmpRet = _mock.Called()
-	}
-	ret := tmpRet
-
-	if len(ret) == 0 {
-		panic("no return value specified for WithFields")
-	}
-
-	var r0 logger.Logger
-	if returnFunc, ok := ret.Get(0).(func(...logger.Field) logger.Logger); ok {
-		r0 = returnFunc(fields...)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(logger.Logger)
-		}
-	}
-	return r0
-}
-
-// LoggerMock_WithFields_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WithFields'
-type LoggerMock_WithFields_Call struct {
-	*mock.Call
-}
-
-// WithFields is a helper method to define mock.On call
-//   - fields ...logger.Field
-func (_e *LoggerMock_Expecter) WithFields(fields ...interface{}) *LoggerMock_WithFields_Call {
-	return &LoggerMock_WithFields_Call{Call: _e.mock.On("WithFields",
-		append([]interface{}{}, fields...)...)}
-}
-
-func (_c *LoggerMock_WithFields_Call) Run(run func(fields ...logger.Field)) *LoggerMock_WithFields_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 []logger.Field
-		var variadicArgs []logger.Field
-		if len(args) > 0 {
-			variadicArgs = args[0].([]logger.Field)
-		}
-		arg0 = variadicArgs
-		run(
-			arg0...,
-		)
-	})
-	return _c
-}
-
-func (_c *LoggerMock_WithFields_Call) Return(logger1 logger.Logger) *LoggerMock_WithFields_Call {
-	_c.Call.Return(logger1)
-	return _c
-}
-
-func (_c *LoggerMock_WithFields_Call) RunAndReturn(run func(fields ...logger.Field) logger.Logger) *LoggerMock_WithFields_Call {
 	_c.Call.Return(run)
 	return _c
 }

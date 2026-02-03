@@ -13,33 +13,33 @@ require-template-schema-exists: true
 template: testify
 template-schema: "{{.Template}}.schema.json"
 packages:
-  github.com/mandacode-com/mandacode-idp/internal/port/crypto:
+  github.com/mandacode-lab/mc-idp/internal/port/crypto:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/encrypt:
+  github.com/mandacode-lab/mc-idp/internal/port/encrypt:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/jwk:
+  github.com/mandacode-lab/mc-idp/internal/port/jwk:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/oidc:
+  github.com/mandacode-lab/mc-idp/internal/port/oidc:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/rand:
+  github.com/mandacode-lab/mc-idp/internal/port/rand:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/session:
+  github.com/mandacode-lab/mc-idp/internal/port/session:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/token:
+  github.com/mandacode-lab/mc-idp/internal/port/token:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/repo:
+  github.com/mandacode-lab/mc-idp/internal/port/repo:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/logger:
+  github.com/mandacode-lab/mc-idp/internal/port/logger:
     config:
       all: true
-  github.com/mandacode-com/mandacode-idp/internal/port/cast:
+  github.com/mandacode-lab/mc-idp/internal/port/cast:
     config:
       all: true
