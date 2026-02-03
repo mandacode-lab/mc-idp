@@ -9,12 +9,13 @@ import (
 	"github.com/mandacode-lab/mc-idp/ent"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/router"
 	"github.com/mandacode-lab/mc-idp/internal/infra/http"
+	portlogger "github.com/mandacode-lab/mc-idp/internal/port/logger"
 	"github.com/redis/go-redis/v9"
 )
 
 // NewServer creates and configures the HTTP server
-func NewServer(cfg *Config, mgmtRouter *router.MgmtRouterConfig) (*http.Server, error) {
-	server := http.NewServer(&cfg.HTTP, &cfg.CORS, &log.Logger)
+func NewServer(cfg *Config, mgmtRouter *router.MgmtRouterConfig, log portlogger.Logger) (*http.Server, error) {
+	server := http.NewServer(&cfg.HTTP, &cfg.CORS, log)
 
 	// Setup routes
 	router.SetupMgmtRouter(server.GetEngine(), mgmtRouter)

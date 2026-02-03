@@ -14,6 +14,11 @@ type zerologLogger struct {
 	log zerolog.Logger
 }
 
+// zerologEvent implements logger.LogEvent using zerolog.Event.
+type zerologEvent struct {
+	event *zerolog.Event
+}
+
 // NewZerologLogger creates a new zerolog-based logger.
 func NewZerologLogger(opts ...Option) logger.Logger {
 	cfg := &config{
@@ -40,87 +45,108 @@ func NewZerologLogger(opts ...Option) logger.Logger {
 	return &zerologLogger{log: log}
 }
 
-func (l *zerologLogger) Debug(msg string, fields ...logger.Field) {
-	l.logWithFields(l.log.Debug(), fields).Msg(msg)
+// LogEvent methods
+
+func (e *zerologEvent) Str(key string, value string) logger.LogEvent {
+	e.event.Str(key, value)
+	return e
 }
 
-func (l *zerologLogger) Info(msg string, fields ...logger.Field) {
-	l.logWithFields(l.log.Info(), fields).Msg(msg)
+func (e *zerologEvent) Strs(key string, value []string) logger.LogEvent {
+	e.event.Strs(key, value)
+	return e
 }
 
-func (l *zerologLogger) Warn(msg string, fields ...logger.Field) {
-	l.logWithFields(l.log.Warn(), fields).Msg(msg)
+func (e *zerologEvent) Int(key string, value int) logger.LogEvent {
+	e.event.Int(key, value)
+	return e
 }
 
-func (l *zerologLogger) Error(msg string, fields ...logger.Field) {
-	l.logWithFields(l.log.Error(), fields).Msg(msg)
+func (e *zerologEvent) Int64(key string, value int64) logger.LogEvent {
+	e.event.Int64(key, value)
+	return e
+}
+
+func (e *zerologEvent) Float64(key string, value float64) logger.LogEvent {
+	e.event.Float64(key, value)
+	return e
+}
+
+func (e *zerologEvent) Bool(key string, value bool) logger.LogEvent {
+	e.event.Bool(key, value)
+	return e
+}
+
+func (e *zerologEvent) Err(err error) logger.LogEvent {
+	e.event.Err(err)
+	return e
+}
+
+func (e *zerologEvent) Any(key string, value any) logger.LogEvent {
+	e.event.Interface(key, value)
+	return e
+}
+
+func (e *zerologEvent) Fields(fields ...logger.Field) logger.LogEvent {
+	for _, f := range fields {
+		switch v := f.Value.(type) {
+		case string:
+			e.event.Str(f.Key, v)
+		case int:
+			e.event.Int(f.Key, v)
+		case int64:
+			e.event.Int64(f.Key, v)
+		case float64:
+			e.event.Float64(f.Key, v)
+		case bool:
+			e.event.Bool(f.Key, v)
+		case error:
+			e.event.Err(v)
+		default:
+			e.event.Interface(f.Key, v)
+		}
+	}
+	return e
+}
+
+func (e *zerologEvent) Msg(msg string) {
+	e.event.Msg(msg)
+}
+
+func (e *zerologEvent) Send() {
+	e.event.Send()
+}
+
+// Logger methods
+
+func (l *zerologLogger) Debug() logger.LogEvent {
+	return &zerologEvent{event: l.log.Debug()}
+}
+
+func (l *zerologLogger) Info() logger.LogEvent {
+	return &zerologEvent{event: l.log.Info()}
+}
+
+func (l *zerologLogger) Warn() logger.LogEvent {
+	return &zerologEvent{event: l.log.Warn()}
+}
+
+func (l *zerologLogger) Error() logger.LogEvent {
+	return &zerologEvent{event: l.log.Error()}
 }
 
 func (l *zerologLogger) WithContext(ctx context.Context) logger.Logger {
 	// Extract context values (e.g., request ID, trace ID)
-	newLog := l.log.With().Logger()
+	ctxBuilder := l.log.With()
 
 	if requestID, ok := ctx.Value("request_id").(string); ok {
-		newLog = newLog.With().Str("request_id", requestID).Logger()
+		ctxBuilder = ctxBuilder.Str("request_id", requestID)
 	}
 	if traceID, ok := ctx.Value("trace_id").(string); ok {
-		newLog = newLog.With().Str("trace_id", traceID).Logger()
+		ctxBuilder = ctxBuilder.Str("trace_id", traceID)
 	}
 
-	return &zerologLogger{log: newLog}
-}
-
-func (l *zerologLogger) WithFields(fields ...logger.Field) logger.Logger {
-	ctx := l.log.With()
-	for _, f := range fields {
-		ctx = l.addField(ctx, f)
-	}
-	return &zerologLogger{log: ctx.Logger()}
-}
-
-func (l *zerologLogger) logWithFields(event *zerolog.Event, fields []logger.Field) *zerolog.Event {
-	for _, f := range fields {
-		event = l.addFieldToEvent(event, f)
-	}
-	return event
-}
-
-func (l *zerologLogger) addField(ctx zerolog.Context, f logger.Field) zerolog.Context {
-	switch v := f.Value.(type) {
-	case string:
-		return ctx.Str(f.Key, v)
-	case int:
-		return ctx.Int(f.Key, v)
-	case int64:
-		return ctx.Int64(f.Key, v)
-	case float64:
-		return ctx.Float64(f.Key, v)
-	case bool:
-		return ctx.Bool(f.Key, v)
-	case error:
-		return ctx.Err(v)
-	default:
-		return ctx.Interface(f.Key, v)
-	}
-}
-
-func (l *zerologLogger) addFieldToEvent(event *zerolog.Event, f logger.Field) *zerolog.Event {
-	switch v := f.Value.(type) {
-	case string:
-		return event.Str(f.Key, v)
-	case int:
-		return event.Int(f.Key, v)
-	case int64:
-		return event.Int64(f.Key, v)
-	case float64:
-		return event.Float64(f.Key, v)
-	case bool:
-		return event.Bool(f.Key, v)
-	case error:
-		return event.Err(v)
-	default:
-		return event.Interface(f.Key, v)
-	}
+	return &zerologLogger{log: ctxBuilder.Logger()}
 }
 
 // Options
@@ -141,11 +167,11 @@ func WithOutput(w io.Writer) Option {
 
 func WithLevel(level string) Option {
 	return func(c *config) {
-		l, err := zerolog.ParseLevel(level)
+		lvl, err := zerolog.ParseLevel(level)
 		if err != nil {
-			l = zerolog.InfoLevel
+			lvl = zerolog.InfoLevel
 		}
-		c.level = l
+		c.level = lvl
 	}
 }
 

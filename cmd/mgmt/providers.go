@@ -235,17 +235,15 @@ func NewEntClient(cfg *Config) (*ent.Client, error) {
 }
 
 // NewEncryptor creates a new encryptor
-func NewEncryptor(cfg *Config, logger portlogger.Logger) (portencrypt.Encryptor, error) {
+func NewEncryptor(cfg *Config) (portencrypt.Encryptor, error) {
 	switch cfg.Encryptor.Source {
 	case appconfig.EncryptorSourceAWS:
-		logger.Info("Using AWS Secrets Manager for encryption key")
 		enc, err := encrypt.NewAwsEncryptor(context.Background(), *cfg.Encryptor.AWS)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create AWS encryptor: %w", err)
 		}
 		return enc, nil
 	case appconfig.EncryptorSourceLocal:
-		logger.Info("Using local encryption key")
 		enc, err := encrypt.NewLocalEncryptor(*cfg.Encryptor.Local)
 		if err != nil {
 			return nil, fmt.Errorf("failed to create local encryptor: %w", err)

@@ -41,18 +41,23 @@ func NewDeleteTokenPolicyService(
 
 func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenPolicyCmd) error {
 	log := s.logger.WithContext(ctx)
-	log.Info("deleting token policy",
-		logger.String("policy_id", cmd.PolicyID.String()),
-	)
+	log.Info().
+		Str("policy_id", cmd.PolicyID.String()).
+		Msg("deleting token policy")
 
 	// Get the policy first to find pool ID
 	policy, err := s.tokenPolicyRepo.FindByID(ctx, cmd.PolicyID)
 	if err != nil {
-		log.Error("failed to find token policy", logger.String("policy_id", cmd.PolicyID.String()), logger.Err(err))
+		log.Error().
+			Str("policy_id", cmd.PolicyID.String()).
+			Err(err).
+			Msg("failed to find token policy")
 		return merr.New(merr.ErrInternal, "failed to find token policy", err)
 	}
 	if policy == nil {
-		log.Warn("token policy not found", logger.String("policy_id", cmd.PolicyID.String()))
+		log.Warn().
+			Str("policy_id", cmd.PolicyID.String()).
+			Msg("token policy not found")
 		return merr.New(merr.ErrNotFound, "token policy not found", nil)
 	}
 
@@ -67,19 +72,25 @@ func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenP
 
 	// Delete the policy
 	if err := s.tokenPolicyRepo.Delete(ctx, cmd.PolicyID); err != nil {
-		log.Error("failed to delete token policy", logger.String("policy_id", cmd.PolicyID.String()), logger.Err(err))
+		log.Error().
+			Str("policy_id", cmd.PolicyID.String()).
+			Err(err).
+			Msg("failed to delete token policy")
 		return merr.New(merr.ErrInternal, "failed to delete token policy", err)
 	}
 
 	// Clear JWK Set store
 	if err := s.jwkSetStore.DeleteByPoolID(ctx, poolEntity.PoolID()); err != nil {
-		log.Warn("failed to delete JWK set", logger.String("pool_id", poolEntity.PoolID().String()), logger.Err(err))
+		log.Warn().
+			Str("pool_id", poolEntity.PoolID().String()).
+			Err(err).
+			Msg("failed to delete JWK set")
 	}
 
-	log.Info("token policy deleted",
-		logger.String("policy_id", cmd.PolicyID.String()),
-		logger.String("pool_id", poolEntity.PoolID().String()),
-	)
+	log.Info().
+		Str("policy_id", cmd.PolicyID.String()).
+		Str("pool_id", poolEntity.PoolID().String()).
+		Msg("token policy deleted")
 
 	return nil
 }
