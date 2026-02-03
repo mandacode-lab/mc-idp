@@ -246,7 +246,7 @@ func TestLoggingMiddleware_WithError(t *testing.T) {
 	router.Use(LoggingMiddleware(mockLog))
 	router.GET("/test", func(c *gin.Context) {
 		testErr := errors.New("test error")
-		c.Error(testErr)
+		_ = c.Error(testErr)
 		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
 	})
 
@@ -280,7 +280,7 @@ func TestLoggingMiddleware_WithError500(t *testing.T) {
 	router.Use(LoggingMiddleware(mockLog))
 	router.GET("/test", func(c *gin.Context) {
 		testErr := errors.New("database error")
-		c.Error(testErr)
+		_ = c.Error(testErr)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
 	})
 
@@ -314,7 +314,7 @@ func TestLoggingMiddleware_ErrorWith200Status(t *testing.T) {
 	router.Use(LoggingMiddleware(mockLog))
 	router.GET("/test", func(c *gin.Context) {
 		testErr := errors.New("something went wrong")
-		c.Error(testErr)
+		_ = c.Error(testErr)
 		c.JSON(http.StatusOK, gin.H{"message": "success"})
 	})
 
@@ -351,9 +351,9 @@ func TestLoggingMiddleware_MultipleErrors(t *testing.T) {
 	router := gin.New()
 	router.Use(LoggingMiddleware(mockLog))
 	router.GET("/test", func(c *gin.Context) {
-		c.Error(errors.New("error 1"))
-		c.Error(errors.New("error 2"))
-		c.Error(errors.New("error 3"))
+		_ = c.Error(errors.New("error 1"))
+		_ = c.Error(errors.New("error 2"))
+		_ = c.Error(errors.New("error 3"))
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal error"})
 	})
 
