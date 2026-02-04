@@ -3,9 +3,6 @@ package e2e
 import (
 	"encoding/json"
 	"net/http"
-
-	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 type CreatePoolRequest struct {
@@ -83,19 +80,19 @@ func (s *E2ETestSuite) TestCreatePool() {
 	}
 
 	resp, err := s.mgmtClient.Post("/v1/pools", req).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusCreated, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusCreated, resp.StatusCode)
 
 	var poolResp CreatePoolResponse
 	err = json.NewDecoder(resp.Body).Decode(&poolResp)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
-	assert.NotEmpty(s.T(), poolResp.ID)
-	assert.Equal(s.T(), req.Name, poolResp.Name)
-	assert.Equal(s.T(), req.Description, poolResp.Description)
-	assert.Equal(s.T(), req.Issuer, poolResp.Issuer)
-	assert.NotEmpty(s.T(), poolResp.CreatedAt)
-	assert.NotEmpty(s.T(), poolResp.UpdatedAt)
+	s.Assert().NotEmpty(poolResp.ID)
+	s.Assert().Equal(req.Name, poolResp.Name)
+	s.Assert().Equal(req.Description, poolResp.Description)
+	s.Assert().Equal(req.Issuer, poolResp.Issuer)
+	s.Assert().NotEmpty(poolResp.CreatedAt)
+	s.Assert().NotEmpty(poolResp.UpdatedAt)
 }
 
 func (s *E2ETestSuite) TestCreateClient() {
@@ -108,20 +105,20 @@ func (s *E2ETestSuite) TestCreateClient() {
 	}
 
 	resp, err := s.mgmtClient.Post("/v1/clients", req).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusCreated, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusCreated, resp.StatusCode)
 
 	var clientResp CreateClientResponse
 	err = json.NewDecoder(resp.Body).Decode(&clientResp)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
-	assert.NotEmpty(s.T(), clientResp.ClientID)
-	assert.NotEmpty(s.T(), clientResp.ClientSecret)
-	assert.Equal(s.T(), poolResp.ID, clientResp.PoolID)
-	assert.Equal(s.T(), req.Name, clientResp.Name)
-	assert.Equal(s.T(), req.Audiences, clientResp.Audiences)
-	assert.NotEmpty(s.T(), clientResp.CreatedAt)
-	assert.NotEmpty(s.T(), clientResp.UpdatedAt)
+	s.Assert().NotEmpty(clientResp.ClientID)
+	s.Assert().NotEmpty(clientResp.ClientSecret)
+	s.Assert().Equal(poolResp.ID, clientResp.PoolID)
+	s.Assert().Equal(req.Name, clientResp.Name)
+	s.Assert().Equal(req.Audiences, clientResp.Audiences)
+	s.Assert().NotEmpty(clientResp.CreatedAt)
+	s.Assert().NotEmpty(clientResp.UpdatedAt)
 }
 
 func (s *E2ETestSuite) TestGetClient() {
@@ -129,19 +126,19 @@ func (s *E2ETestSuite) TestGetClient() {
 	clientResp := s.createTestClient(poolResp.ID)
 
 	resp, err := s.mgmtClient.Get("/v1/clients/" + clientResp.ClientID).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusOK, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, resp.StatusCode)
 
 	var getClientResp GetClientResponse
 	err = json.NewDecoder(resp.Body).Decode(&getClientResp)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
-	assert.Equal(s.T(), clientResp.ClientID, getClientResp.ClientID)
-	assert.Equal(s.T(), clientResp.PoolID, getClientResp.PoolID)
-	assert.Equal(s.T(), clientResp.Name, getClientResp.Name)
-	assert.Equal(s.T(), clientResp.Audiences, getClientResp.Audiences)
-	assert.NotEmpty(s.T(), getClientResp.CreatedAt)
-	assert.NotEmpty(s.T(), getClientResp.UpdatedAt)
+	s.Assert().Equal(clientResp.ClientID, getClientResp.ClientID)
+	s.Assert().Equal(clientResp.PoolID, getClientResp.PoolID)
+	s.Assert().Equal(clientResp.Name, getClientResp.Name)
+	s.Assert().Equal(clientResp.Audiences, getClientResp.Audiences)
+	s.Assert().NotEmpty(getClientResp.CreatedAt)
+	s.Assert().NotEmpty(getClientResp.UpdatedAt)
 }
 
 func (s *E2ETestSuite) TestListClients() {
@@ -156,15 +153,15 @@ func (s *E2ETestSuite) TestListClients() {
 	}
 
 	resp, err := s.mgmtClient.Get("/v1/clients").WithQueries(queryParams).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusOK, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, resp.StatusCode)
 
 	var listResp ListClientsResponse
 	err = json.NewDecoder(resp.Body).Decode(&listResp)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
-	assert.GreaterOrEqual(s.T(), len(listResp.Clients), 2)
-	assert.GreaterOrEqual(s.T(), listResp.Total, 2)
+	s.Assert().GreaterOrEqual(len(listResp.Clients), 2)
+	s.Assert().GreaterOrEqual(listResp.Total, 2)
 }
 
 func (s *E2ETestSuite) TestUpdateClient() {
@@ -177,25 +174,25 @@ func (s *E2ETestSuite) TestUpdateClient() {
 	}
 
 	resp, err := s.mgmtClient.Put("/v1/clients/"+clientResp.ClientID, req).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusOK, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, resp.StatusCode)
 
 	var updateResp UpdateClientResponse
 	err = json.NewDecoder(resp.Body).Decode(&updateResp)
-	require.NoError(s.T(), err)
-	assert.Equal(s.T(), "client updated", updateResp.Message)
+	s.Require().NoError(err)
+	s.Assert().Equal("client updated", updateResp.Message)
 
 	getResp, err := s.mgmtClient.Get("/v1/clients/" + clientResp.ClientID).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusOK, getResp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, getResp.StatusCode)
 
 	var updatedClient GetClientResponse
 	err = json.NewDecoder(getResp.Body).Decode(&updatedClient)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
-	assert.Equal(s.T(), clientResp.ClientID, updatedClient.ClientID)
-	assert.Equal(s.T(), newName, updatedClient.Name)
-	assert.Equal(s.T(), clientResp.Audiences, updatedClient.Audiences)
+	s.Assert().Equal(clientResp.ClientID, updatedClient.ClientID)
+	s.Assert().Equal(newName, updatedClient.Name)
+	s.Assert().Equal(clientResp.Audiences, updatedClient.Audiences)
 }
 
 func (s *E2ETestSuite) TestDeleteClient() {
@@ -203,17 +200,17 @@ func (s *E2ETestSuite) TestDeleteClient() {
 	clientResp := s.createTestClient(poolResp.ID)
 
 	resp, err := s.mgmtClient.Delete("/v1/clients/" + clientResp.ClientID).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusOK, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusOK, resp.StatusCode)
 
 	var deleteResp DeleteClientResponse
 	err = json.NewDecoder(resp.Body).Decode(&deleteResp)
-	require.NoError(s.T(), err)
-	assert.Equal(s.T(), "client deleted", deleteResp.Message)
+	s.Require().NoError(err)
+	s.Assert().Equal("client deleted", deleteResp.Message)
 
 	getResp, err := s.mgmtClient.Get("/v1/clients/" + clientResp.ClientID).Do()
-	require.NoError(s.T(), err)
-	assert.Equal(s.T(), http.StatusNotFound, getResp.StatusCode)
+	s.Require().NoError(err)
+	s.Assert().Equal(http.StatusNotFound, getResp.StatusCode)
 }
 
 func (s *E2ETestSuite) createTestPool() *CreatePoolResponse {
@@ -224,12 +221,12 @@ func (s *E2ETestSuite) createTestPool() *CreatePoolResponse {
 	}
 
 	resp, err := s.mgmtClient.Post("/v1/pools", req).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusCreated, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusCreated, resp.StatusCode)
 
 	var poolResp CreatePoolResponse
 	err = json.NewDecoder(resp.Body).Decode(&poolResp)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
 	return &poolResp
 }
@@ -242,12 +239,12 @@ func (s *E2ETestSuite) createTestClient(poolID string) *CreateClientResponse {
 	}
 
 	resp, err := s.mgmtClient.Post("/v1/clients", req).Do()
-	require.NoError(s.T(), err)
-	require.Equal(s.T(), http.StatusCreated, resp.StatusCode)
+	s.Require().NoError(err)
+	s.Require().Equal(http.StatusCreated, resp.StatusCode)
 
 	var clientResp CreateClientResponse
 	err = json.NewDecoder(resp.Body).Decode(&clientResp)
-	require.NoError(s.T(), err)
+	s.Require().NoError(err)
 
 	return &clientResp
 }
