@@ -67,10 +67,15 @@ func (c *AuthSessionManagerComponent) Create(
 		return nil, err
 	}
 
+	codeVerifier := ""
+	if input.CodeVerifier != nil {
+		codeVerifier = *input.CodeVerifier
+	}
+
 	return &AuthSessionResult{
 		State:        state,
 		Nonce:        nonce,
-		CodeVerifier: *input.CodeVerifier,
+		CodeVerifier: codeVerifier,
 	}, nil
 }
 
