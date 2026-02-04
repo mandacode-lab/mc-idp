@@ -28,11 +28,15 @@ func (r *tokenPolicyRepository) FindByID(ctx context.Context, id tokenpolicy.Tok
 
 // FindByPoolID implements [repo.TokenPolicyRepository].
 func (r *tokenPolicyRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID, opts repo.ListOptions, filter *repo.TokenPolicyRepositoryListFilter) ([]*tokenpolicy.TokenPolicy, error) {
-	query := r.client.TokenPolicy.Query().
-		Where(enttp.HasPoolWith(entpool.PoolIDEQ(poolID.String())))
+	query := r.client.TokenPolicy.Query()
 
 	// Apply filters
 	if filter != nil {
+		if filter.PoolID != nil {
+			query = query.Where(enttp.HasPoolWith(entpool.PoolIDEQ(filter.PoolID.String())))
+		} else if poolID.String() != "" {
+			query = query.Where(enttp.HasPoolWith(entpool.PoolIDEQ(poolID.String())))
+		}
 		if filter.TokenType != nil {
 			query = query.Where(enttp.TokenTypeEQ(*filter.TokenType))
 		}
