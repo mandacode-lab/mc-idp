@@ -1,4 +1,4 @@
-package mgmt
+package e2e
 
 import (
 	"context"
@@ -11,20 +11,22 @@ import (
 	"github.com/mandacode-lab/mc-idp/test"
 	e2econfig "github.com/mandacode-lab/mc-idp/test/e2e/config"
 	"github.com/mandacode-lab/mc-idp/test/e2e/container"
-	"github.com/mandacode-lab/mc-idp/test/e2e/http"
+	e2ehttp "github.com/mandacode-lab/mc-idp/test/e2e/http"
 	e2emigration "github.com/mandacode-lab/mc-idp/test/e2e/migration"
 	"github.com/mandacode-lab/mc-idp/test/e2e/runner"
 )
 
-type MgmtTestSuite struct {
+type E2ETestSuite struct {
 	suite.Suite
 	lc         *container.Lifecycle
+	authRunner *runner.Runner
 	mgmtRunner *runner.Runner
-	httpClient *http.Client
+	authClient *e2ehttp.Client
+	mgmtClient *e2ehttp.Client
 	configPath string
 }
 
-func (s *MgmtTestSuite) SetupSuite() {
+func (s *E2ETestSuite) SetupSuite() {
 	s.lc = container.NewLifecycle()
 	s.Require().NoError(s.lc.Start())
 
@@ -36,6 +38,12 @@ func (s *MgmtTestSuite) SetupSuite() {
 
 	s.Require().NoError(s.runMigrations())
 
+	s.authRunner = runner.NewRunner("auth", "8080")
+	s.authRunner.SetEnv("CONFIG_PATH", configPath)
+	s.T().Logf("Building auth server...")
+	s.Require().NoError(s.authRunner.Build())
+	s.T().Logf("Auth server built successfully")
+
 	s.mgmtRunner = runner.NewRunner("mgmt", "8081")
 	s.mgmtRunner.SetEnv("CONFIG_PATH", configPath)
 	s.T().Logf("Building mgmt server...")
@@ -45,14 +53,24 @@ func (s *MgmtTestSuite) SetupSuite() {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 
+	s.T().Logf("Starting auth server at %s...", s.authRunner.BaseURL())
+	s.Require().NoError(s.authRunner.Start(ctx))
+	s.T().Logf("Auth server started successfully")
+
 	s.T().Logf("Starting mgmt server at %s...", s.mgmtRunner.BaseURL())
 	s.Require().NoError(s.mgmtRunner.Start(ctx))
 	s.T().Logf("Mgmt server started successfully")
 
-	s.httpClient = http.NewClient(s.mgmtRunner.BaseURL())
+	s.authClient = e2ehttp.NewClient(s.authRunner.BaseURL())
+	s.mgmtClient = e2ehttp.NewClient(s.mgmtRunner.BaseURL())
 }
 
-func (s *MgmtTestSuite) TearDownSuite() {
+func (s *E2ETestSuite) TearDownSuite() {
+	if s.authRunner != nil {
+		_ = s.authRunner.Stop()
+		_ = s.authRunner.Cleanup()
+	}
+
 	if s.mgmtRunner != nil {
 		_ = s.mgmtRunner.Stop()
 		_ = s.mgmtRunner.Cleanup()
@@ -67,7 +85,7 @@ func (s *MgmtTestSuite) TearDownSuite() {
 	}
 }
 
-func (s *MgmtTestSuite) runMigrations() error {
+func (s *E2ETestSuite) runMigrations() error {
 	postgres := s.lc.Postgres()
 	ctx := context.Background()
 
@@ -98,6 +116,6 @@ func (s *MgmtTestSuite) runMigrations() error {
 	return nil
 }
 
-func TestMgmtTestSuite(t *testing.T) {
-	suite.Run(t, new(MgmtTestSuite))
+func TestE2ETestSuite(t *testing.T) {
+	suite.Run(t, new(E2ETestSuite))
 }
