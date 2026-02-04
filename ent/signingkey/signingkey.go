@@ -24,6 +24,8 @@ const (
 	FieldEncryptedSecret = "encrypted_secret"
 	// FieldPublicKey holds the string denoting the public_key field in the database.
 	FieldPublicKey = "public_key"
+	// FieldKeyFormat holds the string denoting the key_format field in the database.
+	FieldKeyFormat = "key_format"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// EdgeTokenPolicies holds the string denoting the tokenpolicies edge name in mutations.
@@ -46,6 +48,7 @@ var Columns = []string{
 	FieldAlgorithm,
 	FieldEncryptedSecret,
 	FieldPublicKey,
+	FieldKeyFormat,
 	FieldCreatedAt,
 }
 
@@ -76,6 +79,18 @@ func AlgorithmValidator(a signingkey.KeyAlgorithm) error {
 	}
 }
 
+const DefaultKeyFormat signingkey.KeyFormat = "PEM"
+
+// KeyFormatValidator is a validator for the "key_format" field enum values. It is called by the builders before save.
+func KeyFormatValidator(kf signingkey.KeyFormat) error {
+	switch kf.String() {
+	case "PEM", "DER":
+		return nil
+	default:
+		return fmt.Errorf("entsigningkey: invalid enum value for key_format field: %q", kf)
+	}
+}
+
 // OrderOption defines the ordering options for the SigningKey queries.
 type OrderOption func(*sql.Selector)
 
@@ -92,6 +107,11 @@ func ByKeyID(opts ...sql.OrderTermOption) OrderOption {
 // ByAlgorithm orders the results by the algorithm field.
 func ByAlgorithm(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAlgorithm, opts...).ToFunc()
+}
+
+// ByKeyFormat orders the results by the key_format field.
+func ByKeyFormat(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldKeyFormat, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

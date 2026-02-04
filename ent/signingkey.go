@@ -26,6 +26,8 @@ type SigningKey struct {
 	EncryptedSecret []byte `json:"-"`
 	// Public key for asymmetric algorithms
 	PublicKey *[]byte `json:"public_key,omitempty"`
+	// Format of the public key (PEM or DER)
+	KeyFormat signingkey.KeyFormat `json:"key_format,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -61,7 +63,7 @@ func (*SigningKey) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case entsigningkey.FieldID:
 			values[i] = new(sql.NullInt64)
-		case entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm:
+		case entsigningkey.FieldKeyID, entsigningkey.FieldAlgorithm, entsigningkey.FieldKeyFormat:
 			values[i] = new(sql.NullString)
 		case entsigningkey.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -109,6 +111,12 @@ func (_m *SigningKey) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field public_key", values[i])
 			} else if value != nil {
 				_m.PublicKey = value
+			}
+		case entsigningkey.FieldKeyFormat:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field key_format", values[i])
+			} else if value.Valid {
+				_m.KeyFormat = signingkey.KeyFormat(value.String)
 			}
 		case entsigningkey.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -169,6 +177,9 @@ func (_m *SigningKey) String() string {
 		builder.WriteString("public_key=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("key_format=")
+	builder.WriteString(fmt.Sprintf("%v", _m.KeyFormat))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

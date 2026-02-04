@@ -216,6 +216,7 @@ var (
 		{Name: "algorithm", Type: field.TypeEnum, Enums: []string{"RS256", "RS384", "RS512"}},
 		{Name: "encrypted_secret", Type: field.TypeBytes},
 		{Name: "public_key", Type: field.TypeBytes, Nullable: true},
+		{Name: "key_format", Type: field.TypeEnum, Enums: []string{"PEM", "DER"}, Default: "PEM"},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// SigningKeysTable holds the schema information for the "signing_keys" table.

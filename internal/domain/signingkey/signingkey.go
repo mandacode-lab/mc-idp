@@ -13,6 +13,7 @@ type SigningKey struct {
 	algorithm KeyAlgorithm
 	secret    EncryptedSecret
 	public    *PublicKey
+	format    KeyFormat
 	createdAt time.Time
 }
 
@@ -22,6 +23,7 @@ func NewSigningKey(
 	algorithm KeyAlgorithm,
 	secret EncryptedSecret,
 	public *PublicKey,
+	format KeyFormat,
 	createdAt time.Time,
 ) *SigningKey {
 	return &SigningKey{
@@ -30,6 +32,7 @@ func NewSigningKey(
 		algorithm: algorithm,
 		secret:    secret,
 		public:    public,
+		format:    format,
 		createdAt: createdAt,
 	}
 }
@@ -40,6 +43,7 @@ func (s *SigningKey) KID() KeyID                { return s.kid }
 func (s *SigningKey) Algorithm() KeyAlgorithm   { return s.algorithm }
 func (s *SigningKey) Secret() EncryptedSecret   { return s.secret }
 func (s *SigningKey) Public() *PublicKey        { return s.public }
+func (s *SigningKey) Format() KeyFormat         { return s.format }
 func (s *SigningKey) CreatedAt() time.Time      { return s.createdAt }
 
 type SigningKeyInternalID int
@@ -132,4 +136,38 @@ func NewPublicKey(value []byte) (PublicKey, error) {
 		return nil, errors.New("public key cannot be empty")
 	}
 	return PublicKey(value), nil
+}
+
+// KeyFormat represents the format of the public key storage
+type KeyFormat string
+
+const (
+	KeyFormatPEM KeyFormat = "PEM"
+	KeyFormatDER KeyFormat = "DER"
+)
+
+func (k KeyFormat) String() string {
+	return string(k)
+}
+
+func (k KeyFormat) Values() []string {
+	return []string{string(KeyFormatPEM), string(KeyFormatDER)}
+}
+
+func (k KeyFormat) Validate() error {
+	if !slices.Contains(k.Values(), string(k)) {
+		return errors.New("invalid key format")
+	}
+	return nil
+}
+
+func NewKeyFormat(value string) (KeyFormat, error) {
+	if value == "" {
+		return "", errors.New("key format cannot be empty")
+	}
+	format := KeyFormat(value)
+	if err := format.Validate(); err != nil {
+		return "", err
+	}
+	return format, nil
 }

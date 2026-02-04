@@ -261,6 +261,36 @@ func PublicKeyNotNil() predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldNotNull(FieldPublicKey))
 }
 
+// KeyFormatEQ applies the EQ predicate on the "key_format" field.
+func KeyFormatEQ(v signingkey.KeyFormat) predicate.SigningKey {
+	vc := v
+	return predicate.SigningKey(sql.FieldEQ(FieldKeyFormat, vc))
+}
+
+// KeyFormatNEQ applies the NEQ predicate on the "key_format" field.
+func KeyFormatNEQ(v signingkey.KeyFormat) predicate.SigningKey {
+	vc := v
+	return predicate.SigningKey(sql.FieldNEQ(FieldKeyFormat, vc))
+}
+
+// KeyFormatIn applies the In predicate on the "key_format" field.
+func KeyFormatIn(vs ...signingkey.KeyFormat) predicate.SigningKey {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SigningKey(sql.FieldIn(FieldKeyFormat, v...))
+}
+
+// KeyFormatNotIn applies the NotIn predicate on the "key_format" field.
+func KeyFormatNotIn(vs ...signingkey.KeyFormat) predicate.SigningKey {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.SigningKey(sql.FieldNotIn(FieldKeyFormat, v...))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SigningKey {
 	return predicate.SigningKey(sql.FieldEQ(FieldCreatedAt, v))

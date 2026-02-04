@@ -164,7 +164,7 @@ func init() {
 	// entsigningkey.KeyIDValidator is a validator for the "key_id" field. It is called by the builders before save.
 	entsigningkey.KeyIDValidator = entsigningkeyDescKeyID.Validators[0].(func(string) error)
 	// entsigningkeyDescCreatedAt is the schema descriptor for created_at field.
-	entsigningkeyDescCreatedAt := entsigningkeyFields[5].Descriptor()
+	entsigningkeyDescCreatedAt := entsigningkeyFields[6].Descriptor()
 	// entsigningkey.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entsigningkey.DefaultCreatedAt = entsigningkeyDescCreatedAt.Default.(func() time.Time)
 	enttokenpolicyFields := schema.TokenPolicy{}.Fields()
