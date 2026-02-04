@@ -47,7 +47,7 @@ func (s *E2ETestSuite) TestPool() {
 			Issuer:      "https://test.example.com",
 		}
 
-		resp, err := s.mgmtClient.Post("/v1/pools", req).Do()
+		resp, err := s.mgmtClient.Post(PoolsPath, req).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusCreated, resp.StatusCode)
 
@@ -66,7 +66,7 @@ func (s *E2ETestSuite) TestPool() {
 	s.Run("Get pool", func() {
 		poolResp := s.createTestPool()
 
-		resp, err := s.mgmtClient.Get("/v1/pools/"+poolResp.ID).Do()
+		resp, err := s.mgmtClient.Get("/v1/pools/" + poolResp.ID).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, resp.StatusCode)
 
@@ -91,7 +91,7 @@ func (s *E2ETestSuite) TestPool() {
 			"offset": "0",
 		}
 
-		resp, err := s.mgmtClient.Get("/v1/pools").WithQueries(queryParams).Do()
+		resp, err := s.mgmtClient.Get(PoolsPath).WithQueries(queryParams).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, resp.StatusCode)
 
@@ -110,7 +110,7 @@ func (s *E2ETestSuite) TestPool() {
 			Issuer:      "https://test.example.com",
 		}
 
-		resp, err := s.mgmtClient.Post("/v1/pools", req).Do()
+		resp, err := s.mgmtClient.Post(PoolsPath, req).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusCreated, resp.StatusCode)
 
@@ -125,7 +125,7 @@ func (s *E2ETestSuite) TestPool() {
 			"offset":        "0",
 		}
 
-		resp, err = s.mgmtClient.Get("/v1/pools").WithQueries(queryParams).Do()
+		resp, err = s.mgmtClient.Get(PoolsPath).WithQueries(queryParams).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, resp.StatusCode)
 
@@ -158,7 +158,7 @@ func (s *E2ETestSuite) TestPool() {
 			Issuer:      &newIssuer,
 		}
 
-		resp, err := s.mgmtClient.Put("/v1/pools/"+poolResp.ID, req).Do()
+		resp, err := s.mgmtClient.Put(PoolPath(poolResp.ID), req).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, resp.StatusCode)
 
@@ -172,7 +172,7 @@ func (s *E2ETestSuite) TestPool() {
 		s.Assert().Equal(newIssuer, updateResp.Issuer)
 
 		// Verify the update persisted
-		getResp, err := s.mgmtClient.Get("/v1/pools/" + poolResp.ID).Do()
+		getResp, err := s.mgmtClient.Get(PoolPath(poolResp.ID)).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, getResp.StatusCode)
 
@@ -194,7 +194,7 @@ func (s *E2ETestSuite) TestPool() {
 			Name: &newName,
 		}
 
-		resp, err := s.mgmtClient.Put("/v1/pools/"+poolResp.ID, req).Do()
+		resp, err := s.mgmtClient.Put(PoolPath(poolResp.ID), req).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, resp.StatusCode)
 
@@ -211,7 +211,7 @@ func (s *E2ETestSuite) TestPool() {
 		poolResp := s.createTestPool()
 
 		// Delete the pool
-		resp, err := s.mgmtClient.Delete("/v1/pools/" + poolResp.ID).Do()
+		resp, err := s.mgmtClient.Delete(PoolPath(poolResp.ID)).Do()
 		s.Require().NoError(err)
 		s.Require().Equal(http.StatusOK, resp.StatusCode)
 
@@ -221,7 +221,7 @@ func (s *E2ETestSuite) TestPool() {
 		s.Assert().Equal("pool deleted", deleteResp.Message)
 
 		// Verify the pool is deleted
-		getResp, err := s.mgmtClient.Get("/v1/pools/"+poolResp.ID).Do()
+		getResp, err := s.mgmtClient.Get("/v1/pools/" + poolResp.ID).Do()
 		s.Require().NoError(err)
 		s.Assert().Equal(http.StatusNotFound, getResp.StatusCode)
 	})
