@@ -32,6 +32,22 @@ jobs:
       enable-security-scan: true
       test-paths: "./internal/application/..."
 
+  migration-test:
+    name: Database Migration Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Atlas
+        uses: ariga/setup-atlas@v0
+
+      - name: Apply migrations test
+        run: |
+          atlas migrate apply \
+            --dir "file://ent/migrate/migrations" \
+            --url "docker://postgres/17"
+
   docker-test:
     name: Docker Test
     needs: go-ci
@@ -63,8 +79,7 @@ jobs:
 
   docker-test-mig:
     name: Test Migration Docker Image
-    # Only run if migration files changed or manually triggered
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request
+    needs: migration-test
     uses: mandacode-lab/workflows/.github/workflows/docker-test.yml@v0.2.1
     with:
       images: |
