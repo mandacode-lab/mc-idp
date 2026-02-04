@@ -22,7 +22,7 @@ func (r *clientRepository) FindByID(ctx context.Context, id client.ClientInterna
 		return nil, err
 	}
 
-	return toDomain(c), nil
+	return toDomain(c)
 }
 
 // FindByClientID implements [repo.ClientRepository].
@@ -37,7 +37,7 @@ func (r *clientRepository) FindByClientID(ctx context.Context, clientID client.C
 		return nil, err
 	}
 
-	return toDomain(c), nil
+	return toDomain(c)
 }
 
 // FindFullByClientID implements [repo.ClientRepository].
@@ -53,7 +53,7 @@ func (r *clientRepository) FindFullByClientID(ctx context.Context, clientID clie
 		return nil, err
 	}
 
-	return toFullDomain(c), nil
+	return toFullDomain(c)
 }
 
 // List implements [repo.ClientRepository].
@@ -86,5 +86,5 @@ func (r *clientRepository) List(ctx context.Context, opts repo.ListOptions, filt
 		return nil, err
 	}
 
-	return toDomainList(clients), nil
+	return toDomainList(clients)
 }

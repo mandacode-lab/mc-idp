@@ -20,7 +20,7 @@ func (r *signingKeyRepository) FindByID(ctx context.Context, id signingkey.Signi
 		return nil, err
 	}
 
-	return toDomain(k), nil
+	return toDomain(k)
 }
 
 // FindByKeyID implements [repo.SigningKeyRepository].
@@ -35,5 +35,5 @@ func (r *signingKeyRepository) FindByKeyID(ctx context.Context, keyID signingkey
 		return nil, err
 	}
 
-	return toDomain(k), nil
+	return toDomain(k)
 }

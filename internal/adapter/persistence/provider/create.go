@@ -28,7 +28,7 @@ func (r *providerRepository) Create(ctx context.Context, p *provider.Provider) (
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // CreateTx implements [repo.ProviderRepository].
@@ -43,7 +43,7 @@ func (r *providerRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pr
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // create handles the actual creation logic within a transaction
@@ -81,7 +81,9 @@ func (r *providerRepository) create(ctx context.Context, tx *ent.Tx, p *provider
 	// Reload to get edges
 	created, err = tx.Provider.Query().
 		Where(entprovider.IDEQ(created.ID)).
-		WithOidc().
+		WithOidc(func(q *ent.OIDCProviderQuery) {
+			q.WithProvider()
+		}).
 		Only(ctx)
 	if err != nil {
 		return nil, err

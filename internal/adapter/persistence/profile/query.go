@@ -23,7 +23,7 @@ func (r *profileRepository) FindByID(ctx context.Context, id profile.ProfileInte
 		return nil, err
 	}
 
-	return toDomain(p), nil
+	return toDomain(p)
 }
 
 // FindByUserID implements [repo.ProfileRepository].
@@ -38,7 +38,7 @@ func (r *profileRepository) FindByUserID(ctx context.Context, userID user.UserIn
 		return nil, err
 	}
 
-	return toDomain(p), nil
+	return toDomain(p)
 }
 
 // List implements [repo.ProfileRepository].
@@ -74,5 +74,5 @@ func (r *profileRepository) List(ctx context.Context, opts repo.ListOptions, fil
 		return nil, err
 	}
 
-	return toDomainList(profiles), nil
+	return toDomainList(profiles)
 }

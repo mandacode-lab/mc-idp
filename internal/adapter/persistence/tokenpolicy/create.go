@@ -28,7 +28,7 @@ func (r *tokenPolicyRepository) Create(ctx context.Context, tp *tokenpolicy.Toke
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // CreateTx implements [repo.TokenPolicyRepository].
@@ -43,7 +43,7 @@ func (r *tokenPolicyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, tp
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // create handles the actual creation logic within a transaction

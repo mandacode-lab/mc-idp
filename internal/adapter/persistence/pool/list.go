@@ -36,5 +36,5 @@ func (r *poolRepository) List(ctx context.Context, opts repo.ListOptions, filter
 		return nil, err
 	}
 
-	return toDomainList(pools), nil
+	return toDomainList(pools)
 }

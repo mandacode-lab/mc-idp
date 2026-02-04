@@ -88,5 +88,5 @@ func (r *userRepository) reloadUser(ctx context.Context, u *ent.User) (*user.Use
 		return nil, err
 	}
 
-	return toDomain(result), nil
+	return toDomain(result)
 }

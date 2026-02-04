@@ -56,7 +56,7 @@ func (i ClientInternalID) Int() int {
 	return int(i)
 }
 
-func NewClientInternalID(value int64) (ClientInternalID, error) {
+func NewClientInternalID(value int) (ClientInternalID, error) {
 	if value <= 0 {
 		return 0, errors.New("client internal ID must be positive")
 	}

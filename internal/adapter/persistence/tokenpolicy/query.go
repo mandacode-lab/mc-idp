@@ -23,7 +23,7 @@ func (r *tokenPolicyRepository) FindByID(ctx context.Context, id tokenpolicy.Tok
 		return nil, err
 	}
 
-	return toDomain(tp), nil
+	return toDomain(tp)
 }
 
 // FindByPoolID implements [repo.TokenPolicyRepository].
@@ -54,7 +54,7 @@ func (r *tokenPolicyRepository) FindByPoolID(ctx context.Context, poolID pool.Po
 		return nil, err
 	}
 
-	return toDomainList(policies), nil
+	return toDomainList(policies)
 }
 
 // FindFullByID implements [repo.TokenPolicyRepository].
@@ -70,7 +70,7 @@ func (r *tokenPolicyRepository) FindFullByID(ctx context.Context, id tokenpolicy
 		return nil, err
 	}
 
-	return toFullDomain(tp), nil
+	return toFullDomain(tp)
 }
 
 // FindFullByPoolID implements [repo.TokenPolicyRepository].
@@ -85,7 +85,10 @@ func (r *tokenPolicyRepository) FindFullByPoolID(ctx context.Context, poolID poo
 
 	result := make(map[tokenpolicy.TokenType]*repo.FullTokenPolicy)
 	for _, tp := range policies {
-		full := toFullDomain(tp)
+		full, err := toFullDomain(tp)
+		if err != nil {
+			return nil, err
+		}
 		result[tp.TokenType] = full
 	}
 
@@ -108,6 +111,9 @@ func (r *tokenPolicyRepository) FindFullByPoolIDAndType(ctx context.Context, poo
 		return nil, err
 	}
 
-	full := toFullDomain(tp)
+	full, err := toFullDomain(tp)
+	if err != nil {
+		return nil, err
+	}
 	return full, nil
 }

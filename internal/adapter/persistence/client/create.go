@@ -36,7 +36,7 @@ func (r *clientRepository) Create(ctx context.Context, c *client.Client) (*clien
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // CreateTx implements [repo.ClientRepository].
@@ -59,7 +59,7 @@ func (r *clientRepository) CreateTx(ctx context.Context, repoTx repo.Tx, c *clie
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // create handles the actual creation logic within a transaction

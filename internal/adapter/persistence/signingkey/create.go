@@ -27,7 +27,7 @@ func (r *signingKeyRepository) Create(ctx context.Context, key *signingkey.Signi
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // CreateTx implements [repo.SigningKeyRepository].
@@ -42,7 +42,7 @@ func (r *signingKeyRepository) CreateTx(ctx context.Context, repoTx repo.Tx, key
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // create handles the actual creation logic within a transaction
