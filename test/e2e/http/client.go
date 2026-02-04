@@ -55,7 +55,7 @@ func (c *Client) Get(path string, headers map[string]string) (*http.Response, er
 }
 
 // Post sends a POST request
-func (c *Client) Post(path string, body interface{}, headers map[string]string) (*http.Response, error) {
+func (c *Client) Post(path string, body any, headers map[string]string) (*http.Response, error) {
 	var bodyReader io.Reader
 
 	if body != nil {
@@ -80,7 +80,7 @@ func (c *Client) Post(path string, body interface{}, headers map[string]string) 
 }
 
 // Put sends a PUT request
-func (c *Client) Put(path string, body interface{}, headers map[string]string) (*http.Response, error) {
+func (c *Client) Put(path string, body any, headers map[string]string) (*http.Response, error) {
 	var bodyReader io.Reader
 
 	if body != nil {
@@ -119,7 +119,7 @@ func (c *Client) Delete(path string, headers map[string]string) (*http.Response,
 }
 
 // DecodeJSON reads and decodes JSON response body
-func DecodeJSON(resp *http.Response, v interface{}) error {
+func DecodeJSON(resp *http.Response, v any) error {
 	defer func() { _ = resp.Body.Close() }()
 	return json.NewDecoder(resp.Body).Decode(v)
 }

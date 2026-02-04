@@ -6,6 +6,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/mandacode-lab/mc-idp/test"
 	"github.com/mandacode-lab/mc-idp/test/e2e/container"
 )
 
@@ -49,14 +50,14 @@ func GetConfigPath(lc *container.Lifecycle) (string, error) {
 }
 
 // loadTestConfig loads the base test config YAML
-func loadTestConfig() (map[string]interface{}, error) {
+func loadTestConfig() (map[string]any, error) {
 	testConfigPath := getTestConfigPath()
 	content, err := os.ReadFile(testConfigPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read test config: %w", err)
 	}
 
-	var config map[string]interface{}
+	var config map[string]any
 	if err := yaml.Unmarshal(content, &config); err != nil {
 		return nil, fmt.Errorf("failed to parse yaml: %w", err)
 	}
@@ -65,7 +66,7 @@ func loadTestConfig() (map[string]interface{}, error) {
 }
 
 // overrideWithContainerValues overrides config with container connection values
-func overrideWithContainerValues(config map[string]interface{}, postgres *container.PostgresContainer, redis *container.RedisContainer) {
+func overrideWithContainerValues(config map[string]any, postgres *container.PostgresContainer, redis *container.RedisContainer) {
 	// Override database values
 	setNestedValue(config, []string{"db", "host"}, postgres.Host)
 	setNestedValue(config, []string{"db", "port"}, postgres.Port)
@@ -92,7 +93,7 @@ func overrideWithContainerValues(config map[string]interface{}, postgres *contai
 }
 
 // writeConfigToTempFile marshals config to YAML and writes to a temp file
-func writeConfigToTempFile(config map[string]interface{}) (string, error) {
+func writeConfigToTempFile(config map[string]any) (string, error) {
 	yamlContent, err := yaml.Marshal(config)
 	if err != nil {
 		return "", fmt.Errorf("failed to marshal yaml: %w", err)
@@ -114,7 +115,7 @@ func writeConfigToTempFile(config map[string]interface{}) (string, error) {
 }
 
 // setNestedValue sets a value in a nested map using a path
-func setNestedValue(m map[string]interface{}, path []string, value interface{}) {
+func setNestedValue(m map[string]any, path []string, value any) {
 	if len(path) == 0 {
 		return
 	}
@@ -127,13 +128,13 @@ func setNestedValue(m map[string]interface{}, path []string, value interface{}) 
 	key := path[0]
 	next, ok := m[key]
 	if !ok {
-		next = make(map[string]interface{})
+		next = make(map[string]any)
 		m[key] = next
 	}
 
-	nextMap, ok := next.(map[string]interface{})
+	nextMap, ok := next.(map[string]any)
 	if !ok {
-		nextMap = make(map[string]interface{})
+		nextMap = make(map[string]any)
 		m[key] = nextMap
 	}
 
@@ -142,28 +143,5 @@ func setNestedValue(m map[string]interface{}, path []string, value interface{}) 
 
 // getTestConfigPath returns the path to the test config file
 func getTestConfigPath() string {
-	return getProjectRoot() + "/test/e2e/config/test_config.yaml"
-}
-
-// getProjectRoot finds the project root directory
-func getProjectRoot() string {
-	dir, _ := os.Getwd()
-	for {
-		if _, err := os.Stat(dir + "/go.mod"); err == nil {
-			return dir
-		}
-		parent := dir[:max(len(dir)-1, 0)]
-		idx := len(parent) - 1
-		for idx >= 0 && parent[idx] != '/' {
-			idx--
-		}
-		if idx < 0 {
-			break
-		}
-		dir = parent[:idx]
-		if dir == parent {
-			break
-		}
-	}
-	return "."
+	return test.GetProjectRoot() + "/test/e2e/config/test_config.yaml"
 }
