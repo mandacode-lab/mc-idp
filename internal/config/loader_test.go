@@ -12,7 +12,7 @@ import (
 
 func TestLoad(t *testing.T) {
 	// Get absolute path to test config file
-	testConfigPath := filepath.Join("..", "..", "internal", "test", "test.config.yaml")
+	testConfigPath := filepath.Join("testdata", "test_config.yaml")
 	absPath, err := filepath.Abs(testConfigPath)
 	require.NoError(t, err)
 
@@ -82,7 +82,7 @@ func TestLoad(t *testing.T) {
 
 func TestLoadWithEnvOverride(t *testing.T) {
 	// Get absolute path to test config file
-	testConfigPath := filepath.Join("..", "..", "internal", "test", "test.config.yaml")
+	testConfigPath := filepath.Join("testdata", "test_config.yaml")
 	absPath, err := filepath.Abs(testConfigPath)
 	require.NoError(t, err)
 
