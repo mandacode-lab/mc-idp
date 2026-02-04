@@ -40,6 +40,10 @@ func PoolProviderPath(poolID, providerID string) string {
 	return fmt.Sprintf("%s/%s/providers/%s", PoolsPath, poolID, providerID)
 }
 
+func PoolProvidersPath(poolID string) string {
+	return fmt.Sprintf("%s/%s/providers", PoolsPath, poolID)
+}
+
 func PoolProviderClaimsPath(poolID, providerID string) string {
 	return fmt.Sprintf("%s/%s/providers/%s/claims", PoolsPath, poolID, providerID)
 }
