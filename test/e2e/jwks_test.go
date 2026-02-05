@@ -3,6 +3,7 @@ package e2e
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -237,5 +238,256 @@ func (s *E2ETestSuite) TestJWKS() {
 
 		// JWKS should be empty for pool with no token policies
 		s.Assert().Equal(0, len(jwks.Keys))
+	})
+
+	s.Run("JWKS returns cached result on second request", func() {
+		// Create a pool
+		poolReq := CreatePoolRequest{
+			Name:        "test-jwks-cache-pool",
+			Description: "Test pool for JWKS caching",
+			Issuer:      "https://test.example.com",
+		}
+
+		poolResp, err := s.mgmtClient.Post(PoolsPath, poolReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, poolResp.StatusCode)
+
+		var pool CreatePoolResponse
+		err = json.NewDecoder(poolResp.Body).Decode(&pool)
+		s.Require().NoError(err)
+
+		// Create a signing key
+		keyReq := CreateSigningKeyRequest{
+			Algorithm: "RS256",
+		}
+
+		keyResp, err := s.mgmtClient.Post(SigningKeysPath, keyReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, keyResp.StatusCode)
+
+		var key CreateSigningKeyResponse
+		err = json.NewDecoder(keyResp.Body).Decode(&key)
+		s.Require().NoError(err)
+
+		// Create token policy with signing key
+		policyReq := CreateTokenPolicyRequest{
+			PoolID:    pool.ID,
+			Name:      "test-policy-" + uuid.New().String(),
+			TokenType: "ACCESS",
+			Audiences: []string{"https://test.example.com"},
+			Duration:  3600,
+			KeyID:     key.KID,
+		}
+
+		policyResp, err := s.mgmtClient.Post(TokenPoliciesPath, policyReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, policyResp.StatusCode)
+
+		// First request - should cache the result
+		jwksResp1, err := s.authClient.Get(JWKSPath(pool.ID)).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusOK, jwksResp1.StatusCode)
+
+		var jwks1 JWKSetResponse
+		err = json.NewDecoder(jwksResp1.Body).Decode(&jwks1)
+		s.Require().NoError(err)
+
+		s.Assert().GreaterOrEqual(len(jwks1.Keys), 1)
+
+		// Second request - should return cached result
+		jwksResp2, err := s.authClient.Get(JWKSPath(pool.ID)).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusOK, jwksResp2.StatusCode)
+
+		var jwks2 JWKSetResponse
+		err = json.NewDecoder(jwksResp2.Body).Decode(&jwks2)
+		s.Require().NoError(err)
+
+		// Results should be identical
+		s.Assert().Equal(len(jwks1.Keys), len(jwks2.Keys))
+		if len(jwks1.Keys) > 0 && len(jwks2.Keys) > 0 {
+			s.Assert().Equal(jwks1.Keys[0].Kid, jwks2.Keys[0].Kid)
+			s.Assert().Equal(jwks1.Keys[0].Alg, jwks2.Keys[0].Alg)
+		}
+	})
+
+	s.Run("JWKS excludes deleted token policy keys", func() {
+		// Create a pool
+		poolReq := CreatePoolRequest{
+			Name:        "test-jwks-delete-pool",
+			Description: "Test pool for deleted token policy",
+			Issuer:      "https://test.example.com",
+		}
+
+		poolResp, err := s.mgmtClient.Post(PoolsPath, poolReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, poolResp.StatusCode)
+
+		var pool CreatePoolResponse
+		err = json.NewDecoder(poolResp.Body).Decode(&pool)
+		s.Require().NoError(err)
+
+		// Create two signing keys
+		key1Req := CreateSigningKeyRequest{
+			Algorithm: "RS256",
+		}
+
+		key1Resp, err := s.mgmtClient.Post(SigningKeysPath, key1Req).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, key1Resp.StatusCode)
+
+		var key1 CreateSigningKeyResponse
+		err = json.NewDecoder(key1Resp.Body).Decode(&key1)
+		s.Require().NoError(err)
+
+		key2Req := CreateSigningKeyRequest{
+			Algorithm: "RS384",
+		}
+
+		key2Resp, err := s.mgmtClient.Post(SigningKeysPath, key2Req).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, key2Resp.StatusCode)
+
+		var key2 CreateSigningKeyResponse
+		err = json.NewDecoder(key2Resp.Body).Decode(&key2)
+		s.Require().NoError(err)
+
+		// Create two token policies
+		policy1Req := CreateTokenPolicyRequest{
+			PoolID:    pool.ID,
+			Name:      "test-policy-1-" + uuid.New().String(),
+			TokenType: "ACCESS",
+			Audiences: []string{"https://test.example.com"},
+			Duration:  3600,
+			KeyID:     key1.KID,
+		}
+
+		policy1Resp, err := s.mgmtClient.Post(TokenPoliciesPath, policy1Req).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, policy1Resp.StatusCode)
+
+		var policy1 CreateTokenPolicyResponse
+		err = json.NewDecoder(policy1Resp.Body).Decode(&policy1)
+		s.Require().NoError(err)
+
+		policy2Req := CreateTokenPolicyRequest{
+			PoolID:    pool.ID,
+			Name:      "test-policy-2-" + uuid.New().String(),
+			TokenType: "REFRESH",
+			Audiences: []string{"https://test.example.com"},
+			Duration:  7200,
+			KeyID:     key2.KID,
+		}
+
+		policy2Resp, err := s.mgmtClient.Post(TokenPoliciesPath, policy2Req).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, policy2Resp.StatusCode)
+
+		var policy2 CreateTokenPolicyResponse
+		err = json.NewDecoder(policy2Resp.Body).Decode(&policy2)
+		s.Require().NoError(err)
+
+		// Get JWKS - should have both keys
+		jwksResp1, err := s.authClient.Get(JWKSPath(pool.ID)).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusOK, jwksResp1.StatusCode)
+
+		var jwks1 JWKSetResponse
+		err = json.NewDecoder(jwksResp1.Body).Decode(&jwks1)
+		s.Require().NoError(err)
+
+		s.Assert().GreaterOrEqual(len(jwks1.Keys), 2)
+
+		// Delete first token policy
+		delResp, err := s.mgmtClient.Delete(TokenPolicyPath(policy1.PolicyID)).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusOK, delResp.StatusCode)
+
+		// Wait for cache invalidation
+		time.Sleep(1 * time.Second)
+
+		// Get JWKS again
+		jwksResp2, err := s.authClient.Get(JWKSPath(pool.ID)).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusOK, jwksResp2.StatusCode)
+
+		var jwks2 JWKSetResponse
+		err = json.NewDecoder(jwksResp2.Body).Decode(&jwks2)
+		s.Require().NoError(err)
+
+		// The number of keys should be 1 (only key2)
+		s.Assert().Equal(1, len(jwks2.Keys), "JWKS should only have one key after policy deletion")
+
+		// Verify it's key2, not key1
+		s.Assert().Equal(key2.KID, jwks2.Keys[0].Kid, "Remaining key should be key2")
+		s.Assert().NotEqual(key1.KID, jwks2.Keys[0].Kid, "Remaining key should not be key1")
+	})
+
+	s.Run("JWKS supports RS512 algorithm", func() {
+		// Create a pool
+		poolReq := CreatePoolRequest{
+			Name:        "test-jwks-rs512-pool",
+			Description: "Test pool for RS512",
+			Issuer:      "https://test.example.com",
+		}
+
+		poolResp, err := s.mgmtClient.Post(PoolsPath, poolReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, poolResp.StatusCode)
+
+		var pool CreatePoolResponse
+		err = json.NewDecoder(poolResp.Body).Decode(&pool)
+		s.Require().NoError(err)
+
+		// Create a signing key with RS512
+		keyReq := CreateSigningKeyRequest{
+			Algorithm: "RS512",
+		}
+
+		keyResp, err := s.mgmtClient.Post(SigningKeysPath, keyReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, keyResp.StatusCode)
+
+		var key CreateSigningKeyResponse
+		err = json.NewDecoder(keyResp.Body).Decode(&key)
+		s.Require().NoError(err)
+
+		// Create token policy with RS512 key
+		policyReq := CreateTokenPolicyRequest{
+			PoolID:    pool.ID,
+			Name:      "test-policy-" + uuid.New().String(),
+			TokenType: "ACCESS",
+			Audiences: []string{"https://test.example.com"},
+			Duration:  3600,
+			KeyID:     key.KID,
+		}
+
+		policyResp, err := s.mgmtClient.Post(TokenPoliciesPath, policyReq).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusCreated, policyResp.StatusCode)
+
+		// Get JWKS for the pool
+		jwksResp, err := s.authClient.Get(JWKSPath(pool.ID)).Do()
+		s.Require().NoError(err)
+		s.Assert().Equal(http.StatusOK, jwksResp.StatusCode)
+
+		var jwks JWKSetResponse
+		err = json.NewDecoder(jwksResp.Body).Decode(&jwks)
+		s.Require().NoError(err)
+
+		// Verify JWKS contains the RS512 key
+		s.Assert().GreaterOrEqual(len(jwks.Keys), 1)
+
+		var foundKey *JWKResponse
+		for _, jwk := range jwks.Keys {
+			if jwk.Kid == key.KID {
+				foundKey = &jwk
+				break
+			}
+		}
+
+		s.Require().NotNil(foundKey, "RS512 signing key should be in JWKS")
+		s.Assert().Equal("RSA", foundKey.Kty)
+		s.Assert().Equal("RS512", foundKey.Alg)
 	})
 }
