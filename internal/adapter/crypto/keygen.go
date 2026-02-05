@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
+	"encoding/pem"
 	"fmt"
 
 	"github.com/google/uuid"
@@ -19,8 +20,8 @@ func NewKeyGenerator() crypto.KeyGenerator {
 	return &keyGenerator{}
 }
 
-// GenerateKeyPair generates a new key pair for the specified algorithm.
-func (g *keyGenerator) GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*crypto.GeneratedKeyPair, error) {
+// Generate generates a new key pair for the specified algorithm and format.
+func (g *keyGenerator) Generate(algorithm signingkey.KeyAlgorithm, format signingkey.KeyFormat) (*crypto.GeneratedKeyPair, error) {
 	keyID, err := g.generateKeyID()
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate key ID: %w", err)
@@ -28,11 +29,11 @@ func (g *keyGenerator) GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*cryp
 
 	switch algorithm {
 	case signingkey.AlgorithmRS256:
-		return g.generateRSAKeyPair(keyID, 2048)
+		return g.generateRSAKeyPair(keyID, 2048, format)
 	case signingkey.AlgorithmRS384:
-		return g.generateRSAKeyPair(keyID, 3072)
+		return g.generateRSAKeyPair(keyID, 3072, format)
 	case signingkey.AlgorithmRS512:
-		return g.generateRSAKeyPair(keyID, 4096)
+		return g.generateRSAKeyPair(keyID, 4096, format)
 	default:
 		return nil, fmt.Errorf("unsupported algorithm: %s", algorithm)
 	}
@@ -48,7 +49,7 @@ func (g *keyGenerator) generateKeyID() (signingkey.KeyID, error) {
 }
 
 // generateRSAKeyPair generates an RSA key pair with the specified bit size.
-func (g *keyGenerator) generateRSAKeyPair(keyID signingkey.KeyID, bits int) (*crypto.GeneratedKeyPair, error) {
+func (g *keyGenerator) generateRSAKeyPair(keyID signingkey.KeyID, bits int, format signingkey.KeyFormat) (*crypto.GeneratedKeyPair, error) {
 	privateKey, err := rsa.GenerateKey(rand.Reader, bits)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate RSA key: %w", err)
@@ -60,15 +61,27 @@ func (g *keyGenerator) generateRSAKeyPair(keyID signingkey.KeyID, bits int) (*cr
 		return nil, fmt.Errorf("failed to marshal private key: %w", err)
 	}
 
-	// Encode public key to PKIX DER format
-	publicKeyBytes, err := x509.MarshalPKIXPublicKey(&privateKey.PublicKey)
+	// Encode public key to DER format first
+	pubKeyBytes, err := x509.MarshalPKIXPublicKey(&privateKey.PublicKey)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal public key: %w", err)
+	}
+
+	var publicKey []byte
+	switch format {
+	case signingkey.KeyFormatPEM:
+		publicKey = pem.EncodeToMemory(&pem.Block{
+			Type:  "PUBLIC KEY",
+			Bytes: pubKeyBytes,
+		})
+	case signingkey.KeyFormatDER:
+		publicKey = pubKeyBytes
 	}
 
 	return &crypto.GeneratedKeyPair{
 		KeyID:      keyID,
 		PrivateKey: privateKeyBytes,
-		PublicKey:  publicKeyBytes,
+		PublicKey:  publicKey,
+		Port:       bits,
 	}, nil
 }

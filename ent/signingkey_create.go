@@ -46,6 +46,20 @@ func (_c *SigningKeyCreate) SetPublicKey(v []byte) *SigningKeyCreate {
 	return _c
 }
 
+// SetKeyFormat sets the "key_format" field.
+func (_c *SigningKeyCreate) SetKeyFormat(v signingkey.KeyFormat) *SigningKeyCreate {
+	_c.mutation.SetKeyFormat(v)
+	return _c
+}
+
+// SetNillableKeyFormat sets the "key_format" field if the given value is not nil.
+func (_c *SigningKeyCreate) SetNillableKeyFormat(v *signingkey.KeyFormat) *SigningKeyCreate {
+	if v != nil {
+		_c.SetKeyFormat(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *SigningKeyCreate) SetCreatedAt(v time.Time) *SigningKeyCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -116,6 +130,10 @@ func (_c *SigningKeyCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *SigningKeyCreate) defaults() {
+	if _, ok := _c.mutation.KeyFormat(); !ok {
+		v := entsigningkey.DefaultKeyFormat
+		_c.mutation.SetKeyFormat(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := entsigningkey.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -142,6 +160,14 @@ func (_c *SigningKeyCreate) check() error {
 	}
 	if _, ok := _c.mutation.EncryptedSecret(); !ok {
 		return &ValidationError{Name: "encrypted_secret", err: errors.New(`ent: missing required field "SigningKey.encrypted_secret"`)}
+	}
+	if _, ok := _c.mutation.KeyFormat(); !ok {
+		return &ValidationError{Name: "key_format", err: errors.New(`ent: missing required field "SigningKey.key_format"`)}
+	}
+	if v, ok := _c.mutation.KeyFormat(); ok {
+		if err := entsigningkey.KeyFormatValidator(v); err != nil {
+			return &ValidationError{Name: "key_format", err: fmt.Errorf(`ent: validator failed for field "SigningKey.key_format": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SigningKey.created_at"`)}
@@ -193,6 +219,10 @@ func (_c *SigningKeyCreate) createSpec() (*SigningKey, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.PublicKey(); ok {
 		_spec.SetField(entsigningkey.FieldPublicKey, field.TypeBytes, value)
 		_node.PublicKey = &value
+	}
+	if value, ok := _c.mutation.KeyFormat(); ok {
+		_spec.SetField(entsigningkey.FieldKeyFormat, field.TypeEnum, value)
+		_node.KeyFormat = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldCreatedAt, field.TypeTime, value)

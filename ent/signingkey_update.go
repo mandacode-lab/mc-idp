@@ -62,6 +62,20 @@ func (_u *SigningKeyUpdate) ClearPublicKey() *SigningKeyUpdate {
 	return _u
 }
 
+// SetKeyFormat sets the "key_format" field.
+func (_u *SigningKeyUpdate) SetKeyFormat(v signingkey.KeyFormat) *SigningKeyUpdate {
+	_u.mutation.SetKeyFormat(v)
+	return _u
+}
+
+// SetNillableKeyFormat sets the "key_format" field if the given value is not nil.
+func (_u *SigningKeyUpdate) SetNillableKeyFormat(v *signingkey.KeyFormat) *SigningKeyUpdate {
+	if v != nil {
+		_u.SetKeyFormat(*v)
+	}
+	return _u
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_u *SigningKeyUpdate) SetCreatedAt(v time.Time) *SigningKeyUpdate {
 	_u.mutation.SetCreatedAt(v)
@@ -151,6 +165,11 @@ func (_u *SigningKeyUpdate) check() error {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.KeyFormat(); ok {
+		if err := entsigningkey.KeyFormatValidator(v); err != nil {
+			return &ValidationError{Name: "key_format", err: fmt.Errorf(`ent: validator failed for field "SigningKey.key_format": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -177,6 +196,9 @@ func (_u *SigningKeyUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.PublicKeyCleared() {
 		_spec.ClearField(entsigningkey.FieldPublicKey, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.KeyFormat(); ok {
+		_spec.SetField(entsigningkey.FieldKeyFormat, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldCreatedAt, field.TypeTime, value)
@@ -275,6 +297,20 @@ func (_u *SigningKeyUpdateOne) SetPublicKey(v []byte) *SigningKeyUpdateOne {
 // ClearPublicKey clears the value of the "public_key" field.
 func (_u *SigningKeyUpdateOne) ClearPublicKey() *SigningKeyUpdateOne {
 	_u.mutation.ClearPublicKey()
+	return _u
+}
+
+// SetKeyFormat sets the "key_format" field.
+func (_u *SigningKeyUpdateOne) SetKeyFormat(v signingkey.KeyFormat) *SigningKeyUpdateOne {
+	_u.mutation.SetKeyFormat(v)
+	return _u
+}
+
+// SetNillableKeyFormat sets the "key_format" field if the given value is not nil.
+func (_u *SigningKeyUpdateOne) SetNillableKeyFormat(v *signingkey.KeyFormat) *SigningKeyUpdateOne {
+	if v != nil {
+		_u.SetKeyFormat(*v)
+	}
 	return _u
 }
 
@@ -380,6 +416,11 @@ func (_u *SigningKeyUpdateOne) check() error {
 			return &ValidationError{Name: "algorithm", err: fmt.Errorf(`ent: validator failed for field "SigningKey.algorithm": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.KeyFormat(); ok {
+		if err := entsigningkey.KeyFormatValidator(v); err != nil {
+			return &ValidationError{Name: "key_format", err: fmt.Errorf(`ent: validator failed for field "SigningKey.key_format": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -423,6 +464,9 @@ func (_u *SigningKeyUpdateOne) sqlSave(ctx context.Context) (_node *SigningKey, 
 	}
 	if _u.mutation.PublicKeyCleared() {
 		_spec.ClearField(entsigningkey.FieldPublicKey, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.KeyFormat(); ok {
+		_spec.SetField(entsigningkey.FieldKeyFormat, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(entsigningkey.FieldCreatedAt, field.TypeTime, value)

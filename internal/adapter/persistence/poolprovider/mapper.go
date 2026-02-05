@@ -1,6 +1,8 @@
 package poolprovider
 
 import (
+	"fmt"
+
 	"github.com/mandacode-lab/mc-idp/ent"
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
@@ -9,57 +11,100 @@ import (
 )
 
 // toDomain converts an ent.PoolProvider to a domain poolprovider.PoolProvider
-func toDomain(pp *ent.PoolProvider) *poolprovider.PoolProvider {
+func toDomain(pp *ent.PoolProvider) (*poolprovider.PoolProvider, error) {
 	if pp == nil {
-		return nil
+		return nil, fmt.Errorf("pool provider entity is nil")
+	}
+
+	poolID, err := pool.NewPoolInternalID(pp.PoolID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool id: %w", err)
+	}
+
+	providerID, err := provider.NewProviderInternalID(pp.ProviderID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid provider id: %w", err)
 	}
 
 	claimDefs := make(map[poolprovider.ClaimKey]*poolprovider.ClaimDefinition)
 	if edges := pp.Edges.ClaimDefinitions; edges != nil {
 		for _, cd := range edges {
-			claimDefs[poolprovider.ClaimKey(cd.ClaimKey)] = claimDefToDomain(cd)
+			claimKey, err := poolprovider.NewClaimKey(cd.ClaimKey)
+			if err != nil {
+				return nil, fmt.Errorf("invalid claim key: %w", err)
+			}
+			claimDefs[claimKey] = claimDefToDomain(cd)
 		}
 	}
 
 	return poolprovider.NewPoolProvider(
-		newPoolInternalID(pp.PoolID),
-		newProviderInternalID(pp.ProviderID),
+		poolID,
+		providerID,
 		pp.Enabled,
 		claimDefs,
 		pp.CreatedAt,
 		pp.UpdatedAt,
-	)
+	), nil
 }
 
 // toDomainList converts a slice of ent.PoolProvider to a slice of domain poolprovider.PoolProvider
-func toDomainList(pps []*ent.PoolProvider) []*poolprovider.PoolProvider {
-	result := make([]*poolprovider.PoolProvider, len(pps))
-	for i, pp := range pps {
-		result[i] = toDomain(pp)
+func toDomainList(pps []*ent.PoolProvider) ([]*poolprovider.PoolProvider, error) {
+	result := make([]*poolprovider.PoolProvider, 0, len(pps))
+	for _, pp := range pps {
+		domain, err := toDomain(pp)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, domain)
 	}
-	return result
+	return result, nil
 }
 
 // toFullDomain converts an ent.PoolProvider with edges to a FullPoolProvider
-func toFullDomain(pp *ent.PoolProvider) *repo.FullPoolProvider {
+func toFullDomain(pp *ent.PoolProvider) (*repo.FullPoolProvider, error) {
 	if pp == nil {
-		return nil
+		return nil, fmt.Errorf("pool provider entity is nil")
+	}
+
+	domainPP, err := toDomain(pp)
+	if err != nil {
+		return nil, err
+	}
+
+	var poolDomain *pool.Pool
+	if pp.Edges.Pool != nil {
+		poolDomain, err = poolToDomain(pp.Edges.Pool)
+		if err != nil {
+			return nil, fmt.Errorf("invalid pool: %w", err)
+		}
+	}
+
+	var providerDomain *provider.Provider
+	if pp.Edges.Provider != nil {
+		providerDomain, err = providerToDomain(pp.Edges.Provider)
+		if err != nil {
+			return nil, fmt.Errorf("invalid provider: %w", err)
+		}
 	}
 
 	return &repo.FullPoolProvider{
-		PoolProvider: toDomain(pp),
-		Pool:         poolToDomain(pp.Edges.Pool),
-		Provider:     providerToDomain(pp.Edges.Provider),
-	}
+		PoolProvider: domainPP,
+		Pool:         poolDomain,
+		Provider:     providerDomain,
+	}, nil
 }
 
 // toFullDomainList converts a slice of ent.PoolProvider with edges to a slice of FullPoolProvider
-func toFullDomainList(pps []*ent.PoolProvider) []*repo.FullPoolProvider {
-	result := make([]*repo.FullPoolProvider, len(pps))
-	for i, pp := range pps {
-		result[i] = toFullDomain(pp)
+func toFullDomainList(pps []*ent.PoolProvider) ([]*repo.FullPoolProvider, error) {
+	result := make([]*repo.FullPoolProvider, 0, len(pps))
+	for _, pp := range pps {
+		full, err := toFullDomain(pp)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, full)
 	}
-	return result
+	return result, nil
 }
 
 // claimDefToDomain converts an ent.ClaimDefinition to a domain poolprovider.ClaimDefinition
@@ -78,54 +123,86 @@ func claimDefToDomain(cd *ent.ClaimDefinition) *poolprovider.ClaimDefinition {
 }
 
 // poolToDomain converts an ent.Pool to a domain pool.Pool
-func poolToDomain(p *ent.Pool) *pool.Pool {
+func poolToDomain(p *ent.Pool) (*pool.Pool, error) {
 	if p == nil {
-		return nil
+		return nil, fmt.Errorf("pool entity is nil")
+	}
+
+	internalID, err := pool.NewPoolInternalID(p.ID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool id: %w", err)
+	}
+
+	poolID, err := pool.NewPoolID(p.PoolID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool_id: %w", err)
+	}
+
+	name, err := pool.NewPoolName(p.Name)
+	if err != nil {
+		return nil, fmt.Errorf("invalid pool name: %w", err)
+	}
+
+	var description pool.PoolDescription
+	if p.Description != "" {
+		description, err = pool.NewPoolDescription(p.Description)
+		if err != nil {
+			return nil, fmt.Errorf("invalid pool description: %w", err)
+		}
+	}
+
+	var issuer pool.Issuer
+	if p.Issuer != "" {
+		issuer, err = pool.NewIssuer(p.Issuer)
+		if err != nil {
+			return nil, fmt.Errorf("invalid pool issuer: %w", err)
+		}
 	}
 
 	return pool.NewPool(
-		newPoolInternalIDPtr(p.ID),
-		pool.PoolID(p.PoolID),
-		pool.PoolName(p.Name),
-		pool.PoolDescription(p.Description),
-		pool.Issuer(p.Issuer),
+		&internalID,
+		poolID,
+		name,
+		description,
+		issuer,
 		p.CreatedAt,
 		p.UpdatedAt,
-	)
+	), nil
 }
 
 // providerToDomain converts an ent.Provider to a domain provider.Provider
-func providerToDomain(p *ent.Provider) *provider.Provider {
+func providerToDomain(p *ent.Provider) (*provider.Provider, error) {
 	if p == nil {
-		return nil
+		return nil, fmt.Errorf("provider entity is nil")
+	}
+
+	var id *provider.ProviderInternalID
+	if p.ID > 0 {
+		providerInternalID, err := provider.NewProviderInternalID(p.ID)
+		if err != nil {
+			return nil, fmt.Errorf("invalid provider id: %w", err)
+		}
+		id = &providerInternalID
+	}
+
+	providerID, err := provider.NewProviderID(p.ProviderID)
+	if err != nil {
+		return nil, fmt.Errorf("invalid provider_id: %w", err)
+	}
+
+	name, err := provider.NewProviderName(p.Name)
+	if err != nil {
+		return nil, fmt.Errorf("invalid provider name: %w", err)
 	}
 
 	return provider.NewProvider(
-		newProviderInternalIDPtr(p.ID),
-		provider.ProviderID(p.ProviderID),
-		provider.ProviderName(p.Name),
+		id,
+		providerID,
+		name,
 		p.ProviderType,
 		p.Enabled,
 		nil, // OIDC is not needed for pool provider queries
 		p.CreatedAt,
 		p.UpdatedAt,
-	)
-}
-
-func newPoolInternalID(id int) pool.PoolInternalID {
-	return pool.PoolInternalID(id)
-}
-
-func newPoolInternalIDPtr(id int) *pool.PoolInternalID {
-	pid := pool.PoolInternalID(id)
-	return &pid
-}
-
-func newProviderInternalID(id int) provider.ProviderInternalID {
-	return provider.ProviderInternalID(id)
-}
-
-func newProviderInternalIDPtr(id int) *provider.ProviderInternalID {
-	pid := provider.ProviderInternalID(id)
-	return &pid
+	), nil
 }

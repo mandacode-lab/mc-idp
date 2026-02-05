@@ -7,30 +7,42 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
 	appprovider "github.com/mandacode-lab/mc-idp/internal/application/provider"
+	"github.com/mandacode-lab/mc-idp/internal/domain"
 	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 )
 
 type UpdateProviderRequest struct {
-	Name    *string `json:"name"`
-	Enabled *bool   `json:"enabled"`
+	Name    *string                   `json:"name"`
+	Enabled *bool                     `json:"enabled"`
+	OIDC    *UpdateOIDCProviderConfig `json:"oidc,omitempty"`
+}
+
+type UpdateOIDCProviderConfig struct {
+	IssuerURL    *string `json:"issuer_url,omitempty"`
+	ClientSecret *string `json:"client_secret,omitempty"`
+	RedirectURI  *string `json:"redirect_uri,omitempty"`
 }
 
 type UpdateProviderResponse struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Type      string    `json:"type"`
-	Enabled   bool      `json:"enabled"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        string            `json:"id"`
+	Name      string            `json:"name"`
+	Type      string            `json:"type"`
+	Enabled   bool              `json:"enabled"`
+	CreatedAt time.Time         `json:"created_at"`
+	UpdatedAt time.Time         `json:"updated_at"`
+	OIDC      *OIDCProviderView `json:"oidc,omitempty"`
 }
 
 type UpdateProviderHandler struct {
-	service appprovider.UpdateProviderService
+	service   appprovider.UpdateProviderService
+	encryptor encrypt.Encryptor
 }
 
-func NewUpdateProviderHandler(svc appprovider.UpdateProviderService) *UpdateProviderHandler {
+func NewUpdateProviderHandler(svc appprovider.UpdateProviderService, encryptor encrypt.Encryptor) *UpdateProviderHandler {
 	return &UpdateProviderHandler{
-		service: svc,
+		service:   svc,
+		encryptor: encryptor,
 	}
 }
 
@@ -83,6 +95,55 @@ func (h *UpdateProviderHandler) Handle(c *gin.Context) {
 		cmd.Enabled = req.Enabled
 	}
 
+	// Handle OIDC updates
+	if req.OIDC != nil {
+		var oidcConfig *appprovider.UpdateOIDCProviderConfig
+
+		if req.OIDC.IssuerURL != nil {
+			issuerURL, err := provider.NewIssuerURL(*req.OIDC.IssuerURL)
+			if err != nil {
+				_ = c.Error(merr.New(merr.ErrBadRequest, "invalid issuer_url", err))
+				return
+			}
+			oidcConfig = &appprovider.UpdateOIDCProviderConfig{}
+			oidcConfig.IssuerURL = &issuerURL
+		}
+
+		if req.OIDC.RedirectURI != nil {
+			redirectURI, err := provider.NewRedirectURI(*req.OIDC.RedirectURI)
+			if err != nil {
+				_ = c.Error(merr.New(merr.ErrBadRequest, "invalid redirect_uri", err))
+				return
+			}
+			if oidcConfig == nil {
+				oidcConfig = &appprovider.UpdateOIDCProviderConfig{}
+			}
+			oidcConfig.RedirectURI = &redirectURI
+		}
+
+		if req.OIDC.ClientSecret != nil {
+			secureSecret := domain.NewSecureBytes([]byte(*req.OIDC.ClientSecret))
+			encryptedSecret, err := h.encryptor.Encrypt(secureSecret)
+			if err != nil {
+				_ = c.Error(merr.New(merr.ErrInternal, "failed to encrypt client secret", err))
+				return
+			}
+
+			clientSecret, err := provider.NewEncryptedClientSecret(encryptedSecret)
+			if err != nil {
+				_ = c.Error(merr.New(merr.ErrBadRequest, "invalid client secret", err))
+				return
+			}
+
+			if oidcConfig == nil {
+				oidcConfig = &appprovider.UpdateOIDCProviderConfig{}
+			}
+			oidcConfig.ClientSecret = &clientSecret
+		}
+
+		cmd.OIDC = oidcConfig
+	}
+
 	result, err := h.service.Execute(c.Request.Context(), cmd)
 	if err != nil {
 		_ = c.Error(err)
@@ -98,5 +159,6 @@ func (h *UpdateProviderHandler) Handle(c *gin.Context) {
 		Enabled:   p.Enabled,
 		CreatedAt: p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,
+		OIDC:      toOIDCProviderView(p.OIDC),
 	})
 }

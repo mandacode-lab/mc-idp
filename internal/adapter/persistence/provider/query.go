@@ -13,7 +13,9 @@ import (
 func (r *providerRepository) FindByID(ctx context.Context, id provider.ProviderInternalID) (*provider.Provider, error) {
 	p, err := r.client.Provider.Query().
 		Where(entprovider.IDEQ(id.Int())).
-		WithOidc().
+		WithOidc(func(q *ent.OIDCProviderQuery) {
+			q.WithProvider()
+		}).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -22,14 +24,16 @@ func (r *providerRepository) FindByID(ctx context.Context, id provider.ProviderI
 		return nil, err
 	}
 
-	return toDomain(p), nil
+	return toDomain(p)
 }
 
 // FindByProviderID implements [repo.ProviderRepository].
 func (r *providerRepository) FindByProviderID(ctx context.Context, providerID provider.ProviderID) (*provider.Provider, error) {
 	p, err := r.client.Provider.Query().
 		Where(entprovider.ProviderIDEQ(providerID.String())).
-		WithOidc().
+		WithOidc(func(q *ent.OIDCProviderQuery) {
+			q.WithProvider()
+		}).
 		Only(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -38,13 +42,15 @@ func (r *providerRepository) FindByProviderID(ctx context.Context, providerID pr
 		return nil, err
 	}
 
-	return toDomain(p), nil
+	return toDomain(p)
 }
 
 // List implements [repo.ProviderRepository].
 func (r *providerRepository) List(ctx context.Context, opts repo.ListOptions, filter *repo.ProviderRepositoryListFilter) ([]*provider.Provider, error) {
 	query := r.client.Provider.Query().
-		WithOidc()
+		WithOidc(func(q *ent.OIDCProviderQuery) {
+			q.WithProvider()
+		})
 
 	// Apply filters
 	if filter != nil {
@@ -75,5 +81,5 @@ func (r *providerRepository) List(ctx context.Context, opts repo.ListOptions, fi
 		return nil, err
 	}
 
-	return toDomainList(providers), nil
+	return toDomainList(providers)
 }

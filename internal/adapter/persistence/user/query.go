@@ -25,7 +25,7 @@ func (r *userRepository) FindByID(ctx context.Context, id user.UserInternalID) (
 		return nil, err
 	}
 
-	return toDomain(u), nil
+	return toDomain(u)
 }
 
 // FindBySubject implements [repo.UserRepository].
@@ -40,7 +40,7 @@ func (r *userRepository) FindBySubject(ctx context.Context, subject user.Subject
 		return nil, err
 	}
 
-	return toDomain(u), nil
+	return toDomain(u)
 }
 
 // FindByProviderAndProviderUID implements [repo.UserRepository].
@@ -71,7 +71,7 @@ func (r *userRepository) FindByProviderAndProviderUID(ctx context.Context, provi
 		return nil, err
 	}
 
-	return toDomain(u), nil
+	return toDomain(u)
 }
 
 // FindFullByID implements [repo.UserRepository].
@@ -88,8 +88,15 @@ func (r *userRepository) FindFullByID(ctx context.Context, id user.UserInternalI
 		return nil, err
 	}
 
-	domainUser := toDomain(u)
-	domainPool := poolToDomain(u.Edges.Pool)
+	domainUser, err := toDomain(u)
+	if err != nil {
+		return nil, err
+	}
+
+	domainPool, err := poolToDomain(u.Edges.Pool)
+	if err != nil {
+		return nil, err
+	}
 
 	return &repo.FullUser{
 		User: domainUser,
@@ -111,8 +118,15 @@ func (r *userRepository) FindFullBySubject(ctx context.Context, subject user.Sub
 		return nil, err
 	}
 
-	domainUser := toDomain(u)
-	domainPool := poolToDomain(u.Edges.Pool)
+	domainUser, err := toDomain(u)
+	if err != nil {
+		return nil, err
+	}
+
+	domainPool, err := poolToDomain(u.Edges.Pool)
+	if err != nil {
+		return nil, err
+	}
 
 	return &repo.FullUser{
 		User: domainUser,
@@ -150,8 +164,15 @@ func (r *userRepository) FindFullByProviderAndProviderUID(ctx context.Context, p
 		return nil, err
 	}
 
-	domainUser := toDomain(u)
-	domainPool := poolToDomain(u.Edges.Pool)
+	domainUser, err := toDomain(u)
+	if err != nil {
+		return nil, err
+	}
+
+	domainPool, err := poolToDomain(u.Edges.Pool)
+	if err != nil {
+		return nil, err
+	}
 
 	return &repo.FullUser{
 		User: domainUser,
@@ -191,5 +212,5 @@ func (r *userRepository) List(ctx context.Context, opts repo.ListOptions, filter
 		return nil, err
 	}
 
-	return toDomainList(users), nil
+	return toDomainList(users)
 }

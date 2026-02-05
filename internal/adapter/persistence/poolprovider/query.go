@@ -23,7 +23,7 @@ func (r *poolProviderRepository) FindByPoolID(ctx context.Context, poolID pool.P
 		return nil, err
 	}
 
-	return toDomainList(pps), nil
+	return toDomainList(pps)
 }
 
 // FindByPoolAndProvider implements [repo.PoolProviderRepository].
@@ -42,7 +42,7 @@ func (r *poolProviderRepository) FindByPoolAndProvider(ctx context.Context, pool
 		return nil, err
 	}
 
-	return toDomain(pp), nil
+	return toDomain(pp)
 }
 
 // FindFullByPoolID implements [repo.PoolProviderRepository].
@@ -57,7 +57,7 @@ func (r *poolProviderRepository) FindFullByPoolID(ctx context.Context, poolID po
 		return nil, err
 	}
 
-	return toFullDomainList(pps), nil
+	return toFullDomainList(pps)
 }
 
 // FindFullByPoolAndProvider implements [repo.PoolProviderRepository].
@@ -78,7 +78,7 @@ func (r *poolProviderRepository) FindFullByPoolAndProvider(ctx context.Context, 
 		return nil, err
 	}
 
-	return toFullDomain(pp), nil
+	return toFullDomain(pp)
 }
 
 // List implements [repo.PoolProviderRepository].
@@ -115,5 +115,5 @@ func (r *poolProviderRepository) List(ctx context.Context, opts repo.ListOptions
 		return nil, err
 	}
 
-	return toDomainList(pps), nil
+	return toDomainList(pps)
 }

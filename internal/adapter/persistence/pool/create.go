@@ -26,7 +26,7 @@ func (r *poolRepository) Create(ctx context.Context, p *pool.Pool) (*pool.Pool, 
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // CreateTx implements [repo.PoolRepository].
@@ -41,7 +41,7 @@ func (r *poolRepository) CreateTx(ctx context.Context, repoTx repo.Tx, p *pool.P
 		return nil, err
 	}
 
-	return toDomain(created), nil
+	return toDomain(created)
 }
 
 // create handles the actual creation logic within a transaction

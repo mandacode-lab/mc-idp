@@ -37,7 +37,7 @@ type CompleteOIDCAuthService interface {
 }
 
 type completeOIDCAuthService struct {
-	authSessionManager *auth.AuthSessionManagerComponent
+	authSessionManager auth.AuthSessionManagerComponent
 	userCreator        user.UserCreatorComponent
 	claimMapper        profile.ClaimMapperComponent
 	tokenSetIssuer     token.TokenSetIssuerComponent
@@ -52,7 +52,7 @@ type completeOIDCAuthService struct {
 }
 
 func NewCompleteOIDCAuthService(
-	authSessionManager *auth.AuthSessionManagerComponent,
+	authSessionManager auth.AuthSessionManagerComponent,
 	userCreator user.UserCreatorComponent,
 	claimMapper profile.ClaimMapperComponent,
 	tokenSetIssuer token.TokenSetIssuerComponent,

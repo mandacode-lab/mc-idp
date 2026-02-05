@@ -13,7 +13,6 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/adapter/crypto"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/encrypt"
 	apphandlerclient "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
-	apphandleroidc "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/oidc"
 	apphandlerpool "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
 	apphandlerpoolprovider "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/poolprovider"
 	apphandlerprovider "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/provider"
@@ -35,7 +34,6 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/adapter/rand"
 	appadaptertoken "github.com/mandacode-lab/mc-idp/internal/adapter/token"
 	appclient "github.com/mandacode-lab/mc-idp/internal/application/client"
-	appoidc "github.com/mandacode-lab/mc-idp/internal/application/oidc"
 	apppool "github.com/mandacode-lab/mc-idp/internal/application/pool"
 	apppoolprovider "github.com/mandacode-lab/mc-idp/internal/application/poolprovider"
 	appprovider "github.com/mandacode-lab/mc-idp/internal/application/provider"
@@ -64,7 +62,7 @@ var Providers = fx.Options(
 	fx.Provide(NewLogger),
 
 	// Infrastructure
-	fx.Provide(NewRedisClient),
+	fx.Provide(NewJWKSetStore),
 	fx.Provide(NewEntClient),
 	fx.Provide(NewEncryptor),
 	fx.Provide(NewRandomGenerator),
@@ -74,7 +72,6 @@ var Providers = fx.Options(
 	fx.Provide(NewOIDCProvider),
 	fx.Provide(NewJWKBuilder),
 	fx.Provide(NewJWKParser),
-	fx.Provide(NewJWKSetStore),
 	fx.Provide(NewTokenIssuer),
 	fx.Provide(NewTokenVerifier),
 
@@ -112,14 +109,9 @@ var Providers = fx.Options(
 	// Application Services - Provider
 	fx.Provide(appprovider.NewListProvidersService),
 	fx.Provide(appprovider.NewGetProviderService),
+	fx.Provide(appprovider.NewCreateProviderService),
 	fx.Provide(appprovider.NewUpdateProviderService),
 	fx.Provide(appprovider.NewDeleteProviderService),
-
-	// Application Services - OIDC
-	fx.Provide(appoidc.NewCreateOIDCProviderService),
-	fx.Provide(appoidc.NewGetOIDCProviderService),
-	fx.Provide(appoidc.NewUpdateOIDCProviderService),
-	fx.Provide(appoidc.NewDeleteOIDCProviderService),
 
 	// Application Services - SigningKey
 	fx.Provide(appsigningkey.NewGetSigningKeyService),
@@ -161,13 +153,9 @@ var Providers = fx.Options(
 
 	fx.Provide(apphandlerprovider.NewListProvidersHandler),
 	fx.Provide(apphandlerprovider.NewGetProviderHandler),
+	fx.Provide(apphandlerprovider.NewCreateProviderHandler),
 	fx.Provide(apphandlerprovider.NewUpdateProviderHandler),
 	fx.Provide(apphandlerprovider.NewDeleteProviderHandler),
-
-	fx.Provide(apphandleroidc.NewCreateOIDCProviderHandler),
-	fx.Provide(apphandleroidc.NewGetOIDCProviderHandler),
-	fx.Provide(apphandleroidc.NewUpdateOIDCProviderHandler),
-	fx.Provide(apphandleroidc.NewDeleteOIDCProviderHandler),
 
 	fx.Provide(apphandlersigningkey.NewGetSigningKeyHandler),
 	fx.Provide(apphandlersigningkey.NewListSigningKeysHandler),
@@ -204,23 +192,6 @@ func NewLogger(cfg *Config) portlogger.Logger {
 }
 
 // NewRedisClient creates a new Redis client
-func NewRedisClient(cfg *Config) (*redis.Client, error) {
-	rdb := redis.NewClient(&redis.Options{
-		Addr:     cfg.TxSession.Store.Redis.Address(),
-		Password: cfg.TxSession.Store.Redis.Password,
-		DB:       cfg.TxSession.Store.Redis.DB,
-	})
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	if err := rdb.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping redis: %w", err)
-	}
-
-	return rdb, nil
-}
-
 // NewEntClient creates a new Ent client
 func NewEntClient(cfg *Config) (*ent.Client, error) {
 	client, err := ent.Open("postgres", cfg.DB.Address())
@@ -279,9 +250,22 @@ func NewJWKParser() portjwk.JWKParser {
 	return jwk.NewJWKParser()
 }
 
-// NewJWKSetStore creates a new JWK set store
-func NewJWKSetStore(client *redis.Client, cfg *Config) portjwk.JWKSetStore {
-	return jwk.NewRedisJWKSetStore(client, cfg.JWK)
+// NewJWKSetStore creates a new JWK set store using JWK Redis config
+func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
+	client := redis.NewClient(&redis.Options{
+		Addr:     cfg.JWK.Store.Redis.Address(),
+		Password: cfg.JWK.Store.Redis.Password,
+		DB:       cfg.JWK.Store.Redis.DB,
+	})
+
+	// Test connection
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx).Err(); err != nil {
+		return nil, fmt.Errorf("failed to ping JWK redis: %w", err)
+	}
+
+	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
 }
 
 // NewTokenIssuer creates a new token issuer
@@ -314,14 +298,9 @@ func NewMgmtRouterConfig(
 	// Provider
 	listProvidersHandler *apphandlerprovider.ListProvidersHandler,
 	getProviderHandler *apphandlerprovider.GetProviderHandler,
+	createProviderHandler *apphandlerprovider.CreateProviderHandler,
 	updateProviderHandler *apphandlerprovider.UpdateProviderHandler,
 	deleteProviderHandler *apphandlerprovider.DeleteProviderHandler,
-
-	// OIDC
-	createOIDCProviderHandler *apphandleroidc.CreateOIDCProviderHandler,
-	getOIDCProviderHandler *apphandleroidc.GetOIDCProviderHandler,
-	updateOIDCProviderHandler *apphandleroidc.UpdateOIDCProviderHandler,
-	deleteOIDCProviderHandler *apphandleroidc.DeleteOIDCProviderHandler,
 
 	// SigningKey
 	getSigningKeyHandler *apphandlersigningkey.GetSigningKeyHandler,
@@ -367,14 +346,9 @@ func NewMgmtRouterConfig(
 		// Provider
 		ListProviders:  listProvidersHandler,
 		GetProvider:    getProviderHandler,
+		CreateProvider: createProviderHandler,
 		UpdateProvider: updateProviderHandler,
 		DeleteProvider: deleteProviderHandler,
-
-		// OIDC
-		CreateOIDCProvider: createOIDCProviderHandler,
-		GetOIDCProvider:    getOIDCProviderHandler,
-		UpdateOIDCProvider: updateOIDCProviderHandler,
-		DeleteOIDCProvider: deleteOIDCProviderHandler,
 
 		// SigningKey
 		GetSigningKey:    getSigningKeyHandler,

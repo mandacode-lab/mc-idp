@@ -3,7 +3,6 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
-	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/oidc"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/poolprovider"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/provider"
@@ -33,14 +32,9 @@ type MgmtRouterConfig struct {
 	// Provider handlers
 	GetProvider    *provider.GetProviderHandler
 	ListProviders  *provider.ListProvidersHandler
+	CreateProvider *provider.CreateProviderHandler
 	UpdateProvider *provider.UpdateProviderHandler
 	DeleteProvider *provider.DeleteProviderHandler
-
-	// OIDC Provider handlers
-	CreateOIDCProvider *oidc.CreateOIDCProviderHandler
-	GetOIDCProvider    *oidc.GetOIDCProviderHandler
-	UpdateOIDCProvider *oidc.UpdateOIDCProviderHandler
-	DeleteOIDCProvider *oidc.DeleteOIDCProviderHandler
 
 	// SigningKey handlers
 	GetSigningKey    *signingkey.GetSigningKeyHandler
@@ -114,18 +108,10 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 		providerGroup := v1Group.Group("/providers")
 		{
 			providerGroup.GET("", config.ListProviders.Handle)
+			providerGroup.POST("", config.CreateProvider.Handle)
 			providerGroup.GET("/:provider_id", config.GetProvider.Handle)
 			providerGroup.PUT("/:provider_id", config.UpdateProvider.Handle)
 			providerGroup.DELETE("/:provider_id", config.DeleteProvider.Handle)
-		}
-
-		// OIDC Provider routes
-		oidcGroup := v1Group.Group("/oidc-providers")
-		{
-			oidcGroup.POST("", config.CreateOIDCProvider.Handle)
-			oidcGroup.GET("/:provider_id", config.GetOIDCProvider.Handle)
-			oidcGroup.PUT("/:provider_id", config.UpdateOIDCProvider.Handle)
-			oidcGroup.DELETE("/:provider_id", config.DeleteOIDCProvider.Handle)
 		}
 
 		// SigningKey routes

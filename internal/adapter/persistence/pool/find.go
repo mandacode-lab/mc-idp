@@ -20,7 +20,7 @@ func (r *poolRepository) FindByID(ctx context.Context, id pool.PoolInternalID) (
 		return nil, err
 	}
 
-	return toDomain(p), nil
+	return toDomain(p)
 }
 
 // FindByPoolID implements [repo.PoolRepository].
@@ -35,5 +35,5 @@ func (r *poolRepository) FindByPoolID(ctx context.Context, poolID pool.PoolID) (
 		return nil, err
 	}
 
-	return toDomain(p), nil
+	return toDomain(p)
 }

@@ -43,3 +43,15 @@ packages:
   github.com/mandacode-lab/mc-idp/internal/port/cast:
     config:
       all: true
+  github.com/mandacode-lab/mc-idp/internal/component/auth:
+    config:
+      all: true
+  github.com/mandacode-lab/mc-idp/internal/component/token:
+    config:
+      all: true
+  github.com/mandacode-lab/mc-idp/internal/component/user:
+    config:
+      all: true
+  github.com/mandacode-lab/mc-idp/internal/component/profile:
+    config:
+      all: true

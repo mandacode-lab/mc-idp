@@ -5709,6 +5709,7 @@ type SigningKeyMutation struct {
 	algorithm            *signingkey.KeyAlgorithm
 	encrypted_secret     *[]byte
 	public_key           *[]byte
+	key_format           *signingkey.KeyFormat
 	created_at           *time.Time
 	clearedFields        map[string]struct{}
 	tokenPolicies        map[int]struct{}
@@ -5980,6 +5981,42 @@ func (m *SigningKeyMutation) ResetPublicKey() {
 	delete(m.clearedFields, entsigningkey.FieldPublicKey)
 }
 
+// SetKeyFormat sets the "key_format" field.
+func (m *SigningKeyMutation) SetKeyFormat(sf signingkey.KeyFormat) {
+	m.key_format = &sf
+}
+
+// KeyFormat returns the value of the "key_format" field in the mutation.
+func (m *SigningKeyMutation) KeyFormat() (r signingkey.KeyFormat, exists bool) {
+	v := m.key_format
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKeyFormat returns the old "key_format" field's value of the SigningKey entity.
+// If the SigningKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SigningKeyMutation) OldKeyFormat(ctx context.Context) (v signingkey.KeyFormat, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKeyFormat is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKeyFormat requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKeyFormat: %w", err)
+	}
+	return oldValue.KeyFormat, nil
+}
+
+// ResetKeyFormat resets all changes to the "key_format" field.
+func (m *SigningKeyMutation) ResetKeyFormat() {
+	m.key_format = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *SigningKeyMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -6104,7 +6141,7 @@ func (m *SigningKeyMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SigningKeyMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.key_id != nil {
 		fields = append(fields, entsigningkey.FieldKeyID)
 	}
@@ -6116,6 +6153,9 @@ func (m *SigningKeyMutation) Fields() []string {
 	}
 	if m.public_key != nil {
 		fields = append(fields, entsigningkey.FieldPublicKey)
+	}
+	if m.key_format != nil {
+		fields = append(fields, entsigningkey.FieldKeyFormat)
 	}
 	if m.created_at != nil {
 		fields = append(fields, entsigningkey.FieldCreatedAt)
@@ -6136,6 +6176,8 @@ func (m *SigningKeyMutation) Field(name string) (ent.Value, bool) {
 		return m.EncryptedSecret()
 	case entsigningkey.FieldPublicKey:
 		return m.PublicKey()
+	case entsigningkey.FieldKeyFormat:
+		return m.KeyFormat()
 	case entsigningkey.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -6155,6 +6197,8 @@ func (m *SigningKeyMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldEncryptedSecret(ctx)
 	case entsigningkey.FieldPublicKey:
 		return m.OldPublicKey(ctx)
+	case entsigningkey.FieldKeyFormat:
+		return m.OldKeyFormat(ctx)
 	case entsigningkey.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -6193,6 +6237,13 @@ func (m *SigningKeyMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPublicKey(v)
+		return nil
+	case entsigningkey.FieldKeyFormat:
+		v, ok := value.(signingkey.KeyFormat)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKeyFormat(v)
 		return nil
 	case entsigningkey.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -6270,6 +6321,9 @@ func (m *SigningKeyMutation) ResetField(name string) error {
 		return nil
 	case entsigningkey.FieldPublicKey:
 		m.ResetPublicKey()
+		return nil
+	case entsigningkey.FieldKeyFormat:
+		m.ResetKeyFormat()
 		return nil
 	case entsigningkey.FieldCreatedAt:
 		m.ResetCreatedAt()

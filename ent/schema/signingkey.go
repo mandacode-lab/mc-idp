@@ -34,6 +34,10 @@ func (SigningKey) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Comment("Public key for asymmetric algorithms"),
+		field.Enum("key_format").
+			GoType(signingkey.KeyFormat("")).
+			Default(string(signingkey.KeyFormatPEM)).
+			Comment("Format of the public key (PEM or DER)"),
 		field.Time("created_at").
 			Default(time.Now),
 	}

@@ -37,7 +37,7 @@ func (s *getSigningKeyService) Execute(ctx context.Context, cmd GetSigningKeyCmd
 	}
 
 	if key == nil {
-		return &GetSigningKeyResult{}, nil
+		return nil, merr.New(merr.ErrNotFound, "signing key not found", nil)
 	}
 
 	return &GetSigningKeyResult{
