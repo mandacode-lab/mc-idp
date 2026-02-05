@@ -54,7 +54,9 @@ var Providers = fx.Options(
 	fx.Provide(NewLogger),
 
 	// Infrastructure
-	fx.Provide(NewRedisClient),
+	fx.Provide(NewRefreshTokenStore),
+	fx.Provide(NewAuthTransactionStore),
+	fx.Provide(NewJWKSetStore),
 	fx.Provide(NewEntClient),
 	fx.Provide(NewEncryptor),
 	fx.Provide(NewRandomGenerator),
@@ -64,11 +66,8 @@ var Providers = fx.Options(
 	fx.Provide(NewOIDCProvider),
 	fx.Provide(NewJWKBuilder),
 	fx.Provide(NewJWKParser),
-	fx.Provide(NewJWKSetStore),
 	fx.Provide(NewTokenIssuer),
 	fx.Provide(NewTokenVerifier),
-	fx.Provide(NewRefreshTokenStore),
-	fx.Provide(NewAuthTransactionStore),
 
 	// Repositories
 	fx.Provide(tokenpolicy.NewTokenPolicyRepository),
@@ -107,24 +106,6 @@ func NewLogger(cfg *Config) portlogger.Logger {
 		appadapterlogger.WithLevel(cfg.LogLevel),
 		appadapterlogger.WithPretty(true),
 	)
-}
-
-// NewRedisClient creates a new Redis client
-func NewRedisClient(cfg *Config) (*redis.Client, error) {
-	rdb := redis.NewClient(&redis.Options{
-		Addr:     cfg.RefreshSession.Store.Redis.Address(),
-		Password: cfg.RefreshSession.Store.Redis.Password,
-		DB:       cfg.RefreshSession.Store.Redis.DB,
-	})
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	if err := rdb.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping redis: %w", err)
-	}
-
-	return rdb, nil
 }
 
 // NewEntClient creates a new Ent client
@@ -185,9 +166,20 @@ func NewJWKParser() portjwk.JWKParser {
 	return jwk.NewJWKParser()
 }
 
-// NewJWKSetStore creates a new JWK set store
-func NewJWKSetStore(client *redis.Client, cfg *Config) portjwk.JWKSetStore {
-	return jwk.NewRedisJWKSetStore(client, cfg.JWK)
+func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
+	client := redis.NewClient(&redis.Options{
+		Addr:     cfg.JWK.Store.Redis.Address(),
+		Password: cfg.JWK.Store.Redis.Password,
+		DB:       cfg.JWK.Store.Redis.DB,
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx).Err(); err != nil {
+		return nil, fmt.Errorf("failed to ping JWK redis: %w", err)
+	}
+
+	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
 }
 
 // NewTokenIssuer creates a new token issuer
@@ -200,14 +192,36 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 	return appadaptertoken.NewVerifier()
 }
 
-// NewRefreshTokenStore creates a new refresh token store
-func NewRefreshTokenStore(cfg *Config, client *redis.Client) portsession.RefreshTokenStore {
-	return appadaptersession.NewRefreshTokenStore(client, cfg.RefreshSession)
+func NewRefreshTokenStore(cfg *Config) (portsession.RefreshTokenStore, error) {
+	client := redis.NewClient(&redis.Options{
+		Addr:     cfg.RefreshSession.Store.Redis.Address(),
+		Password: cfg.RefreshSession.Store.Redis.Password,
+		DB:       cfg.RefreshSession.Store.Redis.DB,
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx).Err(); err != nil {
+		return nil, fmt.Errorf("failed to ping refresh session redis: %w", err)
+	}
+
+	return appadaptersession.NewRefreshTokenStore(client, cfg.RefreshSession), nil
 }
 
-// NewAuthTransactionStore creates a new auth transaction store
-func NewAuthTransactionStore(cfg *Config, client *redis.Client) portsession.AuthTransactionStore {
-	return appadaptersession.NewTransactionStore(client, cfg.TxSession)
+func NewAuthTransactionStore(cfg *Config) (portsession.AuthTransactionStore, error) {
+	client := redis.NewClient(&redis.Options{
+		Addr:     cfg.TxSession.Store.Redis.Address(),
+		Password: cfg.TxSession.Store.Redis.Password,
+		DB:       cfg.TxSession.Store.Redis.DB,
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx).Err(); err != nil {
+		return nil, fmt.Errorf("failed to ping tx session redis: %w", err)
+	}
+
+	return appadaptersession.NewTransactionStore(client, cfg.TxSession), nil
 }
 
 // NewAuthRouterConfig creates the auth router configuration

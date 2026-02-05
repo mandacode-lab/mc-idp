@@ -62,7 +62,7 @@ var Providers = fx.Options(
 	fx.Provide(NewLogger),
 
 	// Infrastructure
-	fx.Provide(NewRedisClient),
+	fx.Provide(NewJWKSetStore),
 	fx.Provide(NewEntClient),
 	fx.Provide(NewEncryptor),
 	fx.Provide(NewRandomGenerator),
@@ -72,7 +72,6 @@ var Providers = fx.Options(
 	fx.Provide(NewOIDCProvider),
 	fx.Provide(NewJWKBuilder),
 	fx.Provide(NewJWKParser),
-	fx.Provide(NewJWKSetStore),
 	fx.Provide(NewTokenIssuer),
 	fx.Provide(NewTokenVerifier),
 
@@ -193,23 +192,6 @@ func NewLogger(cfg *Config) portlogger.Logger {
 }
 
 // NewRedisClient creates a new Redis client
-func NewRedisClient(cfg *Config) (*redis.Client, error) {
-	rdb := redis.NewClient(&redis.Options{
-		Addr:     cfg.TxSession.Store.Redis.Address(),
-		Password: cfg.TxSession.Store.Redis.Password,
-		DB:       cfg.TxSession.Store.Redis.DB,
-	})
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	if err := rdb.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping redis: %w", err)
-	}
-
-	return rdb, nil
-}
-
 // NewEntClient creates a new Ent client
 func NewEntClient(cfg *Config) (*ent.Client, error) {
 	client, err := ent.Open("postgres", cfg.DB.Address())
@@ -268,9 +250,22 @@ func NewJWKParser() portjwk.JWKParser {
 	return jwk.NewJWKParser()
 }
 
-// NewJWKSetStore creates a new JWK set store
-func NewJWKSetStore(client *redis.Client, cfg *Config) portjwk.JWKSetStore {
-	return jwk.NewRedisJWKSetStore(client, cfg.JWK)
+// NewJWKSetStore creates a new JWK set store using JWK Redis config
+func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
+	client := redis.NewClient(&redis.Options{
+		Addr:     cfg.JWK.Store.Redis.Address(),
+		Password: cfg.JWK.Store.Redis.Password,
+		DB:       cfg.JWK.Store.Redis.DB,
+	})
+
+	// Test connection
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx).Err(); err != nil {
+		return nil, fmt.Errorf("failed to ping JWK redis: %w", err)
+	}
+
+	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
 }
 
 // NewTokenIssuer creates a new token issuer
