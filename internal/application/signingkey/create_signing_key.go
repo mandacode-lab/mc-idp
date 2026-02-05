@@ -53,7 +53,7 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 	}
 
 	// Generate key pair (includes key ID, private key, and public key)
-	keyPair, err := s.keyGen.GenerateKeyPair(cmd.Algorithm)
+	keyPair, err := s.keyGen.Generate(cmd.Algorithm, signingkey.KeyFormatPEM)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to generate key pair", err)
 	}
@@ -80,13 +80,14 @@ func (s *createSigningKeyService) Execute(ctx context.Context, cmd CreateSigning
 		publicKey = &pk
 	}
 
-	// Create signing key entity
+	// Create signing key entity with PEM format
 	newSigningKey := signingkey.NewSigningKey(
 		nil, // InternalID will be assigned by database
 		keyPair.KeyID,
 		cmd.Algorithm,
 		encSecret,
 		publicKey,
+		signingkey.KeyFormatPEM, // Always use PEM format
 		time.Now(),
 	)
 

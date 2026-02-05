@@ -40,6 +40,7 @@ func toDomain(k *ent.SigningKey) (*signingkey.SigningKey, error) {
 		k.Algorithm,
 		encryptedSecret,
 		publicKey,
+		k.KeyFormat,
 		k.CreatedAt,
 	), nil
 }

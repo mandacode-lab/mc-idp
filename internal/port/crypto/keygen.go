@@ -12,12 +12,11 @@ type GeneratedKeyPair struct {
 	PrivateKey []byte
 	// PublicKey is the public key material (for asymmetric algorithms)
 	PublicKey []byte
+	// Port is the bit size of the key (e.g., 2048, 3072, 4096)
+	Port int
 }
 
 // KeyGenerator generates cryptographic key pairs for JWT signing.
 type KeyGenerator interface {
-	// GenerateKeyPair generates a new key pair for the specified algorithm.
-	// It returns the key ID, private key, and public key (for asymmetric algorithms).
-	// The key ID is auto-generated (typically a UUID or random string).
-	GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*GeneratedKeyPair, error)
+	Generate(algorithm signingkey.KeyAlgorithm, format signingkey.KeyFormat) (*GeneratedKeyPair, error)
 }
