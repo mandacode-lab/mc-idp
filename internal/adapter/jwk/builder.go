@@ -23,7 +23,7 @@ func (b *jwkBuilder) Build(key *signingkey.SigningKey) (jwkport.JWK, error) {
 		return jwkport.JWK{}, fmt.Errorf("signing key has no public key")
 	}
 
-	publicKey, err := parsePublicKeyFromBytes(key.Public().Bytes(), key.Algorithm())
+	publicKey, err := parsePublicKeyFromBytes(key.Public().Bytes(), key.Format(), key.Algorithm())
 	if err != nil {
 		return jwkport.JWK{}, err
 	}
@@ -44,28 +44,42 @@ func (b *jwkBuilder) BuildSet(keys []*signingkey.SigningKey) ([]jwkport.JWK, err
 	return jwks, nil
 }
 
-func parsePublicKeyFromBytes(data []byte, alg signingkey.KeyAlgorithm) (*rsa.PublicKey, error) {
-	block, _ := pem.Decode(data)
-	if block == nil {
-		return nil, fmt.Errorf("failed to decode PEM block")
+func parsePublicKeyFromBytes(data []byte, format signingkey.KeyFormat, alg signingkey.KeyAlgorithm) (*rsa.PublicKey, error) {
+	switch format {
+	case signingkey.KeyFormatPEM:
+		// PEM format - decode PEM block first
+		block, _ := pem.Decode(data)
+		if block == nil {
+			return nil, fmt.Errorf("failed to decode PEM block")
+		}
+		return parseRSAPublicKey(block.Bytes, alg)
+	case signingkey.KeyFormatDER:
+		// DER format - use bytes directly
+		return parseRSAPublicKey(data, alg)
+	default:
+		return nil, fmt.Errorf("unsupported key format: %s", format)
 	}
+}
 
+func parseRSAPublicKey(data []byte, alg signingkey.KeyAlgorithm) (*rsa.PublicKey, error) {
 	switch alg {
 	case signingkey.AlgorithmRS256, signingkey.AlgorithmRS384, signingkey.AlgorithmRS512:
-		publicKey, err := x509.ParsePKCS1PublicKey(block.Bytes)
-		if err != nil {
-			// Try PKIX format
-			pub, err := x509.ParsePKIXPublicKey(block.Bytes)
-			if err != nil {
-				return nil, fmt.Errorf("failed to parse RSA public key: %w", err)
-			}
-			rsaKey, ok := pub.(*rsa.PublicKey)
-			if !ok {
-				return nil, fmt.Errorf("key is not RSA public key")
-			}
-			return rsaKey, nil
+		// Try PKCS1 format first
+		publicKey, err := x509.ParsePKCS1PublicKey(data)
+		if err == nil {
+			return publicKey, nil
 		}
-		return publicKey, nil
+
+		// Try PKIX format
+		pub, err := x509.ParsePKIXPublicKey(data)
+		if err != nil {
+			return nil, fmt.Errorf("failed to parse RSA public key: %w", err)
+		}
+		rsaKey, ok := pub.(*rsa.PublicKey)
+		if !ok {
+			return nil, fmt.Errorf("key is not RSA public key")
+		}
+		return rsaKey, nil
 	default:
 		return nil, fmt.Errorf("unsupported algorithm: %s", alg)
 	}
