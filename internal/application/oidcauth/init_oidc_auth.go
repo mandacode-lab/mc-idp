@@ -26,11 +26,11 @@ type InitOIDCAuthService interface {
 }
 
 type initOIDCAuthService struct {
-	authSessionManager *auth.AuthSessionManagerComponent
+	authSessionManager auth.AuthSessionManagerComponent
 }
 
 func NewInitOIDCAuthService(
-	authSessionManager *auth.AuthSessionManagerComponent,
+	authSessionManager auth.AuthSessionManagerComponent,
 ) InitOIDCAuthService {
 	return &initOIDCAuthService{
 		authSessionManager: authSessionManager,

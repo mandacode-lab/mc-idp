@@ -10,7 +10,17 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/port/session"
 )
 
-type AuthSessionManagerComponent struct {
+type GetAndDeleteAuthSessionInput struct {
+	State    string
+	ClientID client.ClientID
+}
+
+type AuthSessionManagerComponent interface {
+	Create(ctx context.Context, input CreateAuthSessionInput) (*AuthSessionResult, error)
+	GetAndDelete(ctx context.Context, input GetAndDeleteAuthSessionInput) (*session.AuthTransaction, error)
+}
+
+type authSessionManagerComponent struct {
 	authStore session.AuthTransactionStore
 	randGen   rand.Generator
 }
@@ -18,8 +28,8 @@ type AuthSessionManagerComponent struct {
 func NewAuthSessionManagerComponent(
 	authStore session.AuthTransactionStore,
 	randGen rand.Generator,
-) *AuthSessionManagerComponent {
-	return &AuthSessionManagerComponent{
+) AuthSessionManagerComponent {
+	return &authSessionManagerComponent{
 		authStore: authStore,
 		randGen:   randGen,
 	}
@@ -39,7 +49,7 @@ type AuthSessionResult struct {
 	CodeVerifier string
 }
 
-func (c *AuthSessionManagerComponent) Create(
+func (c *authSessionManagerComponent) Create(
 	ctx context.Context,
 	input CreateAuthSessionInput,
 ) (*AuthSessionResult, error) {
@@ -79,12 +89,7 @@ func (c *AuthSessionManagerComponent) Create(
 	}, nil
 }
 
-type GetAndDeleteAuthSessionInput struct {
-	State    string
-	ClientID client.ClientID
-}
-
-func (c *AuthSessionManagerComponent) GetAndDelete(
+func (c *authSessionManagerComponent) GetAndDelete(
 	ctx context.Context,
 	input GetAndDeleteAuthSessionInput,
 ) (*session.AuthTransaction, error) {
