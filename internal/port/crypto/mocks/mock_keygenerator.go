@@ -37,64 +37,70 @@ func (_m *KeyGeneratorMock) EXPECT() *KeyGeneratorMock_Expecter {
 	return &KeyGeneratorMock_Expecter{mock: &_m.Mock}
 }
 
-// GenerateKeyPair provides a mock function for the type KeyGeneratorMock
-func (_mock *KeyGeneratorMock) GenerateKeyPair(algorithm signingkey.KeyAlgorithm) (*crypto.GeneratedKeyPair, error) {
-	ret := _mock.Called(algorithm)
+// Generate provides a mock function for the type KeyGeneratorMock
+func (_mock *KeyGeneratorMock) Generate(algorithm signingkey.KeyAlgorithm, format signingkey.KeyFormat) (*crypto.GeneratedKeyPair, error) {
+	ret := _mock.Called(algorithm, format)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GenerateKeyPair")
+		panic("no return value specified for Generate")
 	}
 
 	var r0 *crypto.GeneratedKeyPair
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(signingkey.KeyAlgorithm) (*crypto.GeneratedKeyPair, error)); ok {
-		return returnFunc(algorithm)
+	if returnFunc, ok := ret.Get(0).(func(signingkey.KeyAlgorithm, signingkey.KeyFormat) (*crypto.GeneratedKeyPair, error)); ok {
+		return returnFunc(algorithm, format)
 	}
-	if returnFunc, ok := ret.Get(0).(func(signingkey.KeyAlgorithm) *crypto.GeneratedKeyPair); ok {
-		r0 = returnFunc(algorithm)
+	if returnFunc, ok := ret.Get(0).(func(signingkey.KeyAlgorithm, signingkey.KeyFormat) *crypto.GeneratedKeyPair); ok {
+		r0 = returnFunc(algorithm, format)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*crypto.GeneratedKeyPair)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(signingkey.KeyAlgorithm) error); ok {
-		r1 = returnFunc(algorithm)
+	if returnFunc, ok := ret.Get(1).(func(signingkey.KeyAlgorithm, signingkey.KeyFormat) error); ok {
+		r1 = returnFunc(algorithm, format)
 	} else {
 		r1 = ret.Error(1)
 	}
 	return r0, r1
 }
 
-// KeyGeneratorMock_GenerateKeyPair_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GenerateKeyPair'
-type KeyGeneratorMock_GenerateKeyPair_Call struct {
+// KeyGeneratorMock_Generate_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Generate'
+type KeyGeneratorMock_Generate_Call struct {
 	*mock.Call
 }
 
-// GenerateKeyPair is a helper method to define mock.On call
+// Generate is a helper method to define mock.On call
 //   - algorithm signingkey.KeyAlgorithm
-func (_e *KeyGeneratorMock_Expecter) GenerateKeyPair(algorithm interface{}) *KeyGeneratorMock_GenerateKeyPair_Call {
-	return &KeyGeneratorMock_GenerateKeyPair_Call{Call: _e.mock.On("GenerateKeyPair", algorithm)}
+//   - format signingkey.KeyFormat
+func (_e *KeyGeneratorMock_Expecter) Generate(algorithm interface{}, format interface{}) *KeyGeneratorMock_Generate_Call {
+	return &KeyGeneratorMock_Generate_Call{Call: _e.mock.On("Generate", algorithm, format)}
 }
 
-func (_c *KeyGeneratorMock_GenerateKeyPair_Call) Run(run func(algorithm signingkey.KeyAlgorithm)) *KeyGeneratorMock_GenerateKeyPair_Call {
+func (_c *KeyGeneratorMock_Generate_Call) Run(run func(algorithm signingkey.KeyAlgorithm, format signingkey.KeyFormat)) *KeyGeneratorMock_Generate_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 signingkey.KeyAlgorithm
 		if args[0] != nil {
 			arg0 = args[0].(signingkey.KeyAlgorithm)
 		}
+		var arg1 signingkey.KeyFormat
+		if args[1] != nil {
+			arg1 = args[1].(signingkey.KeyFormat)
+		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
 }
 
-func (_c *KeyGeneratorMock_GenerateKeyPair_Call) Return(generatedKeyPair *crypto.GeneratedKeyPair, err error) *KeyGeneratorMock_GenerateKeyPair_Call {
+func (_c *KeyGeneratorMock_Generate_Call) Return(generatedKeyPair *crypto.GeneratedKeyPair, err error) *KeyGeneratorMock_Generate_Call {
 	_c.Call.Return(generatedKeyPair, err)
 	return _c
 }
 
-func (_c *KeyGeneratorMock_GenerateKeyPair_Call) RunAndReturn(run func(algorithm signingkey.KeyAlgorithm) (*crypto.GeneratedKeyPair, error)) *KeyGeneratorMock_GenerateKeyPair_Call {
+func (_c *KeyGeneratorMock_Generate_Call) RunAndReturn(run func(algorithm signingkey.KeyAlgorithm, format signingkey.KeyFormat) (*crypto.GeneratedKeyPair, error)) *KeyGeneratorMock_Generate_Call {
 	_c.Call.Return(run)
 	return _c
 }
