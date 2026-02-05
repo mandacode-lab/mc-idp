@@ -11,12 +11,13 @@ import (
 )
 
 type GetProviderResponse struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Type      string    `json:"type"`
-	Enabled   bool      `json:"enabled"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID        string            `json:"id"`
+	Name      string            `json:"name"`
+	Type      string            `json:"type"`
+	Enabled   bool              `json:"enabled"`
+	CreatedAt time.Time         `json:"created_at"`
+	UpdatedAt time.Time         `json:"updated_at"`
+	OIDC      *OIDCProviderView `json:"oidc,omitempty"`
 }
 
 type GetProviderHandler struct {
@@ -73,5 +74,6 @@ func (h *GetProviderHandler) Handle(c *gin.Context) {
 		Enabled:   p.Enabled,
 		CreatedAt: p.CreatedAt,
 		UpdatedAt: p.UpdatedAt,
+		OIDC:      toOIDCProviderView(p.OIDC),
 	})
 }

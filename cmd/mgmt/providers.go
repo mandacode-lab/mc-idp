@@ -13,7 +13,6 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/adapter/crypto"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/encrypt"
 	apphandlerclient "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
-	apphandleroidc "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/oidc"
 	apphandlerpool "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
 	apphandlerpoolprovider "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/poolprovider"
 	apphandlerprovider "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/provider"
@@ -35,7 +34,6 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/adapter/rand"
 	appadaptertoken "github.com/mandacode-lab/mc-idp/internal/adapter/token"
 	appclient "github.com/mandacode-lab/mc-idp/internal/application/client"
-	appoidc "github.com/mandacode-lab/mc-idp/internal/application/oidc"
 	apppool "github.com/mandacode-lab/mc-idp/internal/application/pool"
 	apppoolprovider "github.com/mandacode-lab/mc-idp/internal/application/poolprovider"
 	appprovider "github.com/mandacode-lab/mc-idp/internal/application/provider"
@@ -112,14 +110,9 @@ var Providers = fx.Options(
 	// Application Services - Provider
 	fx.Provide(appprovider.NewListProvidersService),
 	fx.Provide(appprovider.NewGetProviderService),
+	fx.Provide(appprovider.NewCreateProviderService),
 	fx.Provide(appprovider.NewUpdateProviderService),
 	fx.Provide(appprovider.NewDeleteProviderService),
-
-	// Application Services - OIDC
-	fx.Provide(appoidc.NewCreateOIDCProviderService),
-	fx.Provide(appoidc.NewGetOIDCProviderService),
-	fx.Provide(appoidc.NewUpdateOIDCProviderService),
-	fx.Provide(appoidc.NewDeleteOIDCProviderService),
 
 	// Application Services - SigningKey
 	fx.Provide(appsigningkey.NewGetSigningKeyService),
@@ -161,13 +154,9 @@ var Providers = fx.Options(
 
 	fx.Provide(apphandlerprovider.NewListProvidersHandler),
 	fx.Provide(apphandlerprovider.NewGetProviderHandler),
+	fx.Provide(apphandlerprovider.NewCreateProviderHandler),
 	fx.Provide(apphandlerprovider.NewUpdateProviderHandler),
 	fx.Provide(apphandlerprovider.NewDeleteProviderHandler),
-
-	fx.Provide(apphandleroidc.NewCreateOIDCProviderHandler),
-	fx.Provide(apphandleroidc.NewGetOIDCProviderHandler),
-	fx.Provide(apphandleroidc.NewUpdateOIDCProviderHandler),
-	fx.Provide(apphandleroidc.NewDeleteOIDCProviderHandler),
 
 	fx.Provide(apphandlersigningkey.NewGetSigningKeyHandler),
 	fx.Provide(apphandlersigningkey.NewListSigningKeysHandler),
@@ -314,14 +303,9 @@ func NewMgmtRouterConfig(
 	// Provider
 	listProvidersHandler *apphandlerprovider.ListProvidersHandler,
 	getProviderHandler *apphandlerprovider.GetProviderHandler,
+	createProviderHandler *apphandlerprovider.CreateProviderHandler,
 	updateProviderHandler *apphandlerprovider.UpdateProviderHandler,
 	deleteProviderHandler *apphandlerprovider.DeleteProviderHandler,
-
-	// OIDC
-	createOIDCProviderHandler *apphandleroidc.CreateOIDCProviderHandler,
-	getOIDCProviderHandler *apphandleroidc.GetOIDCProviderHandler,
-	updateOIDCProviderHandler *apphandleroidc.UpdateOIDCProviderHandler,
-	deleteOIDCProviderHandler *apphandleroidc.DeleteOIDCProviderHandler,
 
 	// SigningKey
 	getSigningKeyHandler *apphandlersigningkey.GetSigningKeyHandler,
@@ -367,14 +351,9 @@ func NewMgmtRouterConfig(
 		// Provider
 		ListProviders:  listProvidersHandler,
 		GetProvider:    getProviderHandler,
+		CreateProvider: createProviderHandler,
 		UpdateProvider: updateProviderHandler,
 		DeleteProvider: deleteProviderHandler,
-
-		// OIDC
-		CreateOIDCProvider: createOIDCProviderHandler,
-		GetOIDCProvider:    getOIDCProviderHandler,
-		UpdateOIDCProvider: updateOIDCProviderHandler,
-		DeleteOIDCProvider: deleteOIDCProviderHandler,
 
 		// SigningKey
 		GetSigningKey:    getSigningKeyHandler,
