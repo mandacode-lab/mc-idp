@@ -46,6 +46,7 @@ type signingKeyBuilder struct {
 	algorithm signingkey.KeyAlgorithm
 	secret    signingkey.EncryptedSecret
 	public    *signingkey.PublicKey
+	format    signingkey.KeyFormat
 	createdAt time.Time
 }
 
@@ -56,6 +57,7 @@ func SigningKey(opts ...SigningKeyOption) *signingkey.SigningKey {
 		algorithm: DefaultTestKeyAlgorithm,
 		secret:    DefaultTestKeySecret,
 		public:    &DefaultTestPublicKey,
+		format:    signingkey.KeyFormatPEM,
 		createdAt: fixedTime,
 	}
 
@@ -69,6 +71,7 @@ func SigningKey(opts ...SigningKeyOption) *signingkey.SigningKey {
 		builder.algorithm,
 		builder.secret,
 		builder.public,
+		builder.format,
 		builder.createdAt,
 	)
 }
