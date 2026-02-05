@@ -64,10 +64,6 @@ func (s *getJWKSetService) buildAndCacheJWKSet(ctx context.Context, poolID pool.
 		return nil, merr.New(merr.ErrInternal, "failed to find token policies", err)
 	}
 
-	if policyViews == nil {
-		return nil, merr.New(merr.ErrNotFound, "pool not found", nil)
-	}
-
 	var signingKeys []*signingkey.SigningKey
 	for _, view := range policyViews {
 		if view.CurrentSigningKey != nil {
@@ -86,7 +82,9 @@ func (s *getJWKSetService) buildAndCacheJWKSet(ctx context.Context, poolID pool.
 		CreatedAt: time.Now(),
 	}
 
-	_ = s.jwkSetStore.Save(ctx, jwkSet)
+	if err := s.jwkSetStore.Save(ctx, jwkSet); err != nil {
+		return nil, merr.New(merr.ErrInternal, "failed to cache JWK set", err)
+	}
 
 	return jwkSet, nil
 }
