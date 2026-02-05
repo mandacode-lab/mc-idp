@@ -60,15 +60,19 @@ func (s *E2ETestSuite) TestPoolProvider() {
 
 		// Create an OIDC provider (which also creates a Provider)
 		oidcProviderReq := CreateOIDCProviderRequest{
-			Name:         "test-oidc-provider-" + uuid.New().String(),
-			IssuerURL:    "https://accounts.google.com",
-			ClientID:     "test-client-id",
-			ClientSecret: "test-client-secret",
-			RedirectURI:  "https://example.com/callback",
-			Scopes:       []string{"openid", "profile", "email"},
+			Name:    "test-oidc-provider-" + uuid.New().String(),
+			Type:    "OIDC",
+			Enabled: true,
+			OIDC: &CreateOIDCProviderConfig{
+				IssuerURL:    "https://accounts.google.com",
+				ClientID:     "test-client-id",
+				ClientSecret: "test-client-secret",
+				RedirectURI:  "https://example.com/callback",
+				Scopes:       []string{"openid", "profile", "email"},
+			},
 		}
 
-		oidcProviderResp, err := s.mgmtClient.Post(OIDCProvidersPath, oidcProviderReq).Do()
+		oidcProviderResp, err := s.mgmtClient.Post(ProvidersPath, oidcProviderReq).Do()
 		s.Require().NoError(err)
 		s.Assert().Equal(http.StatusCreated, oidcProviderResp.StatusCode)
 
@@ -154,15 +158,19 @@ func (s *E2ETestSuite) TestPoolProvider() {
 	s.Run("Add provider to pool with invalid pool_id", func() {
 		// Create an OIDC provider
 		oidcProviderReq := CreateOIDCProviderRequest{
-			Name:         "test-oidc-provider-" + uuid.New().String(),
-			IssuerURL:    "https://accounts.google.com",
-			ClientID:     "test-client-id",
-			ClientSecret: "test-client-secret",
-			RedirectURI:  "https://example.com/callback",
-			Scopes:       []string{"openid", "profile"},
+			Name:    "test-oidc-provider-" + uuid.New().String(),
+			Type:    "OIDC",
+			Enabled: true,
+			OIDC: &CreateOIDCProviderConfig{
+				IssuerURL:    "https://accounts.google.com",
+				ClientID:     "test-client-id",
+				ClientSecret: "test-client-secret",
+				RedirectURI:  "https://example.com/callback",
+				Scopes:       []string{"openid", "profile"},
+			},
 		}
 
-		oidcProviderResp, err := s.mgmtClient.Post(OIDCProvidersPath, oidcProviderReq).Do()
+		oidcProviderResp, err := s.mgmtClient.Post(ProvidersPath, oidcProviderReq).Do()
 		s.Require().NoError(err)
 		s.Assert().Equal(http.StatusCreated, oidcProviderResp.StatusCode)
 

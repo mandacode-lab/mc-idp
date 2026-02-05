@@ -202,7 +202,12 @@ func (s *E2ETestSuite) TestJWKS() {
 
 		resp, err := s.authClient.Get(JWKSPath(poolID)).Do()
 		s.Require().NoError(err)
-		s.Assert().Equal(http.StatusNotFound, resp.StatusCode)
+		s.Assert().Equal(http.StatusOK, resp.StatusCode)
+
+		var jwksResp JWKSetResponse
+		err = json.NewDecoder(resp.Body).Decode(&jwksResp)
+		s.Require().NoError(err)
+		s.Assert().Empty(jwksResp.Keys)
 	})
 
 	s.Run("Get JWKS for pool with no token policies", func() {

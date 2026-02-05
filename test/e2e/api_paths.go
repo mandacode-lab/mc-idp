@@ -6,11 +6,9 @@ import "fmt"
 const (
 	HealthPath = "/health"
 
-	PoolsPath     = "/v1/pools"
-	ClientsPath   = "/v1/clients"
-	ProvidersPath = "/v1/providers"
-
-	OIDCProvidersPath = "/v1/oidc-providers"
+	PoolsPath         = "/v1/pools"
+	ClientsPath       = "/v1/clients"
+	ProvidersPath     = "/v1/providers"
 	SigningKeysPath   = "/v1/signing-keys"
 	TokenPoliciesPath = "/v1/token-policies"
 	UsersPath         = "/v1/users"
@@ -50,10 +48,6 @@ func PoolProviderClaimsPath(poolID, providerID string) string {
 
 func PoolProviderClaimPath(poolID, providerID, claimKey string) string {
 	return fmt.Sprintf("%s/%s/providers/%s/claims/%s", PoolsPath, poolID, providerID, claimKey)
-}
-
-func OIDCProviderPath(id string) string {
-	return fmt.Sprintf("%s/%s", OIDCProvidersPath, id)
 }
 
 func SigningKeyPath(id string) string {
