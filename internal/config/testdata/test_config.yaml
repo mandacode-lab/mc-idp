@@ -73,25 +73,31 @@ jwk:
   ttl: 24h
   store:
     redis:
-      host: localhost
-      port: 6379
+      mode: standalone
+      addrs:
+        - "localhost:6379"
       password: ""
       db: 0
+      prefix: jwks
 
 refreshSession:
   ttl: 168h
   store:
     redis:
-      host: localhost
-      port: 6379
+      mode: standalone
+      addrs:
+        - "localhost:6379"
       password: ""
       db: 1
+      prefix: refresh
 
 txSession:
   ttl: 1h
   store:
     redis:
-      host: localhost
-      port: 6379
+      mode: standalone
+      addrs:
+        - "localhost:6379"
       password: ""
       db: 2
+      prefix: tx

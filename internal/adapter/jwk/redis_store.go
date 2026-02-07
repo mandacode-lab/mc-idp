@@ -10,19 +10,19 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/signingkey"
 	jwkport "github.com/mandacode-lab/mc-idp/internal/port/jwk"
-	"github.com/redis/go-redis/v9"
+	portkvstore "github.com/mandacode-lab/mc-idp/internal/port/kvstore"
 )
 
-// redisJWKSetStore implements jwkport.JWKSetStore using Redis.
+// redisJWKSetStore implements jwkport.JWKSetStore using KVStore.
 type redisJWKSetStore struct {
-	client *redis.Client
-	ttl    time.Duration
+	client portkvstore.KVStoreClient
+	prefix string
 }
 
-func NewRedisJWKSetStore(client *redis.Client, cfg config.JWK) jwkport.JWKSetStore {
+func NewRedisJWKSetStore(client portkvstore.KVStoreClient, cfg config.JWK) jwkport.JWKSetStore {
 	return &redisJWKSetStore{
 		client: client,
-		ttl:    cfg.TTL,
+		prefix: cfg.Store.Redis.Prefix,
 	}
 }
 
@@ -35,7 +35,7 @@ func (s *redisJWKSetStore) Save(ctx context.Context, jwkSet *jwkport.JWKSet) err
 	}
 
 	// No expiration (0 means no TTL)
-	if err := s.client.Set(ctx, key, data, 0).Err(); err != nil {
+	if err := s.client.Set(ctx, key, data, 0); err != nil {
 		return fmt.Errorf("failed to store jwk set: %w", err)
 	}
 
@@ -45,9 +45,9 @@ func (s *redisJWKSetStore) Save(ctx context.Context, jwkSet *jwkport.JWKSet) err
 func (s *redisJWKSetStore) GetByPoolID(ctx context.Context, poolID pool.PoolID) (*jwkport.JWKSet, error) {
 	key := s.key(poolID)
 
-	data, err := s.client.Get(ctx, key).Bytes()
+	data, err := s.client.Get(ctx, key)
 	if err != nil {
-		if err == redis.Nil {
+		if err == portkvstore.ErrKeyNotFound {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get jwk set: %w", err)
@@ -58,14 +58,14 @@ func (s *redisJWKSetStore) GetByPoolID(ctx context.Context, poolID pool.PoolID) 
 
 func (s *redisJWKSetStore) DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error {
 	key := s.key(poolID)
-	if err := s.client.Del(ctx, key).Err(); err != nil {
+	if err := s.client.Delete(ctx, key); err != nil {
 		return fmt.Errorf("failed to delete jwk set: %w", err)
 	}
 	return nil
 }
 
 func (s *redisJWKSetStore) key(poolID pool.PoolID) string {
-	return fmt.Sprintf("jwks:%s", poolID.String())
+	return fmt.Sprintf("%s:%s", s.prefix, poolID.String())
 }
 
 // redisJWK is the internal representation for JSON serialization.

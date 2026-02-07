@@ -10,25 +10,27 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/client"
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
+	portkvstore "github.com/mandacode-lab/mc-idp/internal/port/kvstore"
 	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
-	"github.com/redis/go-redis/v9"
 )
 
-// transactionStore implements sessionport.AuthTransactionStore using Redis.
+// transactionStore implements sessionport.AuthTransactionStore using KVStore.
 type transactionStore struct {
-	client *redis.Client
+	client portkvstore.KVStoreClient
 	ttl    time.Duration
+	prefix string
 }
 
-// NewTransactionStore creates a new Redis transaction store.
-func NewTransactionStore(client *redis.Client, cfg config.Session) sessionport.AuthTransactionStore {
+// NewTransactionStore creates a new KVStore transaction store.
+func NewTransactionStore(client portkvstore.KVStoreClient, cfg config.Session) sessionport.AuthTransactionStore {
 	return &transactionStore{
 		client: client,
 		ttl:    cfg.TTL,
+		prefix: cfg.Store.Redis.Prefix,
 	}
 }
 
-// Save saves an auth transaction to Redis with TTL.
+// Save saves an auth transaction to KVStore with TTL.
 func (s *transactionStore) Save(ctx context.Context, tx *sessionport.AuthTransaction) error {
 	key := s.key(tx.State)
 
@@ -37,16 +39,16 @@ func (s *transactionStore) Save(ctx context.Context, tx *sessionport.AuthTransac
 		return err
 	}
 
-	return s.client.Set(ctx, key, data, s.ttl).Err()
+	return s.client.Set(ctx, key, data, s.ttl)
 }
 
-// Get retrieves an auth transaction from Redis by state.
+// Get retrieves an auth transaction from KVStore by state.
 func (s *transactionStore) Get(ctx context.Context, state string) (*sessionport.AuthTransaction, error) {
 	key := s.key(state)
 
-	data, err := s.client.Get(ctx, key).Bytes()
+	data, err := s.client.Get(ctx, key)
 	if err != nil {
-		if err == redis.Nil {
+		if err == portkvstore.ErrKeyNotFound {
 			return nil, nil // Not found
 		}
 		return nil, err
@@ -55,15 +57,15 @@ func (s *transactionStore) Get(ctx context.Context, state string) (*sessionport.
 	return s.deserialize(data)
 }
 
-// Delete removes an auth transaction from Redis.
+// Delete removes an auth transaction from KVStore.
 func (s *transactionStore) Delete(ctx context.Context, state string) error {
 	key := s.key(state)
-	return s.client.Del(ctx, key).Err()
+	return s.client.Delete(ctx, key)
 }
 
-// key generates the Redis key for an auth transaction.
+// key generates the KVStore key for an auth transaction.
 func (s *transactionStore) key(state string) string {
-	return fmt.Sprintf("auth:tx:%s", state)
+	return fmt.Sprintf("%s:tx:%s", s.prefix, state)
 }
 
 // redisTx is the internal representation for JSON serialization.

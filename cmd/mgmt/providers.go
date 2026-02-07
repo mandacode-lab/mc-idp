@@ -52,7 +52,8 @@ import (
 	portoidc "github.com/mandacode-lab/mc-idp/internal/port/oidc"
 	portrand "github.com/mandacode-lab/mc-idp/internal/port/rand"
 	porttoken "github.com/mandacode-lab/mc-idp/internal/port/token"
-	"github.com/redis/go-redis/v9"
+
+	adapterredis "github.com/mandacode-lab/mc-idp/internal/adapter/redis"
 )
 
 // Providers lists all dependency providers for fx
@@ -252,17 +253,16 @@ func NewJWKParser() portjwk.JWKParser {
 
 // NewJWKSetStore creates a new JWK set store using JWK Redis config
 func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
-	client := redis.NewClient(&redis.Options{
-		Addr:     cfg.JWK.Store.Redis.Address(),
-		Password: cfg.JWK.Store.Redis.Password,
-		DB:       cfg.JWK.Store.Redis.DB,
-	})
+	client, err := adapterredis.NewClient(&cfg.JWK.Store.Redis)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create redis client: %w", err)
+	}
 
 	// Test connection
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := client.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping JWK redis: %w", err)
+	if err := client.Ping(ctx); err != nil {
+		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
 	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
