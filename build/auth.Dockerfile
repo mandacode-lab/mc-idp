@@ -1,7 +1,7 @@
 ############################
 # 1. Build Stage
 ############################
-FROM golang:1.25.6-alpine3.23 AS builder
+FROM golang:1.25.7-alpine3.23 AS builder
 
 # Install build dependencies
 RUN apk add --no-cache \
