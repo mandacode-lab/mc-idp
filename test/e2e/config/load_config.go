@@ -74,22 +74,14 @@ func overrideWithContainerValues(config map[string]any, postgres *container.Post
 	setNestedValue(config, []string{"db", "password"}, postgres.Password)
 	setNestedValue(config, []string{"db", "database"}, postgres.Database)
 
-	// Override redis values
-	redisPaths := [][]string{
-		{"jwk", "store", "redis", "host"},
-		{"jwk", "store", "redis", "port"},
-		{"refresh_session", "store", "redis", "host"},
-		{"refresh_session", "store", "redis", "port"},
-		{"tx_session", "store", "redis", "host"},
-		{"tx_session", "store", "redis", "port"},
-	}
-	for _, path := range redisPaths {
-		if path[len(path)-1] == "host" {
-			setNestedValue(config, path, redis.Host)
-		} else if path[len(path)-1] == "port" {
-			setNestedValue(config, path, redis.Port)
-		}
-	}
+	// Override redis values - construct address string
+	redisAddr := fmt.Sprintf("%s:%s", redis.Host, redis.Port)
+
+	// Update all Redis configurations with the container address
+	// Since addrs is an array, we need to set the entire array
+	setNestedValue(config, []string{"jwk", "store", "redis", "addrs"}, []any{redisAddr})
+	setNestedValue(config, []string{"refresh_session", "store", "redis", "addrs"}, []any{redisAddr})
+	setNestedValue(config, []string{"tx_session", "store", "redis", "addrs"}, []any{redisAddr})
 }
 
 // writeConfigToTempFile marshals config to YAML and writes to a temp file
