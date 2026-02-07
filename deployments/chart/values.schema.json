@@ -313,22 +313,42 @@
                 "redis": {
                   "type": "object",
                   "properties": {
-                    "host": {
+                    "mode": {
                       "type": "string",
-                      "default": "localhost"
+                      "enum": ["standalone", "sentinel", "cluster"],
+                      "default": "standalone",
+                      "description": "Redis connection mode: standalone, sentinel, or cluster"
                     },
-                    "port": {
-                      "type": "integer",
-                      "default": 6379
+                    "addrs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "default": ["localhost:6379"],
+                      "description": "Redis addresses (e.g., ['localhost:6379'] or ['redis1:6379', 'redis2:6379'] for cluster)"
+                    },
+                    "password": {
+                      "type": "string",
+                      "default": ""
                     },
                     "db": {
                       "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15,
                       "default": 0
+                    },
+                    "prefix": {
+                      "type": "string",
+                      "default": "jwks",
+                      "description": "Key prefix for JWK storage"
+                    },
+                    "masterName": {
+                      "type": "string",
+                      "description": "Redis master name (required for sentinel mode)"
                     }
                   },
-                  "required": [
-                    "host"
-                  ]
+                  "required": ["mode", "addrs", "db", "prefix"]
                 }
               },
               "required": [
@@ -350,22 +370,42 @@
                 "redis": {
                   "type": "object",
                   "properties": {
-                    "host": {
+                    "mode": {
                       "type": "string",
-                      "default": "localhost"
+                      "enum": ["standalone", "sentinel", "cluster"],
+                      "default": "standalone",
+                      "description": "Redis connection mode: standalone, sentinel, or cluster"
                     },
-                    "port": {
-                      "type": "integer",
-                      "default": 6379
+                    "addrs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "default": ["localhost:6379"],
+                      "description": "Redis addresses (e.g., ['localhost:6379'] or ['redis1:6379', 'redis2:6379'] for cluster)"
+                    },
+                    "password": {
+                      "type": "string",
+                      "default": ""
                     },
                     "db": {
                       "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15,
                       "default": 1
+                    },
+                    "prefix": {
+                      "type": "string",
+                      "default": "refresh",
+                      "description": "Key prefix for refresh token storage"
+                    },
+                    "masterName": {
+                      "type": "string",
+                      "description": "Redis master name (required for sentinel mode)"
                     }
                   },
-                  "required": [
-                    "host"
-                  ]
+                  "required": ["mode", "addrs", "db", "prefix"]
                 }
               },
               "required": [
@@ -387,22 +427,42 @@
                 "redis": {
                   "type": "object",
                   "properties": {
-                    "host": {
+                    "mode": {
                       "type": "string",
-                      "default": "localhost"
+                      "enum": ["standalone", "sentinel", "cluster"],
+                      "default": "standalone",
+                      "description": "Redis connection mode: standalone, sentinel, or cluster"
                     },
-                    "port": {
-                      "type": "integer",
-                      "default": 6379
+                    "addrs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "default": ["localhost:6379"],
+                      "description": "Redis addresses (e.g., ['localhost:6379'] or ['redis1:6379', 'redis2:6379'] for cluster)"
+                    },
+                    "password": {
+                      "type": "string",
+                      "default": ""
                     },
                     "db": {
                       "type": "integer",
+                      "minimum": 0,
+                      "maximum": 15,
                       "default": 2
+                    },
+                    "prefix": {
+                      "type": "string",
+                      "default": "tx",
+                      "description": "Key prefix for auth transaction storage"
+                    },
+                    "masterName": {
+                      "type": "string",
+                      "description": "Redis master name (required for sentinel mode)"
                     }
                   },
-                  "required": [
-                    "host"
-                  ]
+                  "required": ["mode", "addrs", "db", "prefix"]
                 }
               },
               "required": [
