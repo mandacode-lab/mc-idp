@@ -253,7 +253,7 @@ func NewJWKParser() portjwk.JWKParser {
 
 // NewJWKSetStore creates a new JWK set store using JWK Redis config
 func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
-	client, err := adapterredis.NewClient(&cfg.JWK.Store.Redis)
+	client, err := adapterredis.NewClient(&cfg.JWKCache.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
 	}
@@ -265,7 +265,7 @@ func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
+	return jwk.NewRedisJWKSetStore(client, cfg.JWKCache), nil
 }
 
 // NewTokenIssuer creates a new token issuer

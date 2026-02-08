@@ -19,7 +19,7 @@ type redisJWKSetStore struct {
 	prefix string
 }
 
-func NewRedisJWKSetStore(client portkvstore.KVStoreClient, cfg config.JWK) jwkport.JWKSetStore {
+func NewRedisJWKSetStore(client portkvstore.KVStoreClient, cfg config.JWKCache) jwkport.JWKSetStore {
 	return &redisJWKSetStore{
 		client: client,
 		prefix: cfg.Store.Redis.Prefix,

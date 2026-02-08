@@ -119,58 +119,58 @@ Secret Helpers - Encryptor
 {{- end }}
 
 {{/*
-Secret Helpers - JWK Redis
+Secret Helpers - JWK Cache Redis
 */}}
-{{- define "mc-idp.jwkRedisSecretName" -}}
-{{- if .Values.secrets.jwk.store.redis.existingSecret }}
-{{- .Values.secrets.jwk.store.redis.existingSecret }}
+{{- define "mc-idp.jwkCacheRedisSecretName" -}}
+{{- if .Values.secrets.jwkCache.store.redis.existingSecret }}
+{{- .Values.secrets.jwkCache.store.redis.existingSecret }}
 {{- else }}
-{{- printf "%s-jwk-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- printf "%s-jwk-cache-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
-{{- define "mc-idp.jwkRedisSecretKey" -}}
-{{- .Values.secrets.jwk.store.redis.secretKey | default "password" }}
+{{- define "mc-idp.jwkCacheRedisSecretKey" -}}
+{{- .Values.secrets.jwkCache.store.redis.secretKey | default "password" }}
 {{- end }}
 
-{{- define "mc-idp.jwkRedisSentinelSecretKey" -}}
-{{- .Values.secrets.jwk.store.redis.sentinelSecretKey | default "sentinel_password" }}
+{{- define "mc-idp.jwkCacheRedisSentinelSecretKey" -}}
+{{- .Values.secrets.jwkCache.store.redis.sentinelSecretKey | default "sentinel_password" }}
 {{- end }}
 
 {{/*
-Secret Helpers - Refresh Session Redis
+Secret Helpers - Auth Session Redis
 */}}
-{{- define "mc-idp.refreshSessionRedisSecretName" -}}
-{{- if .Values.secrets.refreshSession.store.redis.existingSecret }}
-{{- .Values.secrets.refreshSession.store.redis.existingSecret }}
+{{- define "mc-idp.authSessionRedisSecretName" -}}
+{{- if .Values.secrets.authSession.store.redis.existingSecret }}
+{{- .Values.secrets.authSession.store.redis.existingSecret }}
 {{- else }}
-{{- printf "%s-refresh-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- printf "%s-auth-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
-{{- define "mc-idp.refreshSessionRedisSecretKey" -}}
-{{- .Values.secrets.refreshSession.store.redis.secretKey | default "password" }}
+{{- define "mc-idp.authSessionRedisSecretKey" -}}
+{{- .Values.secrets.authSession.store.redis.secretKey | default "password" }}
 {{- end }}
 
-{{- define "mc-idp.refreshSessionRedisSentinelSecretKey" -}}
-{{- .Values.secrets.refreshSession.store.redis.sentinelSecretKey | default "sentinel_password" }}
+{{- define "mc-idp.authSessionRedisSentinelSecretKey" -}}
+{{- .Values.secrets.authSession.store.redis.sentinelSecretKey | default "sentinel_password" }}
 {{- end }}
 
 {{/*
-Secret Helpers - TX Session Redis
+Secret Helpers - User Session Redis
 */}}
-{{- define "mc-idp.txSessionRedisSecretName" -}}
-{{- if .Values.secrets.txSession.store.redis.existingSecret }}
-{{- .Values.secrets.txSession.store.redis.existingSecret }}
+{{- define "mc-idp.userSessionRedisSecretName" -}}
+{{- if .Values.secrets.userSession.store.redis.existingSecret }}
+{{- .Values.secrets.userSession.store.redis.existingSecret }}
 {{- else }}
-{{- printf "%s-tx-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
+{{- printf "%s-user-session-redis" (include "mc-idp.fullname" .) | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- end }}
 
-{{- define "mc-idp.txSessionRedisSecretKey" -}}
-{{- .Values.secrets.txSession.store.redis.secretKey | default "password" }}
+{{- define "mc-idp.userSessionRedisSecretKey" -}}
+{{- .Values.secrets.userSession.store.redis.secretKey | default "password" }}
 {{- end }}
 
-{{- define "mc-idp.txSessionRedisSentinelSecretKey" -}}
-{{- .Values.secrets.txSession.store.redis.sentinelSecretKey | default "sentinel_password" }}
+{{- define "mc-idp.userSessionRedisSentinelSecretKey" -}}
+{{- .Values.secrets.userSession.store.redis.sentinelSecretKey | default "sentinel_password" }}
 {{- end }}

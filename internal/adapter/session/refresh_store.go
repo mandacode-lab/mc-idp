@@ -23,7 +23,7 @@ type refreshTokenStore struct {
 }
 
 // NewRefreshTokenStore creates a new Redis refresh token store.
-func NewRefreshTokenStore(client portkvstore.KVStoreClient, cfg config.Session) sessionport.RefreshTokenStore {
+func NewRefreshTokenStore(client portkvstore.KVStoreClient, cfg config.AuthSession) sessionport.RefreshTokenStore {
 	return &refreshTokenStore{
 		client: client,
 		ttl:    cfg.TTL,

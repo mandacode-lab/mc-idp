@@ -168,7 +168,7 @@ func NewJWKParser() portjwk.JWKParser {
 }
 
 func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
-	client, err := adapterredis.NewClient(&cfg.JWK.Store.Redis)
+	client, err := adapterredis.NewClient(&cfg.JWKCache.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
 	}
@@ -180,7 +180,7 @@ func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
+	return jwk.NewRedisJWKSetStore(client, cfg.JWKCache), nil
 }
 
 // NewTokenIssuer creates a new token issuer
@@ -194,7 +194,7 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 }
 
 func NewRefreshTokenStore(cfg *Config) (portsession.RefreshTokenStore, error) {
-	client, err := adapterredis.NewClient(&cfg.RefreshSession.Store.Redis)
+	client, err := adapterredis.NewClient(&cfg.AuthSession.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
 	}
@@ -206,11 +206,11 @@ func NewRefreshTokenStore(cfg *Config) (portsession.RefreshTokenStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return appadaptersession.NewRefreshTokenStore(client, cfg.RefreshSession), nil
+	return appadaptersession.NewRefreshTokenStore(client, cfg.AuthSession), nil
 }
 
 func NewAuthTransactionStore(cfg *Config) (portsession.AuthTransactionStore, error) {
-	client, err := adapterredis.NewClient(&cfg.TxSession.Store.Redis)
+	client, err := adapterredis.NewClient(&cfg.UserSession.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
 	}
@@ -222,7 +222,7 @@ func NewAuthTransactionStore(cfg *Config) (portsession.AuthTransactionStore, err
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return appadaptersession.NewTransactionStore(client, cfg.TxSession), nil
+	return appadaptersession.NewTransactionStore(client, cfg.UserSession), nil
 }
 
 // NewAuthRouterConfig creates the auth router configuration

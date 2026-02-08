@@ -6,14 +6,14 @@ import (
 
 // Config represents the application configuration
 type Config struct {
-	LogLevel       string
-	HTTP           config.HTTP
-	CORS           config.CORS
-	DB             config.DB
-	Encryptor      config.Encryptor
-	RefreshSession config.Session
-	TxSession      config.Session
-	JWK            config.JWK
+	LogLevel    string
+	HTTP        config.HTTP
+	CORS        config.CORS
+	DB          config.DB
+	Encryptor   config.Encryptor
+	AuthSession config.AuthSession
+	UserSession config.UserSession
+	JWKCache    config.JWKCache
 }
 
 // LoadConfig loads configuration from environment variables
@@ -24,13 +24,13 @@ func LoadConfig() (*Config, error) {
 	}
 
 	return &Config{
-		LogLevel:       rawCfg.LogLevel,
-		HTTP:           rawCfg.Auth.HTTP,
-		CORS:           rawCfg.Auth.CORS,
-		DB:             rawCfg.DB,
-		Encryptor:      rawCfg.Encryptor,
-		RefreshSession: rawCfg.RefreshSession,
-		TxSession:      rawCfg.TxSession,
-		JWK:            rawCfg.JWK,
+		LogLevel:    rawCfg.LogLevel,
+		HTTP:        rawCfg.Auth.HTTP,
+		CORS:        rawCfg.Auth.CORS,
+		DB:          rawCfg.DB,
+		Encryptor:   rawCfg.Encryptor,
+		AuthSession: rawCfg.AuthSession,
+		UserSession: rawCfg.UserSession,
+		JWKCache:    rawCfg.JWKCache,
 	}, nil
 }

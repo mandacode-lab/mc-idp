@@ -22,7 +22,7 @@ type transactionStore struct {
 }
 
 // NewTransactionStore creates a new KVStore transaction store.
-func NewTransactionStore(client portkvstore.KVStoreClient, cfg config.Session) sessionport.AuthTransactionStore {
+func NewTransactionStore(client portkvstore.KVStoreClient, cfg config.UserSession) sessionport.AuthTransactionStore {
 	return &transactionStore{
 		client: client,
 		ttl:    cfg.TTL,

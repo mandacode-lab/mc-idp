@@ -66,43 +66,43 @@ spec:
               key: {{ include "mc-idp.encryptorSecretKey" . }}
         {{- end }}
 
-        - name: JWK_STORE_REDIS_PASSWORD
+        - name: JWK_CACHE_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: {{ include "mc-idp.jwkRedisSecretName" . }}
-              key: {{ include "mc-idp.jwkRedisSecretKey" . }}
+              name: {{ include "mc-idp.jwkCacheRedisSecretName" . }}
+              key: {{ include "mc-idp.jwkCacheRedisSecretKey" . }}
 
-        - name: JWK_STORE_REDIS_SENTINEL_PASSWORD
+        - name: JWK_CACHE_STORE_REDIS_SENTINEL_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: {{ include "mc-idp.jwkRedisSecretName" . }}
-              key: {{ include "mc-idp.jwkRedisSentinelSecretKey" . }}
+              name: {{ include "mc-idp.jwkCacheRedisSecretName" . }}
+              key: {{ include "mc-idp.jwkCacheRedisSentinelSecretKey" . }}
               optional: true
 
-        - name: REFRESH_SESSION_STORE_REDIS_PASSWORD
+        - name: AUTH_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: {{ include "mc-idp.refreshSessionRedisSecretName" . }}
-              key: {{ include "mc-idp.refreshSessionRedisSecretKey" . }}
+              name: {{ include "mc-idp.authSessionRedisSecretName" . }}
+              key: {{ include "mc-idp.authSessionRedisSecretKey" . }}
 
-        - name: REFRESH_SESSION_STORE_REDIS_SENTINEL_PASSWORD
+        - name: AUTH_SESSION_STORE_REDIS_SENTINEL_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: {{ include "mc-idp.refreshSessionRedisSecretName" . }}
-              key: {{ include "mc-idp.refreshSessionRedisSentinelSecretKey" . }}
+              name: {{ include "mc-idp.authSessionRedisSecretName" . }}
+              key: {{ include "mc-idp.authSessionRedisSentinelSecretKey" . }}
               optional: true
 
-        - name: TX_SESSION_STORE_REDIS_PASSWORD
+        - name: USER_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: {{ include "mc-idp.txSessionRedisSecretName" . }}
-              key: {{ include "mc-idp.txSessionRedisSecretKey" . }}
+              name: {{ include "mc-idp.userSessionRedisSecretName" . }}
+              key: {{ include "mc-idp.userSessionRedisSecretKey" . }}
 
-        - name: TX_SESSION_STORE_REDIS_SENTINEL_PASSWORD
+        - name: USER_SESSION_STORE_REDIS_SENTINEL_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: {{ include "mc-idp.txSessionRedisSecretName" . }}
-              key: {{ include "mc-idp.txSessionRedisSentinelSecretKey" . }}
+              name: {{ include "mc-idp.userSessionRedisSecretName" . }}
+              key: {{ include "mc-idp.userSessionRedisSentinelSecretKey" . }}
               optional: true
 
         {{- with .Values.auth.env }}
