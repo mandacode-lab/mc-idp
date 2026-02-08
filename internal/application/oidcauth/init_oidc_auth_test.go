@@ -16,7 +16,7 @@ import (
 
 func TestInitOIDCAuthService_Execute_Success(t *testing.T) {
 	ctx := context.Background()
-	mockAuthStore := sessionMocks.NewAuthTransactionStoreMock(t)
+	mockAuthStore := sessionMocks.NewAuthSessionStoreMock(t)
 	mockRand := randMocks.NewGeneratorMock(t)
 	authSessionManager := auth.NewAuthSessionManagerComponent(mockAuthStore, mockRand)
 	service := NewInitOIDCAuthService(authSessionManager)
@@ -39,7 +39,7 @@ func TestInitOIDCAuthService_Execute_Success(t *testing.T) {
 
 	mockRand.On("GenerateRandomString", mock.AnythingOfType("int")).Return(generatedState, nil).Once()
 	mockRand.On("GenerateRandomString", mock.AnythingOfType("int")).Return(generatedNonce, nil).Once()
-	mockAuthStore.EXPECT().Save(ctx, mock.AnythingOfType("*session.AuthTransaction")).Return(nil)
+	mockAuthStore.EXPECT().Save(ctx, mock.AnythingOfType("*session.AuthSession")).Return(nil)
 
 	result, err := service.Execute(ctx, cmd)
 
@@ -51,7 +51,7 @@ func TestInitOIDCAuthService_Execute_Success(t *testing.T) {
 
 func TestInitOIDCAuthService_Execute_GenerateStateError(t *testing.T) {
 	ctx := context.Background()
-	mockAuthStore := sessionMocks.NewAuthTransactionStoreMock(t)
+	mockAuthStore := sessionMocks.NewAuthSessionStoreMock(t)
 	mockRand := randMocks.NewGeneratorMock(t)
 	authSessionManager := auth.NewAuthSessionManagerComponent(mockAuthStore, mockRand)
 	service := NewInitOIDCAuthService(authSessionManager)
@@ -79,7 +79,7 @@ func TestInitOIDCAuthService_Execute_GenerateStateError(t *testing.T) {
 
 func TestInitOIDCAuthService_Execute_SaveError(t *testing.T) {
 	ctx := context.Background()
-	mockAuthStore := sessionMocks.NewAuthTransactionStoreMock(t)
+	mockAuthStore := sessionMocks.NewAuthSessionStoreMock(t)
 	mockRand := randMocks.NewGeneratorMock(t)
 	authSessionManager := auth.NewAuthSessionManagerComponent(mockAuthStore, mockRand)
 	service := NewInitOIDCAuthService(authSessionManager)
@@ -102,7 +102,7 @@ func TestInitOIDCAuthService_Execute_SaveError(t *testing.T) {
 
 	mockRand.On("GenerateRandomString", mock.AnythingOfType("int")).Return(generatedState, nil).Once()
 	mockRand.On("GenerateRandomString", mock.AnythingOfType("int")).Return(generatedNonce, nil).Once()
-	mockAuthStore.EXPECT().Save(ctx, mock.AnythingOfType("*session.AuthTransaction")).Return(assert.AnError)
+	mockAuthStore.EXPECT().Save(ctx, mock.AnythingOfType("*session.AuthSession")).Return(assert.AnError)
 
 	result, err := service.Execute(ctx, cmd)
 

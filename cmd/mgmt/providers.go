@@ -63,7 +63,7 @@ var Providers = fx.Options(
 	fx.Provide(NewLogger),
 
 	// Infrastructure
-	fx.Provide(NewJWKSetStore),
+	fx.Provide(NewJWKCacheStore),
 	fx.Provide(NewEntClient),
 	fx.Provide(NewEncryptor),
 	fx.Provide(NewRandomGenerator),
@@ -251,8 +251,8 @@ func NewJWKParser() portjwk.JWKParser {
 	return jwk.NewJWKParser()
 }
 
-// NewJWKSetStore creates a new JWK set store using JWK Redis config
-func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
+// NewJWKCacheStore creates a new JWK cache store using JWKCache config
+func NewJWKCacheStore(cfg *Config) (portjwk.JWKCacheStore, error) {
 	client, err := adapterredis.NewClient(&cfg.JWKCache.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
@@ -265,7 +265,7 @@ func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return jwk.NewRedisJWKSetStore(client, cfg.JWKCache), nil
+	return jwk.NewJWKCacheStore(client, cfg.JWKCache), nil
 }
 
 // NewTokenIssuer creates a new token issuer

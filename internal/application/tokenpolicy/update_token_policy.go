@@ -27,20 +27,20 @@ type updateTokenPolicyService struct {
 	tokenPolicyRepo repo.TokenPolicyRepository
 	poolRepo        repo.PoolRepository
 	signingKeyRepo  repo.SigningKeyRepository
-	jwkSetStore     jwk.JWKSetStore
+	jwkCacheStore   jwk.JWKCacheStore
 }
 
 func NewUpdateTokenPolicyService(
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	poolRepo repo.PoolRepository,
 	signingKeyRepo repo.SigningKeyRepository,
-	jwkSetStore jwk.JWKSetStore,
+	jwkCacheStore jwk.JWKCacheStore,
 ) UpdateTokenPolicyService {
 	return &updateTokenPolicyService{
 		tokenPolicyRepo: tokenPolicyRepo,
 		poolRepo:        poolRepo,
 		signingKeyRepo:  signingKeyRepo,
-		jwkSetStore:     jwkSetStore,
+		jwkCacheStore:   jwkCacheStore,
 	}
 }
 
@@ -89,7 +89,7 @@ func (s *updateTokenPolicyService) Execute(ctx context.Context, cmd UpdateTokenP
 			return merr.New(merr.ErrNotFound, "pool not found", nil)
 		}
 
-		_ = s.jwkSetStore.DeleteByPoolID(ctx, poolEntity.PoolID())
+		_ = s.jwkCacheStore.DeleteByPoolID(ctx, poolEntity.PoolID())
 	}
 
 	return nil

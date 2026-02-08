@@ -19,7 +19,7 @@ func TestGetJWKSetService_Execute_CacheHit(t *testing.T) {
 	ctx := context.Background()
 	mockTokenPolicyRepo := repoMocks.NewTokenPolicyRepositoryMock(t)
 	mockJWKBuilder := jwkMocks.NewJWKBuilderMock(t)
-	mockJWKSetStore := jwkMocks.NewJWKSetStoreMock(t)
+	mockJWKSetStore := jwkMocks.NewJWKCacheStoreMock(t)
 	service := NewGetJWKSetService(mockTokenPolicyRepo, mockJWKBuilder, mockJWKSetStore)
 
 	testPool := fixture.Pool()
@@ -44,7 +44,7 @@ func TestGetJWKSetService_Execute_CacheMiss_Success(t *testing.T) {
 	ctx := context.Background()
 	mockTokenPolicyRepo := repoMocks.NewTokenPolicyRepositoryMock(t)
 	mockJWKBuilder := jwkMocks.NewJWKBuilderMock(t)
-	mockJWKSetStore := jwkMocks.NewJWKSetStoreMock(t)
+	mockJWKSetStore := jwkMocks.NewJWKCacheStoreMock(t)
 	service := NewGetJWKSetService(mockTokenPolicyRepo, mockJWKBuilder, mockJWKSetStore)
 
 	testPool := fixture.Pool()
@@ -80,7 +80,7 @@ func TestGetJWKSetService_Execute_CacheStoreError(t *testing.T) {
 	ctx := context.Background()
 	mockTokenPolicyRepo := repoMocks.NewTokenPolicyRepositoryMock(t)
 	mockJWKBuilder := jwkMocks.NewJWKBuilderMock(t)
-	mockJWKSetStore := jwkMocks.NewJWKSetStoreMock(t)
+	mockJWKSetStore := jwkMocks.NewJWKCacheStoreMock(t)
 	service := NewGetJWKSetService(mockTokenPolicyRepo, mockJWKBuilder, mockJWKSetStore)
 
 	testPool := fixture.Pool()
@@ -99,7 +99,7 @@ func TestGetJWKSetService_Execute_FindTokenPoliciesError(t *testing.T) {
 	ctx := context.Background()
 	mockTokenPolicyRepo := repoMocks.NewTokenPolicyRepositoryMock(t)
 	mockJWKBuilder := jwkMocks.NewJWKBuilderMock(t)
-	mockJWKSetStore := jwkMocks.NewJWKSetStoreMock(t)
+	mockJWKSetStore := jwkMocks.NewJWKCacheStoreMock(t)
 	service := NewGetJWKSetService(mockTokenPolicyRepo, mockJWKBuilder, mockJWKSetStore)
 
 	testPool := fixture.Pool()
@@ -119,7 +119,7 @@ func TestGetJWKSetService_Execute_BuildJWKSetError(t *testing.T) {
 	ctx := context.Background()
 	mockTokenPolicyRepo := repoMocks.NewTokenPolicyRepositoryMock(t)
 	mockJWKBuilder := jwkMocks.NewJWKBuilderMock(t)
-	mockJWKSetStore := jwkMocks.NewJWKSetStoreMock(t)
+	mockJWKSetStore := jwkMocks.NewJWKCacheStoreMock(t)
 	service := NewGetJWKSetService(mockTokenPolicyRepo, mockJWKBuilder, mockJWKSetStore)
 
 	testPool := fixture.Pool()

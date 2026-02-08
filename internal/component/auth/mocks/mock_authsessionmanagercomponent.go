@@ -108,23 +108,23 @@ func (_c *AuthSessionManagerComponentMock_Create_Call) RunAndReturn(run func(ctx
 }
 
 // GetAndDelete provides a mock function for the type AuthSessionManagerComponentMock
-func (_mock *AuthSessionManagerComponentMock) GetAndDelete(ctx context.Context, input auth.GetAndDeleteAuthSessionInput) (*session.AuthTransaction, error) {
+func (_mock *AuthSessionManagerComponentMock) GetAndDelete(ctx context.Context, input auth.GetAndDeleteAuthSessionInput) (*session.AuthSession, error) {
 	ret := _mock.Called(ctx, input)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAndDelete")
 	}
 
-	var r0 *session.AuthTransaction
+	var r0 *session.AuthSession
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, auth.GetAndDeleteAuthSessionInput) (*session.AuthTransaction, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, auth.GetAndDeleteAuthSessionInput) (*session.AuthSession, error)); ok {
 		return returnFunc(ctx, input)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, auth.GetAndDeleteAuthSessionInput) *session.AuthTransaction); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, auth.GetAndDeleteAuthSessionInput) *session.AuthSession); ok {
 		r0 = returnFunc(ctx, input)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*session.AuthTransaction)
+			r0 = ret.Get(0).(*session.AuthSession)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, auth.GetAndDeleteAuthSessionInput) error); ok {
@@ -165,12 +165,12 @@ func (_c *AuthSessionManagerComponentMock_GetAndDelete_Call) Run(run func(ctx co
 	return _c
 }
 
-func (_c *AuthSessionManagerComponentMock_GetAndDelete_Call) Return(authTransaction *session.AuthTransaction, err error) *AuthSessionManagerComponentMock_GetAndDelete_Call {
-	_c.Call.Return(authTransaction, err)
+func (_c *AuthSessionManagerComponentMock_GetAndDelete_Call) Return(authSession *session.AuthSession, err error) *AuthSessionManagerComponentMock_GetAndDelete_Call {
+	_c.Call.Return(authSession, err)
 	return _c
 }
 
-func (_c *AuthSessionManagerComponentMock_GetAndDelete_Call) RunAndReturn(run func(ctx context.Context, input auth.GetAndDeleteAuthSessionInput) (*session.AuthTransaction, error)) *AuthSessionManagerComponentMock_GetAndDelete_Call {
+func (_c *AuthSessionManagerComponentMock_GetAndDelete_Call) RunAndReturn(run func(ctx context.Context, input auth.GetAndDeleteAuthSessionInput) (*session.AuthSession, error)) *AuthSessionManagerComponentMock_GetAndDelete_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -8,7 +8,7 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 )
 
-type AuthTransaction struct {
+type AuthSession struct {
 	PoolID       pool.PoolID
 	ProviderID   provider.ProviderID
 	ClientID     client.ClientID
@@ -18,8 +18,8 @@ type AuthTransaction struct {
 	CodeVerifier *string
 }
 
-type AuthTransactionStore interface {
-	Save(ctx context.Context, tx *AuthTransaction) error
-	Get(ctx context.Context, state string) (*AuthTransaction, error)
+type AuthSessionStore interface {
+	Save(ctx context.Context, tx *AuthSession) error
+	Get(ctx context.Context, state string) (*AuthSession, error)
 	Delete(ctx context.Context, state string) error
 }

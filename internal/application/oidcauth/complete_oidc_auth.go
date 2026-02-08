@@ -48,7 +48,7 @@ type completeOIDCAuthService struct {
 	txManager          repo.TxManager
 	oidcProvider       oidc.OIDCProvider
 	encryptor          encrypt.Encryptor
-	refreshTokenStore  session.RefreshTokenStore
+	userSessionStore   session.UserSessionStore
 }
 
 func NewCompleteOIDCAuthService(
@@ -63,7 +63,7 @@ func NewCompleteOIDCAuthService(
 	txManager repo.TxManager,
 	oidcProvider oidc.OIDCProvider,
 	encryptor encrypt.Encryptor,
-	refreshTokenStore session.RefreshTokenStore,
+	userSessionStore session.UserSessionStore,
 ) CompleteOIDCAuthService {
 	return &completeOIDCAuthService{
 		authSessionManager: authSessionManager,
@@ -77,7 +77,7 @@ func NewCompleteOIDCAuthService(
 		txManager:          txManager,
 		oidcProvider:       oidcProvider,
 		encryptor:          encryptor,
-		refreshTokenStore:  refreshTokenStore,
+		userSessionStore:   userSessionStore,
 	}
 }
 
@@ -165,7 +165,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 
 	// Save refresh session
-	sessionData := &session.RefreshSessionData{
+	sessionData := &session.UserSession{
 		Issuer:     poolEntity.Issuer(),
 		Subject:    usr.Subject(),
 		PoolID:     poolEntity.PoolID(),
@@ -174,7 +174,7 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 		Audience:   audiences,
 		IssuedAt:   time.Now(),
 	}
-	if err := s.refreshTokenStore.Set(ctx, tokenSet.RefreshToken, sessionData); err != nil {
+	if err := s.userSessionStore.Set(ctx, tokenSet.RefreshToken, sessionData); err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to save refresh session", err)
 	}
 

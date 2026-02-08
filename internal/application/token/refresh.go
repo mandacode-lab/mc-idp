@@ -27,11 +27,11 @@ type RefreshTokenService interface {
 }
 
 type refreshTokenService struct {
-	tokenPolicyRepo   repo.TokenPolicyRepository
-	encryptor         encrypt.Encryptor
-	tokenIssuer       porttoken.TokenIssuer
-	tokenVerifier     porttoken.TokenVerifier
-	refreshTokenStore session.RefreshTokenStore
+	tokenPolicyRepo  repo.TokenPolicyRepository
+	encryptor        encrypt.Encryptor
+	tokenIssuer      porttoken.TokenIssuer
+	tokenVerifier    porttoken.TokenVerifier
+	userSessionStore session.UserSessionStore
 }
 
 func NewRefreshTokenService(
@@ -39,14 +39,14 @@ func NewRefreshTokenService(
 	encryptor encrypt.Encryptor,
 	tokenIssuer porttoken.TokenIssuer,
 	tokenVerifier porttoken.TokenVerifier,
-	refreshTokenStore session.RefreshTokenStore,
+	userSessionStore session.UserSessionStore,
 ) RefreshTokenService {
 	return &refreshTokenService{
-		tokenPolicyRepo:   tokenPolicyRepo,
-		encryptor:         encryptor,
-		tokenIssuer:       tokenIssuer,
-		tokenVerifier:     tokenVerifier,
-		refreshTokenStore: refreshTokenStore,
+		tokenPolicyRepo:  tokenPolicyRepo,
+		encryptor:        encryptor,
+		tokenIssuer:      tokenIssuer,
+		tokenVerifier:    tokenVerifier,
+		userSessionStore: userSessionStore,
 	}
 }
 
@@ -57,7 +57,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	// But we should verify the token signature first.
 
 	// Get session data from refresh token
-	sessionData, err := s.refreshTokenStore.Get(ctx, cmd.RefreshToken)
+	sessionData, err := s.userSessionStore.Get(ctx, cmd.RefreshToken)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to get refresh session", err)
 	}
@@ -154,12 +154,12 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	}
 
 	// Delete old session
-	if err := s.refreshTokenStore.Del(ctx, cmd.RefreshToken); err != nil {
+	if err := s.userSessionStore.Del(ctx, cmd.RefreshToken); err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to delete old refresh session", err)
 	}
 
 	// Create new session
-	newSessionData := &session.RefreshSessionData{
+	newSessionData := &session.UserSession{
 		Issuer:     sessionData.Issuer,
 		Subject:    sessionData.Subject,
 		PoolID:     sessionData.PoolID,
@@ -168,7 +168,7 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		Audience:   sessionData.Audience,
 		IssuedAt:   time.Now(),
 	}
-	if err := s.refreshTokenStore.Set(ctx, newRefreshToken, newSessionData); err != nil {
+	if err := s.userSessionStore.Set(ctx, newRefreshToken, newSessionData); err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to save new refresh session", err)
 	}
 

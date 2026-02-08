@@ -17,16 +17,16 @@ type GetAndDeleteAuthSessionInput struct {
 
 type AuthSessionManagerComponent interface {
 	Create(ctx context.Context, input CreateAuthSessionInput) (*AuthSessionResult, error)
-	GetAndDelete(ctx context.Context, input GetAndDeleteAuthSessionInput) (*session.AuthTransaction, error)
+	GetAndDelete(ctx context.Context, input GetAndDeleteAuthSessionInput) (*session.AuthSession, error)
 }
 
 type authSessionManagerComponent struct {
-	authStore session.AuthTransactionStore
+	authStore session.AuthSessionStore
 	randGen   rand.Generator
 }
 
 func NewAuthSessionManagerComponent(
-	authStore session.AuthTransactionStore,
+	authStore session.AuthSessionStore,
 	randGen rand.Generator,
 ) AuthSessionManagerComponent {
 	return &authSessionManagerComponent{
@@ -63,7 +63,7 @@ func (c *authSessionManagerComponent) Create(
 		return nil, err
 	}
 
-	tx := &session.AuthTransaction{
+	tx := &session.AuthSession{
 		PoolID:       input.PoolID,
 		ProviderID:   input.ProviderID,
 		ClientID:     input.ClientID,
@@ -92,7 +92,7 @@ func (c *authSessionManagerComponent) Create(
 func (c *authSessionManagerComponent) GetAndDelete(
 	ctx context.Context,
 	input GetAndDeleteAuthSessionInput,
-) (*session.AuthTransaction, error) {
+) (*session.AuthSession, error) {
 	// Retrieve auth transaction
 	authTx, err := c.authStore.Get(ctx, input.State)
 	if err != nil {

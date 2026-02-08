@@ -20,18 +20,18 @@ type DeleteTokenPolicyService interface {
 type deleteTokenPolicyService struct {
 	tokenPolicyRepo repo.TokenPolicyRepository
 	poolRepo        repo.PoolRepository
-	jwkSetStore     jwk.JWKSetStore
+	jwkCacheStore   jwk.JWKCacheStore
 }
 
 func NewDeleteTokenPolicyService(
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	poolRepo repo.PoolRepository,
-	jwkSetStore jwk.JWKSetStore,
+	jwkCacheStore jwk.JWKCacheStore,
 ) DeleteTokenPolicyService {
 	return &deleteTokenPolicyService{
 		tokenPolicyRepo: tokenPolicyRepo,
 		poolRepo:        poolRepo,
-		jwkSetStore:     jwkSetStore,
+		jwkCacheStore:   jwkCacheStore,
 	}
 }
 
@@ -56,7 +56,7 @@ func (s *deleteTokenPolicyService) Execute(ctx context.Context, cmd DeleteTokenP
 		return merr.New(merr.ErrInternal, "failed to delete token policy", err)
 	}
 
-	_ = s.jwkSetStore.DeleteByPoolID(ctx, poolEntity.PoolID())
+	_ = s.jwkCacheStore.DeleteByPoolID(ctx, poolEntity.PoolID())
 
 	return nil
 }

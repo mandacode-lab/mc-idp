@@ -19,8 +19,8 @@ import (
 
 func TestCompleteOIDCAuthService_Execute_GetAuthSessionError(t *testing.T) {
 	ctx := context.Background()
-	mockAuthStore := sessionMocks.NewAuthTransactionStoreMock(t)
-	mockRefreshTokenStore := sessionMocks.NewRefreshTokenStoreMock(t)
+	mockAuthStore := sessionMocks.NewAuthSessionStoreMock(t)
+	mockUserSessionStore := sessionMocks.NewUserSessionStoreMock(t)
 	mockUserRepo := repoMocks.NewUserRepositoryMock(t)
 	mockProfileRepo := repoMocks.NewProfileRepositoryMock(t)
 	mockPoolProviderRepo := repoMocks.NewPoolProviderRepositoryMock(t)
@@ -45,7 +45,7 @@ func TestCompleteOIDCAuthService_Execute_GetAuthSessionError(t *testing.T) {
 		mockTxManager,
 		mockOIDCProvider,
 		mockEncryptor,
-		mockRefreshTokenStore,
+		mockUserSessionStore,
 	)
 
 	testClient := fixture.Client()

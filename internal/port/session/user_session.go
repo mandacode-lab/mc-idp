@@ -10,8 +10,8 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 )
 
-// RefreshSessionData represents a refresh token session.
-type RefreshSessionData struct {
+// UserSession represents a user (refresh token) session.
+type UserSession struct {
 	Issuer     pool.Issuer
 	Subject    user.Subject
 	PoolID     pool.PoolID
@@ -21,14 +21,14 @@ type RefreshSessionData struct {
 	IssuedAt   time.Time
 }
 
-// RefreshTokenStore defines the interface for storing and retrieving refresh token sessions.
-type RefreshTokenStore interface {
-	// Set stores a refresh token session with the token as key
-	Set(ctx context.Context, token string, data *RefreshSessionData) error
+// UserSessionStore defines the interface for storing and retrieving user (refresh token) sessions.
+type UserSessionStore interface {
+	// Set stores a user session with the token as key
+	Set(ctx context.Context, token string, data *UserSession) error
 
-	// Get retrieves a refresh token session by token
-	Get(ctx context.Context, token string) (*RefreshSessionData, error)
+	// Get retrieves a user session by token
+	Get(ctx context.Context, token string) (*UserSession, error)
 
-	// Delete removes a refresh token session
+	// Delete removes a user session
 	Del(ctx context.Context, token string) error
 }

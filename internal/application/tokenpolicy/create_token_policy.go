@@ -34,20 +34,20 @@ type createTokenPolicyService struct {
 	tokenPolicyRepo repo.TokenPolicyRepository
 	poolRepo        repo.PoolRepository
 	signingKeyRepo  repo.SigningKeyRepository
-	jwkSetStore     jwk.JWKSetStore
+	jwkCacheStore   jwk.JWKCacheStore
 }
 
 func NewCreateTokenPolicyService(
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	poolRepo repo.PoolRepository,
 	signingKeyRepo repo.SigningKeyRepository,
-	jwkSetStore jwk.JWKSetStore,
+	jwkCacheStore jwk.JWKCacheStore,
 ) CreateTokenPolicyService {
 	return &createTokenPolicyService{
 		tokenPolicyRepo: tokenPolicyRepo,
 		poolRepo:        poolRepo,
 		signingKeyRepo:  signingKeyRepo,
-		jwkSetStore:     jwkSetStore,
+		jwkCacheStore:   jwkCacheStore,
 	}
 }
 
@@ -93,7 +93,7 @@ func (s *createTokenPolicyService) Execute(ctx context.Context, cmd CreateTokenP
 		return nil, merr.New(merr.ErrInternal, "failed to create token policy", err)
 	}
 
-	_ = s.jwkSetStore.DeleteByPoolID(ctx, poolEntity.PoolID())
+	_ = s.jwkCacheStore.DeleteByPoolID(ctx, poolEntity.PoolID())
 
 	return &CreateTokenPolicyResult{
 		PolicyID: createdPolicy.PolicyID(),

@@ -55,9 +55,9 @@ var Providers = fx.Options(
 	fx.Provide(NewLogger),
 
 	// Infrastructure
-	fx.Provide(NewRefreshTokenStore),
-	fx.Provide(NewAuthTransactionStore),
-	fx.Provide(NewJWKSetStore),
+	fx.Provide(NewUserSessionStore),
+	fx.Provide(NewAuthSessionStore),
+	fx.Provide(NewJWKCacheStore),
 	fx.Provide(NewEntClient),
 	fx.Provide(NewEncryptor),
 	fx.Provide(NewRandomGenerator),
@@ -167,7 +167,7 @@ func NewJWKParser() portjwk.JWKParser {
 	return jwk.NewJWKParser()
 }
 
-func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
+func NewJWKCacheStore(cfg *Config) (portjwk.JWKCacheStore, error) {
 	client, err := adapterredis.NewClient(&cfg.JWKCache.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
@@ -180,7 +180,7 @@ func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return jwk.NewRedisJWKSetStore(client, cfg.JWKCache), nil
+	return jwk.NewJWKCacheStore(client, cfg.JWKCache), nil
 }
 
 // NewTokenIssuer creates a new token issuer
@@ -193,7 +193,7 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 	return appadaptertoken.NewVerifier()
 }
 
-func NewRefreshTokenStore(cfg *Config) (portsession.RefreshTokenStore, error) {
+func NewUserSessionStore(cfg *Config) (portsession.UserSessionStore, error) {
 	client, err := adapterredis.NewClient(&cfg.AuthSession.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
@@ -206,10 +206,10 @@ func NewRefreshTokenStore(cfg *Config) (portsession.RefreshTokenStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return appadaptersession.NewRefreshTokenStore(client, cfg.AuthSession), nil
+	return appadaptersession.NewUserSessionStore(client, cfg.AuthSession), nil
 }
 
-func NewAuthTransactionStore(cfg *Config) (portsession.AuthTransactionStore, error) {
+func NewAuthSessionStore(cfg *Config) (portsession.AuthSessionStore, error) {
 	client, err := adapterredis.NewClient(&cfg.UserSession.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
@@ -222,7 +222,7 @@ func NewAuthTransactionStore(cfg *Config) (portsession.AuthTransactionStore, err
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return appadaptersession.NewTransactionStore(client, cfg.UserSession), nil
+	return appadaptersession.NewAuthSessionStore(client, cfg.UserSession), nil
 }
 
 // NewAuthRouterConfig creates the auth router configuration

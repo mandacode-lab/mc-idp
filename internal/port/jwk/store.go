@@ -13,7 +13,7 @@ type JWKSet struct {
 	CreatedAt time.Time
 }
 
-type JWKSetStore interface {
+type JWKCacheStore interface {
 	Save(ctx context.Context, jwkSet *JWKSet) error
 	GetByPoolID(ctx context.Context, poolID pool.PoolID) (*JWKSet, error)
 	DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error

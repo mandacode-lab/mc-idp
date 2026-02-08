@@ -26,23 +26,23 @@ type GetJWKSetService interface {
 type getJWKSetService struct {
 	tokenPolicyRepo repo.TokenPolicyRepository
 	jwkBuilder      jwkport.JWKBuilder
-	jwkSetStore     jwkport.JWKSetStore
+	jwkCacheStore   jwkport.JWKCacheStore
 }
 
 func NewGetJWKSetService(
 	tokenPolicyRepo repo.TokenPolicyRepository,
 	jwkBuilder jwkport.JWKBuilder,
-	jwkSetStore jwkport.JWKSetStore,
+	jwkCacheStore jwkport.JWKCacheStore,
 ) GetJWKSetService {
 	return &getJWKSetService{
 		tokenPolicyRepo: tokenPolicyRepo,
 		jwkBuilder:      jwkBuilder,
-		jwkSetStore:     jwkSetStore,
+		jwkCacheStore:   jwkCacheStore,
 	}
 }
 
 func (s *getJWKSetService) Execute(ctx context.Context, cmd GetJWKSetCmd) (*GetJWKSetResult, error) {
-	cached, err := s.jwkSetStore.GetByPoolID(ctx, cmd.PoolID)
+	cached, err := s.jwkCacheStore.GetByPoolID(ctx, cmd.PoolID)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to get cached JWK set", err)
 	}
@@ -82,7 +82,7 @@ func (s *getJWKSetService) buildAndCacheJWKSet(ctx context.Context, poolID pool.
 		CreatedAt: time.Now(),
 	}
 
-	if err := s.jwkSetStore.Save(ctx, jwkSet); err != nil {
+	if err := s.jwkCacheStore.Save(ctx, jwkSet); err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to cache JWK set", err)
 	}
 

@@ -13,20 +13,20 @@ import (
 	portkvstore "github.com/mandacode-lab/mc-idp/internal/port/kvstore"
 )
 
-// redisJWKSetStore implements jwkport.JWKSetStore using KVStore.
-type redisJWKSetStore struct {
+// jwkCacheStore implements jwkport.JWKCacheStore using KVStore.
+type jwkCacheStore struct {
 	client portkvstore.KVStoreClient
 	prefix string
 }
 
-func NewRedisJWKSetStore(client portkvstore.KVStoreClient, cfg config.JWKCache) jwkport.JWKSetStore {
-	return &redisJWKSetStore{
+func NewJWKCacheStore(client portkvstore.KVStoreClient, cfg config.JWKCache) jwkport.JWKCacheStore {
+	return &jwkCacheStore{
 		client: client,
 		prefix: cfg.Store.Redis.Prefix,
 	}
 }
 
-func (s *redisJWKSetStore) Save(ctx context.Context, jwkSet *jwkport.JWKSet) error {
+func (s *jwkCacheStore) Save(ctx context.Context, jwkSet *jwkport.JWKSet) error {
 	key := s.key(jwkSet.PoolID)
 
 	data, err := s.serialize(jwkSet)
@@ -42,7 +42,7 @@ func (s *redisJWKSetStore) Save(ctx context.Context, jwkSet *jwkport.JWKSet) err
 	return nil
 }
 
-func (s *redisJWKSetStore) GetByPoolID(ctx context.Context, poolID pool.PoolID) (*jwkport.JWKSet, error) {
+func (s *jwkCacheStore) GetByPoolID(ctx context.Context, poolID pool.PoolID) (*jwkport.JWKSet, error) {
 	key := s.key(poolID)
 
 	data, err := s.client.Get(ctx, key)
@@ -56,7 +56,7 @@ func (s *redisJWKSetStore) GetByPoolID(ctx context.Context, poolID pool.PoolID) 
 	return s.deserialize(data, poolID)
 }
 
-func (s *redisJWKSetStore) DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error {
+func (s *jwkCacheStore) DeleteByPoolID(ctx context.Context, poolID pool.PoolID) error {
 	key := s.key(poolID)
 	if err := s.client.Delete(ctx, key); err != nil {
 		return fmt.Errorf("failed to delete jwk set: %w", err)
@@ -64,7 +64,7 @@ func (s *redisJWKSetStore) DeleteByPoolID(ctx context.Context, poolID pool.PoolI
 	return nil
 }
 
-func (s *redisJWKSetStore) key(poolID pool.PoolID) string {
+func (s *jwkCacheStore) key(poolID pool.PoolID) string {
 	return fmt.Sprintf("%s:%s", s.prefix, poolID.String())
 }
 
@@ -87,7 +87,7 @@ type redisJWKSet struct {
 	CreatedAt int64      `json:"created_at"`
 }
 
-func (s *redisJWKSetStore) serialize(jwkSet *jwkport.JWKSet) ([]byte, error) {
+func (s *jwkCacheStore) serialize(jwkSet *jwkport.JWKSet) ([]byte, error) {
 	keys := make([]redisJWK, len(jwkSet.Keys))
 	for i, k := range jwkSet.Keys {
 		keys[i] = redisJWK{
@@ -112,7 +112,7 @@ func (s *redisJWKSetStore) serialize(jwkSet *jwkport.JWKSet) ([]byte, error) {
 	return json.Marshal(rs)
 }
 
-func (s *redisJWKSetStore) deserialize(data []byte, poolID pool.PoolID) (*jwkport.JWKSet, error) {
+func (s *jwkCacheStore) deserialize(data []byte, poolID pool.PoolID) (*jwkport.JWKSet, error) {
 	var rs redisJWKSet
 	if err := json.Unmarshal(data, &rs); err != nil {
 		return nil, fmt.Errorf("failed to deserialize jwk set: %w", err)

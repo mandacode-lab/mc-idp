@@ -15,24 +15,24 @@ import (
 	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
 )
 
-// refreshTokenStore implements sessionport.RefreshTokenStore using KVStore.
-type refreshTokenStore struct {
+// userSessionStore implements sessionport.UserSessionStore using KVStore.
+type userSessionStore struct {
 	client portkvstore.KVStoreClient
 	ttl    time.Duration
 	prefix string
 }
 
-// NewRefreshTokenStore creates a new Redis refresh token store.
-func NewRefreshTokenStore(client portkvstore.KVStoreClient, cfg config.AuthSession) sessionport.RefreshTokenStore {
-	return &refreshTokenStore{
+// NewUserSessionStore creates a new Redis user session store.
+func NewUserSessionStore(client portkvstore.KVStoreClient, cfg config.AuthSession) sessionport.UserSessionStore {
+	return &userSessionStore{
 		client: client,
 		ttl:    cfg.TTL,
 		prefix: cfg.Store.Redis.Prefix,
 	}
 }
 
-// Set stores a refresh token session with the token as key.
-func (s *refreshTokenStore) Set(ctx context.Context, token string, data *sessionport.RefreshSessionData) error {
+// Set stores a user session with the token as key.
+func (s *userSessionStore) Set(ctx context.Context, token string, data *sessionport.UserSession) error {
 	key := s.key(token)
 
 	bytes, err := s.serialize(data)
@@ -47,8 +47,8 @@ func (s *refreshTokenStore) Set(ctx context.Context, token string, data *session
 	return nil
 }
 
-// Get retrieves a refresh token session by token.
-func (s *refreshTokenStore) Get(ctx context.Context, token string) (*sessionport.RefreshSessionData, error) {
+// Get retrieves a user session by token.
+func (s *userSessionStore) Get(ctx context.Context, token string) (*sessionport.UserSession, error) {
 	key := s.key(token)
 
 	bytes, err := s.client.Get(ctx, key)
@@ -62,8 +62,8 @@ func (s *refreshTokenStore) Get(ctx context.Context, token string) (*sessionport
 	return s.deserialize(bytes)
 }
 
-// Del removes a refresh token session.
-func (s *refreshTokenStore) Del(ctx context.Context, token string) error {
+// Del removes a user session.
+func (s *userSessionStore) Del(ctx context.Context, token string) error {
 	key := s.key(token)
 	if err := s.client.Delete(ctx, key); err != nil {
 		return fmt.Errorf("failed to delete session: %w", err)
@@ -71,8 +71,8 @@ func (s *refreshTokenStore) Del(ctx context.Context, token string) error {
 	return nil
 }
 
-// key generates the KV store key for a refresh token session.
-func (s *refreshTokenStore) key(token string) string {
+// key generates the KV store key for a user session.
+func (s *userSessionStore) key(token string) string {
 	return fmt.Sprintf("%s:%s", s.prefix, token)
 }
 
@@ -86,8 +86,8 @@ type redisSession struct {
 	IssuedAt int64    `json:"issued_at"`
 }
 
-// serialize converts RefreshSessionData to JSON bytes.
-func (s *refreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]byte, error) {
+// serialize converts UserSession to JSON bytes.
+func (s *userSessionStore) serialize(data *sessionport.UserSession) ([]byte, error) {
 	audiences := make([]string, len(data.Audience))
 	for i, a := range data.Audience {
 		audiences[i] = a.String()
@@ -105,8 +105,8 @@ func (s *refreshTokenStore) serialize(data *sessionport.RefreshSessionData) ([]b
 	return json.Marshal(rs)
 }
 
-// deserialize converts JSON bytes to RefreshSessionData.
-func (s *refreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessionData, error) {
+// deserialize converts JSON bytes to UserSession.
+func (s *userSessionStore) deserialize(bytes []byte) (*sessionport.UserSession, error) {
 	var rs redisSession
 	if err := json.Unmarshal(bytes, &rs); err != nil {
 		return nil, fmt.Errorf("failed to deserialize session: %w", err)
@@ -141,7 +141,7 @@ func (s *refreshTokenStore) deserialize(bytes []byte) (*sessionport.RefreshSessi
 		return nil, fmt.Errorf("invalid client ID: %w", err)
 	}
 
-	return &sessionport.RefreshSessionData{
+	return &sessionport.UserSession{
 		Issuer:   issuer,
 		Subject:  subject,
 		PoolID:   poolID,

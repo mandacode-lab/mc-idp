@@ -14,24 +14,24 @@ import (
 	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
 )
 
-// transactionStore implements sessionport.AuthTransactionStore using KVStore.
-type transactionStore struct {
+// authSessionStore implements sessionport.AuthSessionStore using KVStore.
+type authSessionStore struct {
 	client portkvstore.KVStoreClient
 	ttl    time.Duration
 	prefix string
 }
 
-// NewTransactionStore creates a new KVStore transaction store.
-func NewTransactionStore(client portkvstore.KVStoreClient, cfg config.UserSession) sessionport.AuthTransactionStore {
-	return &transactionStore{
+// NewAuthSessionStore creates a new KVStore auth session store.
+func NewAuthSessionStore(client portkvstore.KVStoreClient, cfg config.UserSession) sessionport.AuthSessionStore {
+	return &authSessionStore{
 		client: client,
 		ttl:    cfg.TTL,
 		prefix: cfg.Store.Redis.Prefix,
 	}
 }
 
-// Save saves an auth transaction to KVStore with TTL.
-func (s *transactionStore) Save(ctx context.Context, tx *sessionport.AuthTransaction) error {
+// Save saves an auth session to KVStore with TTL.
+func (s *authSessionStore) Save(ctx context.Context, tx *sessionport.AuthSession) error {
 	key := s.key(tx.State)
 
 	data, err := s.serialize(tx)
@@ -42,8 +42,8 @@ func (s *transactionStore) Save(ctx context.Context, tx *sessionport.AuthTransac
 	return s.client.Set(ctx, key, data, s.ttl)
 }
 
-// Get retrieves an auth transaction from KVStore by state.
-func (s *transactionStore) Get(ctx context.Context, state string) (*sessionport.AuthTransaction, error) {
+// Get retrieves an auth session from KVStore by state.
+func (s *authSessionStore) Get(ctx context.Context, state string) (*sessionport.AuthSession, error) {
 	key := s.key(state)
 
 	data, err := s.client.Get(ctx, key)
@@ -57,15 +57,15 @@ func (s *transactionStore) Get(ctx context.Context, state string) (*sessionport.
 	return s.deserialize(data)
 }
 
-// Delete removes an auth transaction from KVStore.
-func (s *transactionStore) Delete(ctx context.Context, state string) error {
+// Delete removes an auth session from KVStore.
+func (s *authSessionStore) Delete(ctx context.Context, state string) error {
 	key := s.key(state)
 	return s.client.Delete(ctx, key)
 }
 
-// key generates the KVStore key for an auth transaction.
-func (s *transactionStore) key(state string) string {
-	return fmt.Sprintf("%s:tx:%s", s.prefix, state)
+// key generates the KVStore key for an auth session.
+func (s *authSessionStore) key(state string) string {
+	return fmt.Sprintf("%s:as:%s", s.prefix, state)
 }
 
 // redisTx is the internal representation for JSON serialization.
@@ -79,8 +79,8 @@ type redisTx struct {
 	CodeVerifier *string `json:"code_verifier,omitempty"`
 }
 
-// serialize converts an AuthTransaction to JSON bytes.
-func (s *transactionStore) serialize(tx *sessionport.AuthTransaction) ([]byte, error) {
+// serialize converts an AuthSession to JSON bytes.
+func (s *authSessionStore) serialize(tx *sessionport.AuthSession) ([]byte, error) {
 	rtx := &redisTx{
 		PoolID:       tx.PoolID.String(),
 		ProviderID:   tx.ProviderID.String(),
@@ -94,8 +94,8 @@ func (s *transactionStore) serialize(tx *sessionport.AuthTransaction) ([]byte, e
 	return json.Marshal(rtx)
 }
 
-// deserialize converts JSON bytes to an AuthTransaction.
-func (s *transactionStore) deserialize(data []byte) (*sessionport.AuthTransaction, error) {
+// deserialize converts JSON bytes to an AuthSession.
+func (s *authSessionStore) deserialize(data []byte) (*sessionport.AuthSession, error) {
 	var rtx redisTx
 	if err := json.Unmarshal(data, &rtx); err != nil {
 		return nil, err
@@ -121,7 +121,7 @@ func (s *transactionStore) deserialize(data []byte) (*sessionport.AuthTransactio
 		return nil, fmt.Errorf("invalid redirect URI: %w", err)
 	}
 
-	return &sessionport.AuthTransaction{
+	return &sessionport.AuthSession{
 		PoolID:       poolID,
 		ProviderID:   providerID,
 		ClientID:     clientID,
