@@ -38,24 +38,27 @@ func TestLoad(t *testing.T) {
 
 	// Verify JWK config
 	assert.Equal(t, 24*time.Hour, cfg.JWK.TTL)
-	assert.Equal(t, "localhost", cfg.JWK.Store.Redis.Host)
-	assert.Equal(t, "6379", cfg.JWK.Store.Redis.Port)
+	assert.Equal(t, RedisModeStandalone, cfg.JWK.Store.Redis.Mode)
+	assert.Equal(t, []string{"localhost:6379"}, cfg.JWK.Store.Redis.Addrs)
 	assert.Equal(t, "", cfg.JWK.Store.Redis.Password)
 	assert.Equal(t, 0, cfg.JWK.Store.Redis.DB)
+	assert.Equal(t, "jwks", cfg.JWK.Store.Redis.Prefix)
 
 	// Verify RefreshSession config
 	assert.Equal(t, 168*time.Hour, cfg.RefreshSession.TTL)
-	assert.Equal(t, "localhost", cfg.RefreshSession.Store.Redis.Host)
-	assert.Equal(t, "6379", cfg.RefreshSession.Store.Redis.Port)
+	assert.Equal(t, RedisModeStandalone, cfg.RefreshSession.Store.Redis.Mode)
+	assert.Equal(t, []string{"localhost:6379"}, cfg.RefreshSession.Store.Redis.Addrs)
 	assert.Equal(t, "", cfg.RefreshSession.Store.Redis.Password)
 	assert.Equal(t, 1, cfg.RefreshSession.Store.Redis.DB)
+	assert.Equal(t, "refresh", cfg.RefreshSession.Store.Redis.Prefix)
 
 	// Verify TxSession config
 	assert.Equal(t, 1*time.Hour, cfg.TxSession.TTL)
-	assert.Equal(t, "localhost", cfg.TxSession.Store.Redis.Host)
-	assert.Equal(t, "6379", cfg.TxSession.Store.Redis.Port)
+	assert.Equal(t, RedisModeStandalone, cfg.TxSession.Store.Redis.Mode)
+	assert.Equal(t, []string{"localhost:6379"}, cfg.TxSession.Store.Redis.Addrs)
 	assert.Equal(t, "", cfg.TxSession.Store.Redis.Password)
 	assert.Equal(t, 2, cfg.TxSession.Store.Redis.DB)
+	assert.Equal(t, "tx", cfg.TxSession.Store.Redis.Prefix)
 
 	// Verify Encryptor config
 	assert.Equal(t, EncryptorSourceLocal, cfg.Encryptor.Source)

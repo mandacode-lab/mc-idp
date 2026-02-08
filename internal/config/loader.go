@@ -101,10 +101,13 @@ func bindEnvVars(v *viper.Viper) {
 	_ = v.BindEnv("encryptor.local.key", "ENCRYPTOR_LOCAL_KEY")
 	// JWK Store Redis
 	_ = v.BindEnv("jwk.store.redis.password", "JWK_STORE_REDIS_PASSWORD")
+	_ = v.BindEnv("jwk.store.redis.sentinelPassword", "JWK_STORE_REDIS_SENTINEL_PASSWORD")
 	// Refresh Session Store Redis
 	_ = v.BindEnv("refresh_session.store.redis.password", "REFRESH_SESSION_STORE_REDIS_PASSWORD")
+	_ = v.BindEnv("refresh_session.store.redis.sentinelPassword", "REFRESH_SESSION_STORE_REDIS_SENTINEL_PASSWORD")
 	// TX Session Store Redis
 	_ = v.BindEnv("tx_session.store.redis.password", "TX_SESSION_STORE_REDIS_PASSWORD")
+	_ = v.BindEnv("tx_session.store.redis.sentinelPassword", "TX_SESSION_STORE_REDIS_SENTINEL_PASSWORD")
 }
 
 // Regex patterns for camelCase to snake_case conversion

@@ -44,7 +44,8 @@ import (
 	portrand "github.com/mandacode-lab/mc-idp/internal/port/rand"
 	portsession "github.com/mandacode-lab/mc-idp/internal/port/session"
 	porttoken "github.com/mandacode-lab/mc-idp/internal/port/token"
-	"github.com/redis/go-redis/v9"
+
+	adapterredis "github.com/mandacode-lab/mc-idp/internal/adapter/redis"
 )
 
 // Providers lists all dependency providers for fx
@@ -167,16 +168,16 @@ func NewJWKParser() portjwk.JWKParser {
 }
 
 func NewJWKSetStore(cfg *Config) (portjwk.JWKSetStore, error) {
-	client := redis.NewClient(&redis.Options{
-		Addr:     cfg.JWK.Store.Redis.Address(),
-		Password: cfg.JWK.Store.Redis.Password,
-		DB:       cfg.JWK.Store.Redis.DB,
-	})
+	client, err := adapterredis.NewClient(&cfg.JWK.Store.Redis)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create redis client: %w", err)
+	}
 
+	// Test connection
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := client.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping JWK redis: %w", err)
+	if err := client.Ping(ctx); err != nil {
+		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
 	return jwk.NewRedisJWKSetStore(client, cfg.JWK), nil
@@ -193,32 +194,32 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 }
 
 func NewRefreshTokenStore(cfg *Config) (portsession.RefreshTokenStore, error) {
-	client := redis.NewClient(&redis.Options{
-		Addr:     cfg.RefreshSession.Store.Redis.Address(),
-		Password: cfg.RefreshSession.Store.Redis.Password,
-		DB:       cfg.RefreshSession.Store.Redis.DB,
-	})
+	client, err := adapterredis.NewClient(&cfg.RefreshSession.Store.Redis)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create redis client: %w", err)
+	}
 
+	// Test connection
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := client.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping refresh session redis: %w", err)
+	if err := client.Ping(ctx); err != nil {
+		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
 	return appadaptersession.NewRefreshTokenStore(client, cfg.RefreshSession), nil
 }
 
 func NewAuthTransactionStore(cfg *Config) (portsession.AuthTransactionStore, error) {
-	client := redis.NewClient(&redis.Options{
-		Addr:     cfg.TxSession.Store.Redis.Address(),
-		Password: cfg.TxSession.Store.Redis.Password,
-		DB:       cfg.TxSession.Store.Redis.DB,
-	})
+	client, err := adapterredis.NewClient(&cfg.TxSession.Store.Redis)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create redis client: %w", err)
+	}
 
+	// Test connection
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if err := client.Ping(ctx).Err(); err != nil {
-		return nil, fmt.Errorf("failed to ping tx session redis: %w", err)
+	if err := client.Ping(ctx); err != nil {
+		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
 	return appadaptersession.NewTransactionStore(client, cfg.TxSession), nil

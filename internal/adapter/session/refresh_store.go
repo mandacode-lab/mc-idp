@@ -11,21 +11,23 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/pool"
 	"github.com/mandacode-lab/mc-idp/internal/domain/user"
 
+	portkvstore "github.com/mandacode-lab/mc-idp/internal/port/kvstore"
 	sessionport "github.com/mandacode-lab/mc-idp/internal/port/session"
-	"github.com/redis/go-redis/v9"
 )
 
-// refreshTokenStore implements sessionport.RefreshTokenStore using Redis.
+// refreshTokenStore implements sessionport.RefreshTokenStore using KVStore.
 type refreshTokenStore struct {
-	client *redis.Client
+	client portkvstore.KVStoreClient
 	ttl    time.Duration
+	prefix string
 }
 
 // NewRefreshTokenStore creates a new Redis refresh token store.
-func NewRefreshTokenStore(client *redis.Client, cfg config.Session) sessionport.RefreshTokenStore {
+func NewRefreshTokenStore(client portkvstore.KVStoreClient, cfg config.Session) sessionport.RefreshTokenStore {
 	return &refreshTokenStore{
 		client: client,
 		ttl:    cfg.TTL,
+		prefix: cfg.Store.Redis.Prefix,
 	}
 }
 
@@ -38,7 +40,7 @@ func (s *refreshTokenStore) Set(ctx context.Context, token string, data *session
 		return fmt.Errorf("failed to serialize session data: %w", err)
 	}
 
-	if err := s.client.Set(ctx, key, bytes, s.ttl).Err(); err != nil {
+	if err := s.client.Set(ctx, key, bytes, s.ttl); err != nil {
 		return fmt.Errorf("failed to store session: %w", err)
 	}
 
@@ -49,9 +51,9 @@ func (s *refreshTokenStore) Set(ctx context.Context, token string, data *session
 func (s *refreshTokenStore) Get(ctx context.Context, token string) (*sessionport.RefreshSessionData, error) {
 	key := s.key(token)
 
-	bytes, err := s.client.Get(ctx, key).Bytes()
+	bytes, err := s.client.Get(ctx, key)
 	if err != nil {
-		if err == redis.Nil {
+		if err == portkvstore.ErrKeyNotFound {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("failed to get session: %w", err)
@@ -63,15 +65,15 @@ func (s *refreshTokenStore) Get(ctx context.Context, token string) (*sessionport
 // Del removes a refresh token session.
 func (s *refreshTokenStore) Del(ctx context.Context, token string) error {
 	key := s.key(token)
-	if err := s.client.Del(ctx, key).Err(); err != nil {
+	if err := s.client.Delete(ctx, key); err != nil {
 		return fmt.Errorf("failed to delete session: %w", err)
 	}
 	return nil
 }
 
-// key generates the Redis key for a refresh token session.
+// key generates the KV store key for a refresh token session.
 func (s *refreshTokenStore) key(token string) string {
-	return fmt.Sprintf("refresh:%s", token)
+	return fmt.Sprintf("%s:%s", s.prefix, token)
 }
 
 // redisSession is the internal representation for JSON serialization.

@@ -133,6 +133,10 @@ Secret Helpers - JWK Redis
 {{- .Values.secrets.jwk.store.redis.secretKey | default "password" }}
 {{- end }}
 
+{{- define "mc-idp.jwkRedisSentinelSecretKey" -}}
+{{- .Values.secrets.jwk.store.redis.sentinelSecretKey | default "sentinel_password" }}
+{{- end }}
+
 {{/*
 Secret Helpers - Refresh Session Redis
 */}}
@@ -148,6 +152,10 @@ Secret Helpers - Refresh Session Redis
 {{- .Values.secrets.refreshSession.store.redis.secretKey | default "password" }}
 {{- end }}
 
+{{- define "mc-idp.refreshSessionRedisSentinelSecretKey" -}}
+{{- .Values.secrets.refreshSession.store.redis.sentinelSecretKey | default "sentinel_password" }}
+{{- end }}
+
 {{/*
 Secret Helpers - TX Session Redis
 */}}
@@ -161,4 +169,8 @@ Secret Helpers - TX Session Redis
 
 {{- define "mc-idp.txSessionRedisSecretKey" -}}
 {{- .Values.secrets.txSession.store.redis.secretKey | default "password" }}
+{{- end }}
+
+{{- define "mc-idp.txSessionRedisSentinelSecretKey" -}}
+{{- .Values.secrets.txSession.store.redis.sentinelSecretKey | default "sentinel_password" }}
 {{- end }}
