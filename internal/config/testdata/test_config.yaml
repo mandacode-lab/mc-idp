@@ -77,6 +77,7 @@ jwk:
       addrs:
         - "localhost:6379"
       password: ""
+      sentinelPassword: ""
       db: 0
       prefix: jwks
 
@@ -88,6 +89,7 @@ refreshSession:
       addrs:
         - "localhost:6379"
       password: ""
+      sentinelPassword: ""
       db: 1
       prefix: refresh
 
@@ -99,5 +101,6 @@ txSession:
       addrs:
         - "localhost:6379"
       password: ""
+      sentinelPassword: ""
       db: 2
       prefix: tx

@@ -72,17 +72,38 @@ spec:
               name: {{ include "mc-idp.jwkRedisSecretName" . }}
               key: {{ include "mc-idp.jwkRedisSecretKey" . }}
 
+        - name: JWK_STORE_REDIS_SENTINEL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "mc-idp.jwkRedisSecretName" . }}
+              key: {{ include "mc-idp.jwkRedisSentinelSecretKey" . }}
+              optional: true
+
         - name: REFRESH_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.refreshSessionRedisSecretName" . }}
               key: {{ include "mc-idp.refreshSessionRedisSecretKey" . }}
 
+        - name: REFRESH_SESSION_STORE_REDIS_SENTINEL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "mc-idp.refreshSessionRedisSecretName" . }}
+              key: {{ include "mc-idp.refreshSessionRedisSentinelSecretKey" . }}
+              optional: true
+
         - name: TX_SESSION_STORE_REDIS_PASSWORD
           valueFrom:
             secretKeyRef:
               name: {{ include "mc-idp.txSessionRedisSecretName" . }}
               key: {{ include "mc-idp.txSessionRedisSecretKey" . }}
+
+        - name: TX_SESSION_STORE_REDIS_SENTINEL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "mc-idp.txSessionRedisSecretName" . }}
+              key: {{ include "mc-idp.txSessionRedisSentinelSecretKey" . }}
+              optional: true
 
         {{- with .Values.auth.env }}
         {{- toYaml . | nindent 8 }}

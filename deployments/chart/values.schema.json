@@ -332,6 +332,11 @@
                       "type": "string",
                       "default": ""
                     },
+                    "sentinelPassword": {
+                      "type": "string",
+                      "default": "",
+                      "description": "Password for Sentinel nodes (only used in sentinel mode)"
+                    },
                     "db": {
                       "type": "integer",
                       "minimum": 0,
@@ -389,6 +394,11 @@
                       "type": "string",
                       "default": ""
                     },
+                    "sentinelPassword": {
+                      "type": "string",
+                      "default": "",
+                      "description": "Password for Sentinel nodes (only used in sentinel mode)"
+                    },
                     "db": {
                       "type": "integer",
                       "minimum": 0,
@@ -445,6 +455,11 @@
                     "password": {
                       "type": "string",
                       "default": ""
+                    },
+                    "sentinelPassword": {
+                      "type": "string",
+                      "default": "",
+                      "description": "Password for Sentinel nodes (only used in sentinel mode)"
                     },
                     "db": {
                       "type": "integer",
@@ -527,12 +542,19 @@
                     "password": {
                       "type": "string"
                     },
+                    "sentinelPassword": {
+                      "type": "string"
+                    },
                     "existingSecret": {
                       "type": "string"
                     },
                     "secretKey": {
                       "type": "string",
                       "default": "password"
+                    },
+                    "sentinelSecretKey": {
+                      "type": "string",
+                      "default": "sentinel_password"
                     }
                   }
                 }
@@ -552,12 +574,19 @@
                     "password": {
                       "type": "string"
                     },
+                    "sentinelPassword": {
+                      "type": "string"
+                    },
                     "existingSecret": {
                       "type": "string"
                     },
                     "secretKey": {
                       "type": "string",
                       "default": "password"
+                    },
+                    "sentinelSecretKey": {
+                      "type": "string",
+                      "default": "sentinel_password"
                     }
                   }
                 }
@@ -577,12 +606,19 @@
                     "password": {
                       "type": "string"
                     },
+                    "sentinelPassword": {
+                      "type": "string"
+                    },
                     "existingSecret": {
                       "type": "string"
                     },
                     "secretKey": {
                       "type": "string",
                       "default": "password"
+                    },
+                    "sentinelSecretKey": {
+                      "type": "string",
+                      "default": "sentinel_password"
                     }
                   }
                 }

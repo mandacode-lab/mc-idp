@@ -12,74 +12,19 @@ import (
 
 // NewClient creates a KVStore client based on the configuration
 func NewClient(cfg *config.Redis) (portkvstore.KVStoreClient, error) {
-	switch cfg.Mode {
-	case config.RedisModeStandalone:
-		client, err := newStandaloneClient(cfg)
-		if err != nil {
-			return nil, err
-		}
-		return &RedisKVStoreClient{client: client}, nil
-
-	case config.RedisModeSentinel:
-		client, err := newSentinelClient(cfg)
-		if err != nil {
-			return nil, err
-		}
-		return &RedisKVStoreClient{client: client}, nil
-
-	case config.RedisModeCluster:
-		client, err := newClusterClient(cfg)
-		if err != nil {
-			return nil, err
-		}
-		return &RedisKVStoreClient{client: client}, nil
-
-	default:
-		return nil, fmt.Errorf("unsupported redis mode: %s", cfg.Mode)
-	}
-}
-
-// newStandaloneClient creates a new standalone Redis client
-func newStandaloneClient(cfg *config.Redis) (*redis.Client, error) {
 	if len(cfg.Addrs) == 0 {
 		return nil, fmt.Errorf("addrs is required")
 	}
-	addr := cfg.Addrs[0]
 
-	return redis.NewClient(&redis.Options{
-		Addr:     addr,
-		Password: cfg.Password,
-		DB:       cfg.DB,
-	}), nil
-}
+	client := redis.NewUniversalClient(&redis.UniversalOptions{
+		Addrs:            cfg.Addrs,
+		Password:         cfg.Password,
+		SentinelPassword: cfg.SentinelPassword,
+		DB:               cfg.DB,
+		MasterName:       cfg.MasterName,
+	})
 
-// newSentinelClient creates a new Redis Sentinel client
-func newSentinelClient(cfg *config.Redis) (*redis.Client, error) {
-	if cfg.MasterName == "" {
-		return nil, fmt.Errorf("master_name is required for sentinel mode")
-	}
-	if len(cfg.Addrs) == 0 {
-		return nil, fmt.Errorf("addrs is required for sentinel mode")
-	}
-
-	return redis.NewFailoverClient(&redis.FailoverOptions{
-		MasterName:    cfg.MasterName,
-		SentinelAddrs: cfg.Addrs,
-		Password:      cfg.Password,
-		DB:            cfg.DB,
-	}), nil
-}
-
-// newClusterClient creates a new Redis Cluster client
-func newClusterClient(cfg *config.Redis) (*redis.ClusterClient, error) {
-	if len(cfg.Addrs) == 0 {
-		return nil, fmt.Errorf("addrs is required for cluster mode")
-	}
-
-	return redis.NewClusterClient(&redis.ClusterOptions{
-		Addrs:    cfg.Addrs,
-		Password: cfg.Password,
-	}), nil
+	return &RedisKVStoreClient{client: client}, nil
 }
 
 // RedisKVStoreClient implements KVStoreClient interface using Redis

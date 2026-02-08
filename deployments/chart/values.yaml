@@ -107,6 +107,7 @@ config:
         addrs:
           - "localhost:6379"
         password: ""
+        sentinelPassword: ""  # Sentinel password (only for mode: sentinel)
         db: 0
         prefix: jwks
         # Sentinel-specific (only for mode: sentinel)
@@ -120,6 +121,7 @@ config:
         addrs:
           - "localhost:6379"
         password: ""
+        sentinelPassword: ""  # Sentinel password (only for mode: sentinel)
         db: 1
         prefix: refresh
         # Sentinel-specific (only for mode: sentinel)
@@ -133,6 +135,7 @@ config:
         addrs:
           - "localhost:6379"
         password: ""
+        sentinelPassword: ""  # Sentinel password (only for mode: sentinel)
         db: 2
         prefix: tx
         # Sentinel-specific (only for mode: sentinel)
@@ -160,24 +163,30 @@ secrets:
     store:
       redis:
         password: "change-me"
-        existingSecret: ""
+        sentinelPassword: ""  # Set directly in values (for development)
+        existingSecret: ""  # Use existing secret (for production)
         secretKey: password
+        sentinelSecretKey: sentinel_password
 
   # Refresh Session Redis Secret
   refreshSession:
     store:
       redis:
         password: "change-me"
-        existingSecret: ""
+        sentinelPassword: ""  # Set directly in values (for development)
+        existingSecret: ""  # Use existing secret (for production)
         secretKey: password
+        sentinelSecretKey: sentinel_password
 
   # TX Session Redis Secret
   txSession:
     store:
       redis:
         password: "change-me"
-        existingSecret: ""
+        sentinelPassword: ""  # Set directly in values (for development)
+        existingSecret: ""  # Use existing secret (for production)
         secretKey: password
+        sentinelSecretKey: sentinel_password
 
 # ============================================
 # Auth Server Configuration

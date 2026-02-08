@@ -23,12 +23,15 @@ func SetTestEnv(lc *container.Lifecycle) {
 
 	// JWK Store Redis
 	_ = os.Setenv("JWK_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("JWK_STORE_REDIS_SENTINEL_PASSWORD", "")
 
 	// Refresh Session Store Redis
 	_ = os.Setenv("REFRESH_SESSION_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("REFRESH_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
 
 	// TX Session Store Redis
 	_ = os.Setenv("TX_SESSION_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("TX_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
 }
 
 // GetConfigPath loads test config, overrides with container values, and returns the temp file path
