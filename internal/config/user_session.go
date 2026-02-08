@@ -2,7 +2,7 @@ package config
 
 import "time"
 
-type Session struct {
+type UserSession struct {
 	TTL   time.Duration `mapstructure:"ttl" validate:"required,min=1"`
 	Store struct {
 		Redis Redis `mapstructure:"redis" validate:"required"`

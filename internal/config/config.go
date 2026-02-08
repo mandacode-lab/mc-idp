@@ -10,9 +10,9 @@ type Config struct {
 		HTTP HTTP `mapstructure:"http" validate:"required"`
 		CORS CORS `mapstructure:"cors" validate:"required"`
 	} `mapstructure:"mgmt" validate:"required"`
-	DB             DB        `mapstructure:"db" validate:"required"`
-	Encryptor      Encryptor `mapstructure:"encryptor" validate:"required"`
-	JWK            JWK       `mapstructure:"jwk" validate:"required"`
-	RefreshSession Session   `mapstructure:"refresh_session" validate:"required"`
-	TxSession      Session   `mapstructure:"tx_session" validate:"required"`
+	DB        DB        `mapstructure:"db" validate:"required"`
+	Encryptor Encryptor `mapstructure:"encryptor" validate:"required"`
+	AuthSession AuthSession `mapstructure:"auth_session" validate:"required"`
+	UserSession UserSession `mapstructure:"user_session" validate:"required"`
+	JWKCache    JWKCache    `mapstructure:"jwk_cache" validate:"required"`
 }
