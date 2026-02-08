@@ -99,15 +99,15 @@ func bindEnvVars(v *viper.Viper) {
 	_ = v.BindEnv("db.password", "DB_PASSWORD")
 	// Encryptor - Local
 	_ = v.BindEnv("encryptor.local.key", "ENCRYPTOR_LOCAL_KEY")
-	// JWK Store Redis
-	_ = v.BindEnv("jwk.store.redis.password", "JWK_STORE_REDIS_PASSWORD")
-	_ = v.BindEnv("jwk.store.redis.sentinelPassword", "JWK_STORE_REDIS_SENTINEL_PASSWORD")
-	// Refresh Session Store Redis
-	_ = v.BindEnv("refresh_session.store.redis.password", "REFRESH_SESSION_STORE_REDIS_PASSWORD")
-	_ = v.BindEnv("refresh_session.store.redis.sentinelPassword", "REFRESH_SESSION_STORE_REDIS_SENTINEL_PASSWORD")
-	// TX Session Store Redis
-	_ = v.BindEnv("tx_session.store.redis.password", "TX_SESSION_STORE_REDIS_PASSWORD")
-	_ = v.BindEnv("tx_session.store.redis.sentinelPassword", "TX_SESSION_STORE_REDIS_SENTINEL_PASSWORD")
+	// JWK Cache Store Redis
+	_ = v.BindEnv("jwk_cache.store.redis.password", "JWK_CACHE_STORE_REDIS_PASSWORD")
+	_ = v.BindEnv("jwk_cache.store.redis.sentinelPassword", "JWK_CACHE_STORE_REDIS_SENTINEL_PASSWORD")
+	// Auth Session Store Redis
+	_ = v.BindEnv("auth_session.store.redis.password", "AUTH_SESSION_STORE_REDIS_PASSWORD")
+	_ = v.BindEnv("auth_session.store.redis.sentinelPassword", "AUTH_SESSION_STORE_REDIS_SENTINEL_PASSWORD")
+	// User Session Store Redis
+	_ = v.BindEnv("user_session.store.redis.password", "USER_SESSION_STORE_REDIS_PASSWORD")
+	_ = v.BindEnv("user_session.store.redis.sentinelPassword", "USER_SESSION_STORE_REDIS_SENTINEL_PASSWORD")
 }
 
 // Regex patterns for camelCase to snake_case conversion

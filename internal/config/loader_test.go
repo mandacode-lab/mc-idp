@@ -37,28 +37,28 @@ func TestLoad(t *testing.T) {
 	assert.Equal(t, "disable", cfg.DB.SSLMode)
 
 	// Verify JWK config
-	assert.Equal(t, 24*time.Hour, cfg.JWK.TTL)
-	assert.Equal(t, RedisModeStandalone, cfg.JWK.Store.Redis.Mode)
-	assert.Equal(t, []string{"localhost:6379"}, cfg.JWK.Store.Redis.Addrs)
-	assert.Equal(t, "", cfg.JWK.Store.Redis.Password)
-	assert.Equal(t, 0, cfg.JWK.Store.Redis.DB)
-	assert.Equal(t, "jwks", cfg.JWK.Store.Redis.Prefix)
+	assert.Equal(t, 24*time.Hour, cfg.JWKCache.TTL)
+	assert.Equal(t, RedisModeStandalone, cfg.JWKCache.Store.Redis.Mode)
+	assert.Equal(t, []string{"localhost:6379"}, cfg.JWKCache.Store.Redis.Addrs)
+	assert.Equal(t, "", cfg.JWKCache.Store.Redis.Password)
+	assert.Equal(t, 0, cfg.JWKCache.Store.Redis.DB)
+	assert.Equal(t, "jwks", cfg.JWKCache.Store.Redis.Prefix)
 
-	// Verify RefreshSession config
-	assert.Equal(t, 168*time.Hour, cfg.RefreshSession.TTL)
-	assert.Equal(t, RedisModeStandalone, cfg.RefreshSession.Store.Redis.Mode)
-	assert.Equal(t, []string{"localhost:6379"}, cfg.RefreshSession.Store.Redis.Addrs)
-	assert.Equal(t, "", cfg.RefreshSession.Store.Redis.Password)
-	assert.Equal(t, 1, cfg.RefreshSession.Store.Redis.DB)
-	assert.Equal(t, "refresh", cfg.RefreshSession.Store.Redis.Prefix)
+	// Verify AuthSession config
+	assert.Equal(t, 168*time.Hour, cfg.AuthSession.TTL)
+	assert.Equal(t, RedisModeStandalone, cfg.AuthSession.Store.Redis.Mode)
+	assert.Equal(t, []string{"localhost:6379"}, cfg.AuthSession.Store.Redis.Addrs)
+	assert.Equal(t, "", cfg.AuthSession.Store.Redis.Password)
+	assert.Equal(t, 1, cfg.AuthSession.Store.Redis.DB)
+	assert.Equal(t, "refresh", cfg.AuthSession.Store.Redis.Prefix)
 
-	// Verify TxSession config
-	assert.Equal(t, 1*time.Hour, cfg.TxSession.TTL)
-	assert.Equal(t, RedisModeStandalone, cfg.TxSession.Store.Redis.Mode)
-	assert.Equal(t, []string{"localhost:6379"}, cfg.TxSession.Store.Redis.Addrs)
-	assert.Equal(t, "", cfg.TxSession.Store.Redis.Password)
-	assert.Equal(t, 2, cfg.TxSession.Store.Redis.DB)
-	assert.Equal(t, "tx", cfg.TxSession.Store.Redis.Prefix)
+	// Verify UserSession config
+	assert.Equal(t, 1*time.Hour, cfg.UserSession.TTL)
+	assert.Equal(t, RedisModeStandalone, cfg.UserSession.Store.Redis.Mode)
+	assert.Equal(t, []string{"localhost:6379"}, cfg.UserSession.Store.Redis.Addrs)
+	assert.Equal(t, "", cfg.UserSession.Store.Redis.Password)
+	assert.Equal(t, 2, cfg.UserSession.Store.Redis.DB)
+	assert.Equal(t, "tx", cfg.UserSession.Store.Redis.Prefix)
 
 	// Verify Encryptor config
 	assert.Equal(t, EncryptorSourceLocal, cfg.Encryptor.Source)
@@ -95,16 +95,16 @@ func TestLoadWithEnvOverride(t *testing.T) {
 
 	// Set override environment variables
 	_ = os.Setenv("DB_PASSWORD", "env_password")
-	_ = os.Setenv("JWK_STORE_REDIS_PASSWORD", "env_jwk_password")
-	_ = os.Setenv("REFRESH_SESSION_STORE_REDIS_PASSWORD", "env_refresh_password")
-	_ = os.Setenv("TX_SESSION_STORE_REDIS_PASSWORD", "env_tx_password")
+	_ = os.Setenv("JWK_CACHE_STORE_REDIS_PASSWORD", "env_jwk_password")
+	_ = os.Setenv("AUTH_SESSION_STORE_REDIS_PASSWORD", "env_refresh_password")
+	_ = os.Setenv("USER_SESSION_STORE_REDIS_PASSWORD", "env_tx_password")
 	_ = os.Setenv("ENCRYPTOR_LOCAL_KEY", "env-encryption-key-32-bytes-long-key")
 
 	defer func() {
 		_ = os.Unsetenv("DB_PASSWORD")
-		_ = os.Unsetenv("JWK_STORE_REDIS_PASSWORD")
-		_ = os.Unsetenv("REFRESH_SESSION_STORE_REDIS_PASSWORD")
-		_ = os.Unsetenv("TX_SESSION_STORE_REDIS_PASSWORD")
+		_ = os.Unsetenv("JWK_CACHE_STORE_REDIS_PASSWORD")
+		_ = os.Unsetenv("AUTH_SESSION_STORE_REDIS_PASSWORD")
+		_ = os.Unsetenv("USER_SESSION_STORE_REDIS_PASSWORD")
 		_ = os.Unsetenv("ENCRYPTOR_LOCAL_KEY")
 	}()
 
@@ -115,8 +115,8 @@ func TestLoadWithEnvOverride(t *testing.T) {
 
 	// Verify environment variables override config file values
 	assert.Equal(t, "env_password", cfg.DB.Password, "DB_PASSWORD should override config file")
-	assert.Equal(t, "env_jwk_password", cfg.JWK.Store.Redis.Password, "JWK_STORE_REDIS_PASSWORD should override config file")
-	assert.Equal(t, "env_refresh_password", cfg.RefreshSession.Store.Redis.Password, "REFRESH_SESSION_STORE_REDIS_PASSWORD should override config file")
-	assert.Equal(t, "env_tx_password", cfg.TxSession.Store.Redis.Password, "TX_SESSION_STORE_REDIS_PASSWORD should override config file")
+	assert.Equal(t, "env_jwk_password", cfg.JWKCache.Store.Redis.Password, "JWK_CACHE_STORE_REDIS_PASSWORD should override config file")
+	assert.Equal(t, "env_refresh_password", cfg.AuthSession.Store.Redis.Password, "AUTH_SESSION_STORE_REDIS_PASSWORD should override config file")
+	assert.Equal(t, "env_tx_password", cfg.UserSession.Store.Redis.Password, "USER_SESSION_STORE_REDIS_PASSWORD should override config file")
 	assert.Equal(t, "env-encryption-key-32-bytes-long-key", cfg.Encryptor.Local.Key, "ENCRYPTOR_LOCAL_KEY should override config file")
 }

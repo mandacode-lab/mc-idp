@@ -69,7 +69,7 @@ encryptor:
     region: us-west-2
     secretName: my/encryption/key
 
-jwk:
+jwkCache:
   ttl: 24h
   store:
     redis:
@@ -81,7 +81,7 @@ jwk:
       db: 0
       prefix: jwks
 
-refreshSession:
+authSession:
   ttl: 168h
   store:
     redis:
@@ -93,7 +93,7 @@ refreshSession:
       db: 1
       prefix: refresh
 
-txSession:
+userSession:
   ttl: 1h
   store:
     redis:
