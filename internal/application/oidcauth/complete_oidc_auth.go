@@ -180,17 +180,16 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	}
 	sessionID := s.encoder.EncodeToString(hash)
 
-	// Save user session with session ID and refresh token
+	// Save user session with session ID
 	sessionData := &session.UserSession{
-		SessionID:    sessionID,
-		RefreshToken: tokenSet.RefreshToken,
-		Issuer:       poolEntity.Issuer(),
-		Subject:      usr.Subject(),
-		PoolID:       poolEntity.PoolID(),
-		ProviderID:   providerEntity.ProviderID(),
-		ClientID:     clientEntity.ClientID(),
-		Audience:     audiences,
-		IssuedAt:     time.Now(),
+		SessionID:  sessionID,
+		Issuer:     poolEntity.Issuer(),
+		Subject:    usr.Subject(),
+		PoolID:     poolEntity.PoolID(),
+		ProviderID: providerEntity.ProviderID(),
+		ClientID:   clientEntity.ClientID(),
+		Audience:   audiences,
+		IssuedAt:   time.Now(),
 	}
 	if err := s.userSessionStore.Set(ctx, sessionID, sessionData); err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to save user session", err)

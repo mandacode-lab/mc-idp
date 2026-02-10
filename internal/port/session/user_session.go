@@ -12,15 +12,14 @@ import (
 
 // UserSession represents a user (refresh token) session.
 type UserSession struct {
-	SessionID    string
-	RefreshToken string
-	Issuer       pool.Issuer
-	Subject      user.Subject
-	PoolID       pool.PoolID
-	ProviderID   provider.ProviderID
-	ClientID     client.ClientID
-	Audience     []client.Audience
-	IssuedAt     time.Time
+	SessionID  string
+	Issuer     pool.Issuer
+	Subject    user.Subject
+	PoolID     pool.PoolID
+	ProviderID provider.ProviderID
+	ClientID   client.ClientID
+	Audience   []client.Audience
+	IssuedAt   time.Time
 }
 
 // UserSessionStore defines the interface for storing and retrieving user (refresh token) sessions.

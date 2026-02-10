@@ -46,13 +46,6 @@ func (s *userSessionStore) Set(ctx context.Context, sessionID string, data *sess
 		return fmt.Errorf("failed to store session: %w", err)
 	}
 
-	// Create refresh token index: refresh token -> session ID
-	indexKey := s.refreshTokenKey(data.RefreshToken)
-	indexValue := []byte(sessionID)
-	if err := s.client.Set(ctx, indexKey, indexValue, s.ttl); err != nil {
-		return fmt.Errorf("failed to store refresh token index: %w", err)
-	}
-
 	return nil
 }
 
@@ -73,18 +66,6 @@ func (s *userSessionStore) Get(ctx context.Context, sessionID string) (*sessionp
 
 // Del removes a user session.
 func (s *userSessionStore) Del(ctx context.Context, sessionID string) error {
-	// First, get the session to retrieve refresh token for index cleanup
-	session, err := s.Get(ctx, sessionID)
-	if err != nil {
-		return fmt.Errorf("failed to get session for deletion: %w", err)
-	}
-	if session != nil {
-		// Delete refresh token index
-		indexKey := s.refreshTokenKey(session.RefreshToken)
-		_ = s.client.Delete(ctx, indexKey) // Ignore error if index doesn't exist
-	}
-
-	// Delete the session itself
 	sessionKey := s.key(sessionID)
 	if err := s.client.Delete(ctx, sessionKey); err != nil {
 		return fmt.Errorf("failed to delete session: %w", err)
@@ -98,22 +79,16 @@ func (s *userSessionStore) key(sessionID string) string {
 	return fmt.Sprintf("%s:us:%s", s.prefix, sessionID)
 }
 
-// refreshTokenKey generates the KV store key for refresh token index.
-func (s *userSessionStore) refreshTokenKey(refreshToken string) string {
-	return fmt.Sprintf("%s:rt:%s", s.prefix, refreshToken)
-}
-
 // redisSession is the internal representation for JSON serialization.
 type redisSession struct {
-	SessionID    string   `json:"session_id"`
-	RefreshToken string   `json:"refresh_token"`
-	Issuer       string   `json:"issuer"`
-	Subject      string   `json:"subject"`
-	PoolID       string   `json:"pool_id"`
-	ProviderID   string   `json:"provider_id"`
-	ClientID     string   `json:"client_id"`
-	Audience     []string `json:"audience"`
-	IssuedAt     int64    `json:"issued_at"`
+	SessionID  string    `json:"session_id"`
+	Issuer     string    `json:"issuer"`
+	Subject    string    `json:"subject"`
+	PoolID     string    `json:"pool_id"`
+	ProviderID string    `json:"provider_id"`
+	ClientID   string    `json:"client_id"`
+	Audience   []string  `json:"audience"`
+	IssuedAt   time.Time `json:"issued_at"`
 }
 
 // serialize converts UserSession to JSON bytes.
@@ -124,15 +99,14 @@ func (s *userSessionStore) serialize(data *sessionport.UserSession) ([]byte, err
 	}
 
 	rs := &redisSession{
-		SessionID:    data.SessionID,
-		RefreshToken: data.RefreshToken,
-		Issuer:       data.Issuer.String(),
-		Subject:      data.Subject.String(),
-		PoolID:       data.PoolID.String(),
-		ProviderID:   data.ProviderID.String(),
-		ClientID:     data.ClientID.String(),
-		Audience:     audiences,
-		IssuedAt:     data.IssuedAt.Unix(),
+		SessionID:  data.SessionID,
+		Issuer:     data.Issuer.String(),
+		Subject:    data.Subject.String(),
+		PoolID:     data.PoolID.String(),
+		ProviderID: data.ProviderID.String(),
+		ClientID:   data.ClientID.String(),
+		Audience:   audiences,
+		IssuedAt:   data.IssuedAt,
 	}
 
 	return json.Marshal(rs)
@@ -180,14 +154,13 @@ func (s *userSessionStore) deserialize(bytes []byte) (*sessionport.UserSession, 
 	}
 
 	return &sessionport.UserSession{
-		SessionID:    rs.SessionID,
-		RefreshToken: rs.RefreshToken,
-		Issuer:       issuer,
-		Subject:      subject,
-		PoolID:       poolID,
-		ProviderID:   providerID,
-		ClientID:     clientID,
-		Audience:     audiences,
-		IssuedAt:     time.Unix(rs.IssuedAt, 0),
+		SessionID:  rs.SessionID,
+		Issuer:     issuer,
+		Subject:    subject,
+		PoolID:     poolID,
+		ProviderID: providerID,
+		ClientID:   clientID,
+		Audience:   audiences,
+		IssuedAt:   rs.IssuedAt,
 	}, nil
 }

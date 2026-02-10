@@ -74,11 +74,6 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrUnauthorized, "invalid or expired session", nil)
 	}
 
-	// Verify the stored refresh token matches
-	if sessionData.RefreshToken != cmd.RefreshToken {
-		return nil, merr.New(merr.ErrUnauthorized, "refresh token mismatch", nil)
-	}
-
 	// Get token policies for verification
 	policyFull, err := s.tokenPolicyRepo.FindFullByPoolID(ctx, sessionData.PoolID)
 	if err != nil {
@@ -165,12 +160,6 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 	newRefreshToken, err := s.tokenIssuer.Issue(ctx, newRefreshClaims, refreshPolicyView.TokenPolicy, refreshSigningKey)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to issue refresh token", err)
-	}
-
-	// Update session with new refresh token (session ID remains the same)
-	sessionData.RefreshToken = newRefreshToken
-	if err := s.userSessionStore.Set(ctx, sessionData.SessionID, sessionData); err != nil {
-		return nil, merr.New(merr.ErrInternal, "failed to update user session", err)
 	}
 
 	return &RefreshTokenResult{
