@@ -53,40 +53,38 @@ encryptor:
   local:
     key: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
-jwk:
+jwk_cache:
   ttl: 1h
   store:
     redis:
       mode: standalone
       addrs:
-        - "localhost:6379"
+        - "127.0.0.1:6379"
       password: ""
       sentinelPassword: ""
       db: 0
-      prefix: jwks
+      prefix: jwk
 
-refresh_session:
+auth_session:
+  ttl: 10m
   store:
-    type: redis
     redis:
       mode: standalone
       addrs:
-        - "localhost:6379"
+        - "127.0.0.1:6379"
       password: ""
       sentinelPassword: ""
       db: 1
-      prefix: refresh
-  ttl: 24h
+      prefix: auth
 
-tx_session:
+user_session:
+  ttl: 24h
   store:
-    type: redis
     redis:
       mode: standalone
       addrs:
-        - "localhost:6379"
+        - "127.0.0.1:6379"
       password: ""
       sentinelPassword: ""
       db: 2
-      prefix: tx
-  ttl: 10m
+      prefix: user

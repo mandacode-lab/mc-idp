@@ -21,17 +21,17 @@ func SetTestEnv(lc *container.Lifecycle) {
 	// Encryptor (use local for testing)
 	_ = os.Setenv("ENCRYPTOR_LOCAL_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 
-	// JWK Store Redis
-	_ = os.Setenv("JWK_STORE_REDIS_PASSWORD", "")
-	_ = os.Setenv("JWK_STORE_REDIS_SENTINEL_PASSWORD", "")
+	// JWK Cache Store Redis
+	_ = os.Setenv("JWK_CACHE_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("JWK_CACHE_STORE_REDIS_SENTINEL_PASSWORD", "")
 
-	// Refresh Session Store Redis
-	_ = os.Setenv("REFRESH_SESSION_STORE_REDIS_PASSWORD", "")
-	_ = os.Setenv("REFRESH_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
+	// Auth Session Store Redis
+	_ = os.Setenv("AUTH_SESSION_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("AUTH_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
 
-	// TX Session Store Redis
-	_ = os.Setenv("TX_SESSION_STORE_REDIS_PASSWORD", "")
-	_ = os.Setenv("TX_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
+	// User Session Store Redis
+	_ = os.Setenv("USER_SESSION_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("USER_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
 }
 
 // GetConfigPath loads test config, overrides with container values, and returns the temp file path
@@ -82,9 +82,9 @@ func overrideWithContainerValues(config map[string]any, postgres *container.Post
 
 	// Update all Redis configurations with the container address
 	// Since addrs is an array, we need to set the entire array
-	setNestedValue(config, []string{"jwk", "store", "redis", "addrs"}, []any{redisAddr})
-	setNestedValue(config, []string{"refresh_session", "store", "redis", "addrs"}, []any{redisAddr})
-	setNestedValue(config, []string{"tx_session", "store", "redis", "addrs"}, []any{redisAddr})
+	setNestedValue(config, []string{"jwk_cache", "store", "redis", "addrs"}, []any{redisAddr})
+	setNestedValue(config, []string{"auth_session", "store", "redis", "addrs"}, []any{redisAddr})
+	setNestedValue(config, []string{"user_session", "store", "redis", "addrs"}, []any{redisAddr})
 }
 
 // writeConfigToTempFile marshals config to YAML and writes to a temp file
