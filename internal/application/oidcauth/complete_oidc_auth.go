@@ -14,9 +14,10 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/domain/poolprovider"
 	"github.com/mandacode-lab/mc-idp/internal/domain/provider"
 	appuser "github.com/mandacode-lab/mc-idp/internal/domain/user"
+	"github.com/mandacode-lab/mc-idp/internal/port/crypto"
+	"github.com/mandacode-lab/mc-idp/internal/port/encoder"
 	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 	"github.com/mandacode-lab/mc-idp/internal/port/oidc"
-	"github.com/mandacode-lab/mc-idp/internal/port/rand"
 	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 	"github.com/mandacode-lab/mc-idp/internal/port/session"
 )
@@ -50,7 +51,8 @@ type completeOIDCAuthService struct {
 	oidcProvider       oidc.OIDCProvider
 	encryptor          encrypt.Encryptor
 	userSessionStore   session.UserSessionStore
-	randGenerator      rand.Generator
+	hasher             crypto.Hasher
+	encoder            encoder.Encoder
 }
 
 func NewCompleteOIDCAuthService(
@@ -66,7 +68,8 @@ func NewCompleteOIDCAuthService(
 	oidcProvider oidc.OIDCProvider,
 	encryptor encrypt.Encryptor,
 	userSessionStore session.UserSessionStore,
-	randGenerator rand.Generator,
+	hasher crypto.Hasher,
+	encoder encoder.Encoder,
 ) CompleteOIDCAuthService {
 	return &completeOIDCAuthService{
 		authSessionManager: authSessionManager,
@@ -81,7 +84,8 @@ func NewCompleteOIDCAuthService(
 		oidcProvider:       oidcProvider,
 		encryptor:          encryptor,
 		userSessionStore:   userSessionStore,
-		randGenerator:      randGenerator,
+		hasher:             hasher,
+		encoder:            encoder,
 	}
 }
 
@@ -158,23 +162,23 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 	// Issue token set
 	audiences := clientEntity.Audiences()
 
-	// Generate session ID for refresh token (UUID v4)
-	sessionID, err := s.randGenerator.GenerateUUID()
-	if err != nil {
-		return nil, merr.New(merr.ErrInternal, "failed to generate session ID", err)
-	}
-
 	tokenSet, err := s.tokenSetIssuer.IssueTokenSet(ctx, &token.IssueTokenSetInput{
 		Issuer:    poolEntity.Issuer(),
 		Subject:   usr.Subject(),
 		PoolID:    poolEntity.PoolID(),
 		ClientID:  clientEntity.ClientID(),
 		Audiences: audiences,
-		SessionID: sessionID,
 	})
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to issue token set", err)
 	}
+
+	// Hash refresh token to use as session ID
+	hash, err := s.hasher.Hash([]byte(tokenSet.RefreshToken))
+	if err != nil {
+		return nil, merr.New(merr.ErrInternal, "failed to hash refresh token", err)
+	}
+	sessionID := s.encoder.EncodeToString(hash)
 
 	// Save user session with session ID and refresh token
 	sessionData := &session.UserSession{
