@@ -13,7 +13,6 @@ type jwtAccessTokenClaims struct {
 }
 
 type jwtRefreshTokenClaims struct {
-	SessionID string `json:"sid"`
 	jwt.RegisteredClaims
 }
 

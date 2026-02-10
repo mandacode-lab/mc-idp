@@ -108,12 +108,12 @@ type redisSession struct {
 	SessionID    string   `json:"session_id"`
 	RefreshToken string   `json:"refresh_token"`
 	Issuer       string   `json:"issuer"`
-	Subject       string   `json:"subject"`
-	PoolID        string   `json:"pool_id"`
-	ProviderID    string   `json:"provider_id"`
-	ClientID      string   `json:"client_id"`
-	Audience      []string `json:"audience"`
-	IssuedAt      int64    `json:"issued_at"`
+	Subject      string   `json:"subject"`
+	PoolID       string   `json:"pool_id"`
+	ProviderID   string   `json:"provider_id"`
+	ClientID     string   `json:"client_id"`
+	Audience     []string `json:"audience"`
+	IssuedAt     int64    `json:"issued_at"`
 }
 
 // serialize converts UserSession to JSON bytes.

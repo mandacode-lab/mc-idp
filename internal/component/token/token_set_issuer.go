@@ -22,7 +22,6 @@ type IssueTokenSetInput struct {
 	PoolID    pool.PoolID
 	ClientID  client.ClientID
 	Audiences []client.Audience
-	SessionID string
 }
 
 type IssueTokenSetResult struct {
@@ -157,8 +156,7 @@ func (t *tokenSetIssuerComponent) issueRefreshToken(
 	}
 
 	claims := token.RefreshTokenClaims{
-		SessionID: input.SessionID,
-		Subject:   input.Subject,
+		Subject: input.Subject,
 	}
 
 	token, err := t.tokenIssuer.Issue(ctx, claims, fullPolicy.TokenPolicy, resolvedKey)

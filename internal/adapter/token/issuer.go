@@ -72,7 +72,6 @@ func (i *issuer) issueRefreshToken(
 	now := time.Now()
 
 	tokenClaims := jwtRefreshTokenClaims{
-		SessionID: claims.SessionID,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   claims.Subject.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
