@@ -22,7 +22,7 @@ type authSessionStore struct {
 }
 
 // NewAuthSessionStore creates a new KVStore auth session store.
-func NewAuthSessionStore(client portkvstore.KVStoreClient, cfg config.UserSession) sessionport.AuthSessionStore {
+func NewAuthSessionStore(client portkvstore.KVStoreClient, cfg config.AuthSession) sessionport.AuthSessionStore {
 	return &authSessionStore{
 		client: client,
 		ttl:    cfg.TTL,

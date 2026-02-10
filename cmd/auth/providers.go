@@ -194,22 +194,6 @@ func NewTokenVerifier() porttoken.TokenVerifier {
 }
 
 func NewUserSessionStore(cfg *Config) (portsession.UserSessionStore, error) {
-	client, err := adapterredis.NewClient(&cfg.AuthSession.Store.Redis)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create redis client: %w", err)
-	}
-
-	// Test connection
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := client.Ping(ctx); err != nil {
-		return nil, fmt.Errorf("failed to ping redis: %w", err)
-	}
-
-	return appadaptersession.NewUserSessionStore(client, cfg.AuthSession), nil
-}
-
-func NewAuthSessionStore(cfg *Config) (portsession.AuthSessionStore, error) {
 	client, err := adapterredis.NewClient(&cfg.UserSession.Store.Redis)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create redis client: %w", err)
@@ -222,7 +206,23 @@ func NewAuthSessionStore(cfg *Config) (portsession.AuthSessionStore, error) {
 		return nil, fmt.Errorf("failed to ping redis: %w", err)
 	}
 
-	return appadaptersession.NewAuthSessionStore(client, cfg.UserSession), nil
+	return appadaptersession.NewUserSessionStore(client, cfg.UserSession), nil
+}
+
+func NewAuthSessionStore(cfg *Config) (portsession.AuthSessionStore, error) {
+	client, err := adapterredis.NewClient(&cfg.AuthSession.Store.Redis)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create redis client: %w", err)
+	}
+
+	// Test connection
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx); err != nil {
+		return nil, fmt.Errorf("failed to ping redis: %w", err)
+	}
+
+	return appadaptersession.NewAuthSessionStore(client, cfg.AuthSession), nil
 }
 
 // NewAuthRouterConfig creates the auth router configuration

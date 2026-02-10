@@ -24,7 +24,7 @@ type userSessionStore struct {
 }
 
 // NewUserSessionStore creates a new Redis user session store.
-func NewUserSessionStore(client portkvstore.KVStoreClient, cfg config.AuthSession) sessionport.UserSessionStore {
+func NewUserSessionStore(client portkvstore.KVStoreClient, cfg config.UserSession) sessionport.UserSessionStore {
 	return &userSessionStore{
 		client: client,
 		ttl:    cfg.TTL,
