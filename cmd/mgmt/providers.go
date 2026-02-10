@@ -11,6 +11,7 @@ import (
 
 	"github.com/mandacode-lab/mc-idp/ent"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/crypto"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/encoder"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/encrypt"
 	apphandlerclient "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
 	apphandlerpool "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
@@ -45,7 +46,6 @@ import (
 	appcomponenttoken "github.com/mandacode-lab/mc-idp/internal/component/token"
 	appcomponentuser "github.com/mandacode-lab/mc-idp/internal/component/user"
 	appconfig "github.com/mandacode-lab/mc-idp/internal/config"
-	portcrypto "github.com/mandacode-lab/mc-idp/internal/port/crypto"
 	portencrypt "github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 	portjwk "github.com/mandacode-lab/mc-idp/internal/port/jwk"
 	portlogger "github.com/mandacode-lab/mc-idp/internal/port/logger"
@@ -67,7 +67,9 @@ var Providers = fx.Options(
 	fx.Provide(NewEntClient),
 	fx.Provide(NewEncryptor),
 	fx.Provide(NewRandomGenerator),
-	fx.Provide(NewKeyGenerator),
+	fx.Provide(crypto.NewKeyGenerator),
+	fx.Provide(crypto.NewSHA256Hasher),
+	fx.Provide(encoder.NewHexEncoder),
 
 	// Port adapters
 	fx.Provide(NewOIDCProvider),
@@ -229,11 +231,6 @@ func NewEncryptor(cfg *Config) (portencrypt.Encryptor, error) {
 // NewRandomGenerator creates a new random generator
 func NewRandomGenerator() portrand.Generator {
 	return rand.NewGenerator()
-}
-
-// NewKeyGenerator creates a new key generator
-func NewKeyGenerator() portcrypto.KeyGenerator {
-	return crypto.NewKeyGenerator()
 }
 
 // NewOIDCProvider creates a new OIDC provider
