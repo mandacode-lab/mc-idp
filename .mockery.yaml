@@ -46,6 +46,9 @@ packages:
   github.com/mandacode-lab/mc-idp/internal/port/kvstore:
     config:
       all: true
+  github.com/mandacode-lab/mc-idp/internal/port/encoder:
+    config:
+      all: true
   github.com/mandacode-lab/mc-idp/internal/component/auth:
     config:
       all: true
