@@ -16,6 +16,7 @@ import (
 	appuser "github.com/mandacode-lab/mc-idp/internal/domain/user"
 	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 	"github.com/mandacode-lab/mc-idp/internal/port/oidc"
+	"github.com/mandacode-lab/mc-idp/internal/port/rand"
 	"github.com/mandacode-lab/mc-idp/internal/port/repo"
 	"github.com/mandacode-lab/mc-idp/internal/port/session"
 )
@@ -49,6 +50,7 @@ type completeOIDCAuthService struct {
 	oidcProvider       oidc.OIDCProvider
 	encryptor          encrypt.Encryptor
 	userSessionStore   session.UserSessionStore
+	randGenerator      rand.Generator
 }
 
 func NewCompleteOIDCAuthService(
@@ -64,6 +66,7 @@ func NewCompleteOIDCAuthService(
 	oidcProvider oidc.OIDCProvider,
 	encryptor encrypt.Encryptor,
 	userSessionStore session.UserSessionStore,
+	randGenerator rand.Generator,
 ) CompleteOIDCAuthService {
 	return &completeOIDCAuthService{
 		authSessionManager: authSessionManager,
@@ -78,6 +81,7 @@ func NewCompleteOIDCAuthService(
 		oidcProvider:       oidcProvider,
 		encryptor:          encryptor,
 		userSessionStore:   userSessionStore,
+		randGenerator:      randGenerator,
 	}
 }
 
@@ -153,29 +157,39 @@ func (s *completeOIDCAuthService) Execute(ctx context.Context, cmd CompleteOIDCA
 
 	// Issue token set
 	audiences := clientEntity.Audiences()
+
+	// Generate session ID for refresh token (UUID v4)
+	sessionID, err := s.randGenerator.GenerateUUID()
+	if err != nil {
+		return nil, merr.New(merr.ErrInternal, "failed to generate session ID", err)
+	}
+
 	tokenSet, err := s.tokenSetIssuer.IssueTokenSet(ctx, &token.IssueTokenSetInput{
 		Issuer:    poolEntity.Issuer(),
 		Subject:   usr.Subject(),
 		PoolID:    poolEntity.PoolID(),
 		ClientID:  clientEntity.ClientID(),
 		Audiences: audiences,
+		SessionID: sessionID,
 	})
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to issue token set", err)
 	}
 
-	// Save refresh session
+	// Save user session with session ID and refresh token
 	sessionData := &session.UserSession{
-		Issuer:     poolEntity.Issuer(),
-		Subject:    usr.Subject(),
-		PoolID:     poolEntity.PoolID(),
-		ProviderID: providerEntity.ProviderID(),
-		ClientID:   clientEntity.ClientID(),
-		Audience:   audiences,
-		IssuedAt:   time.Now(),
+		SessionID:    sessionID,
+		RefreshToken: tokenSet.RefreshToken,
+		Issuer:       poolEntity.Issuer(),
+		Subject:      usr.Subject(),
+		PoolID:       poolEntity.PoolID(),
+		ProviderID:   providerEntity.ProviderID(),
+		ClientID:     clientEntity.ClientID(),
+		Audience:     audiences,
+		IssuedAt:     time.Now(),
 	}
-	if err := s.userSessionStore.Set(ctx, tokenSet.RefreshToken, sessionData); err != nil {
-		return nil, merr.New(merr.ErrInternal, "failed to save refresh session", err)
+	if err := s.userSessionStore.Set(ctx, sessionID, sessionData); err != nil {
+		return nil, merr.New(merr.ErrInternal, "failed to save user session", err)
 	}
 
 	return &CompleteOIDCAuthResult{

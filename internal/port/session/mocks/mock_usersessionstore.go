@@ -39,8 +39,8 @@ func (_m *UserSessionStoreMock) EXPECT() *UserSessionStoreMock_Expecter {
 }
 
 // Del provides a mock function for the type UserSessionStoreMock
-func (_mock *UserSessionStoreMock) Del(ctx context.Context, token string) error {
-	ret := _mock.Called(ctx, token)
+func (_mock *UserSessionStoreMock) Del(ctx context.Context, sessionID string) error {
+	ret := _mock.Called(ctx, sessionID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Del")
@@ -48,7 +48,7 @@ func (_mock *UserSessionStoreMock) Del(ctx context.Context, token string) error 
 
 	var r0 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
-		r0 = returnFunc(ctx, token)
+		r0 = returnFunc(ctx, sessionID)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -62,12 +62,12 @@ type UserSessionStoreMock_Del_Call struct {
 
 // Del is a helper method to define mock.On call
 //   - ctx context.Context
-//   - token string
-func (_e *UserSessionStoreMock_Expecter) Del(ctx interface{}, token interface{}) *UserSessionStoreMock_Del_Call {
-	return &UserSessionStoreMock_Del_Call{Call: _e.mock.On("Del", ctx, token)}
+//   - sessionID string
+func (_e *UserSessionStoreMock_Expecter) Del(ctx interface{}, sessionID interface{}) *UserSessionStoreMock_Del_Call {
+	return &UserSessionStoreMock_Del_Call{Call: _e.mock.On("Del", ctx, sessionID)}
 }
 
-func (_c *UserSessionStoreMock_Del_Call) Run(run func(ctx context.Context, token string)) *UserSessionStoreMock_Del_Call {
+func (_c *UserSessionStoreMock_Del_Call) Run(run func(ctx context.Context, sessionID string)) *UserSessionStoreMock_Del_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -90,14 +90,14 @@ func (_c *UserSessionStoreMock_Del_Call) Return(err error) *UserSessionStoreMock
 	return _c
 }
 
-func (_c *UserSessionStoreMock_Del_Call) RunAndReturn(run func(ctx context.Context, token string) error) *UserSessionStoreMock_Del_Call {
+func (_c *UserSessionStoreMock_Del_Call) RunAndReturn(run func(ctx context.Context, sessionID string) error) *UserSessionStoreMock_Del_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // Get provides a mock function for the type UserSessionStoreMock
-func (_mock *UserSessionStoreMock) Get(ctx context.Context, token string) (*session.UserSession, error) {
-	ret := _mock.Called(ctx, token)
+func (_mock *UserSessionStoreMock) Get(ctx context.Context, sessionID string) (*session.UserSession, error) {
+	ret := _mock.Called(ctx, sessionID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Get")
@@ -106,17 +106,17 @@ func (_mock *UserSessionStoreMock) Get(ctx context.Context, token string) (*sess
 	var r0 *session.UserSession
 	var r1 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*session.UserSession, error)); ok {
-		return returnFunc(ctx, token)
+		return returnFunc(ctx, sessionID)
 	}
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *session.UserSession); ok {
-		r0 = returnFunc(ctx, token)
+		r0 = returnFunc(ctx, sessionID)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*session.UserSession)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = returnFunc(ctx, token)
+		r1 = returnFunc(ctx, sessionID)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -130,12 +130,12 @@ type UserSessionStoreMock_Get_Call struct {
 
 // Get is a helper method to define mock.On call
 //   - ctx context.Context
-//   - token string
-func (_e *UserSessionStoreMock_Expecter) Get(ctx interface{}, token interface{}) *UserSessionStoreMock_Get_Call {
-	return &UserSessionStoreMock_Get_Call{Call: _e.mock.On("Get", ctx, token)}
+//   - sessionID string
+func (_e *UserSessionStoreMock_Expecter) Get(ctx interface{}, sessionID interface{}) *UserSessionStoreMock_Get_Call {
+	return &UserSessionStoreMock_Get_Call{Call: _e.mock.On("Get", ctx, sessionID)}
 }
 
-func (_c *UserSessionStoreMock_Get_Call) Run(run func(ctx context.Context, token string)) *UserSessionStoreMock_Get_Call {
+func (_c *UserSessionStoreMock_Get_Call) Run(run func(ctx context.Context, sessionID string)) *UserSessionStoreMock_Get_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -158,14 +158,14 @@ func (_c *UserSessionStoreMock_Get_Call) Return(userSession *session.UserSession
 	return _c
 }
 
-func (_c *UserSessionStoreMock_Get_Call) RunAndReturn(run func(ctx context.Context, token string) (*session.UserSession, error)) *UserSessionStoreMock_Get_Call {
+func (_c *UserSessionStoreMock_Get_Call) RunAndReturn(run func(ctx context.Context, sessionID string) (*session.UserSession, error)) *UserSessionStoreMock_Get_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // Set provides a mock function for the type UserSessionStoreMock
-func (_mock *UserSessionStoreMock) Set(ctx context.Context, token string, data *session.UserSession) error {
-	ret := _mock.Called(ctx, token, data)
+func (_mock *UserSessionStoreMock) Set(ctx context.Context, sessionID string, data *session.UserSession) error {
+	ret := _mock.Called(ctx, sessionID, data)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Set")
@@ -173,7 +173,7 @@ func (_mock *UserSessionStoreMock) Set(ctx context.Context, token string, data *
 
 	var r0 error
 	if returnFunc, ok := ret.Get(0).(func(context.Context, string, *session.UserSession) error); ok {
-		r0 = returnFunc(ctx, token, data)
+		r0 = returnFunc(ctx, sessionID, data)
 	} else {
 		r0 = ret.Error(0)
 	}
@@ -187,13 +187,13 @@ type UserSessionStoreMock_Set_Call struct {
 
 // Set is a helper method to define mock.On call
 //   - ctx context.Context
-//   - token string
+//   - sessionID string
 //   - data *session.UserSession
-func (_e *UserSessionStoreMock_Expecter) Set(ctx interface{}, token interface{}, data interface{}) *UserSessionStoreMock_Set_Call {
-	return &UserSessionStoreMock_Set_Call{Call: _e.mock.On("Set", ctx, token, data)}
+func (_e *UserSessionStoreMock_Expecter) Set(ctx interface{}, sessionID interface{}, data interface{}) *UserSessionStoreMock_Set_Call {
+	return &UserSessionStoreMock_Set_Call{Call: _e.mock.On("Set", ctx, sessionID, data)}
 }
 
-func (_c *UserSessionStoreMock_Set_Call) Run(run func(ctx context.Context, token string, data *session.UserSession)) *UserSessionStoreMock_Set_Call {
+func (_c *UserSessionStoreMock_Set_Call) Run(run func(ctx context.Context, sessionID string, data *session.UserSession)) *UserSessionStoreMock_Set_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -221,7 +221,7 @@ func (_c *UserSessionStoreMock_Set_Call) Return(err error) *UserSessionStoreMock
 	return _c
 }
 
-func (_c *UserSessionStoreMock_Set_Call) RunAndReturn(run func(ctx context.Context, token string, data *session.UserSession) error) *UserSessionStoreMock_Set_Call {
+func (_c *UserSessionStoreMock_Set_Call) RunAndReturn(run func(ctx context.Context, sessionID string, data *session.UserSession) error) *UserSessionStoreMock_Set_Call {
 	_c.Call.Return(run)
 	return _c
 }

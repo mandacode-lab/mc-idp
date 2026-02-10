@@ -33,7 +33,8 @@ func (c AccessTokenClaims) Type() TokenType {
 }
 
 type RefreshTokenClaims struct {
-	Subject user.Subject
+	SessionID string
+	Subject   user.Subject
 }
 
 func (c RefreshTokenClaims) Type() TokenType {

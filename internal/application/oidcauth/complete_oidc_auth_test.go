@@ -10,6 +10,7 @@ import (
 	userMocks "github.com/mandacode-lab/mc-idp/internal/component/user/mocks"
 	encryptMocks "github.com/mandacode-lab/mc-idp/internal/port/encrypt/mocks"
 	oidcMocks "github.com/mandacode-lab/mc-idp/internal/port/oidc/mocks"
+	randMocks "github.com/mandacode-lab/mc-idp/internal/port/rand/mocks"
 	repoMocks "github.com/mandacode-lab/mc-idp/internal/port/repo/mocks"
 	sessionMocks "github.com/mandacode-lab/mc-idp/internal/port/session/mocks"
 	"github.com/mandacode-lab/mc-idp/internal/testdata/fixture"
@@ -28,6 +29,7 @@ func TestCompleteOIDCAuthService_Execute_GetAuthSessionError(t *testing.T) {
 	mockTxManager := repoMocks.NewTxManagerMock(t)
 	mockOIDCProvider := oidcMocks.NewOIDCProviderMock(t)
 	mockEncryptor := encryptMocks.NewEncryptorMock(t)
+	mockRandGenerator := randMocks.NewGeneratorMock(t)
 	mockUserCreator := userMocks.NewUserCreatorComponentMock(t)
 	mockClaimMapper := profileMocks.NewClaimMapperComponentMock(t)
 	mockTokenSetIssuer := tokenMocks.NewTokenSetIssuerComponentMock(t)
@@ -46,6 +48,7 @@ func TestCompleteOIDCAuthService_Execute_GetAuthSessionError(t *testing.T) {
 		mockOIDCProvider,
 		mockEncryptor,
 		mockUserSessionStore,
+		mockRandGenerator,
 	)
 
 	testClient := fixture.Client()

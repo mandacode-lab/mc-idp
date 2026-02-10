@@ -2,9 +2,9 @@ package token
 
 import (
 	"context"
-	"time"
 
 	"github.com/go-mandacode/merr"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/mandacode-lab/mc-idp/internal/domain/token"
 	"github.com/mandacode-lab/mc-idp/internal/domain/tokenpolicy"
 	"github.com/mandacode-lab/mc-idp/internal/port/encrypt"
@@ -51,18 +51,39 @@ func NewRefreshTokenService(
 }
 
 func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) (*RefreshTokenResult, error) {
-	// Get token policies first to get the signing key for verification
-	// We'll need pool ID, but we don't have it yet. Let's try to verify token without pool info.
-	// Actually, we need to get the session first to know which pool to use.
-	// But we should verify the token signature first.
+	// Verify refresh token signature first and extract claims to get session ID
+	// We need to get pool info from the token, so we'll decode without full verification first
+	// to get the pool ID, then do proper verification
 
-	// Get session data from refresh token
-	sessionData, err := s.userSessionStore.Get(ctx, cmd.RefreshToken)
+	// Decode token to get session ID (without signature verification yet)
+	// We'll need to extract session ID from the token to get the session data
+	// which contains the pool ID needed for verification
+
+	// For now, we'll verify the token and extract claims in one step
+	// But we need pool policies first, which we don't have yet...
+	// This is a chicken-and-egg problem.
+
+	// Solution: Extract session ID from token without full verification,
+	// then get session, then verify token properly
+
+	// Parse token to get session ID (this is NOT secure verification, just extraction)
+	sessionID, err := s.extractSessionIDFromToken(cmd.RefreshToken)
 	if err != nil {
-		return nil, merr.New(merr.ErrInternal, "failed to get refresh session", err)
+		return nil, merr.New(merr.ErrUnauthorized, "failed to extract session ID from token", err)
+	}
+
+	// Get session by session ID
+	sessionData, err := s.userSessionStore.Get(ctx, sessionID)
+	if err != nil {
+		return nil, merr.New(merr.ErrInternal, "failed to get user session", err)
 	}
 	if sessionData == nil {
-		return nil, merr.New(merr.ErrUnauthorized, "invalid or expired refresh token", nil)
+		return nil, merr.New(merr.ErrUnauthorized, "invalid or expired session", nil)
+	}
+
+	// Verify the stored refresh token matches
+	if sessionData.RefreshToken != cmd.RefreshToken {
+		return nil, merr.New(merr.ErrUnauthorized, "refresh token mismatch", nil)
 	}
 
 	// Get token policies for verification
@@ -103,6 +124,11 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrUnauthorized, "invalid refresh token claims type", nil)
 	}
 
+	// Verify session ID matches
+	if refreshClaims.SessionID != sessionData.SessionID {
+		return nil, merr.New(merr.ErrUnauthorized, "refresh token session ID mismatch", nil)
+	}
+
 	if refreshClaims.Subject != sessionData.Subject {
 		return nil, merr.New(merr.ErrUnauthorized, "refresh token subject mismatch", nil)
 	}
@@ -139,41 +165,54 @@ func (s *refreshTokenService) Execute(ctx context.Context, cmd RefreshTokenCmd) 
 		return nil, merr.New(merr.ErrInternal, "failed to issue access token", err)
 	}
 
-	// Issue new refresh token (reuse the decrypted secret)
+	// Issue new refresh token with the same session ID
 	refreshSigningKey := porttoken.ResolvedSigningKey{
 		KeyID:     refreshPolicyView.CurrentSigningKey.KID(),
 		Algorithm: refreshPolicyView.CurrentSigningKey.Algorithm(),
 		Secret:    refreshSecret,
 	}
 	newRefreshClaims := token.RefreshTokenClaims{
-		Subject: sessionData.Subject,
+		SessionID: sessionData.SessionID,
+		Subject:   sessionData.Subject,
 	}
 	newRefreshToken, err := s.tokenIssuer.Issue(ctx, newRefreshClaims, refreshPolicyView.TokenPolicy, refreshSigningKey)
 	if err != nil {
 		return nil, merr.New(merr.ErrInternal, "failed to issue refresh token", err)
 	}
 
-	// Delete old session
-	if err := s.userSessionStore.Del(ctx, cmd.RefreshToken); err != nil {
-		return nil, merr.New(merr.ErrInternal, "failed to delete old refresh session", err)
-	}
-
-	// Create new session
-	newSessionData := &session.UserSession{
-		Issuer:     sessionData.Issuer,
-		Subject:    sessionData.Subject,
-		PoolID:     sessionData.PoolID,
-		ProviderID: sessionData.ProviderID,
-		ClientID:   sessionData.ClientID,
-		Audience:   sessionData.Audience,
-		IssuedAt:   time.Now(),
-	}
-	if err := s.userSessionStore.Set(ctx, newRefreshToken, newSessionData); err != nil {
-		return nil, merr.New(merr.ErrInternal, "failed to save new refresh session", err)
+	// Update session with new refresh token (session ID remains the same)
+	sessionData.RefreshToken = newRefreshToken
+	if err := s.userSessionStore.Set(ctx, sessionData.SessionID, sessionData); err != nil {
+		return nil, merr.New(merr.ErrInternal, "failed to update user session", err)
 	}
 
 	return &RefreshTokenResult{
 		AccessToken:  accessToken,
 		RefreshToken: newRefreshToken,
 	}, nil
+}
+
+// extractSessionIDFromToken extracts session ID from a JWT token without verifying the signature
+// This is only safe because we'll verify the signature later using the session data
+func (s *refreshTokenService) extractSessionIDFromToken(tokenString string) (string, error) {
+	// Parse token without verification (unsafe parsing, we'll verify later)
+	parser := jwt.NewParser()
+	token, _, err := parser.ParseUnverified(tokenString, jwt.MapClaims{})
+	if err != nil {
+		return "", merr.New(merr.ErrInternal, "failed to parse token", err)
+	}
+
+	// Extract claims
+	claimsMap, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return "", merr.New(merr.ErrInternal, "invalid token claims", nil)
+	}
+
+	// Extract session ID from claims
+	sessionID, ok := claimsMap["sid"].(string)
+	if !ok || sessionID == "" {
+		return "", merr.New(merr.ErrUnauthorized, "session ID not found in token", nil)
+	}
+
+	return sessionID, nil
 }

@@ -114,7 +114,8 @@ func (v *verifier) parseRefreshTokenClaims(tokenString string, publicKey interfa
 	}
 
 	return token.RefreshTokenClaims{
-		Subject: subject,
+		SessionID: claims.SessionID,
+		Subject:   subject,
 	}, nil
 }
 
