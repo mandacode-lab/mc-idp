@@ -11,8 +11,8 @@ import (
 
 	"github.com/mandacode-lab/mc-idp/ent"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/crypto"
-	"github.com/mandacode-lab/mc-idp/internal/adapter/encrypt"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/encoder"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/encrypt"
 	apphandlerjwk "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/jwk"
 	apphandleroidcauth "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/oidcauth"
 	apphandlertoken "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/token"

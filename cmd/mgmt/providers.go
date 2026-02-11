@@ -10,9 +10,12 @@ import (
 	"go.uber.org/fx"
 
 	"github.com/mandacode-lab/mc-idp/ent"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/admin/oauth"
+	adminsession "github.com/mandacode-lab/mc-idp/internal/adapter/admin/session"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/crypto"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/encoder"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/encrypt"
+	apphandleradminauth "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/adminauth"
 	apphandlerclient "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
 	apphandlerpool "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
 	apphandlerpoolprovider "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/poolprovider"
@@ -33,7 +36,9 @@ import (
 	appersistencetx "github.com/mandacode-lab/mc-idp/internal/adapter/persistence/tx"
 	appersistenceuser "github.com/mandacode-lab/mc-idp/internal/adapter/persistence/user"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/rand"
+	adapterredis "github.com/mandacode-lab/mc-idp/internal/adapter/redis"
 	appadaptertoken "github.com/mandacode-lab/mc-idp/internal/adapter/token"
+	appadminauth "github.com/mandacode-lab/mc-idp/internal/application/adminauth"
 	appclient "github.com/mandacode-lab/mc-idp/internal/application/client"
 	apppool "github.com/mandacode-lab/mc-idp/internal/application/pool"
 	apppoolprovider "github.com/mandacode-lab/mc-idp/internal/application/poolprovider"
@@ -46,14 +51,15 @@ import (
 	appcomponenttoken "github.com/mandacode-lab/mc-idp/internal/component/token"
 	appcomponentuser "github.com/mandacode-lab/mc-idp/internal/component/user"
 	appconfig "github.com/mandacode-lab/mc-idp/internal/config"
+	portoauth "github.com/mandacode-lab/mc-idp/internal/port/admin/oauth"
+	portadminsession "github.com/mandacode-lab/mc-idp/internal/port/admin/session"
 	portencrypt "github.com/mandacode-lab/mc-idp/internal/port/encrypt"
 	portjwk "github.com/mandacode-lab/mc-idp/internal/port/jwk"
+	portkvstore "github.com/mandacode-lab/mc-idp/internal/port/kvstore"
 	portlogger "github.com/mandacode-lab/mc-idp/internal/port/logger"
 	portoidc "github.com/mandacode-lab/mc-idp/internal/port/oidc"
 	portrand "github.com/mandacode-lab/mc-idp/internal/port/rand"
 	porttoken "github.com/mandacode-lab/mc-idp/internal/port/token"
-
-	adapterredis "github.com/mandacode-lab/mc-idp/internal/adapter/redis"
 )
 
 // Providers lists all dependency providers for fx
@@ -139,6 +145,15 @@ var Providers = fx.Options(
 	fx.Provide(appuser.NewListUsersService),
 	fx.Provide(appuser.NewGetUserService),
 	fx.Provide(appuser.NewDeleteUserService),
+
+	// Admin Auth Services
+	fx.Provide(NewAdminSessionRedisClient),
+	fx.Provide(NewOAuth2Service),
+	fx.Provide(NewAdminSessionStore),
+	fx.Provide(NewInitAdminAuthService),
+	fx.Provide(NewCompleteAdminAuthService),
+	fx.Provide(NewInitAdminAuthHandler),
+	fx.Provide(NewCompleteAdminAuthHandler),
 
 	// Handlers
 	fx.Provide(apphandlerpool.NewListPoolsHandler),
@@ -265,6 +280,46 @@ func NewJWKCacheStore(cfg *Config) (portjwk.JWKCacheStore, error) {
 	return jwk.NewJWKCacheStore(client, cfg.JWKCache), nil
 }
 
+// NewAdminSessionRedisClient creates a new Redis client for admin sessions
+func NewAdminSessionRedisClient(cfg *Config) (portkvstore.KVStoreClient, error) {
+	return adapterredis.NewClient(&cfg.AdminSession.Store.Redis)
+}
+
+// NewOAuth2Service creates a new OAuth2 service for admin authentication
+func NewOAuth2Service(cfg *Config) portoauth.OAuthService {
+	return oauth.NewOAuth2Service(&cfg.OAuth2Admin)
+}
+
+// NewAdminSessionStore creates a new admin session store
+func NewAdminSessionStore(kvClient portkvstore.KVStoreClient, cfg *Config) portadminsession.AdminSessionStore {
+	return adminsession.NewAdminSessionStore(kvClient, cfg.AdminSession.TTL, "mc-idp")
+}
+
+// NewInitAdminAuthService creates a new InitAdminAuthService
+func NewInitAdminAuthService(cfg *Config) appadminauth.InitAdminAuthService {
+	return appadminauth.NewInitAdminAuthService(&cfg.OAuth2Admin)
+}
+
+// NewCompleteAdminAuthService creates a new CompleteAdminAuthService
+func NewCompleteAdminAuthService(
+	oauthService portoauth.OAuthService,
+	adminSessionStore portadminsession.AdminSessionStore,
+	rand portrand.Generator,
+	cfg *Config,
+) appadminauth.CompleteAdminAuthService {
+	return appadminauth.NewCompleteAdminAuthService(oauthService, adminSessionStore, cfg.AdminSession.TTL, rand)
+}
+
+// NewInitAdminAuthHandler creates a new InitAdminAuthHandler
+func NewInitAdminAuthHandler(svc appadminauth.InitAdminAuthService) *apphandleradminauth.InitAdminAuthHandler {
+	return apphandleradminauth.NewInitAdminAuthHandler(svc)
+}
+
+// NewCompleteAdminAuthHandler creates a new CompleteAdminAuthHandler
+func NewCompleteAdminAuthHandler(svc appadminauth.CompleteAdminAuthService) *apphandleradminauth.CompleteAdminAuthHandler {
+	return apphandleradminauth.NewCompleteAdminAuthHandler(svc)
+}
+
 // NewTokenIssuer creates a new token issuer
 func NewTokenIssuer() porttoken.TokenIssuer {
 	return appadaptertoken.NewIssuer()
@@ -323,6 +378,10 @@ func NewMgmtRouterConfig(
 	listUsersHandler *apphandleruser.ListUsersHandler,
 	getUserHandler *apphandleruser.GetUserHandler,
 	deleteUserHandler *apphandleruser.DeleteUserHandler,
+
+	// AdminAuth
+	initAdminAuthHandler *apphandleradminauth.InitAdminAuthHandler,
+	completeAdminAuthHandler *apphandleradminauth.CompleteAdminAuthHandler,
 ) *router.MgmtRouterConfig {
 	return &router.MgmtRouterConfig{
 		// Pool
@@ -371,5 +430,9 @@ func NewMgmtRouterConfig(
 		ListUsers:  listUsersHandler,
 		GetUser:    getUserHandler,
 		DeleteUser: deleteUserHandler,
+
+		// AdminAuth
+		InitAdminAuth:     initAdminAuthHandler,
+		CompleteAdminAuth: completeAdminAuthHandler,
 	}
 }
