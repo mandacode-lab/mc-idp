@@ -52,6 +52,28 @@ mgmt:
     exposeHeaders: []
     allowCredentials: true
     maxAge: 86400
+  adminSession:
+    ttl: 24h
+    store:
+      redis:
+        mode: standalone
+        addrs:
+          - "localhost:6379"
+        password: ""
+        sentinelPassword: ""
+        db: 3
+        prefix: admin
+  oauth2Admin:
+    authorizationUrl: https://accounts.example.com/oauth2/authorize
+    tokenUrl: https://accounts.example.com/oauth2/token
+    userInfoUrl: https://accounts.example.com/oauth2/userinfo
+    redirectUri: http://localhost:8081/v1/admin/oauth2/callback
+    clientId: test-client-id
+    clientSecret: test-client-secret
+    scopes:
+      - openid
+      - profile
+      - email
 
 db:
   host: localhost

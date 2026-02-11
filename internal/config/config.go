@@ -7,8 +7,10 @@ type Config struct {
 		CORS CORS `mapstructure:"cors" validate:"required"`
 	} `mapstructure:"auth" validate:"required"`
 	Mgmt struct {
-		HTTP HTTP `mapstructure:"http" validate:"required"`
-		CORS CORS `mapstructure:"cors" validate:"required"`
+		HTTP         HTTP         `mapstructure:"http" validate:"required"`
+		CORS         CORS         `mapstructure:"cors" validate:"required"`
+		AdminSession AdminSession `mapstructure:"admin_session" validate:"required"`
+		OAuth2Admin  OAuth2Admin  `mapstructure:"oauth2_admin" validate:"required"`
 	} `mapstructure:"mgmt" validate:"required"`
 	DB          DB          `mapstructure:"db" validate:"required"`
 	Encryptor   Encryptor   `mapstructure:"encryptor" validate:"required"`
