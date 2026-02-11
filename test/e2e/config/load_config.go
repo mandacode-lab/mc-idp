@@ -32,6 +32,10 @@ func SetTestEnv(lc *container.Lifecycle) {
 	// User Session Store Redis
 	_ = os.Setenv("USER_SESSION_STORE_REDIS_PASSWORD", "")
 	_ = os.Setenv("USER_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
+
+	// Admin Session Store Redis
+	_ = os.Setenv("MGMT_ADMIN_SESSION_STORE_REDIS_PASSWORD", "")
+	_ = os.Setenv("MGMT_ADMIN_SESSION_STORE_REDIS_SENTINEL_PASSWORD", "")
 }
 
 // GetConfigPath loads test config, overrides with container values, and returns the temp file path
@@ -85,6 +89,7 @@ func overrideWithContainerValues(config map[string]any, postgres *container.Post
 	setNestedValue(config, []string{"jwk_cache", "store", "redis", "addrs"}, []any{redisAddr})
 	setNestedValue(config, []string{"auth_session", "store", "redis", "addrs"}, []any{redisAddr})
 	setNestedValue(config, []string{"user_session", "store", "redis", "addrs"}, []any{redisAddr})
+	setNestedValue(config, []string{"mgmt", "admin_session", "store", "redis", "addrs"}, []any{redisAddr})
 }
 
 // writeConfigToTempFile marshals config to YAML and writes to a temp file

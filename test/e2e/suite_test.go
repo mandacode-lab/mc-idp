@@ -2,7 +2,12 @@ package e2e
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"net/http"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -18,12 +23,14 @@ import (
 
 type E2ETestSuite struct {
 	suite.Suite
-	lc         *container.Lifecycle
-	authRunner *runner.Runner
-	mgmtRunner *runner.Runner
-	authClient *e2ehttp.Client
-	mgmtClient *e2ehttp.Client
-	configPath string
+	lc              *container.Lifecycle
+	authRunner      *runner.Runner
+	mgmtRunner      *runner.Runner
+	authClient      *e2ehttp.Client
+	mgmtClient      *e2ehttp.Client
+	configPath      string
+	mockOAuth2Srv   *http.Server
+	oAuth2ServerURL string
 }
 
 func (s *E2ETestSuite) SetupSuite() {
@@ -61,11 +68,20 @@ func (s *E2ETestSuite) SetupSuite() {
 	s.Require().NoError(s.mgmtRunner.Start(ctx))
 	s.T().Logf("Mgmt server started successfully")
 
+	// Start mock OAuth2 server after mgmt server is ready
+	s.startMockOAuth2Server()
+
 	s.authClient = e2ehttp.NewClient(s.authRunner.BaseURL())
 	s.mgmtClient = e2ehttp.NewClient(s.mgmtRunner.BaseURL())
 }
 
 func (s *E2ETestSuite) TearDownSuite() {
+	if s.mockOAuth2Srv != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		s.mockOAuth2Srv.Shutdown(ctx)
+	}
+
 	if s.authRunner != nil {
 		_ = s.authRunner.Stop()
 		_ = s.authRunner.Cleanup()
@@ -83,6 +99,82 @@ func (s *E2ETestSuite) TearDownSuite() {
 	if s.configPath != "" {
 		_ = os.Remove(s.configPath)
 	}
+}
+
+func (s *E2ETestSuite) startMockOAuth2Server() {
+	// Use fixed port 9999 as configured in test_config.yaml
+	const port = 9999
+	s.oAuth2ServerURL = fmt.Sprintf("http://127.0.0.1:%d", port)
+
+	mux := http.NewServeMux()
+
+	// Token endpoint
+	mux.HandleFunc("/oauth2/token", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+
+		// Verify basic auth or POST body contains client credentials
+		// For testing, we just return a mock token response
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"access_token":  fmt.Sprintf("mock_access_token_%d", time.Now().Unix()),
+			"refresh_token": fmt.Sprintf("mock_refresh_token_%d", time.Now().Unix()),
+			"token_type":    "Bearer",
+			"expires_in":    3600,
+		})
+	})
+
+	// UserInfo endpoint
+	mux.HandleFunc("/oauth2/userinfo", func(w http.ResponseWriter, r *http.Request) {
+		// Verify bearer token
+		authHeader := r.Header.Get("Authorization")
+		if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"sub":  fmt.Sprintf("user_%d", time.Now().Unix()),
+			"name": "Mock OAuth User",
+		})
+	})
+
+	// Authorization endpoint (for testing - just returns a mock auth URL)
+	mux.HandleFunc("/oauth2/authorize", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"authorization_url": fmt.Sprintf("%s/oauth2/authorize?response_type=code&client_id=test_client_id&redirect_uri=http://localhost:8081/v1/admin/oauth2/callback&state=test_state", s.oAuth2ServerURL),
+		})
+	})
+
+	s.mockOAuth2Srv = &http.Server{
+		Addr:    fmt.Sprintf("127.0.0.1:%d", port),
+		Handler: mux,
+	}
+
+	// Start server in background
+	go func() {
+		s.T().Logf("Mock OAuth2 server listening on %s", s.mockOAuth2Srv.Addr)
+		if err := s.mockOAuth2Srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			s.T().Logf("Mock OAuth2 server error: %v", err)
+		}
+	}()
+
+	// Wait for server to be ready - check port is reachable
+	for i := 0; i < 50; i++ {
+		conn, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+		if err == nil {
+			conn.Close()
+			s.T().Logf("Mock OAuth2 server started at %s", s.oAuth2ServerURL)
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	s.T().Fatalf("Mock OAuth2 server did not start in time")
 }
 
 func (s *E2ETestSuite) runMigrations() error {
