@@ -7,4 +7,5 @@ type AdminSession struct {
 	Store struct {
 		Redis Redis `mapstructure:"redis" validate:"required"`
 	} `mapstructure:"store" validate:"required"`
+	Cookie Cookie `mapstructure:"cookie" validate:"required"`
 }
