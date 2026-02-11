@@ -10,6 +10,7 @@ import (
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/signingkey"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/tokenpolicy"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/user"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/middleware"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
@@ -65,6 +66,9 @@ type MgmtRouterConfig struct {
 	// AdminAuth handlers
 	InitAdminAuth     *adminauth.InitAdminAuthHandler
 	CompleteAdminAuth *adminauth.CompleteAdminAuthHandler
+
+	// Middleware
+	AdminSessionMW *middleware.AdminSessionMiddleware
 }
 
 func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
@@ -148,6 +152,7 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 
 		// Admin OAuth2 routes
 		adminGroup := v1Group.Group("/admin/oauth2")
+		adminGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			adminGroup.POST("/authorize", config.InitAdminAuth.Handle)
 			adminGroup.POST("/callback", config.CompleteAdminAuth.Handle)

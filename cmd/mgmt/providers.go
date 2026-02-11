@@ -23,6 +23,7 @@ import (
 	apphandlersigningkey "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/signingkey"
 	apphandlertokenpolicy "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/tokenpolicy"
 	apphandleruser "github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/user"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/middleware"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/router"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/jwk"
 	appadapterlogger "github.com/mandacode-lab/mc-idp/internal/adapter/logger"
@@ -152,6 +153,7 @@ var Providers = fx.Options(
 	fx.Provide(NewAdminSessionStore),
 	fx.Provide(NewInitAdminAuthService),
 	fx.Provide(NewCompleteAdminAuthService),
+	fx.Provide(NewAdminSessionMiddleware),
 	fx.Provide(NewInitAdminAuthHandler),
 	fx.Provide(NewCompleteAdminAuthHandler),
 
@@ -315,9 +317,17 @@ func NewInitAdminAuthHandler(svc appadminauth.InitAdminAuthService) *apphandlera
 	return apphandleradminauth.NewInitAdminAuthHandler(svc)
 }
 
+// NewAdminSessionMiddleware creates a new admin session middleware
+func NewAdminSessionMiddleware(cfg *Config) *middleware.AdminSessionMiddleware {
+	return middleware.NewAdminSessionMiddleware(cfg.AdminSession.Cookie)
+}
+
 // NewCompleteAdminAuthHandler creates a new CompleteAdminAuthHandler
-func NewCompleteAdminAuthHandler(svc appadminauth.CompleteAdminAuthService) *apphandleradminauth.CompleteAdminAuthHandler {
-	return apphandleradminauth.NewCompleteAdminAuthHandler(svc)
+func NewCompleteAdminAuthHandler(
+	svc appadminauth.CompleteAdminAuthService,
+	cfg *Config,
+) *apphandleradminauth.CompleteAdminAuthHandler {
+	return apphandleradminauth.NewCompleteAdminAuthHandler(svc, cfg.AdminSession.Cookie)
 }
 
 // NewTokenIssuer creates a new token issuer
@@ -382,6 +392,9 @@ func NewMgmtRouterConfig(
 	// AdminAuth
 	initAdminAuthHandler *apphandleradminauth.InitAdminAuthHandler,
 	completeAdminAuthHandler *apphandleradminauth.CompleteAdminAuthHandler,
+
+	// Middleware
+	adminSessionMW *middleware.AdminSessionMiddleware,
 ) *router.MgmtRouterConfig {
 	return &router.MgmtRouterConfig{
 		// Pool
@@ -434,5 +447,8 @@ func NewMgmtRouterConfig(
 		// AdminAuth
 		InitAdminAuth:     initAdminAuthHandler,
 		CompleteAdminAuth: completeAdminAuthHandler,
+
+		// Middleware
+		AdminSessionMW: adminSessionMW,
 	}
 }

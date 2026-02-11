@@ -2,10 +2,12 @@ package adminauth
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-mandacode/merr"
 	appadminauth "github.com/mandacode-lab/mc-idp/internal/application/adminauth"
+	"github.com/mandacode-lab/mc-idp/internal/config"
 )
 
 type CompleteAdminAuthRequest struct {
@@ -18,11 +20,16 @@ type CompleteAdminAuthResponse struct {
 
 type CompleteAdminAuthHandler struct {
 	service appadminauth.CompleteAdminAuthService
+	cfg     config.Cookie
 }
 
-func NewCompleteAdminAuthHandler(svc appadminauth.CompleteAdminAuthService) *CompleteAdminAuthHandler {
+func NewCompleteAdminAuthHandler(
+	svc appadminauth.CompleteAdminAuthService,
+	cfg config.Cookie,
+) *CompleteAdminAuthHandler {
 	return &CompleteAdminAuthHandler{
 		service: svc,
+		cfg:     cfg,
 	}
 }
 
@@ -54,7 +61,33 @@ func (h *CompleteAdminAuthHandler) Handle(c *gin.Context) {
 		return
 	}
 
+	// Set new session ID in context for middleware to set cookie
+	sameSite := parseSameSite(h.cfg.SameSite)
+	c.SetSameSite(sameSite)
+	c.SetCookie(
+		h.cfg.CookieName,
+		result.SessionID,
+		int(h.cfg.MaxAge.Seconds()),
+		h.cfg.Path,
+		h.cfg.Domain,
+		h.cfg.Secure,
+		h.cfg.HttpOnly,
+	)
+
 	c.JSON(http.StatusOK, CompleteAdminAuthResponse{
 		SessionID: result.SessionID,
 	})
+}
+
+func parseSameSite(s string) http.SameSite {
+	switch strings.ToLower(s) {
+	case "strict":
+		return http.SameSiteStrictMode
+	case "none":
+		return http.SameSiteNoneMode
+	case "lax", "":
+		return http.SameSiteLaxMode
+	default:
+		return http.SameSiteLaxMode
+	}
 }

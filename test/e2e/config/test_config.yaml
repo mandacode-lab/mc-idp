@@ -39,6 +39,35 @@ mgmt:
       - "*"
     allow_credentials: true
     max_age: 86400
+  admin_session:
+    ttl: 24h
+    store:
+      redis:
+        mode: standalone
+        addrs:
+          - "127.0.0.1:6379"
+        password: ""
+        sentinel_password: ""
+        db: 3
+        prefix: admin
+    cookie:
+      cookie_name: admin_session
+      domain: ""
+      path: /
+      max_age: 24h
+      secure: false
+      http_only: true
+      same_site: lax
+  oauth2_admin:
+    authorization_url: https://accounts.mandacode.com/oauth2/authorize
+    token_url: https://accounts.mandacode.com/oauth2/token
+    user_info_url: https://accounts.mandacode.com/oauth2/userinfo
+    redirect_uri: http://localhost:8081/v1/admin/oauth2/callback
+    client_id: test_client_id
+    client_secret: test_client_secret
+    scopes:
+      - openid
+      - profile
 
 db:
   host: localhost

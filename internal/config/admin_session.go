@@ -3,9 +3,9 @@ package config
 import "time"
 
 type AdminSession struct {
-	TTL   time.Duration `mapstructure:"ttl" validate:"required,min=1"`
+	TTL   time.Duration `mapstructure:"ttl"`
 	Store struct {
-		Redis Redis `mapstructure:"redis" validate:"required"`
-	} `mapstructure:"store" validate:"required"`
-	Cookie Cookie `mapstructure:"cookie" validate:"required"`
+		Redis Redis `mapstructure:"redis"`
+	} `mapstructure:"store"`
+	Cookie Cookie `mapstructure:"cookie"`
 }

@@ -6,15 +6,17 @@ import "fmt"
 const (
 	HealthPath = "/health"
 
-	PoolsPath         = "/v1/pools"
-	ClientsPath       = "/v1/clients"
-	ProvidersPath     = "/v1/providers"
-	SigningKeysPath   = "/v1/signing-keys"
-	TokenPoliciesPath = "/v1/token-policies"
-	UsersPath         = "/v1/users"
-	TokenRefreshPath  = "/v1/token/refresh"
-	OIDCInitPath      = "/v1/oidc/init"
-	OIDCCompletePath  = "/v1/oidc/complete"
+	PoolsPath                = "/v1/pools"
+	ClientsPath              = "/v1/clients"
+	ProvidersPath            = "/v1/providers"
+	SigningKeysPath          = "/v1/signing-keys"
+	TokenPoliciesPath        = "/v1/token-policies"
+	UsersPath                = "/v1/users"
+	TokenRefreshPath         = "/v1/token/refresh"
+	OIDCInitPath             = "/v1/oidc/init"
+	OIDCCompletePath         = "/v1/oidc/complete"
+	AdminOAuth2AuthorizePath = "/v1/admin/oauth2/authorize"
+	AdminOAuth2CallbackPath  = "/v1/admin/oauth2/callback"
 )
 
 // Dynamic Path Builders

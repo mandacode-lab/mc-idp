@@ -63,6 +63,14 @@ mgmt:
         sentinelPassword: ""
         db: 3
         prefix: admin
+    cookie:
+      cookieName: admin_session
+      domain: localhost
+      path: /
+      maxAge: 86400
+      secure: false
+      httpOnly: true
+      sameSite: lax
   oauth2Admin:
     authorizationUrl: https://accounts.example.com/oauth2/authorize
     tokenUrl: https://accounts.example.com/oauth2/token
