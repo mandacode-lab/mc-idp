@@ -2,6 +2,7 @@ package router
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/adminauth"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/client"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/pool"
 	"github.com/mandacode-lab/mc-idp/internal/adapter/http/handler/poolprovider"
@@ -60,6 +61,10 @@ type MgmtRouterConfig struct {
 	GetUser    *user.GetUserHandler
 	ListUsers  *user.ListUsersHandler
 	DeleteUser *user.DeleteUserHandler
+
+	// AdminAuth handlers
+	InitAdminAuth     *adminauth.InitAdminAuthHandler
+	CompleteAdminAuth *adminauth.CompleteAdminAuthHandler
 }
 
 func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
@@ -139,6 +144,13 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 			userGroup.GET("", config.ListUsers.Handle)
 			userGroup.GET("/:subject", config.GetUser.Handle)
 			userGroup.DELETE("/:subject", config.DeleteUser.Handle)
+		}
+
+		// Admin OAuth2 routes
+		adminGroup := v1Group.Group("/admin/oauth2")
+		{
+			adminGroup.POST("/authorize", config.InitAdminAuth.Handle)
+			adminGroup.POST("/callback", config.CompleteAdminAuth.Handle)
 		}
 	}
 }
