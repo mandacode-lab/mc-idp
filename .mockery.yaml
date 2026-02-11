@@ -49,6 +49,12 @@ packages:
   github.com/mandacode-lab/mc-idp/internal/port/encoder:
     config:
       all: true
+  github.com/mandacode-lab/mc-idp/internal/port/admin/oauth:
+    config:
+      all: true
+  github.com/mandacode-lab/mc-idp/internal/port/admin/session:
+    config:
+      all: true
   github.com/mandacode-lab/mc-idp/internal/component/auth:
     config:
       all: true
