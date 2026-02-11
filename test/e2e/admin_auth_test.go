@@ -33,7 +33,10 @@ func (s *E2ETestSuite) TestInitAdminAuth() {
 	assert.Contains(s.T(), authResp.AuthorizationURL, "response_type=code")
 	assert.Contains(s.T(), authResp.AuthorizationURL, "client_id=")
 	assert.Contains(s.T(), authResp.AuthorizationURL, "redirect_uri=")
+	assert.Contains(s.T(), authResp.AuthorizationURL, "scope=")
 	assert.NotEmpty(s.T(), authResp.AuthorizationURL, "Authorization URL should not be empty")
+
+	s.T().Logf("Authorization URL: %s", authResp.AuthorizationURL)
 }
 
 func (s *E2ETestSuite) TestCompleteAdminAuthWithMockOAuth2() {
