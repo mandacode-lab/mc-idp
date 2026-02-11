@@ -17,7 +17,160 @@ const docTemplate = `{
     },
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
-    "paths": {}
+    "paths": {
+        "/v1/admin/oauth2/authorize": {
+            "post": {
+                "description": "Returns the OAuth2 authorization URL for admin authentication",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mgmt"
+                ],
+                "summary": "Get admin authorization URL",
+                "responses": {
+                    "200": {
+                        "description": "Authorization URL returned successfully",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_http_handler_adminauth.InitAdminAuthResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/admin/oauth2/callback": {
+            "post": {
+                "description": "Exchanges OAuth2 code for tokens, retrieves user info, and issues admin session",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mgmt"
+                ],
+                "summary": "Complete admin authentication",
+                "parameters": [
+                    {
+                        "description": "Complete admin auth request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_http_handler_adminauth.CompleteAdminAuthRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Admin authenticated successfully",
+                        "schema": {
+                            "$ref": "#/definitions/internal_adapter_http_handler_adminauth.CompleteAdminAuthResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/merrmid.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "internal_adapter_http_handler_adminauth.CompleteAdminAuthRequest": {
+            "type": "object",
+            "required": [
+                "code"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_adapter_http_handler_adminauth.CompleteAdminAuthResponse": {
+            "type": "object",
+            "properties": {
+                "session_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_adapter_http_handler_adminauth.InitAdminAuthResponse": {
+            "type": "object",
+            "properties": {
+                "authorization_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "merr.ErrCode": {
+            "type": "integer",
+            "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+            ],
+            "x-enum-varnames": [
+                "ErrUnknown",
+                "ErrInternal",
+                "ErrNotFound",
+                "ErrTimeout",
+                "ErrInvalidInput",
+                "ErrPermissionDenied",
+                "ErrForbidden",
+                "ErrConflict",
+                "ErrUnauthorized",
+                "ErrBadRequest",
+                "ErrServiceUnavailable",
+                "ErrTooManyRequests",
+                "ErrNotImplemented",
+                "ErrLoopDetected",
+                "errCodeEnd"
+            ]
+        },
+        "merrmid.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "$ref": "#/definitions/merr.ErrCode"
+                },
+                "error": {
+                    "type": "string"
+                }
+            }
+        }
+    }
 }`
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it

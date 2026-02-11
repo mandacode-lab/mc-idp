@@ -29,7 +29,7 @@ func NewCompleteAdminAuthHandler(svc appadminauth.CompleteAdminAuthService) *Com
 // Handle completes OAuth2 admin authentication and issues admin session
 // @Summary Complete admin authentication
 // @Description Exchanges OAuth2 code for tokens, retrieves user info, and issues admin session
-// @Tags admin
+// @Tags mgmt
 // @Accept json
 // @Produce json
 // @Param request body CompleteAdminAuthRequest true "Complete admin auth request"

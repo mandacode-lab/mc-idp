@@ -1,3 +1,62 @@
+definitions:
+  internal_adapter_http_handler_adminauth.CompleteAdminAuthRequest:
+    properties:
+      code:
+        type: string
+    required:
+    - code
+    type: object
+  internal_adapter_http_handler_adminauth.CompleteAdminAuthResponse:
+    properties:
+      session_id:
+        type: string
+    type: object
+  internal_adapter_http_handler_adminauth.InitAdminAuthResponse:
+    properties:
+      authorization_url:
+        type: string
+    type: object
+  merr.ErrCode:
+    enum:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    type: integer
+    x-enum-varnames:
+    - ErrUnknown
+    - ErrInternal
+    - ErrNotFound
+    - ErrTimeout
+    - ErrInvalidInput
+    - ErrPermissionDenied
+    - ErrForbidden
+    - ErrConflict
+    - ErrUnauthorized
+    - ErrBadRequest
+    - ErrServiceUnavailable
+    - ErrTooManyRequests
+    - ErrNotImplemented
+    - ErrLoopDetected
+    - errCodeEnd
+  merrmid.ErrorResponse:
+    properties:
+      code:
+        $ref: '#/definitions/merr.ErrCode'
+      error:
+        type: string
+    type: object
 info:
   contact:
     email: support@mandacode.com
@@ -5,5 +64,55 @@ info:
   description: Management API for MandaCode IDP
   title: MandaCode IDP Management API
   version: "1.0"
-paths: {}
+paths:
+  /v1/admin/oauth2/authorize:
+    post:
+      consumes:
+      - application/json
+      description: Returns the OAuth2 authorization URL for admin authentication
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Authorization URL returned successfully
+          schema:
+            $ref: '#/definitions/internal_adapter_http_handler_adminauth.InitAdminAuthResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Get admin authorization URL
+      tags:
+      - mgmt
+  /v1/admin/oauth2/callback:
+    post:
+      consumes:
+      - application/json
+      description: Exchanges OAuth2 code for tokens, retrieves user info, and issues
+        admin session
+      parameters:
+      - description: Complete admin auth request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/internal_adapter_http_handler_adminauth.CompleteAdminAuthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Admin authenticated successfully
+          schema:
+            $ref: '#/definitions/internal_adapter_http_handler_adminauth.CompleteAdminAuthResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/merrmid.ErrorResponse'
+      summary: Complete admin authentication
+      tags:
+      - mgmt
 swagger: "2.0"

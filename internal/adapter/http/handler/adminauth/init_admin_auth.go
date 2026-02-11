@@ -24,7 +24,7 @@ func NewInitAdminAuthHandler(svc appadminauth.InitAdminAuthService) *InitAdminAu
 // Handle returns the OAuth2 authorization URL for admin login
 // @Summary Get admin authorization URL
 // @Description Returns the OAuth2 authorization URL for admin authentication
-// @Tags admin
+// @Tags mgmt
 // @Accept json
 // @Produce json
 // @Success 200 {object} InitAdminAuthResponse "Authorization URL returned successfully"
