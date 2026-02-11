@@ -13,8 +13,9 @@ import (
 
 // Client wraps http.Client with builder pattern
 type Client struct {
-	client  *http.Client
-	baseURL string
+	client         *http.Client
+	baseURL        string
+	defaultHeaders map[string]string
 }
 
 // NewClient creates a new HTTP client
@@ -26,7 +27,8 @@ func NewClient(baseURL string) *Client {
 				return nil
 			},
 		},
-		baseURL: baseURL,
+		baseURL:        baseURL,
+		defaultHeaders: make(map[string]string),
 	}
 }
 
@@ -36,13 +38,14 @@ func NewTestClient(server *httptest.Server) *Client {
 		client: &http.Client{
 			Timeout: 5 * time.Second,
 		},
-		baseURL: server.URL,
+		baseURL:        server.URL,
+		defaultHeaders: make(map[string]string),
 	}
 }
 
 // NewRequest creates a new RequestBuilder
 func (c *Client) NewRequest(method, path string) *RequestBuilder {
-	return &RequestBuilder{
+	rb := &RequestBuilder{
 		client:      c.client,
 		method:      method,
 		baseURL:     c.baseURL,
@@ -50,6 +53,11 @@ func (c *Client) NewRequest(method, path string) *RequestBuilder {
 		headers:     make(map[string]string),
 		queryParams: make(map[string]string),
 	}
+	// Copy default headers
+	for k, v := range c.defaultHeaders {
+		rb.headers[k] = v
+	}
+	return rb
 }
 
 // Get creates a GET request builder
@@ -70,6 +78,27 @@ func (c *Client) Put(path string, body any) *RequestBuilder {
 // Delete creates a DELETE request builder
 func (c *Client) Delete(path string) *RequestBuilder {
 	return c.NewRequest("DELETE", path)
+}
+
+// SetDefaultHeader sets a default header that will be included in all requests
+func (c *Client) SetDefaultHeader(key, value string) *Client {
+	c.defaultHeaders[key] = value
+	return c
+}
+
+// RemoveDefaultHeader removes a default header
+func (c *Client) RemoveDefaultHeader(key string) *Client {
+	delete(c.defaultHeaders, key)
+	return c
+}
+
+// GetDefaultHeaders returns a copy of the default headers
+func (c *Client) GetDefaultHeaders() map[string]string {
+	result := make(map[string]string, len(c.defaultHeaders))
+	for k, v := range c.defaultHeaders {
+		result[k] = v
+	}
+	return result
 }
 
 // DecodeJSON reads and decodes JSON response body

@@ -318,8 +318,8 @@ func NewInitAdminAuthHandler(svc appadminauth.InitAdminAuthService) *apphandlera
 }
 
 // NewAdminSessionMiddleware creates a new admin session middleware
-func NewAdminSessionMiddleware(cfg *Config) *middleware.AdminSessionMiddleware {
-	return middleware.NewAdminSessionMiddleware(cfg.AdminSession.Cookie)
+func NewAdminSessionMiddleware(adminSessionStore portadminsession.AdminSessionStore, cfg *Config) *middleware.AdminSessionMiddleware {
+	return middleware.NewAdminSessionMiddleware(cfg.AdminSession.Cookie, adminSessionStore)
 }
 
 // NewCompleteAdminAuthHandler creates a new CompleteAdminAuthHandler

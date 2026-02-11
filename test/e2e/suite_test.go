@@ -73,13 +73,16 @@ func (s *E2ETestSuite) SetupSuite() {
 
 	s.authClient = e2ehttp.NewClient(s.authRunner.BaseURL())
 	s.mgmtClient = e2ehttp.NewClient(s.mgmtRunner.BaseURL())
+
+	// Complete Admin OAuth2 authentication and set session cookie
+	s.completeAdminAuth()
 }
 
 func (s *E2ETestSuite) TearDownSuite() {
 	if s.mockOAuth2Srv != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		s.mockOAuth2Srv.Shutdown(ctx)
+		_ = s.mockOAuth2Srv.Shutdown(ctx)
 	}
 
 	if s.authRunner != nil {
@@ -118,12 +121,14 @@ func (s *E2ETestSuite) startMockOAuth2Server() {
 		// Verify basic auth or POST body contains client credentials
 		// For testing, we just return a mock token response
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"access_token":  fmt.Sprintf("mock_access_token_%d", time.Now().Unix()),
 			"refresh_token": fmt.Sprintf("mock_refresh_token_%d", time.Now().Unix()),
 			"token_type":    "Bearer",
 			"expires_in":    3600,
-		})
+		}); err != nil {
+			s.T().Logf("Failed to encode token response: %v", err)
+		}
 	})
 
 	// UserInfo endpoint
@@ -136,18 +141,22 @@ func (s *E2ETestSuite) startMockOAuth2Server() {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"sub":  fmt.Sprintf("user_%d", time.Now().Unix()),
 			"name": "Mock OAuth User",
-		})
+		}); err != nil {
+			s.T().Logf("Failed to encode userinfo response: %v", err)
+		}
 	})
 
 	// Authorization endpoint (for testing - just returns a mock auth URL)
 	mux.HandleFunc("/oauth2/authorize", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		if err := json.NewEncoder(w).Encode(map[string]interface{}{
 			"authorization_url": fmt.Sprintf("%s/oauth2/authorize?response_type=code&client_id=test_client_id&redirect_uri=http://localhost:8081/v1/admin/oauth2/callback&state=test_state", s.oAuth2ServerURL),
-		})
+		}); err != nil {
+			s.T().Logf("Failed to encode authorize response: %v", err)
+		}
 	})
 
 	s.mockOAuth2Srv = &http.Server{
@@ -167,7 +176,7 @@ func (s *E2ETestSuite) startMockOAuth2Server() {
 	for i := 0; i < 50; i++ {
 		conn, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
 		if err == nil {
-			conn.Close()
+			_ = conn.Close()
 			s.T().Logf("Mock OAuth2 server started at %s", s.oAuth2ServerURL)
 			return
 		}
@@ -175,6 +184,48 @@ func (s *E2ETestSuite) startMockOAuth2Server() {
 	}
 
 	s.T().Fatalf("Mock OAuth2 server did not start in time")
+}
+
+func (s *E2ETestSuite) completeAdminAuth() {
+	s.T().Logf("Completing Admin OAuth2 authentication...")
+
+	// Step 1: Get authorization URL (not directly used, but initiates OAuth flow)
+	_, err := s.getInitAdminAuth()
+	s.Require().NoError(err, "Failed to get authorization URL")
+
+	// Step 2: Complete OAuth2 flow with test code
+	testCode := "test_authorization_code"
+	callbackReq := map[string]string{
+		"code": testCode,
+	}
+
+	resp, err := s.mgmtClient.Post("/v1/admin/oauth2/callback", callbackReq).Do()
+	s.Require().NoError(err, "Failed to complete OAuth2 callback")
+	defer func() { _ = resp.Body.Close() }()
+
+	s.Require().Equal(http.StatusOK, resp.StatusCode, "OAuth2 callback should succeed")
+
+	// Extract session cookie from response
+	var callbackResp struct {
+		SessionID string `json:"session_id"`
+	}
+	err = json.NewDecoder(resp.Body).Decode(&callbackResp)
+	s.Require().NoError(err, "Failed to decode callback response")
+	s.Require().NotEmpty(callbackResp.SessionID, "Session ID should not be empty")
+
+	cookies := resp.Cookies()
+	var sessionCookie *http.Cookie
+	for _, c := range cookies {
+		if c.Name == "admin_session" {
+			sessionCookie = c
+			break
+		}
+	}
+	s.Require().NotNil(sessionCookie, "Session cookie should be set")
+
+	// Set default cookie header for all subsequent requests
+	s.mgmtClient.SetDefaultHeader("Cookie", sessionCookie.String())
+	s.T().Logf("Admin authentication completed, session cookie set")
 }
 
 func (s *E2ETestSuite) runMigrations() error {

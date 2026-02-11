@@ -107,8 +107,23 @@ func (s *E2ETestSuite) TestAdminOAuth2Endpoints() {
 }
 
 func (s *E2ETestSuite) TestAdminAuthCookieFlow() {
-	// Complete OAuth2 flow
-	testCode := "test_authorization_code"
+	// Note: SetupSuite already completed admin auth and set default cookie
+	// This test verifies the cookie flow explicitly by:
+	// 1. Testing that without the cookie, requests are unauthorized
+	// 2. Testing that with the cookie, requests succeed
+
+	// Temporarily remove default cookie to test unauthorized access
+	s.mgmtClient.RemoveDefaultHeader("Cookie")
+
+	// Test accessing a protected endpoint without session → should return 401
+	protectedResp, err := s.mgmtClient.Get("/v1/signing-keys").Do()
+	s.Require().NoError(err)
+	defer func() { _ = protectedResp.Body.Close() }()
+	s.Equal(http.StatusUnauthorized, protectedResp.StatusCode, "Should return 401 without session cookie")
+
+	// Restore the cookie (we know it's set from SetupSuite)
+	// We need to get a fresh session for this test
+	testCode := "test_authorization_code_2"
 	req := CompleteAdminAuthRequest{Code: testCode}
 	resp, err := s.mgmtClient.Post(AdminOAuth2CallbackPath, req).Do()
 	s.Require().NoError(err)
@@ -131,14 +146,14 @@ func (s *E2ETestSuite) TestAdminAuthCookieFlow() {
 	}
 	s.Require().NotNil(sessionCookie, "Session cookie should be set")
 
-	// Make a subsequent request with the session cookie
-	// Use /health endpoint which doesn't require authentication
-	healthResp, err := s.mgmtClient.Get("/health").WithHeader("Cookie", sessionCookie.String()).Do()
-	s.Require().NoError(err)
-	defer func() { _ = healthResp.Body.Close() }()
+	// Set it as default header again
+	s.mgmtClient.SetDefaultHeader("Cookie", sessionCookie.String())
 
-	// The request should succeed
-	s.Equal(http.StatusOK, healthResp.StatusCode, "Should be able to access endpoint with session cookie")
+	// Test accessing protected endpoint with valid session → should succeed
+	authenticatedResp, err := s.mgmtClient.Get("/v1/signing-keys").Do()
+	s.Require().NoError(err)
+	defer func() { _ = authenticatedResp.Body.Close() }()
+	s.Equal(http.StatusOK, authenticatedResp.StatusCode, "Should succeed with valid session cookie")
 }
 
 // Helper function to get auth URL

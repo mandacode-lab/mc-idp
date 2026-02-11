@@ -77,8 +77,9 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 
 	v1Group := r.Group("/v1")
 	{
-		// Pool routes
+		// Pool routes (require admin session)
 		poolGroup := v1Group.Group("/pools")
+		poolGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			poolGroup.GET("", config.ListPools.Handle)
 			poolGroup.POST("", config.CreatePool.Handle)
@@ -102,8 +103,9 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 			}
 		}
 
-		// Client routes
+		// Client routes (require admin session)
 		clientGroup := v1Group.Group("/clients")
+		clientGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			clientGroup.GET("", config.ListClients.Handle)
 			clientGroup.POST("", config.CreateClient.Handle)
@@ -113,8 +115,9 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 			clientGroup.POST("/:client_id/rotate-secret", config.RotateClientSecret.Handle)
 		}
 
-		// Provider routes
+		// Provider routes (require admin session)
 		providerGroup := v1Group.Group("/providers")
+		providerGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			providerGroup.GET("", config.ListProviders.Handle)
 			providerGroup.POST("", config.CreateProvider.Handle)
@@ -123,8 +126,9 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 			providerGroup.DELETE("/:provider_id", config.DeleteProvider.Handle)
 		}
 
-		// SigningKey routes
+		// SigningKey routes (require admin session)
 		signingKeyGroup := v1Group.Group("/signing-keys")
+		signingKeyGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			signingKeyGroup.GET("", config.ListSigningKeys.Handle)
 			signingKeyGroup.POST("", config.CreateSigningKey.Handle)
@@ -132,8 +136,9 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 			signingKeyGroup.DELETE("/:key_id", config.DeleteSigningKey.Handle)
 		}
 
-		// TokenPolicy routes
+		// TokenPolicy routes (require admin session)
 		tokenPolicyGroup := v1Group.Group("/token-policies")
+		tokenPolicyGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			tokenPolicyGroup.GET("", config.ListTokenPolicies.Handle)
 			tokenPolicyGroup.POST("", config.CreateTokenPolicy.Handle)
@@ -142,20 +147,20 @@ func SetupMgmtRouter(r *gin.Engine, config *MgmtRouterConfig) {
 			tokenPolicyGroup.DELETE("/:policy_id", config.DeleteTokenPolicy.Handle)
 		}
 
-		// User routes
+		// User routes (require admin session)
 		userGroup := v1Group.Group("/users")
+		userGroup.Use(config.AdminSessionMW.Middleware())
 		{
 			userGroup.GET("", config.ListUsers.Handle)
 			userGroup.GET("/:subject", config.GetUser.Handle)
 			userGroup.DELETE("/:subject", config.DeleteUser.Handle)
 		}
 
-		// Admin OAuth2 routes
-		adminGroup := v1Group.Group("/admin/oauth2")
-		adminGroup.Use(config.AdminSessionMW.Middleware())
+		// Admin OAuth2 routes (no authentication required)
+		oauth2Group := v1Group.Group("/admin/oauth2")
 		{
-			adminGroup.POST("/authorize", config.InitAdminAuth.Handle)
-			adminGroup.POST("/callback", config.CompleteAdminAuth.Handle)
+			oauth2Group.POST("/authorize", config.InitAdminAuth.Handle)
+			oauth2Group.POST("/callback", config.CompleteAdminAuth.Handle)
 		}
 	}
 }
